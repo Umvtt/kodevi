@@ -1,0 +1,108 @@
+# Kodevi'nin Türkçe metinleri.
+#
+# Kurallar için docs/YAZIM-KILAVUZU.md dosyasına bak.
+# Yer tutucular süslü parantezle yazılır: {ad}. Gerçek bir süslü parantez için {{ ya da }} yaz.
+# Her anahtar kodda en az bir kez kullanılmalı; testler bunu denetler.
+
+[uygulama]
+ad = "Kodevi"
+slogan = "Kod yaz, hatanı anla, akışını gör."
+
+[etkinlik]
+dosyalar = "Dosyalar"
+ara = "Ara"
+akis = "Akış Diyagramı"
+hatalar = "Hatalar"
+ayarlar = "Ayarlar"
+ipucu = "{ad} ({kisayol})"
+
+[dosyalar]
+ornekler-klasoru = "Örnek programlar"
+dosya-sayisi = "{sayi} dosya"
+
+[ara]
+yer-tutucu = "Örneklerde ara"
+bos = "Aramak istediğin kelimeyi yaz. Büyük ve küçük harf fark etmez."
+sonuc-yok = "\"{aranan}\" hiçbir örnekte geçmiyor. Başka bir kelime dene."
+sonuc-sayisi = "{dosya} dosyada {sayi} sonuç"
+
+[akis]
+baslik = "Akış diyagramları geliyor"
+aciklama = "Burada kodunun akış diyagramını görecek, kendi diyagramını çizecek ve onu Python'a dönüştürebileceksin."
+
+[hatalar]
+bos-baslik = "Hiç sorun yok"
+bos-aciklama = "Yazarken ya da çalıştırırken bir sorun çıkarsa, Hata Yardımcısı onu burada Türkçe açıklayacak."
+
+[ayarlar]
+gorunum = "Görünüm"
+tema-aciklama = "Gözünü en az yoran temayı seç. Kodevi ilk açılışta Windows'un açık ya da koyu ayarına uyar."
+kod-boyutu = "Kod yazı boyutu"
+kod-boyutu-aciklama = "Kodu daha rahat okumak için büyüt. Kısayol: Ctrl + artı ve Ctrl + eksi."
+piksel = "{boyut} px"
+
+[hosgeldin]
+baslik = "Kodevi'ye hoş geldin"
+sekme = "Hoş geldin"
+basla = "Başla"
+yeni-dosya = "Yeni dosya"
+klasor-ac = "Klasör aç"
+akis-ciz = "Akış diyagramı çiz"
+yakinda = "Yakında"
+ornekler = "Örnek programlar"
+ornekler-aciklama = "Birine tıkla, kodunu incele."
+ne-var = "Ne var, ne yok?"
+ne-var-metin = "Kodevi'nin kalbi Hata Yardımcısı olacak: Python'un korkutucu İngilizce hata mesajlarını, hatanın nerede olduğunu, neden olduğunu ve nasıl düzelteceğini Türkçe anlatarak açıklayacak."
+yol-haritasi = "Yol haritası"
+gorunum = "Görünüm"
+
+[asama]
+temel = "Temel ve tasarım"
+editor = "Kod editörü"
+calistirma = "Programı çalıştırma"
+hata-yardimcisi = "Hata Yardımcısı"
+akis = "Akış diyagramı"
+kurulum = "Kurulum ve güncelleme"
+tamam = "Tamamlandı"
+siradaki = "Sıradaki"
+
+[ornek]
+toplam = "1'den n'ye toplam"
+toplam-aciklama = "for döngüsüyle sayıları topla."
+tahmin = "Sayı tahmin oyunu"
+tahmin-aciklama = "while, if ve elif ile küçük bir oyun."
+not = "Not hesaplama"
+not-aciklama = "Ortalama ve harf notu bul."
+asal = "Asal sayı mı?"
+asal-aciklama = "Kendi fonksiyonunu yaz ve kullan."
+carpim = "Çarpım tablosu"
+carpim-aciklama = "İç içe iki döngü."
+faktoriyel = "Faktöriyel"
+faktoriyel-aciklama = "Döngü ve özyineleme yan yana."
+
+[sekme]
+kapat = "Kapat"
+salt-okunur = "Örnek dosya, yalnızca okunur"
+
+[alt-panel]
+cikti = "Çıktı"
+hatalar = "Hatalar"
+degiskenler = "Değişkenler"
+cikti-bos = "Programın yazdıkları burada görünecek. Çalıştırma özelliği Kodevi'nin bir sonraki aşamasında geliyor."
+hatalar-bos = "Bu dosyada sorun bulunmadı."
+degiskenler-bos = "Program çalışırken ve bir hata olduğunda değişkenlerin değerleri burada görünecek."
+gizle = "Paneli gizle"
+
+[tema]
+degistir-ipucu = "Temayı değiştir"
+gece = "Gece"
+gunduz = "Gündüz"
+yuksek-kontrast = "Yüksek Kontrast"
+
+[durum]
+surum = "Sürüm {surum}"
+satir-sutun = "Satır {satir}, Sütun {sutun}"
+kodlama = "UTF-8"
+satir-sonu = "LF"
+girinti = "Girinti: {sayi} boşluk"
+dil = "Python"

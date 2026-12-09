@@ -1,0 +1,74 @@
+//! Kodevi's entry point.
+//!
+//! - `kodevi`: opens the editor.
+//! - `kodevi --yazilim-cizimi`: forces the software renderer (for PCs whose
+//!   graphics driver is too old or broken). Without it, Kodevi tries the GPU
+//!   first and falls back to software drawing on its own.
+//! - `kodevi --snapshot <ekran> [--tema gece|gunduz|yuksek-kontrast]
+//!   [--boyut 1366x768] [--olcek 1.5] [--cikti dosya.png]`: renders a screen
+//!   to a PNG without opening a window (used for design checks).
+
+// No console window behind the editor on Windows.
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
+mod cli;
+
+use std::process::ExitCode;
+
+fn main() -> ExitCode {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    match cli::parse(&args) {
+        Ok(cli::Command::Run) => run(),
+        Ok(cli::Command::SoftwareRendering(rest)) => cli::rerun_with_software_rendering(&rest),
+        Ok(cli::Command::Snapshot(request, path)) => cli::snapshot(request, &path),
+        Err(message) => {
+            eprintln!("{message}");
+            ExitCode::from(2)
+        }
+    }
+}
+
+fn run() -> ExitCode {
+    let mut app = iced::application(
+        kodevi_ui::Kodevi::boot,
+        kodevi_ui::Kodevi::update,
+        kodevi_ui::Kodevi::view,
+    )
+    .title(kodevi_ui::Kodevi::title)
+    .theme(kodevi_ui::Kodevi::theme)
+    .subscription(kodevi_ui::Kodevi::subscription)
+    .default_font(kodevi_ui::fonts::UI)
+    .window(window_settings())
+    .antialiasing(true);
+    for file in kodevi_ui::fonts::all_files() {
+        app = app.font(file);
+    }
+    match app.run() {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(error) => {
+            eprintln!("Kodevi could not start: {error}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+fn window_settings() -> iced::window::Settings {
+    iced::window::Settings {
+        size: iced::Size::new(1280.0, 720.0),
+        min_size: Some(iced::Size::new(800.0, 500.0)),
+        icon: window_icon(),
+        ..iced::window::Settings::default()
+    }
+}
+
+/// Decodes the bundled 64 px logo for the window and taskbar icon.
+fn window_icon() -> Option<iced::window::Icon> {
+    let decoder = png::Decoder::new(std::io::Cursor::new(include_bytes!(
+        "../../../assets/logo/kodevi-64.png"
+    )));
+    let mut reader = decoder.read_info().ok()?;
+    let mut rgba = vec![0; reader.output_buffer_size()?];
+    let info = reader.next_frame(&mut rgba).ok()?;
+    rgba.truncate(info.buffer_size());
+    iced::window::icon::from_rgba(rgba, info.width, info.height).ok()
+}

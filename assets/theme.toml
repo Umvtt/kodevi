@@ -1,0 +1,124 @@
+# Kodevi design tokens: every color, size, radius and duration lives here.
+# Widgets never contain raw colors or magic numbers.
+#
+# Every text color is checked against every background it is drawn on, and
+# must reach WCAG AA contrast (4.5:1). The check runs in `cargo test`
+# (crate kodevi-theme), so a too-light color fails CI.
+#
+# `accent` is the fill of primary buttons, active markers and the focus ring;
+# `accent_text` is the accent used as text.
+
+[metrics]
+spacing = 4              # the 4 px grid: every gap is a multiple of this
+radius_small = 4         # buttons, fields, tabs
+radius_panel = 8         # panels, popups, dialogs
+border = 1               # hairline borders
+focus_ring = 2           # keyboard focus outline
+row_height = 28          # minimum height of rows and buttons
+title_bar_height = 36
+activity_bar_width = 44
+status_bar_height = 28
+ui_font_size = 13
+ui_line_height = 1.4
+title_font_size = 24      # screen titles, such as the welcome screen
+code_font_size = 15
+code_font_min = 10
+code_font_max = 32
+code_line_height = 1.5
+icon_small = 16
+icon_large = 20
+logo_size = 64
+content_max_width = 560   # readable line length for text-heavy screens
+
+[motion]
+hover_ms = 120
+panel_ms = 180
+toast_ms = 4000
+toast_max = 3
+
+# ---------------------------------------------------------------- Gece (dark)
+[themes.gece]
+background = "#121417"
+panel = "#181B20"
+editor = "#1C1F25"
+raised = "#232730"
+hover = "#2A2F39"
+border = "#2B303A"
+strong_border = "#3A404C"
+selection = "#283447"
+current_line = "#21252C"
+text = "#E7E9EE"
+muted_text = "#A1A7B3"
+accent = "#E0674A"
+accent_text = "#EE8468"
+on_accent = "#16181C"
+error = "#F47480"
+warning = "#E8B04A"
+success = "#5BBF8A"
+info = "#5AA7E6"
+
+[themes.gece.syntax]
+keyword = "#E8906F"
+string = "#9FC79A"
+number = "#D9B98A"
+function = "#86B2E6"
+builtin = "#63C3B8"
+comment = "#9AA5B8"
+
+# ------------------------------------------------------------- Gündüz (light)
+[themes.gunduz]
+background = "#F3F1EC"
+panel = "#FBFAF7"
+editor = "#FFFFFF"
+raised = "#FFFFFF"
+hover = "#ECE9E2"
+border = "#DEDAD1"
+strong_border = "#C4BFB4"
+selection = "#E1EAF5"
+current_line = "#F7F5F0"
+text = "#1D2026"
+muted_text = "#555B66"
+accent = "#B94426"
+accent_text = "#A83C20"
+on_accent = "#FFFFFF"
+error = "#B52F3F"
+warning = "#8A5E08"
+success = "#1A6E44"
+info = "#1B65A4"
+
+[themes.gunduz.syntax]
+keyword = "#A63F22"
+string = "#3B7435"
+number = "#875A08"
+function = "#2A5F9E"
+builtin = "#0E716C"
+comment = "#5B6678"
+
+# ------------------------------------------- Yüksek Kontrast (high contrast)
+[themes.yuksek-kontrast]
+background = "#000000"
+panel = "#000000"
+editor = "#000000"
+raised = "#0A0A0A"
+hover = "#1F1F1F"
+border = "#BFBFBF"
+strong_border = "#FFFFFF"
+selection = "#1A3A66"
+current_line = "#141414"
+text = "#FFFFFF"
+muted_text = "#D6D6D6"
+accent = "#FF8A66"
+accent_text = "#FF8A66"
+on_accent = "#000000"
+error = "#FF7A85"
+warning = "#FFD166"
+success = "#7EE0A8"
+info = "#7CC4FF"
+
+[themes.yuksek-kontrast.syntax]
+keyword = "#FFA585"
+string = "#B6F0A8"
+number = "#FFE08A"
+function = "#9CCBFF"
+builtin = "#7FF0E2"
+comment = "#C8D0DC"

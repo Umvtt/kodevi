@@ -1,0 +1,15 @@
+[package]
+name = "kodevi-i18n"
+description = "Turkish texts, Turkish case rules, sorting and number formats for Kodevi"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+
+[dependencies]
+toml.workspace = true
+thiserror.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,64 @@
+//! The bundled example programs shown on the welcome screen and in the
+//! file panel.
+
+use kodevi_i18n::t;
+
+pub struct Example {
+    pub file_name: &'static str,
+    pub title: &'static str,
+    pub description: &'static str,
+    pub code: &'static str,
+}
+
+/// All examples, in the order a student would meet the ideas in class.
+pub fn all() -> [Example; 6] {
+    [
+        Example {
+            file_name: "toplam-1-n.py",
+            title: t!("ornek.toplam"),
+            description: t!("ornek.toplam-aciklama"),
+            code: include_str!("../../../examples/toplam-1-n.py"),
+        },
+        Example {
+            file_name: "not-hesaplama.py",
+            title: t!("ornek.not"),
+            description: t!("ornek.not-aciklama"),
+            code: include_str!("../../../examples/not-hesaplama.py"),
+        },
+        Example {
+            file_name: "sayi-tahmin.py",
+            title: t!("ornek.tahmin"),
+            description: t!("ornek.tahmin-aciklama"),
+            code: include_str!("../../../examples/sayi-tahmin.py"),
+        },
+        Example {
+            file_name: "carpim-tablosu.py",
+            title: t!("ornek.carpim"),
+            description: t!("ornek.carpim-aciklama"),
+            code: include_str!("../../../examples/carpim-tablosu.py"),
+        },
+        Example {
+            file_name: "asal-mi.py",
+            title: t!("ornek.asal"),
+            description: t!("ornek.asal-aciklama"),
+            code: include_str!("../../../examples/asal-mi.py"),
+        },
+        Example {
+            file_name: "faktoriyel.py",
+            title: t!("ornek.faktoriyel"),
+            description: t!("ornek.faktoriyel-aciklama"),
+            code: include_str!("../../../examples/faktoriyel.py"),
+        },
+    ]
+}
+
+/// Example indexes sorted by file name in Turkish alphabetical order, for
+/// the file panel.
+pub fn sorted_by_file_name() -> Vec<usize> {
+    let examples = all();
+    let mut order: Vec<usize> = (0..examples.len()).collect();
+    order.sort_by(|&a, &b| {
+        kodevi_i18n::collate::compare(examples[a].file_name, examples[b].file_name)
+    });
+    order
+}

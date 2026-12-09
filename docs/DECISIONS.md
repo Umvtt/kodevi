@@ -1,0 +1,185 @@
+# Decisions
+
+One short entry per real choice: what was chosen, why, and what was rejected.
+Newest entries at the bottom.
+
+## D-001 Setup questions answered with defaults (2026-12-09)
+
+The six setup questions were not answered before work started, so the
+defaults from the brief are used until the user corrects them:
+
+1. School PCs: Windows 10 or 11, 64-bit only. No 32-bit (`i686`) build yet.
+2. GitHub user: `Umvtt` (the owner of the repository this project lives in).
+3. License: MIT.
+4. Flowchart symbols: the standard set in section 9 of the brief (one
+   parallelogram for both input and output).
+5. `turtle` and `tkinter`: yes, they must work, so the bundled Python must
+   include Tk (decided in M2).
+6. Code signing: none for now. SmartScreen will be explained in the docs.
+   Nothing will be bought or applied for without asking.
+
+## D-002 Commit identity (2026-12-09)
+
+At the user's request, commits are authored as the user's GitHub account,
+not as Claude. To keep the author's real email private, commits use the
+GitHub "noreply" address of the account. This is set in this repository's
+local git config only; global git settings were not changed. Commit signing
+is off in this repository (the only signing key available here belongs to
+the build environment, not to the user).
+
+## D-003 UI toolkit: iced 0.14 (Phase 0 spike) (2026-12-09)
+
+**Chosen:** iced 0.14 with the wgpu renderer and its built-in automatic
+fallback to the tiny-skia software renderer.
+**Rejected:** egui (immediate mode redraws every frame, which costs CPU on
+weak PCs and makes a structured widget tree harder), Slint (GPL or a special
+license, awkward for an MIT project).
+
+Spike (`spikes/phase0`), measured headless on the **software renderer** on a
+fast 4-core Linux cloud VM at 1366×768. It is not a weak school PC, so treat
+these as best-case numbers:
+
+| Test | Result |
+| --- | --- |
+| 5,000-line Python file: load into the text widget | 70 ms |
+| First frame of that file (layout + draw + raster) | 71 ms |
+| Typing in line 2,510 of 5,000, per key (two UI passes + raster) | median 9.7 ms, worst 14.5 ms |
+| Turkish letters typed (`ğüşıöç İ`) | OK |
+| AltGr characters sent as Ctrl+Alt + text (`{[]}\|@~₺`) | OK, inserted |
+| Canvas with 200 boxes, Turkish labels, orthogonal arrows: pan | median 18.9 ms, worst 26.9 ms |
+| Same canvas: zoom | median 21.4 ms, worst 24.4 ms |
+| Editor frame at 150 % scale | 17.9 ms |
+| Memory after all tests | 87 MB |
+
+Conclusions:
+- Typing is well inside the 16 ms budget here; on a PC 3 to 4 times slower it
+  will be close. The real editor (M1) draws only visible lines from our own
+  rope buffer, which should be cheaper than iced's general text editor.
+- The canvas will be too slow on a weak PC if it redraws everything on every
+  pan. M5 must cache geometry, draw only visible symbols, and translate
+  cached geometry while panning.
+- Not verified: a real window. Running one needs the `libxkbcommon-x11`
+  system library, which is not installed in this environment, and the rules
+  say to ask before installing system software. The Windows CI job builds the
+  real app; a real window on Windows has not been seen yet.
+
+## D-004 Fonts from npm, converted without loss (2026-12-09)
+
+GitHub release downloads are blocked in the build environment, so the fonts
+come from the official npm packages (`@ibm/plex-sans` 2.0.0 and
+`jetbrains-mono` 1.0.6, which carries JetBrains Mono 2.242). These ship only
+WOFF/WOFF2, so they were unpacked to TTF with `fontTools`. Unpacking WOFF2
+is lossless (the font data is unchanged), so the OFL "Reserved Font Name"
+rule does not apply. Every Turkish letter was checked in each file.
+
+Bundled: IBM Plex Sans Regular, Medium, SemiBold; JetBrains Mono **NL**
+Regular, Bold. The NL ("no ligatures") variant makes "ligatures off" the
+default without needing font-feature support in the text engine. A
+ligatures setting can bundle the normal variant later.
+
+JetBrains Mono has no `₺` glyph. The text engine falls back to IBM Plex Sans
+for it, which renders correctly (seen in the spike pictures).
+
+## D-005 Text catalog: TOML plus a `t!` macro (2026-12-09)
+
+All user-visible text is in `crates/kodevi-i18n/locales/tr.toml`, read with
+`t!("key")` or `t!("key", name = value)`. TOML was chosen over Fluent (`.ftl`)
+because it is simpler for students to edit and needs no extra dependency;
+plural rules are not needed in Turkish UI text. A test scans every crate's
+source for `t!` calls and fails on missing keys, unused keys, and wrong
+placeholders.
+
+## D-006 Turkish sorting and case by hand, not ICU (2026-12-09)
+
+`tr_upper`, `tr_lower` and Turkish alphabetical order are small, tested,
+hand-written functions. ICU4X would add a lot of data and code for what file
+names and command names need. The sort also compares digits by value
+(`ödev 2` before `ödev 10`), like Windows Explorer.
+
+## D-007 Theme tokens in their own crate (2026-12-09)
+
+`assets/theme.toml` holds every color, size and timing. A small UI-free
+crate, `kodevi-theme` (not in the original crate table), parses it and checks
+WCAG AA contrast for every text/background pair in a normal `cargo test`. The
+check failed on the first palette (11 pairs) and drove these changes:
+
+- A separate `accent_text` token: the brand accent (`#E0674A`) stays as the
+  fill of primary buttons and the focus ring, and a slightly lighter (dark
+  theme) or darker (light theme) accent is used when the accent is text.
+- Small shifts to error, success, info, selection and comment colors.
+
+The high-contrast theme is dark only (pure black). A light high-contrast
+theme can come later if a teacher asks.
+
+## D-008 Native window frame, themed by Windows dark mode (2026-12-09)
+
+The window keeps the normal Windows title bar instead of a drawn one, so drag,
+snap, minimize, maximize and close always behave like every other window.
+iced tells Windows whether the theme is dark or light, so the title bar
+follows the theme. Exact charcoal title bar color (Windows 11 DWM caption
+color) can be added later in one small, documented `unsafe` module.
+
+## D-009 Icons: Lucide (2026-12-09)
+
+Lucide (ISC license, one stroke style), from the `lucide-static` npm package,
+tinted with theme colors at draw time. Only the icons in use are copied into
+`assets/icons/`.
+
+## D-010 Logo (2026-12-09)
+
+A house whose two roof slopes are the upper arms of `<` and `>`; their short
+lower arms are the eaves. The door is a text cursor. Kiremit roof, light walls,
+charcoal tile. Generated to PNG and a 7-size `.ico` by `cargo xtask icon`.
+
+## D-011 Crates are added when their milestone starts (2026-12-09)
+
+Only crates with real code exist: `kodevi-i18n`, `kodevi-theme`,
+`kodevi-python`, `kodevi-ui`, `kodevi-app`. The others in the brief's table
+(`-editor`, `-hata`, `-akis`, `-runner`, `-update`) arrive with their
+milestones instead of as empty folders.
+
+## D-012 Richer workbench shell already in M0 (2026-12-09)
+
+The user found a minimal first screen "way too basic" and asked for a much
+stronger design. So M0 already shows the real workbench layout from section 6:
+activity bar, side panel (files, search, flowchart, problems, settings), tabs,
+a read-only syntax-colored code view for six example programs, the bottom
+panel, and a status bar. Rules followed:
+
+- Nothing pretends to work. Actions that arrive later ("Yeni dosya",
+  "Klasör aç", "Akış diyagramı çiz") carry a "Yakında" badge. Empty panels say
+  what will appear there.
+- What works: opening examples in tabs, closing tabs, Turkish-aware search in
+  the examples, theme switching (three live theme previews), code font size,
+  keyboard shortcuts (Ctrl+Shift+E/F/A/M, Ctrl+, Ctrl+J, Ctrl+W, Ctrl+Tab,
+  Ctrl + plus/minus/0). No shortcut uses Ctrl+Alt (AltGr on Turkish keyboards).
+- The welcome screen has a roadmap card that marks M0 done and the editor next.
+
+## D-013 Interim line-based highlighter (2026-12-09)
+
+`kodevi-python` has a small hand-written, never-failing Python highlighter so
+the code view has real colors now. tree-sitter arrives in M1 for the syntax
+tree, scopes and error checks; the highlighter can then switch to it.
+
+## D-014 Snapshots in git: only the 1366×768 / 100 % set (2026-12-09)
+
+`cargo xtask snapshots` renders 5 screens × 3 themes × 2 sizes × 2 scales =
+60 pictures with the software renderer. Only the 15 at 1366×768 and 100 % are
+committed to `docs/ekran-goruntuleri/` (about 1.6 MB); the other 45 are built
+by CI and uploaded as an artifact, to keep the repository small.
+
+## D-015 Update experience (user request, for M6) (2026-12-09)
+
+The user asked for the updater to (a) show a prompt on launch when a new
+version is ready, and (b) stay visible as a small, simple item in the UI. Plan
+for M6: a calm, dismissible prompt at startup ("Yeni sürüm hazır", with
+"Şimdi güncelle" and "Sonra"), plus a persistent update indicator in the
+status bar that opens the same prompt. It never interrupts typing or a running
+program. If the user meant the Windows system tray (notification area), that
+needs a tray-icon dependency and is asked about before M6.
+
+## D-016 Developer command-line messages stay in English (2026-12-09)
+
+`kodevi --snapshot` and `--yazilim-cizimi` are developer and IT tools, so
+their error messages are in English like the rest of the developer docs. The
+release build has no console window, so students never see them.

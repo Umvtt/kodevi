@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <!-- Kodevi logo: a house whose roof is made from the code brackets < and >.
+       The upper arm of "<" is the left slope of the roof, the upper arm of ">"
+       is the right slope; their short lower arms are the eaves. The door is a
+       text cursor. Original design for Kodevi, MIT licensed with the project. -->
+  <rect x="8" y="8" width="240" height="240" rx="52" fill="#1C1F25"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- "<" on the left and ">" on the right; their upper arms meet at the top -->
+    <path d="M128 44 L44 118 L68 140" stroke="#E0674A" stroke-width="22"/>
+    <path d="M128 44 L212 118 L188 140" stroke="#E0674A" stroke-width="22"/>
+    <!-- walls -->
+    <path d="M92 146 V206 H164 V146" stroke="#E7E9EE" stroke-width="18"/>
+    <!-- door: a text cursor -->
+    <path d="M128 166 V190" stroke="#E7E9EE" stroke-width="16"/>
+  </g>
+</svg>

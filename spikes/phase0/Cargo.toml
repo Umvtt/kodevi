@@ -1,0 +1,13 @@
+[package]
+name = "phase0-spike"
+description = "Phase 0 toolkit spike: measures iced on a 5,000-line text view, Turkish input and a 200-box canvas"
+version = "0.0.0"
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+iced.workspace = true
+iced_runtime.workspace = true
+iced_renderer.workspace = true
+png.workspace = true

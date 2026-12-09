@@ -1,0 +1,70 @@
+<p align="center">
+  <img src="assets/logo/kodevi-128.png" width="96" alt="Kodevi logosu">
+</p>
+
+<h1 align="center">Kodevi</h1>
+
+<p align="center"><b>Kod yaz, hatanı anla, akışını gör.</b></p>
+
+Kodevi, okuldaki en yavaş bilgisayarlarda bile hızlı çalışan, tamamen Türkçe,
+ücretsiz ve açık kaynak bir Python editörüdür. Hatalarını Türkçe ve adım adım
+açıklar, kodunu akış diyagramına dönüştürür.
+
+![Kodevi hoş geldin ekranı](docs/ekran-goruntuleri/hosgeldin-gece-1366x768-100.png)
+![Kodevi kod görünümü](docs/ekran-goruntuleri/kod-gunduz-1366x768-100.png)
+
+> **Durum:** Kodevi yapım aşamasında (sürüm 0.1.0, ilk aşama). Bu sürümde
+> arayüz, temalar ve örnek programlar var. Kod yazma, çalıştırma, Hata
+> Yardımcısı ve akış diyagramı sırayla geliyor. Henüz indirilebilir bir sürüm
+> yok.
+
+## Neler olacak?
+
+- **Hata Yardımcısı:** Python'un İngilizce hata mesajları yerine, hatanın
+  nerede olduğunu, neden olduğunu ve nasıl düzelteceğini Türkçe anlatır.
+  İnternetsiz ve yapay zekâsız çalışır.
+- **Akış Diyagramı:** Elle çiz, koddan diyagram üret, diyagramdan kod üret;
+  ödev için PNG, SVG ya da PDF olarak kaydet.
+- **Hafif editör:** 2 çekirdekli, 4 GB belleği olan eski okul bilgisayarlarında
+  bile akıcı çalışır. Yönetici izni gerektirmez, Python'u içinde taşır.
+- **Telemetri yok, hesap yok, reklam yok.**
+
+## Kaynaktan derleme
+
+[Rust](https://rustup.rs) kurulu olmalı.
+
+```bash
+cargo run --release -p kodevi-app
+```
+
+Denetimler (biçim, lint, testler, lisanslar):
+
+```bash
+cargo xtask check
+```
+
+Bir ekranı pencere açmadan PNG olarak çizmek için:
+
+```bash
+cargo run --release -p kodevi-app -- --snapshot hosgeldin --tema gunduz
+```
+
+## Lisans
+
+MIT. Kullanılan yazı tipleri ve simgelerin lisansları için
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) dosyasına bak.
+
+---
+
+## English
+
+Kodevi ("code house") is a free, open-source, fully Turkish code editor for
+Windows, written in Rust, for students on very weak school PCs. It will explain
+Python errors in friendly Turkish, and turn code into flowcharts and back.
+
+**Status:** early development (0.1.0, milestone M0). The interface, themes and
+example programs are in place; editing, running code, the error helper and the
+flowchart tool come next. Build with `cargo run --release -p kodevi-app`.
+Code, comments and commit messages are in English; everything the student sees
+is in Turkish. Design and architecture decisions are in
+[docs/DECISIONS.md](docs/DECISIONS.md). License: MIT.

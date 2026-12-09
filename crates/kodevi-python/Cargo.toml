@@ -1,0 +1,13 @@
+[package]
+name = "kodevi-python"
+description = "Python analysis for Kodevi: highlighting today, syntax tree and scopes later"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+
+[dependencies]
+
+[lints]
+workspace = true

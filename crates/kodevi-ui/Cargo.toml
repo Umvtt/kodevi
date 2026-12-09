@@ -1,0 +1,20 @@
+[package]
+name = "kodevi-ui"
+description = "Kodevi's interface: theme, widgets, screens"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+
+[dependencies]
+kodevi-i18n.workspace = true
+kodevi-theme.workspace = true
+kodevi-python.workspace = true
+iced = { workspace = true }
+iced_runtime = { workspace = true }
+iced_renderer = { workspace = true }
+png = { workspace = true }
+
+[lints]
+workspace = true

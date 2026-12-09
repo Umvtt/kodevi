@@ -1,0 +1,24 @@
+[package]
+name = "kodevi-app"
+description = "Kodevi: a Turkish code editor for students"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "kodevi"
+path = "src/main.rs"
+
+[dependencies]
+kodevi-ui.workspace = true
+kodevi-theme.workspace = true
+iced.workspace = true
+png.workspace = true
+
+[target.'cfg(windows)'.build-dependencies]
+winresource = "0.1"
+
+[lints]
+workspace = true

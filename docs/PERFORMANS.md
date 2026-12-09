@@ -1,0 +1,18 @@
+# Performance
+
+Budgets from the brief (section 13) and what has been measured so far.
+**Everything below was measured on a fast cloud VM, not on a school PC.**
+Real numbers from old hardware will come from `kodevi --bench` (not built yet).
+
+| What | Budget | Measured (0.1.0) | Where |
+| --- | --- | --- | --- |
+| Typing delay, 5,000-line file | < 16 ms | 9.7 ms median, 14.5 ms worst (software renderer, iced text editor) | Phase 0 spike, Linux VM |
+| Opening a 5,000-line (150 KB) file | — | 70 ms load + 71 ms first frame | Phase 0 spike |
+| Flowchart pan, 200 symbols | 60 fps, never < 30 | 18.9 ms median (≈ 53 fps) without caching | Phase 0 spike |
+| Memory after spike tests | < 80 MB at start | 87 MB after all spike tests (not a start measurement) | Phase 0 spike |
+| Cold start, memory at start, idle CPU | < 2 s, < 80 MB, ≈ 0 % | Not measured yet (no real window in this environment) | — |
+
+Notes:
+- The spike numbers include rasterizing the whole 1366×768 frame in software
+  every time, which is the worst case.
+- The canvas needs geometry caching and culling in M5 to be safe on weak PCs.

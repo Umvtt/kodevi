@@ -1,0 +1,298 @@
+//! The side panels opened from the activity bar.
+
+use iced::widget::{Space, button, column, container, row, scrollable, text, text_input};
+use iced::{Alignment, Element, Fill, Length};
+use kodevi_i18n::{fold_case, t, tr_upper};
+use kodevi_theme::ThemeKind;
+
+use crate::app::{Kodevi, Message, Panel, SizeChange, Tab};
+use crate::fonts;
+use crate::icons::{Icon, icon};
+use crate::style::{self, ButtonKind, color, metrics};
+
+/// Width of the side panel.
+const WIDTH: f32 = 264.0;
+
+pub fn view(app: &Kodevi, panel: Panel) -> Element<'_, Message> {
+    let m = metrics();
+    let p = style::palette(app.theme);
+    let (title, body) = match panel {
+        Panel::Dosyalar => (t!("etkinlik.dosyalar"), files(app)),
+        Panel::Ara => (t!("etkinlik.ara"), search(app)),
+        Panel::Akis => (
+            t!("etkinlik.akis"),
+            empty_state(
+                app,
+                Icon::Workflow,
+                t!("akis.baslik"),
+                t!("akis.aciklama"),
+                false,
+            ),
+        ),
+        Panel::Hatalar => (
+            t!("etkinlik.hatalar"),
+            empty_state(
+                app,
+                Icon::CircleCheck,
+                t!("hatalar.bos-baslik"),
+                t!("hatalar.bos-aciklama"),
+                true,
+            ),
+        ),
+        Panel::Ayarlar => (t!("etkinlik.ayarlar"), settings(app)),
+    };
+    let header = container(
+        text(tr_upper(title))
+            .size(m.ui_font_size - 1.0)
+            .font(fonts::UI_SEMIBOLD)
+            .style(style::text_color(color(p.muted_text))),
+    )
+    .height(Length::Fixed(m.title_bar_height))
+    .align_y(Alignment::Center)
+    .padding([0.0, m.space(4)]);
+
+    container(column![header, body])
+        .width(Length::Fixed(WIDTH))
+        .height(Fill)
+        .style(style::surface(color(p.panel), None, 0.0))
+        .into()
+}
+
+/// The file tree. For now it lists the bundled examples; opening folders
+/// arrives with the editor in milestone M1.
+fn files(app: &Kodevi) -> Element<'_, Message> {
+    let m = metrics();
+    let p = style::palette(app.theme);
+    let examples = crate::examples::all();
+    let folder = row![
+        icon(Icon::ChevronDown, m.icon_small, color(p.muted_text)),
+        icon(Icon::FolderOpen, m.icon_small, color(p.accent_text)),
+        text(t!("dosyalar.ornekler-klasoru"))
+            .size(m.ui_font_size)
+            .font(fonts::UI_MEDIUM),
+        Space::new().width(Fill),
+        text(t!("dosyalar.dosya-sayisi", sayi = examples.len()))
+            .size(m.ui_font_size - 1.0)
+            .style(style::text_color(color(p.muted_text))),
+    ]
+    .spacing(m.space(1) + 2.0)
+    .align_y(Alignment::Center)
+    .height(Length::Fixed(m.row_height))
+    .padding([0.0, m.space(2)]);
+
+    let files = crate::examples::sorted_by_file_name()
+        .into_iter()
+        .map(|index| {
+            let selected = app.active() == Tab::Example(index);
+            button(
+                row![
+                    icon(Icon::FileCode, m.icon_small, color(p.info)),
+                    text(examples[index].file_name).size(m.ui_font_size),
+                ]
+                .spacing(m.space(2))
+                .align_y(Alignment::Center),
+            )
+            .width(Fill)
+            .height(Length::Fixed(m.row_height))
+            .padding([0.0, m.space(2) + m.space(6)])
+            .style(style::row_button(app.theme, selected))
+            .on_press(Message::OpenExample(index))
+            .into()
+        });
+    scrollable(column![folder].extend(files).padding([0.0, m.space(2)]))
+        .height(Fill)
+        .into()
+}
+
+/// Search in the bundled examples, Turkish-aware: `İ` and `i` match.
+fn search(app: &Kodevi) -> Element<'_, Message> {
+    let m = metrics();
+    let p = style::palette(app.theme);
+    let field = text_input(t!("ara.yer-tutucu"), &app.search)
+        .on_input(Message::SearchChanged)
+        .size(m.ui_font_size)
+        .padding([m.space(1) + 2.0, m.space(2)])
+        .style(style::search_field(app.theme));
+
+    let mut content = column![field]
+        .spacing(m.space(3))
+        .padding([0.0, m.space(4)]);
+    let query = fold_case(app.search.trim());
+    if query.is_empty() {
+        content = content.push(muted(app, t!("ara.bos").to_string()));
+        return content.into();
+    }
+
+    let examples = crate::examples::all();
+    let mut groups = Vec::new();
+    let mut total = 0;
+    for index in crate::examples::sorted_by_file_name() {
+        let hits: Vec<(usize, &str)> = examples[index]
+            .code
+            .lines()
+            .enumerate()
+            .filter(|(_, line)| fold_case(line).contains(&query))
+            .collect();
+        if !hits.is_empty() {
+            total += hits.len();
+            groups.push((index, hits));
+        }
+    }
+    if groups.is_empty() {
+        content = content.push(muted(app, t!("ara.sonuc-yok", aranan = app.search.trim())));
+        return content.into();
+    }
+    content = content.push(muted(
+        app,
+        t!("ara.sonuc-sayisi", dosya = groups.len(), sayi = total),
+    ));
+
+    let mut results = column![].spacing(m.space(1));
+    for (index, hits) in groups {
+        results = results.push(
+            row![
+                icon(Icon::FileCode, m.icon_small, color(p.info)),
+                text(examples[index].file_name)
+                    .size(m.ui_font_size)
+                    .font(fonts::UI_MEDIUM),
+            ]
+            .spacing(m.space(2))
+            .align_y(Alignment::Center)
+            .height(Length::Fixed(m.row_height)),
+        );
+        for (line_number, line) in hits {
+            results = results.push(
+                button(
+                    row![
+                        text(format!("{}", line_number + 1))
+                            .size(m.ui_font_size - 1.0)
+                            .font(fonts::CODE)
+                            .width(Length::Fixed(m.space(6)))
+                            .style(style::text_color(color(p.muted_text))),
+                        text(line.trim().to_string())
+                            .size(m.ui_font_size - 1.0)
+                            .font(fonts::CODE)
+                            .wrapping(text::Wrapping::None),
+                    ]
+                    .spacing(m.space(1))
+                    .align_y(Alignment::Center),
+                )
+                .width(Fill)
+                .height(Length::Fixed(m.row_height))
+                .padding([0.0, m.space(2)])
+                .clip(true)
+                .style(style::row_button(app.theme, false))
+                .on_press(Message::OpenExample(index)),
+            );
+        }
+    }
+    column![
+        content,
+        scrollable(results.padding([m.space(2), m.space(2)])).height(Fill)
+    ]
+    .into()
+}
+
+fn settings(app: &Kodevi) -> Element<'_, Message> {
+    let m = metrics();
+    let p = style::palette(app.theme);
+    let group_title = |label: &str| {
+        text(label.to_string())
+            .size(m.ui_font_size + 1.0)
+            .font(fonts::UI_SEMIBOLD)
+    };
+
+    let themes = column(ThemeKind::ALL.into_iter().map(|kind| {
+        container(super::welcome::theme_preview(app, kind))
+            .height(Length::Fixed(88.0))
+            .into()
+    }))
+    .spacing(m.space(2));
+
+    let size_button = |glyph: &'static str, change: SizeChange| {
+        button(container(text(glyph).size(m.ui_font_size + 3.0).font(fonts::CODE)).center(Fill))
+            .width(Length::Fixed(m.row_height + m.space(1)))
+            .height(Length::Fixed(m.row_height + m.space(1)))
+            .padding(0)
+            .style(style::button(app.theme, ButtonKind::Secondary))
+            .on_press(Message::CodeSize(change))
+    };
+    let size_row = row![
+        size_button("−", SizeChange::Smaller),
+        container(
+            text(t!("ayarlar.piksel", boyut = app.code_size as u32))
+                .size(m.ui_font_size)
+                .font(fonts::UI_MEDIUM)
+        )
+        .center_x(Fill),
+        size_button("+", SizeChange::Larger),
+    ]
+    .spacing(m.space(2))
+    .align_y(Alignment::Center);
+
+    scrollable(
+        column![
+            group_title(t!("ayarlar.gorunum")),
+            muted(app, t!("ayarlar.tema-aciklama").to_string()),
+            themes,
+            Space::new().height(m.space(3)),
+            group_title(t!("ayarlar.kod-boyutu")),
+            muted(app, t!("ayarlar.kod-boyutu-aciklama").to_string()),
+            size_row,
+        ]
+        .spacing(m.space(3))
+        .padding([0.0, m.space(4)]),
+    )
+    .height(Fill)
+    .style(move |theme, status| {
+        let mut s = scrollable::default(theme, status);
+        s.container.background = Some(color(p.panel).into());
+        s
+    })
+    .into()
+}
+
+fn empty_state<'a>(
+    app: &Kodevi,
+    glyph: Icon,
+    title: &'a str,
+    body: &'a str,
+    good: bool,
+) -> Element<'a, Message> {
+    let m = metrics();
+    let p = style::palette(app.theme);
+    let tint = if good {
+        color(p.success)
+    } else {
+        color(p.accent_text)
+    };
+    container(
+        column![
+            container(icon(glyph, m.icon_large + m.space(2), tint))
+                .padding(m.space(3))
+                .style(style::surface(color(p.hover), None, m.radius_panel)),
+            text(title)
+                .size(m.ui_font_size + 1.0)
+                .font(fonts::UI_SEMIBOLD),
+            text(body)
+                .size(m.ui_font_size)
+                .line_height(m.ui_line_height)
+                .align_x(Alignment::Center)
+                .style(style::text_color(color(p.muted_text))),
+        ]
+        .spacing(m.space(3))
+        .align_x(Alignment::Center),
+    )
+    .padding([m.space(10), m.space(5)])
+    .width(Fill)
+    .into()
+}
+
+fn muted<'a>(app: &Kodevi, label: String) -> Element<'a, Message> {
+    let p = style::palette(app.theme);
+    text(label)
+        .size(metrics().ui_font_size)
+        .line_height(metrics().ui_line_height)
+        .style(style::text_color(color(p.muted_text)))
+        .into()
+}
