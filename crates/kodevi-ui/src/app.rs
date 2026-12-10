@@ -1,6 +1,7 @@
 //! The application state, its messages and how they change the state.
 //! Drawing lives in [`crate::view`].
 
+use std::path::PathBuf;
 use std::time::{Duration, SystemTime};
 
 use iced::keyboard::{self, Key, key};
@@ -9,6 +10,9 @@ use kodevi_i18n::t;
 use kodevi_theme::ThemeKind;
 use kodevi_update::{CheckOutcome, Updater};
 
+use crate::code_view::{Action, Command};
+use crate::document::{CodeMetrics, Document};
+use crate::files::{self, Loaded, OpenError, Saved};
 use crate::style;
 
 /// The side panels, opened from the activity bar.
@@ -25,8 +29,8 @@ pub enum Panel {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Tab {
     Welcome,
-    /// A bundled example program, by index into [`crate::examples::all`].
-    Example(usize),
+    /// An open file, by [`Document::id`].
+    Document(u64),
 }
 
 /// The tabs of the bottom panel.
@@ -52,6 +56,8 @@ pub enum Screen {
     Akis,
     /// A downloaded update: the prompt card and the settings panel.
     Guncelleme,
+    /// An edited example being closed: the "save changes?" question.
+    Kaydet,
 }
 
 /// Where the automatic update stands. Shown in the status bar, in the
@@ -73,18 +79,35 @@ pub enum UpdateState {
     Failed,
 }
 
+/// A short message in a card at the bottom of the window.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Notice {
+    pub text: String,
+    pub error: bool,
+}
+
+/// A question that must be answered before Kodevi goes on.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Confirm {
+    /// Closing a tab with unsaved changes.
+    CloseTab(u64),
+    /// Closing the window with unsaved files.
+    Quit,
+}
+
 /// How long Kodevi waits after starting before the automatic check, so the
 /// check never slows down the first seconds.
 const STARTUP_CHECK_DELAY: Duration = Duration::from_secs(3);
 
 impl Screen {
-    pub const ALL: [Screen; 6] = [
+    pub const ALL: [Screen; 7] = [
         Screen::Hosgeldin,
         Screen::Kod,
         Screen::Ara,
         Screen::Ayarlar,
         Screen::Akis,
         Screen::Guncelleme,
+        Screen::Kaydet,
     ];
 
     /// The name used on the command line.
@@ -96,6 +119,7 @@ impl Screen {
             Screen::Ayarlar => "ayarlar",
             Screen::Akis => "akis",
             Screen::Guncelleme => "guncelleme",
+            Screen::Kaydet => "kaydet",
         }
     }
 
@@ -113,6 +137,14 @@ pub struct Kodevi {
     theme_chosen: bool,
     pub(crate) panel: Option<Panel>,
     pub(crate) tabs: Vec<Tab>,
+    pub(crate) documents: Vec<Document>,
+    next_document: u64,
+    pub(crate) notice: Option<Notice>,
+    pub(crate) confirm: Option<Confirm>,
+    /// Close this document's tab once its save succeeds.
+    close_after_save: Option<u64>,
+    /// Where the last file was opened or saved; dialogs start there.
+    last_folder: Option<PathBuf>,
     pub(crate) active_tab: usize,
     pub(crate) bottom_tab: BottomTab,
     pub(crate) bottom_open: bool,
@@ -135,6 +167,28 @@ pub enum Message {
     /// An activity bar item was clicked: open its panel, or close it if open.
     TogglePanel(Panel),
     OpenExample(usize),
+    /// Ctrl+N: an empty, unsaved Python file.
+    NewFile,
+    /// Something happened in a document's code view.
+    Editor(u64, Action),
+    /// Ctrl+O.
+    OpenFile,
+    FilePicked(Option<PathBuf>),
+    /// A file was dropped on the window.
+    FileDropped(PathBuf),
+    FileLoaded(PathBuf, Result<Loaded, OpenError>),
+    /// Ctrl+S on the active file.
+    Save,
+    /// Ctrl+Shift+S on the active file.
+    SaveAs,
+    SavePathPicked(u64, Option<PathBuf>),
+    /// A save finished. The number is the editor's save mark.
+    Saved(u64, u64, Result<Saved, String>),
+    /// Answers to [`Confirm`].
+    ConfirmSave,
+    ConfirmDiscard,
+    ConfirmCancel,
+    DismissNotice,
     SelectTab(usize),
     CloseTab(usize),
     CloseActiveTab,
@@ -197,6 +251,12 @@ impl Kodevi {
             theme_chosen: false,
             panel: Some(Panel::Dosyalar),
             tabs: vec![Tab::Welcome],
+            documents: Vec::new(),
+            next_document: 1,
+            notice: None,
+            confirm: None,
+            close_after_save: None,
+            last_folder: None,
             active_tab: 0,
             bottom_tab: BottomTab::Cikti,
             bottom_open: true,
@@ -218,6 +278,19 @@ impl Kodevi {
             Screen::Hosgeldin => {}
             Screen::Kod => {
                 let _ = app.update(Message::OpenExample(4));
+                if let Some(doc) = app.documents.last_mut() {
+                    // The cursor inside a call, so bracket matching shows.
+                    doc.editor.go_to_line(5);
+                    doc.editor.move_cursors(kodevi_editor::Motion::End, false);
+                    doc.editor.move_cursors(kodevi_editor::Motion::Left, false);
+                    doc.editor.move_cursors(kodevi_editor::Motion::Left, false);
+                }
+            }
+            Screen::Kaydet => {
+                let _ = app.update(Message::OpenExample(4));
+                let id = app.documents[0].id;
+                let _ = app.update(Message::Editor(id, Action::Type("#".into())));
+                let _ = app.update(Message::CloseActiveTab);
             }
             Screen::Ara => {
                 app.panel = Some(Panel::Ara);
@@ -246,22 +319,93 @@ impl Kodevi {
                 };
             }
             Message::OpenExample(index) => {
-                let tab = Tab::Example(index);
-                match self.tabs.iter().position(|t| *t == tab) {
-                    Some(existing) => self.active_tab = existing,
-                    None => {
-                        self.tabs.push(tab);
-                        self.active_tab = self.tabs.len() - 1;
+                if let Some(doc) = self.documents.iter().find(|d| d.example == Some(index)) {
+                    let id = doc.id;
+                    self.show_document(id);
+                } else {
+                    let example = &crate::examples::all()[index];
+                    let id = self.add_document(example.file_name.to_string(), example.code);
+                    if let Some(doc) = self.document_mut(id) {
+                        doc.example = Some(index);
                     }
                 }
             }
+            Message::NewFile => {
+                let number = (1..)
+                    .find(|n| {
+                        let name = t!("dosya.adsiz", sayi = n);
+                        !self.documents.iter().any(|d| d.name == name)
+                    })
+                    .unwrap_or(1);
+                self.add_document(t!("dosya.adsiz", sayi = number), "");
+            }
+            Message::Editor(id, action) => {
+                let size = self.code_size;
+                if let Some(doc) = self.document_mut(id) {
+                    apply_action(doc, action, CodeMetrics::new(size));
+                }
+            }
+            Message::OpenFile => {
+                if !files::HAS_DIALOGS {
+                    self.notice = Some(Notice::error(t!("dosya.pencere-yok")));
+                    return Task::none();
+                }
+                return Task::perform(
+                    files::pick_file(self.last_folder.clone()),
+                    Message::FilePicked,
+                );
+            }
+            Message::FilePicked(Some(path)) | Message::FileDropped(path) => {
+                return self.open_path(path);
+            }
+            Message::FilePicked(None) => {}
+            Message::FileLoaded(path, result) => self.file_loaded(path, result),
+            Message::Save => {
+                if let Some(id) = self.active_document().map(|d| d.id) {
+                    return self.save(id, false);
+                }
+            }
+            Message::SaveAs => {
+                if let Some(id) = self.active_document().map(|d| d.id) {
+                    return self.save(id, true);
+                }
+            }
+            Message::SavePathPicked(id, Some(path)) => {
+                self.last_folder = path.parent().map(PathBuf::from);
+                if let Some(doc) = self.document_mut(id) {
+                    doc.name = files::display_name(&path);
+                    doc.path = Some(path);
+                    doc.example = None;
+                    doc.stamp = None;
+                }
+                return self.save(id, false);
+            }
+            Message::SavePathPicked(id, None) => {
+                if self.close_after_save == Some(id) {
+                    self.close_after_save = None;
+                }
+            }
+            Message::Saved(id, mark, result) => self.saved(id, mark, result),
+            Message::ConfirmSave => {
+                if let Some(Confirm::CloseTab(id)) = self.confirm.take() {
+                    self.close_after_save = Some(id);
+                    return self.save(id, false);
+                }
+            }
+            Message::ConfirmDiscard => match self.confirm.take() {
+                Some(Confirm::CloseTab(id)) => self.close_document(id),
+                Some(Confirm::Quit) => return self.quit(),
+                None => {}
+            },
+            Message::ConfirmCancel => self.confirm = None,
+            Message::DismissNotice => self.notice = None,
             Message::SelectTab(index) => {
                 if index < self.tabs.len() {
                     self.active_tab = index;
                 }
             }
-            Message::CloseTab(index) => self.close_tab(index),
-            Message::CloseActiveTab => self.close_tab(self.active_tab),
+            Message::CloseTab(index) => self.request_close(index),
+            Message::CloseActiveTab => self.request_close(self.active_tab),
             Message::NextTab => {
                 if !self.tabs.is_empty() {
                     self.active_tab = (self.active_tab + 1) % self.tabs.len();
@@ -326,16 +470,11 @@ impl Kodevi {
                 }
             }
             Message::CloseRequested(_) => {
-                // A downloaded update is applied quietly once Kodevi has
-                // closed, so the next start is the new version. Velopack's
-                // own record is asked, not `self.update`: the download may
-                // have finished a moment before its result reached the UI.
-                if let Some(updater) = &self.updater
-                    && updater.pending().is_some()
-                {
-                    let _ = updater.apply_after_exit();
+                if self.documents.iter().any(Document::is_modified) {
+                    self.confirm = Some(Confirm::Quit);
+                    return Task::none();
                 }
-                return iced::exit();
+                return self.quit();
             }
         }
         Task::none()
@@ -418,12 +557,208 @@ impl Kodevi {
         if index >= self.tabs.len() {
             return;
         }
+        if let Tab::Document(id) = self.tabs[index] {
+            self.documents.retain(|d| d.id != id);
+        }
         self.tabs.remove(index);
         if self.tabs.is_empty() {
             self.tabs.push(Tab::Welcome);
         }
         if self.active_tab > index || self.active_tab >= self.tabs.len() {
             self.active_tab = self.active_tab.saturating_sub(1);
+        }
+    }
+
+    /// Closes the window. A downloaded update is applied quietly once
+    /// Kodevi has closed, so the next start is the new version. Velopack's
+    /// own record is asked, not `self.update`: the download may have
+    /// finished a moment before its result reached the UI.
+    fn quit(&self) -> Task<Message> {
+        if let Some(updater) = &self.updater
+            && updater.pending().is_some()
+        {
+            let _ = updater.apply_after_exit();
+        }
+        iced::exit()
+    }
+
+    /// Closes a tab, first asking about unsaved changes.
+    fn request_close(&mut self, index: usize) {
+        if let Some(Tab::Document(id)) = self.tabs.get(index).copied()
+            && self.document(id).is_some_and(Document::is_modified)
+        {
+            self.active_tab = index;
+            self.confirm = Some(Confirm::CloseTab(id));
+            return;
+        }
+        self.close_tab(index);
+    }
+
+    fn close_document(&mut self, id: u64) {
+        if let Some(index) = self.tabs.iter().position(|t| *t == Tab::Document(id)) {
+            self.close_tab(index);
+        }
+    }
+
+    /// Opens a file from disk, or shows it if it is already open.
+    fn open_path(&mut self, path: PathBuf) -> Task<Message> {
+        if let Some(id) = self
+            .documents
+            .iter()
+            .find(|d| d.path.as_ref() == Some(&path))
+            .map(|d| d.id)
+        {
+            self.show_document(id);
+            return Task::none();
+        }
+        let key = path.clone();
+        Task::perform(files::load(path), move |result| {
+            Message::FileLoaded(key.clone(), result)
+        })
+    }
+
+    fn file_loaded(&mut self, path: PathBuf, result: Result<Loaded, OpenError>) {
+        let name = files::display_name(&path);
+        let loaded = match result {
+            Ok(loaded) => loaded,
+            Err(error) => {
+                let text = match error {
+                    OpenError::TooLarge { megabytes } => {
+                        t!("dosya.cok-buyuk", ad = name, mb = megabytes)
+                    }
+                    OpenError::NotText => t!("dosya.metin-degil", ad = name),
+                    OpenError::Io(message) => t!("dosya.acilamadi", ad = name, hata = message),
+                };
+                self.notice = Some(Notice::error(text));
+                return;
+            }
+        };
+        if let Some(doc) = self
+            .documents
+            .iter()
+            .find(|d| d.path.as_ref() == Some(&path))
+        {
+            let id = doc.id;
+            self.show_document(id);
+            return;
+        }
+        self.last_folder = path.parent().map(PathBuf::from);
+        let decoded = loaded.decoded;
+        let id = self.add_document(name.clone(), &decoded.text);
+        if let Some(doc) = self.document_mut(id) {
+            doc.path = Some(loaded.path);
+            doc.encoding = decoded.encoding;
+            doc.line_ending = decoded
+                .line_ending
+                .unwrap_or(kodevi_editor::encoding::LineEnding::native());
+            doc.stamp = Some(loaded.stamp);
+            if decoded.mixed_line_endings {
+                let kind = doc.line_ending.label();
+                self.notice = Some(Notice::info(t!(
+                    "dosya.karisik-satir-sonu",
+                    ad = name,
+                    tur = kind
+                )));
+            }
+        }
+    }
+
+    /// Saves a document; asks where first when it has no file yet or when
+    /// `ask` is set (Farklı kaydet).
+    fn save(&mut self, id: u64, ask: bool) -> Task<Message> {
+        let folder = self.last_folder.clone();
+        let Some(doc) = self.document_mut(id) else {
+            return Task::none();
+        };
+        match (&doc.path, ask) {
+            (Some(path), false) => {
+                let path = path.clone();
+                let (text, mark) = doc.editor.begin_save();
+                Task::perform(
+                    files::save(path, text, doc.encoding, doc.line_ending),
+                    move |result| Message::Saved(id, mark, result),
+                )
+            }
+            _ => {
+                if !files::HAS_DIALOGS {
+                    self.notice = Some(Notice::error(t!("dosya.pencere-yok")));
+                    return Task::none();
+                }
+                let mut name = doc.name.clone();
+                if !name.contains('.') {
+                    name.push_str(".py");
+                }
+                let folder = doc
+                    .path
+                    .as_ref()
+                    .and_then(|p| p.parent().map(PathBuf::from))
+                    .or(folder);
+                Task::perform(files::pick_save_path(name, folder), move |path| {
+                    Message::SavePathPicked(id, path)
+                })
+            }
+        }
+    }
+
+    fn saved(&mut self, id: u64, mark: u64, result: Result<Saved, String>) {
+        let Some(doc) = self.document_mut(id) else {
+            return;
+        };
+        match result {
+            Ok(saved) => {
+                doc.editor.finish_save(mark);
+                doc.stamp = Some(saved.stamp);
+                doc.encoding = saved.encoding;
+                let name = doc.name.clone();
+                self.last_folder = saved.path.parent().map(PathBuf::from);
+                if saved.switched_to_utf8 {
+                    self.notice = Some(Notice::info(t!("dosya.utf8-kaydedildi", ad = name)));
+                }
+                if self.close_after_save == Some(id) {
+                    self.close_after_save = None;
+                    self.close_document(id);
+                }
+            }
+            Err(message) => {
+                let name = doc.name.clone();
+                self.close_after_save = None;
+                self.notice = Some(Notice::error(t!(
+                    "dosya.kaydedilemedi",
+                    ad = name,
+                    hata = message
+                )));
+            }
+        }
+    }
+
+    fn add_document(&mut self, name: String, text: &str) -> u64 {
+        let id = self.next_document;
+        self.next_document += 1;
+        self.documents.push(Document::new(id, name, text));
+        self.tabs.push(Tab::Document(id));
+        self.active_tab = self.tabs.len() - 1;
+        id
+    }
+
+    fn show_document(&mut self, id: u64) {
+        if let Some(index) = self.tabs.iter().position(|t| *t == Tab::Document(id)) {
+            self.active_tab = index;
+        }
+    }
+
+    pub(crate) fn document(&self, id: u64) -> Option<&Document> {
+        self.documents.iter().find(|d| d.id == id)
+    }
+
+    fn document_mut(&mut self, id: u64) -> Option<&mut Document> {
+        self.documents.iter_mut().find(|d| d.id == id)
+    }
+
+    /// The document in the active tab.
+    pub(crate) fn active_document(&self) -> Option<&Document> {
+        match self.active() {
+            Tab::Document(id) => self.document(id),
+            Tab::Welcome => None,
         }
     }
 
@@ -445,11 +780,15 @@ impl Kodevi {
     pub fn title(&self) -> String {
         match self.active() {
             Tab::Welcome => t!("uygulama.ad").to_string(),
-            Tab::Example(i) => format!(
-                "{} — {}",
-                crate::examples::all()[i].file_name,
-                t!("uygulama.ad")
-            ),
+            Tab::Document(_) => match self.active_document() {
+                Some(doc) => format!(
+                    "{}{} — {}",
+                    if doc.is_modified() { "● " } else { "" },
+                    doc.name,
+                    t!("uygulama.ad")
+                ),
+                None => t!("uygulama.ad").to_string(),
+            },
         }
     }
 
@@ -464,11 +803,17 @@ impl Kodevi {
         Subscription::batch([
             keyboard::listen().filter_map(shortcut),
             window::close_requests().map(Message::CloseRequested),
+            iced::event::listen_with(|event, _, _| match event {
+                iced::Event::Window(window::Event::FileDropped(path)) => {
+                    Some(Message::FileDropped(path))
+                }
+                _ => None,
+            }),
         ])
     }
 }
 
-fn shortcut(event: keyboard::Event) -> Option<Message> {
+pub(crate) fn shortcut(event: keyboard::Event) -> Option<Message> {
     let keyboard::Event::KeyPressed {
         key,
         physical_key,
@@ -478,6 +823,9 @@ fn shortcut(event: keyboard::Event) -> Option<Message> {
     else {
         return None;
     };
+    if key == Key::Named(key::Named::Escape) && modifiers.is_empty() {
+        return Some(Message::ConfirmCancel);
+    }
     if !modifiers.command() || modifiers.alt() {
         return None;
     }
@@ -489,6 +837,9 @@ fn shortcut(event: keyboard::Event) -> Option<Message> {
         Key::Character(c) => c.chars().next(),
         _ => None,
     };
+    if modifiers.shift() && latin == Some('s') {
+        return Some(Message::SaveAs);
+    }
     if modifiers.shift() {
         let panel = match latin? {
             'e' => Panel::Dosyalar,
@@ -500,6 +851,9 @@ fn shortcut(event: keyboard::Event) -> Option<Message> {
         return Some(Message::TogglePanel(panel));
     }
     match (latin, typed) {
+        (Some('n'), _) => Some(Message::NewFile),
+        (Some('o'), _) => Some(Message::OpenFile),
+        (Some('s'), _) => Some(Message::Save),
         (_, Some('+')) | (Some('='), _) => Some(Message::CodeSize(SizeChange::Larger)),
         (_, Some('-')) | (Some('-'), _) => Some(Message::CodeSize(SizeChange::Smaller)),
         (Some('0'), _) => Some(Message::CodeSize(SizeChange::Reset)),
@@ -507,6 +861,93 @@ fn shortcut(event: keyboard::Event) -> Option<Message> {
         (Some('j'), _) => Some(Message::ToggleBottomPanel),
         (Some('w'), _) => Some(Message::CloseActiveTab),
         _ => None,
+    }
+}
+
+impl Notice {
+    pub fn error(text: impl Into<String>) -> Self {
+        Self {
+            text: text.into(),
+            error: true,
+        }
+    }
+
+    pub fn info(text: impl Into<String>) -> Self {
+        Self {
+            text: text.into(),
+            error: false,
+        }
+    }
+}
+
+/// Applies one code-view action to a document and keeps the cursor in view.
+fn apply_action(doc: &mut Document, action: Action, metrics: CodeMetrics) {
+    let editor = &mut doc.editor;
+    let mut reveal = true;
+    match action {
+        Action::Click {
+            at,
+            count,
+            extend,
+            add,
+        } => match count {
+            _ if add => editor.toggle_cursor(at),
+            _ if extend => editor.extend_to(at),
+            2 => editor.select_word_at(at),
+            3 => {
+                let line = editor.line_of(at);
+                editor.select_line(line);
+            }
+            _ => editor.set_cursor(at),
+        },
+        Action::Drag(at) => editor.extend_to(at),
+        Action::Scroll(by) => {
+            doc.scroll += by;
+            reveal = false;
+        }
+        Action::ScrollTo(fraction) => {
+            let content =
+                editor.len_lines() as f32 * metrics.line_height + doc.viewport.height / 2.0;
+            doc.scroll.y = fraction * content;
+            reveal = false;
+        }
+        Action::Resize(size) => doc.viewport = size,
+        Action::Type(text) => editor.insert_text(&text),
+        Action::Paste(text) => editor.paste(&text),
+        Action::Cut => {
+            let _ = editor.cut();
+        }
+        Action::Command(command) => match command {
+            Command::Move(motion, extend) => editor.move_cursors(motion, extend),
+            Command::Newline => editor.newline(),
+            Command::Backspace => editor.backspace(),
+            Command::Delete => editor.delete_forward(),
+            Command::DeleteWordBack => editor.delete_word_back(),
+            Command::DeleteWordForward => editor.delete_word_forward(),
+            Command::Tab => editor.tab(),
+            Command::Dedent => editor.dedent_lines(),
+            Command::SelectAll => editor.select_all(),
+            Command::Undo => {
+                editor.undo();
+            }
+            Command::Redo => {
+                editor.redo();
+            }
+            Command::MoveLines(up) => editor.move_lines(up),
+            Command::DuplicateLines(up) => editor.duplicate_lines(up),
+            Command::DeleteLines => editor.delete_lines(),
+            Command::ToggleComment => editor.toggle_comment(),
+            Command::SelectNext => editor.select_next_occurrence(),
+            Command::SingleCursor => {
+                editor.collapse_to_primary();
+            }
+        },
+    }
+    doc.refresh();
+    if reveal {
+        doc.reveal_cursor(metrics);
+    } else {
+        doc.clamp_scroll(metrics);
     }
 }
 
@@ -519,12 +960,175 @@ mod tests {
         let mut app = Kodevi::new(ThemeKind::Gece);
         let _ = app.update(Message::OpenExample(2));
         let _ = app.update(Message::OpenExample(2));
-        assert_eq!(app.tabs, [Tab::Welcome, Tab::Example(2)]);
-        assert_eq!(app.active(), Tab::Example(2));
+        assert_eq!(app.tabs, [Tab::Welcome, Tab::Document(1)]);
+        assert_eq!(app.active(), Tab::Document(1));
+        assert_eq!(app.documents.len(), 1);
         let _ = app.update(Message::CloseTab(1));
         let _ = app.update(Message::CloseTab(0));
         assert_eq!(app.tabs, [Tab::Welcome]);
         assert_eq!(app.active(), Tab::Welcome);
+        assert!(app.documents.is_empty());
+    }
+
+    #[test]
+    fn open_edit_save_and_close() {
+        let dir = std::env::temp_dir().join(format!("kodevi-ui-app-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("ödev.py");
+        // An old Windows-1254 file with CRLF line endings.
+        std::fs::write(&path, b"ad = 'Ay\xFEe'\r\n").unwrap();
+        let run = |task: Task<Message>| drop(task);
+
+        let mut app = Kodevi::new(ThemeKind::Gece);
+        let loaded = iced::futures::executor::block_on(files::load(path.clone()));
+        let _ = app.update(Message::FileLoaded(path.clone(), loaded));
+        let doc = app.active_document().unwrap();
+        assert_eq!(doc.name, "ödev.py");
+        assert_eq!(doc.editor.rope().to_string(), "ad = 'Ayşe'\n");
+        assert_eq!(doc.encoding, kodevi_editor::encoding::Encoding::Windows1254);
+        let id = doc.id;
+
+        // Opening the same file again shows the open tab.
+        run(app.update(Message::FilePicked(Some(path.clone()))));
+        assert_eq!(app.documents.len(), 1);
+
+        let _ = app.update(Message::Editor(
+            id,
+            Action::Command(Command::Move(kodevi_editor::Motion::DocumentEnd, false)),
+        ));
+        let _ = app.update(Message::Editor(id, Action::Type("ğ".into())));
+        // Closing asks first.
+        let _ = app.update(Message::CloseActiveTab);
+        assert_eq!(app.confirm, Some(Confirm::CloseTab(id)));
+        let _ = app.update(Message::ConfirmCancel);
+        assert_eq!(app.documents.len(), 1);
+
+        // Save: the editor's text goes to disk in the file's own encoding.
+        let (text, mark) = app.document_mut(id).unwrap().editor.begin_save();
+        let saved = iced::futures::executor::block_on(files::save(
+            path.clone(),
+            text,
+            kodevi_editor::encoding::Encoding::Windows1254,
+            kodevi_editor::encoding::LineEnding::CrLf,
+        ));
+        let _ = app.update(Message::Saved(id, mark, saved));
+        assert!(!app.document(id).unwrap().is_modified());
+        assert_eq!(std::fs::read(&path).unwrap(), b"ad = 'Ay\xFEe'\r\n\xF0");
+
+        let _ = app.update(Message::CloseActiveTab);
+        assert_eq!(app.confirm, None);
+        assert!(app.documents.is_empty());
+
+        // A file that is not text is refused with a message.
+        let binary = dir.join("resim.png");
+        std::fs::write(&binary, b"\x89PNG\0\0").unwrap();
+        let loaded = iced::futures::executor::block_on(files::load(binary.clone()));
+        let _ = app.update(Message::FileLoaded(binary, loaded));
+        assert!(app.notice.as_ref().is_some_and(|n| n.error));
+        assert!(app.documents.is_empty());
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn quitting_with_unsaved_files_asks() {
+        let mut app = Kodevi::new(ThemeKind::Gece);
+        let _ = app.update(Message::NewFile);
+        let id = app.documents[0].id;
+        let _ = app.update(Message::Editor(id, Action::Type("x".into())));
+        let _ = app.update(Message::CloseRequested(window::Id::unique()));
+        assert_eq!(app.confirm, Some(Confirm::Quit));
+        let _ = app.update(Message::ConfirmCancel);
+        assert_eq!(app.confirm, None);
+    }
+
+    /// The real widget tree, driven by keyboard and mouse events.
+    #[test]
+    fn keyboard_and_mouse_reach_the_editor() {
+        use crate::snapshot::simulator::Simulator;
+        use iced::keyboard::{Key, Modifiers, key};
+
+        let mut sim = Simulator::new(Kodevi::new(ThemeKind::Gece));
+        sim.ctrl("n");
+        assert_eq!(sim.app.documents.len(), 1, "Ctrl+N opens a new file");
+        let id = sim.app.documents[0].id;
+        let text = |sim: &Simulator| sim.app.document(id).unwrap().editor.rope().to_string();
+
+        sim.type_text("for i in range(3):\nprint(i, 'ğüş')");
+        assert_eq!(text(&sim), "for i in range(3):\n    print(i, 'ğüş')");
+        let doc = sim.app.document(id).unwrap();
+        assert!(doc.viewport.width > 500.0, "the view reported its size");
+
+        // AltGr on a Turkish keyboard arrives as Ctrl+Alt with text.
+        sim.key(
+            Key::Character("{".into()),
+            Modifiers::CTRL | Modifiers::ALT,
+            Some("{"),
+        );
+        assert!(text(&sim).ends_with("'ğüş'){}"));
+
+        sim.ctrl("z");
+        assert_eq!(text(&sim), "for i in range(3):\n    print(i, 'ğüş')");
+
+        // Copy a whole line with nothing selected, paste it at the end.
+        sim.ctrl("c");
+        assert_eq!(sim.clipboard.0.as_deref(), Some("    print(i, 'ğüş')\n"));
+        sim.key(Key::Named(key::Named::End), Modifiers::CTRL, None);
+        sim.type_text("\n");
+        sim.ctrl("v");
+        assert!(text(&sim).ends_with("    print(i, 'ğüş')\n"));
+
+        // A click far below the text puts the cursor at the end; a click in
+        // the side panel takes the focus away, so typing does nothing.
+        sim.click(900.0, 500.0);
+        let end = sim.app.document(id).unwrap().editor.len_chars();
+        assert_eq!(
+            sim.app
+                .document(id)
+                .unwrap()
+                .editor
+                .selections()
+                .primary()
+                .head,
+            end
+        );
+        sim.click(150.0, 400.0);
+        let before = text(&sim);
+        sim.type_text("x");
+        assert_eq!(text(&sim), before);
+
+        // Ctrl+W is not the editor's: it asks about the unsaved file. While
+        // the question is open, typing does not reach the text, and Esc
+        // closes the question.
+        sim.click(900.0, 500.0);
+        sim.ctrl("w");
+        assert_eq!(sim.app.confirm, Some(Confirm::CloseTab(id)));
+        let before = text(&sim);
+        sim.type_text("y");
+        assert_eq!(text(&sim), before);
+        sim.key(Key::Named(key::Named::Escape), Modifiers::empty(), None);
+        assert_eq!(sim.app.confirm, None);
+        sim.ctrl("w");
+        let _ = sim.app.update(Message::ConfirmDiscard);
+        assert!(sim.app.documents.is_empty());
+    }
+
+    #[test]
+    fn typing_in_a_new_file() {
+        let mut app = Kodevi::new(ThemeKind::Gece);
+        let _ = app.update(Message::NewFile);
+        let _ = app.update(Message::NewFile);
+        let names: Vec<&str> = app.documents.iter().map(|d| d.name.as_str()).collect();
+        assert_eq!(names, ["adsız-1.py", "adsız-2.py"]);
+        let id = app.documents[1].id;
+        for text in ["if x", ":"] {
+            let _ = app.update(Message::Editor(id, Action::Type(text.into())));
+        }
+        let _ = app.update(Message::Editor(id, Action::Command(Command::Newline)));
+        let _ = app.update(Message::Editor(id, Action::Type("ş".into())));
+        let doc = app.document(id).unwrap();
+        assert_eq!(doc.editor.rope().to_string(), "if x:\n    ş");
+        assert!(doc.is_modified());
+        assert!(app.title().starts_with("● adsız-2.py"));
     }
 
     #[test]

@@ -116,26 +116,45 @@ pub fn activity_bar(app: &Kodevi) -> Element<'_, Message> {
 pub fn tab_bar(app: &Kodevi) -> Element<'_, Message> {
     let m = metrics();
     let p = style::palette(app.theme);
-    let examples = crate::examples::all();
-
     let tabs = app.tabs.iter().enumerate().map(|(index, tab)| {
         let active = index == app.active_tab;
-        let (glyph, label) = match tab {
-            Tab::Welcome => (Icon::House, t!("hosgeldin.sekme")),
-            Tab::Example(i) => (Icon::FileCode, examples[*i].file_name),
+        let (glyph, label, modified) = match tab {
+            Tab::Welcome => (Icon::House, t!("hosgeldin.sekme"), false),
+            Tab::Document(id) => match app.document(*id) {
+                Some(doc) => (Icon::FileCode, doc.name.as_str(), doc.is_modified()),
+                None => (Icon::FileCode, "", false),
+            },
         };
         let fg = if active {
             color(p.text)
         } else {
             color(p.muted_text)
         };
-        let close = button(icon(Icon::Close, m.icon_small - 2.0, fg))
+        let close: Element<'_, Message> = if modified {
+            // A dot means unsaved changes, as in most editors.
+            container(
+                text("●")
+                    .size(m.ui_font_size - 2.0)
+                    .style(style::text_color(fg)),
+            )
+            .width(m.icon_small - 2.0 + 4.0)
+            .align_x(Alignment::Center)
+            .into()
+        } else {
+            icon(Icon::Close, m.icon_small - 2.0, fg).into()
+        };
+        let close = button(close)
             .padding(2)
             .style(style::icon_button(app.theme))
             .on_press(Message::CloseTab(index));
+        let hint = if modified {
+            t!("sekme.degisti")
+        } else {
+            t!("sekme.kapat")
+        };
         let close = tooltip(
             close,
-            container(text(t!("sekme.kapat")).size(m.ui_font_size))
+            container(text(hint).size(m.ui_font_size))
                 .padding([m.space(1), m.space(2)])
                 .style(style::floating(app.theme)),
             tooltip::Position::Bottom,
@@ -315,12 +334,23 @@ pub fn status_bar(app: &Kodevi) -> Element<'_, Message> {
     };
 
     let mut left = row![].align_y(Alignment::Center);
-    if let Tab::Example(_) = app.active() {
+    if let Some(doc) = app.active_document() {
+        let editor = &doc.editor;
+        let head = editor.selections().primary().head;
+        let at = editor.position(head);
+        let indent = match editor.config.indent {
+            kodevi_editor::Indent::Spaces(n) => t!("durum.girinti", sayi = n),
+            kodevi_editor::Indent::Tab => t!("durum.girinti-sekme").to_string(),
+        };
         left = left
-            .push(item(t!("durum.satir-sutun", satir = 1, sutun = 1)))
-            .push(item(t!("durum.girinti", sayi = 4)))
-            .push(item(t!("durum.kodlama").to_string()))
-            .push(item(t!("durum.satir-sonu").to_string()))
+            .push(item(t!(
+                "durum.satir-sutun",
+                satir = at.line + 1,
+                sutun = editor.visual_column(head) + 1
+            )))
+            .push(item(indent))
+            .push(item(doc.encoding.label().to_string()))
+            .push(item(doc.line_ending.label().to_string()))
             .push(item(t!("durum.dil").to_string()));
     }
 

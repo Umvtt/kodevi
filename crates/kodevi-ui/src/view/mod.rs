@@ -13,6 +13,7 @@
 
 mod chrome;
 mod code;
+mod dialogs;
 mod panels;
 mod update;
 mod welcome;
@@ -29,9 +30,12 @@ pub fn workbench(app: &Kodevi) -> Element<'_, Message> {
 
     let editor_area: Element<'_, Message> = match app.active() {
         Tab::Welcome => welcome::view(app),
-        Tab::Example(index) => code::view(app, index),
+        Tab::Document(id) => match app.document(id) {
+            Some(doc) => code::view(app, doc),
+            None => welcome::view(app),
+        },
     };
-    let show_bottom = matches!(app.active(), Tab::Example(_));
+    let show_bottom = app.active_document().is_some();
     let mut main = column![
         chrome::tab_bar(app),
         container(editor_area).width(Fill).height(Fill)
@@ -51,10 +55,18 @@ pub fn workbench(app: &Kodevi) -> Element<'_, Message> {
         .width(Fill)
         .height(Fill)
         .style(style::surface(color(p.background), None, 0.0));
-    match update::prompt(app) {
-        Some(card) => stack![window, card].into(),
-        None => window.into(),
+    let mut layers = stack![window];
+    for layer in [
+        update::prompt(app),
+        dialogs::notice(app),
+        dialogs::confirm(app),
+    ]
+    .into_iter()
+    .flatten()
+    {
+        layers = layers.push(layer);
     }
+    layers.into()
 }
 
 /// A 1 px vertical hairline.

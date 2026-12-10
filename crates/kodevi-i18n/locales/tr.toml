@@ -18,6 +18,7 @@ ipucu = "{ad} ({kisayol})"
 
 [dosyalar]
 ornekler-klasoru = "Örnek programlar"
+kaydedilmedi = "Henüz kaydedilmedi"
 dosya-sayisi = "{sayi} dosya"
 
 [ara]
@@ -47,7 +48,7 @@ baslik = "Kodevi'ye hoş geldin"
 sekme = "Hoş geldin"
 basla = "Başla"
 yeni-dosya = "Yeni dosya"
-klasor-ac = "Klasör aç"
+dosya-ac = "Dosya aç"
 akis-ciz = "Akış diyagramı çiz"
 yakinda = "Yakında"
 ornekler = "Örnek programlar"
@@ -83,7 +84,8 @@ faktoriyel-aciklama = "Döngü ve özyineleme yan yana."
 
 [sekme]
 kapat = "Kapat"
-salt-okunur = "Örnek dosya, yalnızca okunur"
+ornek = "Örnek program. Değiştirip deneyebilirsin."
+degisti = "Kaydedilmemiş değişiklik var"
 
 [alt-panel]
 cikti = "Çıktı"
@@ -103,10 +105,37 @@ yuksek-kontrast = "Yüksek Kontrast"
 [durum]
 surum = "Sürüm {surum}"
 satir-sutun = "Satır {satir}, Sütun {sutun}"
-kodlama = "UTF-8"
-satir-sonu = "LF"
 girinti = "Girinti: {sayi} boşluk"
+girinti-sekme = "Girinti: sekme"
 dil = "Python"
+
+[dosya]
+adsiz = "adsız-{sayi}.py"
+ac-baslik = "Dosya aç"
+kaydet-baslik = "Farklı kaydet"
+python-dosyalari = "Python dosyaları"
+metin-dosyalari = "Metin dosyaları"
+tum-dosyalar = "Tüm dosyalar"
+pencere-yok = "Dosya pencereleri yalnızca Windows'ta açılır."
+acilamadi = "{ad} açılamadı: {hata}"
+cok-buyuk = "{ad} çok büyük ({mb} MB). Kodevi en çok 10 MB'lık dosyaları açar."
+metin-degil = "{ad} bir metin dosyası değil, bu yüzden açılamadı."
+kaydedilemedi = "{ad} kaydedilemedi: {hata}"
+utf8-kaydedildi = "{ad} içindeki bazı karakterler eski kodlamada yazılamadığı için dosya UTF-8 olarak kaydedildi."
+karisik-satir-sonu = "{ad} karışık satır sonları içeriyordu. Kaydederken hepsi {tur} olacak."
+
+[onay]
+kaydet-baslik = "Değişiklikler kaydedilsin mi?"
+kaydet-metin = "{ad} dosyasında kaydedilmemiş değişiklikler var. Kaydetmezsen bu değişiklikler kaybolur."
+kaydet = "Kaydet"
+kaydetme = "Kaydetme"
+iptal = "İptal"
+cikis-baslik = "Kaydedilmemiş dosyalar var"
+cikis-metin = "Şu dosyalarda kaydedilmemiş değişiklikler var: {adlar}. Kaydetmek için İptal'e bas, sonra her dosyada Ctrl+S'ye bas."
+cikis = "Kaydetmeden kapat"
+
+[bildirim]
+kapat = "Kapat"
 
 [guncelleme]
 hazir-baslik = "Yeni sürüm hazır"

@@ -47,15 +47,19 @@ fn load_fonts() {
     });
 }
 
-/// Renders a screen with the software renderer.
-pub fn render(request: SnapshotRequest) -> Result<Picture, String> {
+fn software_renderer() -> Result<iced::Renderer, String> {
     load_fonts();
-    let mut renderer = iced::futures::executor::block_on(<iced::Renderer as Headless>::new(
+    iced::futures::executor::block_on(<iced::Renderer as Headless>::new(
         fonts::UI,
         iced::Pixels(crate::style::metrics().ui_font_size),
         Some("tiny-skia"),
     ))
-    .ok_or("the software renderer could not start")?;
+    .ok_or_else(|| "the software renderer could not start".to_string())
+}
+
+/// Renders a screen with the software renderer.
+pub fn render(request: SnapshotRequest) -> Result<Picture, String> {
+    let mut renderer = software_renderer()?;
 
     let app = Kodevi::for_screen(request.theme, request.screen);
     let theme = app.theme();
@@ -106,5 +110,151 @@ impl Picture {
             .write_image_data(&self.rgba)
             .map_err(|e| e.to_string())?;
         writer.finish().map_err(|e| e.to_string())
+    }
+}
+
+/// Drives the whole app without a window: events go through the real widget
+/// tree, and the messages they produce go through `Kodevi::update`, as in
+/// the running program.
+#[cfg(test)]
+pub(crate) mod simulator {
+    use iced::keyboard::{self, Key, Location, key};
+    use iced::{Event, Point, Size, mouse};
+    use iced_runtime::user_interface::{Cache, UserInterface};
+
+    use crate::app::Kodevi;
+
+    #[derive(Default)]
+    pub struct TestClipboard(pub Option<String>);
+
+    impl iced::advanced::Clipboard for TestClipboard {
+        fn read(&self, _kind: iced::advanced::clipboard::Kind) -> Option<String> {
+            self.0.clone()
+        }
+
+        fn write(&mut self, _kind: iced::advanced::clipboard::Kind, contents: String) {
+            self.0 = Some(contents);
+        }
+    }
+
+    pub struct Simulator {
+        pub app: Kodevi,
+        pub clipboard: TestClipboard,
+        renderer: iced::Renderer,
+        cache: Cache,
+        size: Size,
+        cursor: mouse::Cursor,
+    }
+
+    impl Simulator {
+        pub fn new(app: Kodevi) -> Self {
+            let mut sim = Self {
+                app,
+                clipboard: TestClipboard::default(),
+                renderer: super::software_renderer().expect("renderer"),
+                cache: Cache::default(),
+                size: Size::new(1366.0, 768.0),
+                cursor: mouse::Cursor::Unavailable,
+            };
+            sim.send(Event::Window(iced::window::Event::RedrawRequested(
+                std::time::Instant::now(),
+            )));
+            sim
+        }
+
+        /// Sends one event and applies every message it caused (and the
+        /// messages those caused) until the app is quiet.
+        pub fn send(&mut self, event: Event) {
+            let mut events = vec![event];
+            for _ in 0..4 {
+                let mut ui = UserInterface::build(
+                    self.app.view(),
+                    self.size,
+                    std::mem::take(&mut self.cache),
+                    &mut self.renderer,
+                );
+                let mut messages = Vec::new();
+                let (_, statuses) = ui.update(
+                    &events,
+                    self.cursor,
+                    &mut self.renderer,
+                    &mut self.clipboard,
+                    &mut messages,
+                );
+                self.cache = ui.into_cache();
+                // Keys no widget used go to the app's shortcuts, as the
+                // keyboard subscription does in the running program.
+                for (event, status) in events.iter().zip(statuses) {
+                    if let (Event::Keyboard(key_event), iced::event::Status::Ignored) =
+                        (event, status)
+                        && let Some(message) = crate::app::shortcut(key_event.clone())
+                    {
+                        messages.push(message);
+                    }
+                }
+                if messages.is_empty() {
+                    return;
+                }
+                for message in messages {
+                    let _ = self.app.update(message);
+                }
+                events = vec![Event::Window(iced::window::Event::RedrawRequested(
+                    std::time::Instant::now(),
+                ))];
+            }
+        }
+
+        pub fn click(&mut self, x: f32, y: f32) {
+            self.cursor = mouse::Cursor::Available(Point::new(x, y));
+            self.send(Event::Mouse(mouse::Event::CursorMoved {
+                position: Point::new(x, y),
+            }));
+            self.send(Event::Mouse(mouse::Event::ButtonPressed(
+                mouse::Button::Left,
+            )));
+            self.send(Event::Mouse(mouse::Event::ButtonReleased(
+                mouse::Button::Left,
+            )));
+        }
+
+        pub fn key(&mut self, key: Key, modifiers: keyboard::Modifiers, text: Option<&str>) {
+            self.send(Event::Keyboard(keyboard::Event::KeyPressed {
+                key: key.clone(),
+                modified_key: key,
+                physical_key: key::Physical::Unidentified(key::NativeCode::Unidentified),
+                location: Location::Standard,
+                modifiers,
+                text: text.map(Into::into),
+                repeat: false,
+            }));
+        }
+
+        /// Types text the way a keyboard sends it: one key press per character.
+        pub fn type_text(&mut self, text: &str) {
+            for c in text.chars() {
+                let s = c.to_string();
+                if c == '\n' {
+                    self.key(
+                        Key::Named(key::Named::Enter),
+                        keyboard::Modifiers::empty(),
+                        None,
+                    );
+                } else {
+                    self.key(
+                        Key::Character(s.as_str().into()),
+                        keyboard::Modifiers::empty(),
+                        Some(&s),
+                    );
+                }
+            }
+        }
+
+        pub fn ctrl(&mut self, letter: &str) {
+            self.key(
+                Key::Character(letter.into()),
+                keyboard::Modifiers::CTRL,
+                None,
+            );
+        }
     }
 }

@@ -13,8 +13,8 @@ açıklar, kodunu akış diyagramına dönüştürür.
 ![Kodevi hoş geldin ekranı](docs/ekran-goruntuleri/hosgeldin-gece-1366x768-100.png)
 ![Kodevi kod görünümü](docs/ekran-goruntuleri/kod-gunduz-1366x768-100.png)
 
-> **Durum:** Kodevi yapım aşamasında (sürüm 0.1.1, ilk aşama). Bu sürümde
-> arayüz, temalar ve örnek programlar var. Kod yazma, çalıştırma, Hata
+> **Durum:** Kodevi yapım aşamasında (sürüm 0.1.1). Kod editörü (yazma, açma,
+> kaydetme) geliştiriliyor; bir sonraki sürümde gelecek. Kodu çalıştırma, Hata
 > Yardımcısı ve akış diyagramı sırayla geliyor. Kodevi kendini güncellediği
 > için yeni özellikler kurulu sürüme kendiliğinden gelecek.
 

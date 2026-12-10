@@ -328,4 +328,36 @@ Our own engine, as the brief asks, so the window draws only visible lines.
 - **UI simpler for students** (applies from M1 on): fewer things on screen
   at once, plain Turkish words instead of icons alone, one obvious next step
   (Yeni dosya, Aç, Çalıştır), advanced panels hidden until needed.
+- **Its own look, not VS Code's.** The owner says the layout reads as a copy
+  of VS Code (activity bar, side panel, tabs, bottom panel, status bar). A
+  redesign pass comes once the editor works, so the new design is built on
+  the real editor and not done twice.
+
+## D-027 The code view in the window (2026-12-10)
+
+- A custom iced widget (`kodevi-ui/src/code_view.rs`) draws only the
+  visible lines of the rope, token by token from the line highlighter, with
+  line numbers, current line, selections, indent guides and matching
+  brackets. It turns input into actions; the app applies them to the
+  `Editor`. Scroll offsets live in the app's `Document`, so the app can keep
+  the cursor in view after every command.
+- Character cells are 0.6 em (JetBrains Mono). Text in other scripts or
+  emoji, drawn by fallback fonts, may be wider than a cell; the cursor can
+  drift on such lines. Accepted for now.
+- The cursor does not blink: blinking needs a timer that wakes the program
+  twice a second, and Kodevi must stay idle on weak PCs.
+- Keys the editor does not use (Ctrl+S, Ctrl+W, Ctrl+Tab, ...) are left
+  uncaptured, so the app's shortcut subscription sees them. While a question
+  box is open the editor ignores keys; Esc closes the box.
+- File dialogs are Windows' own through `rfd` (MIT), as a Windows-only
+  dependency with default features off; Linux builds (CI) get no dialogs.
+  Reads and writes run in tasks, not in the UI thread's update.
+- A save captures a history mark first (`Editor::begin_save`), so typing
+  during a slow save stays "unsaved".
+- When a file's own encoding cannot store a typed character (an emoji in a
+  Windows-1254 file), the file is saved as UTF-8 and the student is told.
+  Asking first would mean a save that fails half the time for beginners.
+- An app-level simulator (`snapshot::simulator`) sends real keyboard and
+  mouse events through the widget tree and the shortcut handler; the tests
+  use it, because this environment cannot open a real window.
 

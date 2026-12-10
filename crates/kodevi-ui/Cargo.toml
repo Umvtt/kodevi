@@ -13,10 +13,15 @@ kodevi-i18n.workspace = true
 kodevi-theme.workspace = true
 kodevi-python.workspace = true
 kodevi-update.workspace = true
+kodevi-editor.workspace = true
 iced = { workspace = true }
 iced_runtime = { workspace = true }
 iced_renderer = { workspace = true }
 png = { workspace = true }
+
+# Windows' own file dialogs. Other systems build Kodevi only for tests.
+[target.'cfg(windows)'.dependencies]
+rfd = { version = "0.15", default-features = false }
 
 [lints]
 workspace = true

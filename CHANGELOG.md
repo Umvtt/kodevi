@@ -1,5 +1,22 @@
 # Değişiklikler
 
+## Yayımlanmadı
+
+- Gerçek kod editörü: yazma, seçme, çoklu imleç (Alt+tık, Ctrl+D), geri al ve
+  yinele (kelime kelime), kes, kopyala, yapıştır.
+- Python'a uygun yazma: `:` sonrası otomatik girinti, `return` sonrası bir
+  seviye geri, akıllı Backspace, parantez ve tırnakların kendiliğinden
+  kapanması.
+- Satır komutları: Alt+↑/↓ taşı, Shift+Alt+↑/↓ çoğalt, Ctrl+Shift+K sil,
+  Ctrl+/ (Türkçe klavyede Ctrl+Shift+7) yorum satırı yap.
+- Dosya aç (Ctrl+O, ya da pencereye sürükle bırak), kaydet (Ctrl+S), farklı
+  kaydet (Ctrl+Shift+S), yeni dosya (Ctrl+N). Eski Türkçe Windows dosyaları
+  (Windows-1254), UTF-8 ve UTF-16 doğru açılır; satır sonları korunur.
+  Kayıt, elektrik kesilse bile dosyayı yarım bırakmayacak şekilde yapılır.
+- Kaydedilmemiş bir dosya kapatılırken Kaydet / Kaydetme / İptal sorulur.
+- Örnek programlar artık değiştirilip denenebilir.
+- Alt çubukta gerçek satır, sütun, kodlama ve satır sonu bilgisi.
+
 ## 0.1.1 (2026-12-10)
 
 - Hoş geldin sayfası yeniden düzenlendi: ortalanmış, eşit sütunlu, simetrik

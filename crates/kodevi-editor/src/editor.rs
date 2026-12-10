@@ -119,6 +119,17 @@ pub struct Editor {
     pub(crate) last_typed: Option<char>,
 }
 
+impl std::fmt::Debug for Editor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Editor")
+            .field("chars", &self.len_chars())
+            .field("lines", &self.len_lines())
+            .field("selections", &self.selections)
+            .field("revision", &self.revision)
+            .finish_non_exhaustive()
+    }
+}
+
 impl Default for Editor {
     fn default() -> Self {
         Self::new("")
@@ -254,6 +265,20 @@ impl Editor {
         self.history.close();
         self.last_typed = None;
         self.saved = self.history.current_id();
+    }
+
+    /// Starts a save that runs in the background: returns the text to
+    /// write and a mark for [`Editor::finish_save`]. Edits made while the
+    /// file is being written stay "not saved".
+    pub fn begin_save(&mut self) -> (String, u64) {
+        self.history.close();
+        self.last_typed = None;
+        (self.text.to_string(), self.history.current_id())
+    }
+
+    /// The text from [`Editor::begin_save`] with this mark is on disk now.
+    pub fn finish_save(&mut self, mark: u64) {
+        self.saved = mark;
     }
 
     pub fn can_undo(&self) -> bool {
@@ -948,6 +973,19 @@ pub(crate) mod tests {
         e.undo();
         assert!(e.is_modified());
         e.redo();
+        assert!(!e.is_modified());
+    }
+
+    #[test]
+    fn typing_during_a_background_save_stays_unsaved() {
+        let mut e = ed("|");
+        e.type_char('a');
+        let (text, mark) = e.begin_save();
+        assert_eq!(text, "a");
+        e.type_char('b');
+        e.finish_save(mark);
+        assert!(e.is_modified());
+        e.undo();
         assert!(!e.is_modified());
     }
 

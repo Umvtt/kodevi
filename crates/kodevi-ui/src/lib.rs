@@ -4,7 +4,10 @@
 //! could be swapped (see docs/DECISIONS.md).
 
 pub mod app;
+mod code_view;
+mod document;
 pub mod examples;
+mod files;
 pub mod fonts;
 pub mod icons;
 pub mod snapshot;

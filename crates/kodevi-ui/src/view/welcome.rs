@@ -189,29 +189,38 @@ pub(crate) fn key_caps<'a>(app: &Kodevi, keys: &'a str) -> Element<'a, Message> 
     .into()
 }
 
-/// Quick actions. Files and folders arrive with the editor in milestone M1
-/// and flowcharts in M5, so these are marked "Yakında" instead of doing
-/// nothing silently.
+/// Quick actions. Actions that are not built yet are marked "Yakında"
+/// instead of doing nothing silently.
 fn actions(app: &Kodevi, columns: usize) -> Element<'_, Message> {
     let m = metrics();
     let p = style::palette(app.theme);
-    let action = |glyph: Icon, label: &'static str, keys: &'static str| -> Element<'_, Message> {
-        let badge = container(
-            text(t!("hosgeldin.yakinda"))
-                .size(m.ui_font_size - 2.0)
-                .style(style::text_color(color(p.muted_text))),
-        )
-        .padding([1.0, m.space(2)])
-        .style(style::surface(color(p.hover), None, m.radius_small));
-        container(
+    let action = |glyph: Icon,
+                  label: &'static str,
+                  keys: &'static str,
+                  message: Option<Message>|
+     -> Element<'_, Message> {
+        let ready = message.is_some();
+        let mut details =
+            row![key_caps(app, keys), Space::new().width(Fill)].align_y(Alignment::Center);
+        if !ready {
+            details = details.push(
+                container(
+                    text(t!("hosgeldin.yakinda"))
+                        .size(m.ui_font_size - 2.0)
+                        .style(style::text_color(color(p.muted_text))),
+                )
+                .padding([1.0, m.space(2)])
+                .style(style::surface(color(p.hover), None, m.radius_small)),
+            );
+        }
+        let content = container(
             row![
                 tile_icon(app, glyph),
                 column![
                     text(label)
                         .size(m.ui_font_size + 1.0)
                         .font(fonts::UI_MEDIUM),
-                    row![key_caps(app, keys), Space::new().width(Fill), badge]
-                        .align_y(Alignment::Center),
+                    details,
                 ]
                 .spacing(m.space(2))
                 .width(Fill),
@@ -219,22 +228,48 @@ fn actions(app: &Kodevi, columns: usize) -> Element<'_, Message> {
             .spacing(m.space(3))
             .align_y(Alignment::Center),
         )
-        .padding([0.0, m.space(3)])
-        .width(Fill)
         .height(Fill)
-        .align_y(Alignment::Center)
-        .style(style::surface(
-            color(p.panel),
-            Some(color(p.border)),
-            m.radius_panel,
-        ))
-        .into()
+        .align_y(Alignment::Center);
+        match message {
+            Some(message) => button(content)
+                .width(Fill)
+                .height(Fill)
+                .padding([0.0, m.space(3)])
+                .style(style::card_button(app.theme, false))
+                .on_press(message)
+                .into(),
+            None => container(content)
+                .padding([0.0, m.space(3)])
+                .width(Fill)
+                .height(Fill)
+                .style(style::surface(
+                    color(p.panel),
+                    Some(color(p.border)),
+                    m.radius_panel,
+                ))
+                .into(),
+        }
     };
     grid(
         vec![
-            action(Icon::FilePlus, t!("hosgeldin.yeni-dosya"), "Ctrl N"),
-            action(Icon::FolderOpen, t!("hosgeldin.klasor-ac"), "Ctrl K O"),
-            action(Icon::Workflow, t!("hosgeldin.akis-ciz"), "Ctrl Shift A"),
+            action(
+                Icon::FilePlus,
+                t!("hosgeldin.yeni-dosya"),
+                "Ctrl N",
+                Some(Message::NewFile),
+            ),
+            action(
+                Icon::FolderOpen,
+                t!("hosgeldin.dosya-ac"),
+                "Ctrl O",
+                Some(Message::OpenFile),
+            ),
+            action(
+                Icon::Workflow,
+                t!("hosgeldin.akis-ciz"),
+                "Ctrl Shift A",
+                None,
+            ),
         ],
         columns,
         Length::Fixed(TILE_HEIGHT),

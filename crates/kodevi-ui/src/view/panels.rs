@@ -5,7 +5,7 @@ use iced::{Alignment, Element, Fill, Length};
 use kodevi_i18n::{fold_case, t, tr_upper};
 use kodevi_theme::ThemeKind;
 
-use crate::app::{Kodevi, Message, Panel, SizeChange, Tab};
+use crate::app::{Kodevi, Message, Panel, SizeChange};
 use crate::fonts;
 use crate::icons::{Icon, icon};
 use crate::style::{self, ButtonKind, color, metrics};
@@ -83,7 +83,7 @@ fn files(app: &Kodevi) -> Element<'_, Message> {
     let files = crate::examples::sorted_by_file_name()
         .into_iter()
         .map(|index| {
-            let selected = app.active() == Tab::Example(index);
+            let selected = app.active_document().and_then(|d| d.example) == Some(index);
             button(
                 row![
                     icon(Icon::FileCode, m.icon_small, color(p.info)),
