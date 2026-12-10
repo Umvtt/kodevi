@@ -226,7 +226,10 @@ ask about unsaved work.
 
 `.github/workflows/release.yml` builds and uploads a tagged version as a
 **draft** release with `vpk upload github` (no `--publish`). A person
-publishes it by hand, as the master prompt requires. The Setup.exe's own
+publishes it by hand, as the master prompt requires. A release can also be started
+from the Actions tab ("Run workflow" on main): the tag for the version in
+Cargo.toml is then created together with the release. This exists because
+tags cannot be pushed from the cloud development environment. The Setup.exe's own
 error dialogs come from Velopack and may be in English; this is accepted for
 now.
 

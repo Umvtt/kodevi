@@ -1,13 +1,16 @@
 name: Release
 
-# Runs when a version tag such as v0.2.0 is pushed. It builds the installer
-# and uploads it as a DRAFT GitHub release. Nothing reaches students until a
+# Runs when a version tag such as v0.2.0 is pushed, or when a person presses
+# "Run workflow" on main in the Actions tab (the tag for the version in
+# Cargo.toml is then created with the release). It builds the installer and
+# uploads it as a DRAFT GitHub release. Nothing reaches students until a
 # person reviews the draft and presses "Publish": Kodevi only updates from
 # the latest published release.
 
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -30,15 +33,21 @@ jobs:
           dotnet-version: 9.0.x
       - name: Install vpk
         run: dotnet tool install -g vpk --version $env:VPK_VERSION
-      - name: Check that the tag matches the version in Cargo.toml
+      - name: Work out the version and its tag
         shell: pwsh
         run: |
           $line = Select-String -Path Cargo.toml -Pattern '^version = "([^"]+)"' | Select-Object -First 1
           $version = $line.Matches[0].Groups[1].Value
-          if ("v$version" -ne $env:GITHUB_REF_NAME) {
-            throw "tag $env:GITHUB_REF_NAME does not match version $version in Cargo.toml"
+          if ($env:GITHUB_EVENT_NAME -eq 'workflow_dispatch') {
+            if ($env:GITHUB_REF_NAME -ne 'main') { throw "run the release from main, not $env:GITHUB_REF_NAME" }
+            $tag = "v$version"
+          }
+          else {
+            $tag = $env:GITHUB_REF_NAME
+            if ($tag -ne "v$version") { throw "tag $tag does not match version $version in Cargo.toml" }
           }
           "KODEVI_VERSION=$version" >> $env:GITHUB_ENV
+          "KODEVI_TAG=$tag" >> $env:GITHUB_ENV
       - name: Tests
         run: cargo test --workspace --locked
       - name: Release build
@@ -66,4 +75,4 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           Get-ChildItem Releases | Format-Table Name, Length
-          vpk upload github --repoUrl "https://github.com/${{ github.repository }}" --token "$env:GH_TOKEN" --outputDir Releases --tag "$env:GITHUB_REF_NAME" --releaseName "Kodevi $env:KODEVI_VERSION"
+          vpk upload github --repoUrl "https://github.com/${{ github.repository }}" --token "$env:GH_TOKEN" --outputDir Releases --tag "$env:KODEVI_TAG" --targetCommitish "$env:GITHUB_SHA" --releaseName "Kodevi $env:KODEVI_VERSION"
