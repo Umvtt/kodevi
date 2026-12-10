@@ -111,6 +111,11 @@ impl std::fmt::Debug for Recovery {
 impl Recovery {
     /// Starts a session folder under `root` (Kodevi's data folder).
     pub fn start(root: &Path) -> io::Result<Self> {
+        Self::start_with_delay(root, DELAY)
+    }
+
+    /// [`Recovery::start`] with another wait before copies are written.
+    fn start_with_delay(root: &Path, delay: Duration) -> io::Result<Self> {
         let stamp = SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .map_or(0, |d| d.as_millis());
@@ -124,7 +129,7 @@ impl Recovery {
         let worker_folder = folder.clone();
         let worker = std::thread::Builder::new()
             .name("kodevi-kurtarma".to_string())
-            .spawn(move || work(&worker_folder, &receiver))?;
+            .spawn(move || work(&worker_folder, &receiver, delay))?;
         static SERIAL: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
         Ok(Self {
             serial: SERIAL.fetch_add(1, std::sync::atomic::Ordering::Relaxed),
@@ -246,8 +251,8 @@ fn write_before_panic() {
 }
 
 /// The worker: collects the newest text per file and writes it once the
-/// oldest waiting change is [`DELAY`] old.
-fn work(folder: &Path, receiver: &mpsc::Receiver<Job>) {
+/// oldest waiting change is `delay` old.
+fn work(folder: &Path, receiver: &mpsc::Receiver<Job>, delay: Duration) {
     let mut waiting: HashMap<u64, (Rope, Meta)> = HashMap::new();
     let mut files: HashMap<PathBuf, Vec<u8>> = HashMap::new();
     let mut remove: Vec<PathBuf> = Vec::new();
@@ -267,7 +272,7 @@ fn work(folder: &Path, receiver: &mpsc::Receiver<Job>) {
         match job {
             Some(Job::Write { id, text, meta }) => {
                 waiting.insert(id, (text, meta));
-                due.get_or_insert_with(|| Instant::now() + DELAY);
+                due.get_or_insert_with(|| Instant::now() + delay);
             }
             Some(Job::File { path, bytes }) => {
                 files.insert(path, bytes);
@@ -279,7 +284,7 @@ fn work(folder: &Path, receiver: &mpsc::Receiver<Job>) {
             }
             Some(Job::RemoveAfterWrite(folders)) => {
                 remove.extend(folders);
-                due.get_or_insert_with(|| Instant::now() + DELAY);
+                due.get_or_insert_with(|| Instant::now() + delay);
             }
             Some(Job::WriteNow(done)) => {
                 write_all(folder, &mut waiting, &mut files, &mut remove);
@@ -593,15 +598,15 @@ pub(crate) mod tests {
     #[test]
     fn a_panic_writes_the_waiting_copies_at_once() {
         let root = temp_root("panik");
-        let session = Recovery::start(&root).unwrap();
+        // The timer would wait a minute, so a file on disk right after the
+        // panic was written by the hook. (Timing the panic itself is not
+        // reliable: printing a backtrace on Windows can take seconds.)
+        let session = Recovery::start_with_delay(&root, Duration::from_secs(60)).unwrap();
         session.guard_panics();
         session.write(9, Rope::from_str("kaybolmasin"), meta("p.py"));
         let file = file_path(session.folder(), 9);
-        let start = Instant::now();
         let caught = std::panic::catch_unwind(|| panic!("deneme"));
         assert!(caught.is_err());
-        // Written by the hook, not by the timer.
-        assert!(start.elapsed() < DELAY);
         let back = decode(&fs::read(&file).unwrap()).unwrap();
         assert_eq!(back.text, "kaybolmasin");
         session.finish();
