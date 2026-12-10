@@ -25,4 +25,5 @@ mod typing;
 
 pub use change::{Change, ChangeSet};
 pub use editor::{Config, Editor, Indent, Motion, Position};
+pub use ropey::Rope;
 pub use selection::{Selection, Selections};

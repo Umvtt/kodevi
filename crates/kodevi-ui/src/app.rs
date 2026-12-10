@@ -1,6 +1,7 @@
 //! The application state, its messages and how they change the state.
 //! Drawing lives in [`crate::view`].
 
+use std::collections::HashMap;
 use std::path::PathBuf;
 use std::time::{Duration, SystemTime};
 
@@ -14,6 +15,7 @@ use crate::code_view::{Action, Command};
 use crate::document::{CodeMetrics, Document};
 use crate::files::{self, Loaded, OpenError, Saved};
 use crate::find::{Bar, FindOption};
+use crate::recovery::{self, Found, Recovery};
 use crate::style;
 
 /// The side panels, opened from the activity bar.
@@ -61,6 +63,8 @@ pub enum Screen {
     Kaydet,
     /// The find and replace bar over an example.
     Bul,
+    /// The question after a crash: restore the unsaved work?
+    Kurtar,
 }
 
 /// Where the automatic update stands. Shown in the status bar, in the
@@ -96,6 +100,8 @@ pub enum Confirm {
     CloseTab(u64),
     /// Closing the window with unsaved files.
     Quit,
+    /// Copies of unsaved work from a Kodevi that did not close properly.
+    Recover,
 }
 
 /// How long Kodevi waits after starting before the automatic check, so the
@@ -103,7 +109,7 @@ pub enum Confirm {
 const STARTUP_CHECK_DELAY: Duration = Duration::from_secs(3);
 
 impl Screen {
-    pub const ALL: [Screen; 8] = [
+    pub const ALL: [Screen; 9] = [
         Screen::Hosgeldin,
         Screen::Kod,
         Screen::Ara,
@@ -112,6 +118,7 @@ impl Screen {
         Screen::Guncelleme,
         Screen::Kaydet,
         Screen::Bul,
+        Screen::Kurtar,
     ];
 
     /// The name used on the command line.
@@ -125,6 +132,7 @@ impl Screen {
             Screen::Guncelleme => "guncelleme",
             Screen::Kaydet => "kaydet",
             Screen::Bul => "bul",
+            Screen::Kurtar => "kurtar",
         }
     }
 
@@ -167,6 +175,13 @@ pub struct Kodevi {
     /// Bumped by every new check, so a result from an older, slower check
     /// is ignored and retries never pile up.
     update_generation: u32,
+    /// This window's recovery copies; `None` in tests and snapshots, or when
+    /// the data folder cannot be written.
+    recovery: Option<Recovery>,
+    /// The revision of each document whose copy was last handed over.
+    recovery_sent: HashMap<u64, u64>,
+    /// Copies left by an earlier Kodevi, waiting for the student's answer.
+    pub(crate) recovery_found: Option<Found>,
 }
 
 #[derive(Debug, Clone)]
@@ -195,6 +210,9 @@ pub enum Message {
     ConfirmSave,
     ConfirmDiscard,
     ConfirmCancel,
+    /// Answers to [`Confirm::Recover`].
+    RecoverRestore,
+    RecoverDiscard,
     DismissNotice,
     /// Esc: closes the question box, or else the find bar.
     Escape,
@@ -265,6 +283,15 @@ impl Kodevi {
                 tasks.push(app.check_later(STARTUP_CHECK_DELAY));
             }
         }
+        if let Some(root) = recovery::data_folder() {
+            // Look before starting this window's own session.
+            let found = recovery::find(&root);
+            if let Ok(session) = Recovery::start(&root) {
+                session.guard_panics();
+                app.recovery = Some(session);
+            }
+            app.offer_recovery(found);
+        }
         (app, Task::batch(tasks))
     }
 
@@ -292,6 +319,9 @@ impl Kodevi {
             updater: None,
             update_failures: 0,
             update_generation: 0,
+            recovery: None,
+            recovery_sent: HashMap::new(),
+            recovery_found: None,
         }
     }
 
@@ -323,6 +353,22 @@ impl Kodevi {
                 let _ = app.update(Message::ReplaceText("n".into()));
                 let _ = app.update(Message::FindNext);
             }
+            Screen::Kurtar => {
+                let file = |name: &str| recovery::Recovered {
+                    meta: recovery::Meta {
+                        name: name.to_string(),
+                        path: None,
+                        encoding: kodevi_editor::encoding::Encoding::Utf8,
+                        line_ending: kodevi_editor::encoding::LineEnding::CrLf,
+                        example: None,
+                    },
+                    text: String::new(),
+                };
+                app.offer_recovery(Found {
+                    folders: Vec::new(),
+                    files: vec![file("odev-3.py"), file("adsiz-1.py")],
+                });
+            }
             Screen::Ara => {
                 app.panel = Some(Panel::Ara);
                 app.search = "toplam".to_string();
@@ -343,6 +389,7 @@ impl Kodevi {
     pub fn update(&mut self, message: Message) -> Task<Message> {
         let task = self.update_inner(message);
         self.refresh_find();
+        self.sync_recovery();
         task
     }
 
@@ -432,9 +479,22 @@ impl Kodevi {
             Message::ConfirmDiscard => match self.confirm.take() {
                 Some(Confirm::CloseTab(id)) => self.close_document(id),
                 Some(Confirm::Quit) => return self.quit(),
-                None => {}
+                Some(Confirm::Recover) | None => {}
             },
-            Message::ConfirmCancel => self.confirm = None,
+            // For the recovery question this means "later": the copies stay
+            // and are offered again at the next start.
+            Message::ConfirmCancel => {
+                if self.confirm.take() == Some(Confirm::Recover) {
+                    self.recovery_found = None;
+                }
+            }
+            Message::RecoverRestore => self.restore_recovered(),
+            Message::RecoverDiscard => {
+                if let Some(found) = self.recovery_found.take() {
+                    recovery::remove(&found);
+                }
+                self.confirm = None;
+            }
             Message::DismissNotice => self.notice = None,
             Message::Escape => {
                 if self.confirm.take().is_none() && self.bar.take().is_some() {
@@ -558,7 +618,11 @@ impl Kodevi {
             }
             Message::HideUpdatePrompt => self.update_prompt = false,
             Message::RestartToUpdate => {
-                // On success this closes Kodevi and starts the new version.
+                // On success this closes Kodevi and starts the new version;
+                // unsaved work must be on disk before that.
+                if let Some(session) = &self.recovery {
+                    session.write_now();
+                }
                 if let Some(updater) = &self.updater
                     && updater.restart_and_apply().is_err()
                 {
@@ -669,7 +733,12 @@ impl Kodevi {
     /// Kodevi has closed, so the next start is the new version. Velopack's
     /// own record is asked, not `self.update`: the download may have
     /// finished a moment before its result reached the UI.
-    fn quit(&self) -> Task<Message> {
+    fn quit(&mut self) -> Task<Message> {
+        // Nothing unsaved is left that the student did not choose to drop.
+        if let Some(session) = self.recovery.take() {
+            session.finish();
+        }
+        self.recovery_sent.clear();
         if let Some(updater) = &self.updater
             && updater.pending().is_some()
         {
@@ -825,6 +894,76 @@ impl Kodevi {
                 )));
             }
         }
+    }
+
+    /// Asks about copies an earlier Kodevi left behind.
+    fn offer_recovery(&mut self, found: Found) {
+        if !found.is_empty() {
+            self.recovery_found = Some(found);
+            self.confirm = Some(Confirm::Recover);
+        }
+    }
+
+    /// Opens the recovered copies as unsaved files. The old copies are
+    /// removed only after this window has written its own.
+    fn restore_recovered(&mut self) {
+        self.confirm = None;
+        let Some(found) = self.recovery_found.take() else {
+            return;
+        };
+        let count = found.files.len();
+        for file in found.files {
+            let id = self.add_document(file.meta.name, &file.text);
+            if let Some(doc) = self.document_mut(id) {
+                doc.path = file.meta.path;
+                doc.encoding = file.meta.encoding;
+                doc.line_ending = file.meta.line_ending;
+                doc.example = file.meta.example;
+                doc.editor.mark_unsaved();
+            }
+        }
+        self.sync_recovery();
+        if let Some(session) = &self.recovery {
+            session.remove_after_write(found.folders);
+        }
+        self.notice = Some(Notice::info(t!("kurtarma.geri-geldi", sayi = count)));
+    }
+
+    /// Hands the text of every changed file to the recovery writer, and
+    /// tells it to drop the copies of files that are saved or closed.
+    fn sync_recovery(&mut self) {
+        let Some(session) = &self.recovery else {
+            return;
+        };
+        for doc in &self.documents {
+            if doc.is_modified() {
+                let revision = doc.editor.revision();
+                if self.recovery_sent.get(&doc.id) != Some(&revision) {
+                    session.write(
+                        doc.id,
+                        doc.editor.rope().clone(),
+                        recovery::Meta {
+                            name: doc.name.clone(),
+                            path: doc.path.clone(),
+                            encoding: doc.encoding,
+                            line_ending: doc.line_ending,
+                            example: doc.example,
+                        },
+                    );
+                    self.recovery_sent.insert(doc.id, revision);
+                }
+            } else if self.recovery_sent.remove(&doc.id).is_some() {
+                session.forget(doc.id);
+            }
+        }
+        let documents = &self.documents;
+        self.recovery_sent.retain(|id, _| {
+            let open = documents.iter().any(|d| d.id == *id);
+            if !open {
+                session.forget(*id);
+            }
+            open
+        });
     }
 
     fn add_document(&mut self, name: String, text: &str) -> u64 {
@@ -1313,6 +1452,73 @@ mod tests {
         );
         sim.type_text("#");
         assert!(text(&sim).contains("\n#print(İSİM)"));
+    }
+
+    #[test]
+    fn unsaved_work_comes_back_after_a_crash() {
+        let root = crate::recovery::tests::temp_root("uygulama");
+        let mut app = Kodevi::new(ThemeKind::Gece);
+        app.recovery = Some(Recovery::start(&root).unwrap());
+        let _ = app.update(Message::NewFile);
+        let id = app.documents[0].id;
+        let _ = app.update(Message::Editor(id, Action::Type("x = 1".into())));
+        let name = app.documents[0].name.clone();
+        // A crash: the window goes away without quitting.
+        drop(app);
+
+        let mut app = Kodevi::new(ThemeKind::Gece);
+        let found = recovery::find(&root);
+        app.recovery = Some(Recovery::start(&root).unwrap());
+        app.offer_recovery(found);
+        assert_eq!(app.confirm, Some(Confirm::Recover));
+        // "Later" keeps the copies for the next start.
+        let _ = app.update(Message::ConfirmCancel);
+        assert!(app.confirm.is_none());
+        drop(app);
+
+        let mut app = Kodevi::new(ThemeKind::Gece);
+        let found = recovery::find(&root);
+        let old_folders = found.folders.clone();
+        // Only the crashed window's folder: the "later" window had nothing
+        // unsaved, so its empty folder was cleaned up.
+        assert_eq!(old_folders.len(), 1);
+        app.recovery = Some(Recovery::start(&root).unwrap());
+        app.offer_recovery(found);
+        let _ = app.update(Message::RecoverRestore);
+        assert!(app.confirm.is_none());
+        let doc = app.active_document().unwrap();
+        assert_eq!(doc.editor.rope().to_string(), "x = 1");
+        assert_eq!(doc.name, name);
+        assert!(doc.is_modified());
+        assert!(app.notice.is_some());
+        app.recovery.as_ref().unwrap().write_now();
+        assert!(old_folders.iter().all(|f| !f.exists()));
+
+        // A clean exit leaves nothing behind.
+        let _ = app.quit();
+        assert!(recovery::find(&root).is_empty());
+        let left = std::fs::read_dir(root.join("kurtarma")).unwrap().count();
+        assert_eq!(left, 0);
+        let _ = std::fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn discarding_recovered_copies_deletes_them() {
+        let root = crate::recovery::tests::temp_root("silme");
+        let mut app = Kodevi::new(ThemeKind::Gece);
+        app.recovery = Some(Recovery::start(&root).unwrap());
+        let _ = app.update(Message::NewFile);
+        let id = app.documents[0].id;
+        let _ = app.update(Message::Editor(id, Action::Type("y".into())));
+        drop(app);
+
+        let mut app = Kodevi::new(ThemeKind::Gece);
+        app.offer_recovery(recovery::find(&root));
+        let _ = app.update(Message::RecoverDiscard);
+        assert!(app.confirm.is_none());
+        assert!(app.documents.is_empty());
+        assert!(recovery::find(&root).is_empty());
+        let _ = std::fs::remove_dir_all(root);
     }
 
     #[test]

@@ -376,3 +376,42 @@ Our own engine, as the brief asks, so the window draws only visible lines.
   If weak PCs lag on big files, the search can move off the key path then.
 - "Tümünü değiştir" is a single undo step. Regex replacements may use `$1`.
 
+## D-029 Recovery copies of unsaved work (2026-12-10)
+
+- Every window has a session folder, `kurtarma/<time>-<pid>/`, in Kodevi's
+  data folder: next to `current` for an installed or portable Kodevi (the
+  folder that holds `Update.exe`), like the update clock, so updates keep it
+  and uninstalling removes it. Other runs (development, Linux) use
+  `%LOCALAPPDATA%\Kodevi` or `~/.local/share/kodevi`. Nothing is sent
+  anywhere; no network request is added.
+- After every update the app hands the rope of each changed file to a writer
+  thread. A rope clone shares its nodes, so this costs almost nothing on the
+  UI thread. The thread writes the newest text at most 2 s after the first
+  waiting change (atomic write with `sync_all`, the same as a real save), so
+  a power cut loses at most about 2 seconds. With nothing changed nothing
+  wakes up: no timer, idle CPU stays at zero. A saved, undone-to-saved or
+  closed file's copy is deleted.
+- The copy is UTF-8 text after a short header (name, path, encoding, line
+  ending, example). The original encoding comes back with the file, so
+  saving after a restore writes what a normal save would.
+- Telling a crash from a window that is still open: the session holds a lock
+  on `oturum.kilit` (`File::try_lock`, Rust 1.89, so `rust-version` is now
+  1.89). The system drops the lock when the process ends, even when it is
+  killed. At start, folders whose lock can be taken and that hold copies are
+  offered: "Geri getir", "Kopyaları sil" or "Sonra karar ver" (the copies
+  stay and are offered again next time). Empty abandoned folders are removed.
+- Restored files open as unsaved (`Editor::mark_unsaved`), with their old
+  path, so Ctrl+S writes them back where they were. The old folder is
+  removed only after this window has written its own copies.
+- A clean exit (closing with nothing unsaved, or choosing "Kaydetmeden
+  kapat") deletes the session folder. Before applying an update and
+  restarting, the waiting copies are written first.
+- Release builds abort on panic, so Drop does not run then. A panic hook
+  asks the writer to write what it holds (waiting at most 2 s) before the
+  process ends. Tested with an unwinding panic in a unit test; an abort in
+  a release build was not tested.
+- The unit tests (crash, clean exit, lock held by a live window, delay,
+  panic) run on Linux and in the Windows CI job. Not tested yet: a real
+  power cut or a killed process, and the data folder of a real installed or
+  portable copy.
+

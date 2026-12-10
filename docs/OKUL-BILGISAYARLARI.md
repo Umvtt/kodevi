@@ -40,6 +40,19 @@ adımlarla (`.github/workflows/release.yml`) üretilir.
   `KODEVI_GUNCELLEME_ADRESI` ortam değişkenine bir adres ya da ağ klasörü
   yazılabilir (içinde `releases.win.json` ve paketler olmalı).
 
+## Kaydedilmemiş çalışmanın kurtarılması
+
+- Kodevi, kaydedilmemiş değişikliklerin bir kopyasını birkaç saniyede bir
+  `%LocalAppData%\Kodevi\kurtarma` klasörüne yazar (taşınabilir sürümde
+  Kodevi'nin çıkarıldığı klasördeki `kurtarma`). Elektrik kesilir ya da
+  bilgisayar kapanırsa, Kodevi bir sonraki açılışta bu çalışmayı geri
+  getirmeyi önerir. Kodevi düzgün kapatılınca kopyalar silinir.
+- Kopyalar yalnızca o bilgisayarda durur, hiçbir yere gönderilmez.
+- Her yeniden başlatmada diski sıfırlayan programlar (ör. Deep Freeze)
+  kullanılıyorsa kurtarma kopyaları da silinir; bu bilgisayarlarda
+  öğrencilerin çalışmalarını kalıcı bir klasöre ya da USB belleğe
+  kaydetmesi gerekir.
+
 ## Eski ya da zayıf bilgisayarlar
 
 Ekran kartı sürücüsü eski olan bilgisayarlarda Kodevi kendiliğinden yazılımla

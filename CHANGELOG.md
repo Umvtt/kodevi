@@ -18,6 +18,9 @@
   düzenli ifade seçenekleri; F3 / Shift+F3 ile sonraki ve önceki sonuç. Arama
   Türkçe harfleri tanır: "sayi" yazınca "SAYI" ve "sayı" da bulunur.
 - Satıra git (Ctrl+G).
+- Kaydedilmemiş çalışma kaybolmaz: Kodevi birkaç saniyede bir kurtarma
+  kopyası tutar. Elektrik kesilir ya da bilgisayar kapanırsa bir sonraki
+  açılışta "Geri getir" diye sorar.
 - Örnek programlar artık değiştirilip denenebilir.
 - Alt çubukta gerçek satır, sütun, kodlama ve satır sonu bilgisi.
 

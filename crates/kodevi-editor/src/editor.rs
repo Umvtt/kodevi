@@ -267,6 +267,13 @@ impl Editor {
         self.saved = self.history.current_id();
     }
 
+    /// Marks the text as different from the file on disk, with no save
+    /// point anywhere in the history: used for text brought back from a
+    /// recovery copy. Undoing every step does not make it "saved" either.
+    pub fn mark_unsaved(&mut self) {
+        self.saved = u64::MAX;
+    }
+
     /// Starts a save that runs in the background: returns the text to
     /// write and a mark for [`Editor::finish_save`]. Edits made while the
     /// file is being written stay "not saved".
@@ -973,6 +980,18 @@ pub(crate) mod tests {
         e.undo();
         assert!(e.is_modified());
         e.redo();
+        assert!(!e.is_modified());
+    }
+
+    #[test]
+    fn recovered_text_stays_unsaved() {
+        let mut e = Editor::new("x = 1");
+        e.mark_unsaved();
+        assert!(e.is_modified());
+        e.type_char('a');
+        e.undo();
+        assert!(e.is_modified());
+        e.mark_saved();
         assert!(!e.is_modified());
     }
 

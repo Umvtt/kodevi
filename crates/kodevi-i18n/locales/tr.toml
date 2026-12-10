@@ -143,6 +143,14 @@ degistirildi = "{sayi} yer değişti"
 satira-git = "Satıra git"
 satir-ipucu = "1 ile {sayi} arası"
 
+[kurtarma]
+baslik = "Kaydedilmemiş çalışman kurtarıldı"
+metin = "Kodevi geçen sefer düzgün kapanmadı (elektrik kesilmiş ya da bilgisayar kapanmış olabilir). Kaydedilmemiş {sayi} dosyanın son hâli duruyor: {adlar}."
+geri-getir = "Geri getir"
+sil = "Kopyaları sil"
+sonra = "Sonra karar ver"
+geri-geldi = "{sayi} dosya geri geldi. Kaydetmeyi unutma (Ctrl S)."
+
 [onay]
 kaydet-baslik = "Değişiklikler kaydedilsin mi?"
 kaydet-metin = "{ad} dosyasında kaydedilmemiş değişiklikler var. Kaydetmezsen bu değişiklikler kaybolur."

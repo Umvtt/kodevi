@@ -69,6 +69,42 @@ pub fn confirm(app: &Kodevi) -> Option<Element<'_, Message>> {
                 ],
             )
         }
+        Confirm::Recover => {
+            let files = app
+                .recovery_found
+                .as_ref()
+                .map_or(&[][..], |f| &f.files[..]);
+            let mut names: Vec<&str> = files.iter().take(4).map(|f| f.meta.name.as_str()).collect();
+            if files.len() > 4 {
+                names.push("…");
+            }
+            (
+                t!("kurtarma.baslik").to_string(),
+                t!(
+                    "kurtarma.metin",
+                    sayi = files.len(),
+                    adlar = names.join(", ")
+                ),
+                row![
+                    action(
+                        t!("kurtarma.geri-getir"),
+                        ButtonKind::Primary,
+                        Message::RecoverRestore
+                    ),
+                    action(
+                        t!("kurtarma.sil"),
+                        ButtonKind::Secondary,
+                        Message::RecoverDiscard
+                    ),
+                    Space::new().width(Fill),
+                    action(
+                        t!("kurtarma.sonra"),
+                        ButtonKind::Ghost,
+                        Message::ConfirmCancel
+                    ),
+                ],
+            )
+        }
     };
 
     let card = container(
