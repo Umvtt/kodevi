@@ -197,13 +197,28 @@ try {
     Assert (-not $window.HasExited) 'the window is still open after downloading'
     Assert ((Get-InstalledVersion) -eq $versionA) "nothing is applied while the window is open"
 
-    Wait-Until { $window.Refresh(); $window.MainWindowHandle -ne [IntPtr]::Zero } 30 'the window has a handle'
-    $window.Refresh()
+    # A handle alone is not enough: right after it appears the window may not
+    # be ready, and a close message sent then can be lost. Wait for the title.
+    Wait-Until {
+        $window.Refresh()
+        $window.MainWindowHandle -ne [IntPtr]::Zero -and $window.MainWindowTitle -ne ''
+    } 30 'the window is ready'
     Write-Host "window: '$($window.MainWindowTitle)', responding: $($window.Responding)"
     $closed = $window.CloseMainWindow() # the same message as clicking X
     Write-Host "CloseMainWindow returned $closed"
     try {
-        Wait-Until { $window.HasExited } 30 'the window closes'
+        # If the message was lost anyway, clicking X again is what a student
+        # would do; a second close request is harmless.
+        # A hashtable, so the condition block can update it from its own scope.
+        $close = @{ Last = Get-Date }
+        Wait-Until {
+            if (-not $window.HasExited -and ((Get-Date) - $close.Last).TotalSeconds -ge 10) {
+                $window.Refresh()
+                Write-Host "closing again: $($window.CloseMainWindow())"
+                $close.Last = Get-Date
+            }
+            $window.HasExited
+        } 30 'the window closes'
     }
     catch {
         $window.Refresh()

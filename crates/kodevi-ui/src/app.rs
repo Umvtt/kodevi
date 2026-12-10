@@ -193,6 +193,8 @@ pub struct Kodevi {
     /// The files of the last session are still loading; the session file
     /// must not be overwritten with an empty list meanwhile.
     session_loading: bool,
+    /// Set once Kodevi has started closing.
+    quitting: bool,
 }
 
 #[derive(Debug, Clone)]
@@ -383,6 +385,7 @@ impl Kodevi {
             settings_written: Settings::default(),
             session_written: Session::default(),
             session_loading: false,
+            quitting: false,
         }
     }
 
@@ -720,7 +723,7 @@ impl Kodevi {
                 }
             }
             Message::CloseRequested(_) => {
-                if self.documents.iter().any(Document::is_modified) {
+                if !self.quitting && self.documents.iter().any(Document::is_modified) {
                     self.confirm = Some(Confirm::Quit);
                     return Task::none();
                 }
@@ -824,6 +827,12 @@ impl Kodevi {
     /// own record is asked, not `self.update`: the download may have
     /// finished a moment before its result reached the UI.
     fn quit(&mut self) -> Task<Message> {
+        // A second close request while closing (a double click on X) must
+        // not apply the update twice.
+        if self.quitting {
+            return iced::exit();
+        }
+        self.quitting = true;
         self.sync_state();
         // Nothing unsaved is left that the student did not choose to drop.
         if let Some(session) = self.recovery.take() {
@@ -1794,6 +1803,14 @@ mod tests {
         assert_eq!(app.confirm, Some(Confirm::Quit));
         let _ = app.update(Message::ConfirmCancel);
         assert_eq!(app.confirm, None);
+        assert!(!app.quitting);
+
+        let _ = app.update(Message::CloseRequested(window::Id::unique()));
+        let _ = app.update(Message::ConfirmDiscard);
+        assert!(app.quitting);
+        // Clicking X again while closing does not ask again.
+        let _ = app.update(Message::CloseRequested(window::Id::unique()));
+        assert!(app.confirm.is_none());
     }
 
     /// The real widget tree, driven by keyboard and mouse events.
