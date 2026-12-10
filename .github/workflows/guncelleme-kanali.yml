@@ -50,7 +50,7 @@ jobs:
       - name: Create the channel once
         run: |
           if ! gh release view "$CHANNEL" >/dev/null 2>&1; then
-            gh release create "$CHANNEL" --target "${{ github.sha }}" --prerelease --latest=false \
+            gh release create "$CHANNEL" --target main --prerelease --latest=false \
               --title "Güncelleme kanalı" \
               --notes "Kurulu Kodevi kendini güncellemek için bu dosyaları okur. İndirmen gerekmez: Kodevi'yi kurmak için son sürümün sayfasındaki Kodevi-win-Setup.exe dosyasını kullan."
           fi
