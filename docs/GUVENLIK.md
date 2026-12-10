@@ -26,10 +26,12 @@ Kodevi kendini [Velopack](https://velopack.io) ile günceller. Akış:
 - **Korumaz:** GitHub hesabının ele geçirilmesi. Liste ve paket aynı yerden
   geldiği için, hesabı ele geçiren biri ikisini birlikte değiştirebilir.
   Bu riski azaltmak için:
-  - Sürümler CI'da **taslak** olarak oluşturulur ve bir insan bakıp
-    "Publish"e basmadan öğrencilere ulaşmaz (`.github/workflows/release.yml`).
-    Güncelleme dosyaları ancak "Publish"ten sonra `guncellemeler` kanalına
-    taşınır (`.github/workflows/guncelleme-kanali.yml`).
+  - Sürümler yalnızca `main` dalında sürüm numarası değişince, testler
+    geçtikten sonra CI'da oluşturulur (`.github/workflows/release.yml`).
+    Sürüm numarası, proje sahibi onay vermeden değiştirilmez. Paket
+    yayımlanmadan önce taslak olarak yüklenir ve dosyaları denetlenir.
+    Güncelleme dosyaları ancak yayımlandıktan sonra `guncellemeler`
+    kanalına taşınır (`.github/workflows/guncelleme-kanali.yml`).
   - GitHub hesabında iki adımlı doğrulama açık olmalıdır.
   - İleride kod imzalama (SignPath gibi açık kaynak programları) eklenince
     paketler imzalı olacak. Bu, kullanıcıya sorulmadan başvurulmayacak.

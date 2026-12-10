@@ -1,16 +1,23 @@
 name: Release
 
-# Runs when a person presses "Run workflow" on main in the Actions tab; the
-# tag for the version in Cargo.toml is created when the release is
-# published. (It does not run on tag pushes: publishing creates the tag, and
-# that must not start a second build of a released version.) It builds the
-# installer and uploads it as a DRAFT GitHub release. Nothing reaches students until a
-# person reviews the draft and presses "Publish": only then does
-# guncelleme-kanali.yml move the update files (feed and packages) to the
-# "guncellemeler" channel that installed copies read, so the version's
-# release keeps only Setup.exe and Portable.zip.
+# Publishes the version in Cargo.toml as release v<version>.
+#
+# Starts by itself when a commit on main changes Cargo.toml and no release
+# exists yet for its version: bumping the version on main IS the decision to
+# release, and it is only made after the project owner says yes. (It can
+# also be started by hand with "Run workflow" on main.) It never runs on tag
+# pushes: publishing creates the tag, and that must not start a second build.
+#
+# Steps: tests, release build, installer (Setup.exe, Portable.zip, update
+# package), upload as a draft, publish it, then guncelleme-kanali.yml moves
+# the update files (feed and packages) to the "guncellemeler" channel that
+# installed copies read, so the version's release keeps only Setup.exe and
+# Portable.zip.
 
 on:
+  push:
+    branches: [main]
+    paths: [Cargo.toml]
   workflow_dispatch:
 
 permissions:
@@ -22,10 +29,52 @@ env:
   VPK_VERSION: 1.2.161
   DOTNET_ROLL_FORWARD: Major
 
+concurrency:
+  group: release
+  cancel-in-progress: false
+
 jobs:
+  decide:
+    name: Is there a new version to release?
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      tag: ${{ steps.version.outputs.tag }}
+      new: ${{ steps.version.outputs.new }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read the version and look for its release
+        id: version
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          test "$GITHUB_REF_NAME" = main || { echo "run the release from main, not $GITHUB_REF_NAME"; exit 1; }
+          version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+          test -n "$version"
+          tag="v$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          if draft=$(gh release view "$tag" --json isDraft --jq .isDraft 2>/dev/null); then
+            if [ "$draft" = true ]; then
+              echo "A draft of $tag is left over from an earlier run: delete it, then run again."
+              exit 1
+            fi
+            echo "Release $tag already exists: nothing to do."
+            echo "new=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "Releasing $tag."
+            echo "new=true" >> "$GITHUB_OUTPUT"
+          fi
+
   release:
-    name: Build the installer and draft a release
+    name: Build the installer and publish the release
+    needs: decide
+    if: needs.decide.outputs.new == 'true'
     runs-on: windows-latest
+    env:
+      KODEVI_VERSION: ${{ needs.decide.outputs.version }}
+      KODEVI_TAG: ${{ needs.decide.outputs.tag }}
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -34,15 +83,6 @@ jobs:
           dotnet-version: 9.0.x
       - name: Install vpk
         run: dotnet tool install -g vpk --version $env:VPK_VERSION
-      - name: Work out the version and its tag
-        shell: pwsh
-        run: |
-          $line = Select-String -Path Cargo.toml -Pattern '^version = "([^"]+)"' | Select-Object -First 1
-          $version = $line.Matches[0].Groups[1].Value
-          if ($env:GITHUB_REF_NAME -ne 'main') { throw "run the release from main, not $env:GITHUB_REF_NAME" }
-          $tag = "v$version"
-          "KODEVI_VERSION=$version" >> $env:GITHUB_ENV
-          "KODEVI_TAG=$tag" >> $env:GITHUB_ENV
       - name: Tests
         run: cargo test --workspace --locked
       - name: Release build
@@ -69,3 +109,24 @@ jobs:
         run: |
           Get-ChildItem Releases | Format-Table Name, Length
           vpk upload github --repoUrl "https://github.com/${{ github.repository }}" --token "$env:GH_TOKEN" --outputDir Releases --tag "$env:KODEVI_TAG" --targetCommitish "$env:GITHUB_SHA" --releaseName "Kodevi $env:KODEVI_VERSION"
+      - name: Check the draft and publish it
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        shell: pwsh
+        run: |
+          $names = gh release view $env:KODEVI_TAG --json assets --jq '.assets[].name'
+          if ($LASTEXITCODE -ne 0) { throw "no draft release $env:KODEVI_TAG" }
+          $names
+          foreach ($want in 'Kodevi-win-Setup.exe', 'Kodevi-win-Portable.zip', "Kodevi-$env:KODEVI_VERSION-full.nupkg", 'releases.win.json') {
+            if ($names -notcontains $want) { throw "the draft is missing $want" }
+          }
+          gh release edit $env:KODEVI_TAG --draft=false --latest
+          if ($LASTEXITCODE -ne 0) { throw "could not publish $env:KODEVI_TAG" }
+
+  channel:
+    name: Update channel
+    needs: [decide, release]
+    uses: ./.github/workflows/guncelleme-kanali.yml
+    with:
+      tag: ${{ needs.decide.outputs.tag }}

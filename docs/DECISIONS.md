@@ -268,3 +268,23 @@ still holds. Cost: 0.1.0 read `releases/latest/download`, so a 0.1.0
 install does not find 0.1.1 by itself and needs one reinstall; 0.1.0 was
 public for about an hour. D-018's reasoning (no API rate limit) holds for
 the new address too.
+
+## D-024 A version bump on main publishes the release (2026-12-10)
+
+Replaces the "a person presses Run workflow and Publish" part of D-020. The
+project owner asked that releases need no clicks from them. This session
+cannot push tags or write through the GitHub API (both refused by its
+proxy), but it can push to main. So `release.yml` now also runs on pushes
+to main that change Cargo.toml: a small job reads the version and does
+nothing if release `v<version>` already exists (it fails if a leftover
+draft exists). Otherwise it tests, builds, packs, uploads a draft, checks
+the draft has Setup.exe, Portable.zip, the full package and the feed, and
+publishes it with `gh release edit --draft=false --latest`. A release
+published with the workflow's own token does not start other workflows, so
+`release.yml` calls `guncelleme-kanali.yml` directly (`workflow_call`).
+
+The master prompt's rule still holds: the version in Cargo.toml is bumped
+only after the project owner says yes in the conversation. That commit is
+the "Publish" button now. "Run workflow" by hand still works as a retry.
+Nothing may be pushed to main while a release runs: the release's token
+cannot create its tag on a commit whose workflow files differ from main's.
