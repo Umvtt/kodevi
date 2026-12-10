@@ -1,6 +1,6 @@
 # Değişiklikler
 
-## 0.1.1 (yayımlanmadı)
+## 0.1.1 (2026-12-10)
 
 - Hoş geldin sayfası yeniden düzenlendi: ortalanmış, eşit sütunlu, simetrik
   bir yerleşim; pencere daraldıkça 3, 2 ya da 1 sütuna iner.
