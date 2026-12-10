@@ -5,8 +5,8 @@
 
 .DESCRIPTION
     Produces, in -OutDir:
-      Kodevi-win-Setup.exe      the installer students download (the only
-                                file meant for people; no portable build)
+      Kodevi-win-Setup.exe      the installer students download
+      Kodevi-win-Portable.zip   runs without installing (also updates itself)
       Kodevi-<v>-full.nupkg     the full update package
       Kodevi-<v>-delta.nupkg    a small update from the previous version,
                                 when the previous package is in -OutDir
@@ -49,8 +49,7 @@ $vpkArgs = @(
     '--packAuthors', 'Kodevi',
     '--icon', (Join-Path $root 'assets/logo/kodevi.ico'),
     '--splashImage', (Join-Path $root 'assets/logo/kodevi-256.png'),
-    '--outputDir', $OutDir,
-    '--noPortable'
+    '--outputDir', $OutDir
 )
 if ($ReleaseNotes) {
     $vpkArgs += @('--releaseNotes', $ReleaseNotes)

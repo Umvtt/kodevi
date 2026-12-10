@@ -7,8 +7,8 @@ göndermez.
 
 | Sürüm | İstek | Adres | Ne zaman | Gönderilen veri |
 | --- | --- | --- | --- | --- |
-| 0.1.0 | Güncelleme listesi | `https://github.com/Umvtt/kodevi/releases/latest/download/releases.win.json` | Açılıştan 3 sn sonra, en fazla günde bir kez; ayrıca öğrenci "Güncellemeleri denetle"ye bastığında. Başarısız olursa 15 dk, 1 sa, sonra 4 saatte bir yeniden dener. | Kurulu sürüm (`localVersion=0.1.0`), uygulama adı (`id=Kodevi`), boş bir `stagingId`. |
-| 0.1.0 | Güncelleme paketi | Aynı adres, dosya adı `Kodevi-<sürüm>-full.nupkg` ya da `-delta.nupkg` | Yalnızca listede daha yeni bir sürüm varsa. | Yok (yalnızca dosya indirilir). |
+| 0.1.1 | Güncelleme listesi | `https://github.com/Umvtt/kodevi/releases/download/guncellemeler/releases.win.json` (0.1.0'da: `.../releases/latest/download/releases.win.json`) | Açılıştan 3 sn sonra, en fazla günde bir kez; ayrıca öğrenci "Güncellemeleri denetle"ye bastığında. Başarısız olursa 15 dk, 1 sa, sonra 4 saatte bir yeniden dener. | Kurulu sürüm (`localVersion=0.1.0`), uygulama adı (`id=Kodevi`), boş bir `stagingId`. |
+| 0.1.1 | Güncelleme paketi | Aynı adres, dosya adı `Kodevi-<sürüm>-full.nupkg` ya da `-delta.nupkg` | Yalnızca listede daha yeni bir sürüm varsa. | Yok (yalnızca dosya indirilir). |
 
 ## Ayrıntılar
 

@@ -254,12 +254,16 @@ called, so none of the eight affected code paths is used. The archives are
 Kodevi's own SHA-256-checked packages. The IDs are listed in `deny.toml` and
 `.cargo/audit.toml`; remove them when a stable velopack with zip 9 ships.
 
-## D-023 Setup.exe only; first public release (2026-12-10)
+## D-023 Release page: Setup.exe and Portable.zip only (2026-12-10)
 
-At the user's request the release offers only `Kodevi-win-Setup.exe` to
-people: `vpk pack --noPortable`, so there is no portable zip. A portable copy
-also cannot update itself as reliably and would be one more thing to explain
-to students. The release still carries `releases.win.json` and the `.nupkg`
-packages, because installed copies read them to update. The user asked for
-v0.1.0 to be released with auto-update, so the draft made by the release
-workflow was published.
+The user wants each version's release to show only `Kodevi-win-Setup.exe`
+and `Kodevi-win-Portable.zip` (D-023 first read their message as "no
+portable"; that was a misreading and is reverted). The update files
+(`releases.win.json`, `*.nupkg`) move to a fixed pre-release tagged
+`guncellemeler` (the "update channel", never marked latest), and
+`FEED_URL` points there from 0.1.1 on. `guncelleme-kanali.yml` moves them
+only when a person publishes a version, so D-020's "nothing before Publish"
+still holds. Cost: 0.1.0 read `releases/latest/download`, so a 0.1.0
+install does not find 0.1.1 by itself and needs one reinstall; 0.1.0 was
+public for about an hour. D-018's reasoning (no API rate limit) holds for
+the new address too.

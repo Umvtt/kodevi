@@ -1,0 +1,71 @@
+name: Update channel
+
+# When a person publishes a version's release, its update files (the feed
+# releases.win.json and the .nupkg packages) move to the fixed
+# "guncellemeler" release, which installed copies of Kodevi read
+# (crates/kodevi-update, FEED_URL). The version's release then keeps only
+# Kodevi-win-Setup.exe and Kodevi-win-Portable.zip.
+#
+# Can also be run by hand from the Actions tab for an already published tag.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Published version tag, for example v0.1.1'
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-channel
+  cancel-in-progress: false
+
+jobs:
+  move:
+    name: Move update files to the update channel
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      CHANNEL: guncellemeler
+    steps:
+      - name: Check the tag
+        run: |
+          case "$TAG" in
+            v[0-9]*) ;;
+            *) echo "not a version tag: $TAG"; exit 1 ;;
+          esac
+          test "$(gh release view "$TAG" --json isDraft --jq .isDraft)" = false
+      - name: Download the update files
+        run: |
+          mkdir feed
+          gh release download "$TAG" --dir feed --pattern '*.nupkg' --pattern 'releases.*.json'
+          ls -l feed
+          ls feed/releases.*.json >/dev/null
+      - name: Create the channel once
+        run: |
+          if ! gh release view "$CHANNEL" >/dev/null 2>&1; then
+            gh release create "$CHANNEL" --target "${{ github.sha }}" --prerelease --latest=false \
+              --title "Güncelleme kanalı" \
+              --notes "Kurulu Kodevi kendini güncellemek için bu dosyaları okur. İndirmen gerekmez: Kodevi'yi kurmak için son sürümün sayfasındaki Kodevi-win-Setup.exe dosyasını kullan."
+          fi
+      - name: Upload packages first, then the feed
+        # Clients read the feed; it must never point at a package that is
+        # not there yet.
+        run: |
+          gh release upload "$CHANNEL" --clobber feed/*.nupkg
+          gh release upload "$CHANNEL" --clobber feed/releases.*.json
+      - name: Keep only Setup.exe and Portable.zip in the version's release
+        run: |
+          gh release view "$TAG" --json assets --jq '.assets[].name' | while read -r name; do
+            case "$name" in
+              *.nupkg|releases.*.json|assets.*.json|RELEASES|RELEASES-*)
+                gh release delete-asset "$TAG" "$name" --yes ;;
+            esac
+          done
+          gh release view "$TAG" --json assets --jq '.assets[].name'

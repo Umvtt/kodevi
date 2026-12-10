@@ -12,6 +12,10 @@
   kenarında kesilmek yerine "…" ile biter.
 - Tema seçimi Ayarlar'da ve hoş geldin sayfasında daha sade bir listeye dönüştü.
 - Yol haritasında "Kurulum ve güncelleme" tamamlandı olarak gösteriliyor.
+- Sürüm sayfasında yalnızca `Kodevi-win-Setup.exe` ve `Kodevi-win-Portable.zip`
+  var; güncelleme dosyaları ayrı bir "Güncelleme kanalı"na taşındı.
+  **0.1.0 kuruluysa** bu sürümü bir kez Setup.exe ile kur; sonrakiler
+  kendiliğinden gelir.
 
 ## 0.1.0 (2026-12-10)
 

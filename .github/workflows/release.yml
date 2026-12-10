@@ -4,8 +4,10 @@ name: Release
 # "Run workflow" on main in the Actions tab (the tag for the version in
 # Cargo.toml is then created with the release). It builds the installer and
 # uploads it as a DRAFT GitHub release. Nothing reaches students until a
-# person reviews the draft and presses "Publish": Kodevi only updates from
-# the latest published release.
+# person reviews the draft and presses "Publish": only then does
+# guncelleme-kanali.yml move the update files (feed and packages) to the
+# "guncellemeler" channel that installed copies read, so the version's
+# release keeps only Setup.exe and Portable.zip.
 
 on:
   push:
@@ -52,12 +54,10 @@ jobs:
         run: cargo test --workspace --locked
       - name: Release build
         run: cargo build --release --locked -p kodevi-app
-      - name: Fetch the previous release, for small delta updates
-        # The first release has nothing to fetch.
+      - name: Fetch the current update channel, for small delta updates
+        # Nothing to fetch before the channel's first release.
         continue-on-error: true
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: vpk download github --repoUrl "https://github.com/${{ github.repository }}" --token "$env:GH_TOKEN" --outputDir Releases
+        run: vpk download http --url "https://github.com/${{ github.repository }}/releases/download/guncellemeler" --outputDir Releases
       - name: Release notes from CHANGELOG.md
         shell: pwsh
         run: |

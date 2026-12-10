@@ -16,11 +16,13 @@ use std::time::{Duration, SystemTime};
 use velopack::sources::{FileSource, HttpSource, UpdateSource};
 use velopack::{UpdateCheck, UpdateManager, VelopackApp, VelopackAsset, VelopackAssetFeed};
 
-/// Where updates come from: the assets of the latest public GitHub release.
-/// Using the `releases/latest/download` address (not the GitHub API) avoids
-/// the API's per-IP rate limit, which a whole classroom behind one school IP
-/// would hit.
-pub const FEED_URL: &str = "https://github.com/Umvtt/kodevi/releases/latest/download";
+/// Where updates come from: the assets of the "guncellemeler" GitHub release,
+/// a fixed update channel. Each version's own release then holds only the
+/// files people download (Setup.exe, Portable.zip). The channel is filled
+/// only when a person publishes a version (`.github/workflows/guncelleme-kanali.yml`).
+/// A plain download address (not the GitHub API) avoids the API's per-IP
+/// rate limit, which a whole classroom behind one school IP would hit.
+pub const FEED_URL: &str = "https://github.com/Umvtt/kodevi/releases/download/guncellemeler";
 
 /// Overrides [`FEED_URL`] with a local folder or another address. Used by the
 /// end-to-end update test and by schools that mirror updates on their own server.

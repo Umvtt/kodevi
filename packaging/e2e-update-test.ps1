@@ -16,7 +16,7 @@
      5. B must report itself as installed and up to date.
      6. Uninstalls Kodevi.
 
-    The Setup.exe of version A is copied to
+    The Setup.exe and Portable.zip of version A are copied to
     target/e2e/artifacts for CI to upload.
 #>
 
@@ -153,6 +153,7 @@ try {
     # 1 ------------------------------------------------------------------
     Build-And-Pack $versionA
     Copy-Item (Join-Path $releases 'Kodevi-win-Setup.exe') $artifacts
+    Copy-Item (Join-Path $releases 'Kodevi-win-Portable.zip') $artifacts
 
     Write-Step "Install Kodevi $versionA silently"
     $setup = Start-Process (Join-Path $releases 'Kodevi-win-Setup.exe') -ArgumentList '--silent' -Wait -PassThru
