@@ -18,7 +18,7 @@ kodevi-python = { path = "crates/kodevi-python" }
 kodevi-update = { path = "crates/kodevi-update" }
 kodevi-editor = { path = "crates/kodevi-editor" }
 serde = { version = "1", features = ["derive"] }
-toml = "0.9"
+toml = "1.2"
 thiserror = "2"
 # The UI toolkit. GPU (wgpu) with an automatic software (tiny-skia) fallback.
 iced = { version = "0.14", default-features = false, features = ["wgpu", "tiny-skia", "svg", "canvas", "advanced", "thread-pool", "x11", "wayland", "web-colors"] }
