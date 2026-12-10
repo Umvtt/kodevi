@@ -87,7 +87,13 @@ impl Updater {
     /// Connects to the update feed. Fails with [`UpdateError::NotInstalled`]
     /// when Kodevi was not installed by the installer.
     pub fn new() -> Result<Self, UpdateError> {
-        let feed = std::env::var(FEED_ENV).unwrap_or_else(|_| FEED_URL.to_string());
+        // An empty variable counts as unset, so a half-cleared setting never
+        // turns into "update from the current folder".
+        let feed = std::env::var(FEED_ENV)
+            .ok()
+            .map(|value| value.trim().to_string())
+            .filter(|value| !value.is_empty())
+            .unwrap_or_else(|| FEED_URL.to_string());
         let source = PrivateSource::new(&feed);
         let manager =
             UpdateManager::new(source, None, None).map_err(|_| UpdateError::NotInstalled)?;

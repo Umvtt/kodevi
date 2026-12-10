@@ -92,7 +92,12 @@ function Invoke-Kodevi([string[]]$arguments, [hashtable]$environment = @{}) {
     }
     finally {
         foreach ($name in $saved.Keys) {
-            [Environment]::SetEnvironmentVariable($name, $saved[$name])
+            if ($null -eq $saved[$name]) {
+                Remove-Item "Env:$name" -ErrorAction SilentlyContinue
+            }
+            else {
+                [Environment]::SetEnvironmentVariable($name, $saved[$name])
+            }
         }
     }
     $text = "$(Get-Content $out -Raw)$(Get-Content $err -Raw)".Trim()
@@ -108,6 +113,22 @@ function Get-InstalledVersion {
     }
     catch {
         return $null # being replaced by the updater right now
+    }
+}
+
+# A picture of the desktop, for when a window step fails in CI.
+function Save-Screen([string]$path) {
+    try {
+        Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+        $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+        $bitmap = New-Object System.Drawing.Bitmap $bounds.Width, $bounds.Height
+        $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
+        $graphics.CopyFromScreen($bounds.Location, [System.Drawing.Point]::Empty, $bounds.Size)
+        $bitmap.Save($path, [System.Drawing.Imaging.ImageFormat]::Png)
+        Write-Host "screenshot: $path"
+    }
+    catch {
+        Write-Host "no screenshot: $_"
     }
 }
 
@@ -177,8 +198,19 @@ try {
     Assert ((Get-InstalledVersion) -eq $versionA) "nothing is applied while the window is open"
 
     Wait-Until { $window.Refresh(); $window.MainWindowHandle -ne [IntPtr]::Zero } 30 'the window has a handle'
-    $null = $window.CloseMainWindow() # the same message as clicking X
-    Wait-Until { $window.HasExited } 30 'the window closes'
+    $window.Refresh()
+    Write-Host "window: '$($window.MainWindowTitle)', responding: $($window.Responding)"
+    $closed = $window.CloseMainWindow() # the same message as clicking X
+    Write-Host "CloseMainWindow returned $closed"
+    try {
+        Wait-Until { $window.HasExited } 30 'the window closes'
+    }
+    catch {
+        $window.Refresh()
+        Write-Host "still open: '$($window.MainWindowTitle)', responding: $($window.Responding)"
+        Save-Screen (Join-Path $artifacts 'kapanmayan-pencere.png')
+        throw
+    }
     Wait-Until { (Get-InstalledVersion) -eq $versionB } 120 "Kodevi $versionB is installed after closing"
 
     # 5 ------------------------------------------------------------------

@@ -327,8 +327,12 @@ impl Kodevi {
             }
             Message::CloseRequested(_) => {
                 // A downloaded update is applied quietly once Kodevi has
-                // closed, so the next start is the new version.
-                if let (Some(updater), UpdateState::Ready { .. }) = (&self.updater, &self.update) {
+                // closed, so the next start is the new version. Velopack's
+                // own record is asked, not `self.update`: the download may
+                // have finished a moment before its result reached the UI.
+                if let Some(updater) = &self.updater
+                    && updater.pending().is_some()
+                {
                     let _ = updater.apply_after_exit();
                 }
                 return iced::exit();

@@ -68,6 +68,7 @@ jobs:
         shell: pwsh
         run: ./packaging/e2e-update-test.ps1
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: kodevi-kurulum
           path: target/e2e/artifacts
