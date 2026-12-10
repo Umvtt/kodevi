@@ -378,7 +378,7 @@ Our own engine, as the brief asks, so the window draws only visible lines.
 
 ## D-029 Recovery copies of unsaved work (2026-12-10)
 
-- Every window has a session folder, `kurtarma/<time>-<pid>/`, in Kodevi's
+- Every window has a session folder, `kurtarma/<time>-<pid>-<n>/`, in Kodevi's
   data folder: next to `current` for an installed or portable Kodevi (the
   folder that holds `Update.exe`), like the update clock, so updates keep it
   and uninstalling removes it. Other runs (development, Linux) use

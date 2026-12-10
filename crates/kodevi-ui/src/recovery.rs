@@ -1,6 +1,6 @@
 //! Recovery copies of unsaved work.
 //!
-//! Every Kodevi window owns a session folder, `kurtarma/<time>-<pid>/`, in
+//! Every Kodevi window owns a session folder, `kurtarma/<time>-<pid>-<n>/`, in
 //! Kodevi's data folder. While a file has unsaved changes, a worker thread
 //! keeps a copy of its text there, written at most [`DELAY`] after a change.
 //! The UI thread only hands over a clone of the rope (cheap: ropes share
@@ -116,12 +116,16 @@ impl Recovery {
 
     /// [`Recovery::start`] with another wait before copies are written.
     fn start_with_delay(root: &Path, delay: Duration) -> io::Result<Self> {
+        static SERIAL: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
+        let serial = SERIAL.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
         let stamp = SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .map_or(0, |d| d.as_millis());
+        // The serial keeps two sessions of one process apart even within the
+        // same millisecond (tests start several).
         let folder = root
             .join(FOLDER)
-            .join(format!("{stamp}-{}", std::process::id()));
+            .join(format!("{stamp}-{}-{serial}", std::process::id()));
         fs::create_dir_all(&folder)?;
         let lock = File::create(folder.join(LOCK))?;
         lock.try_lock().map_err(io::Error::from)?;
@@ -130,9 +134,8 @@ impl Recovery {
         let worker = std::thread::Builder::new()
             .name("kodevi-kurtarma".to_string())
             .spawn(move || work(&worker_folder, &receiver, delay))?;
-        static SERIAL: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
         Ok(Self {
-            serial: SERIAL.fetch_add(1, std::sync::atomic::Ordering::Relaxed),
+            serial,
             folder,
             sender: Some(sender),
             worker: Some(worker),
@@ -158,7 +161,8 @@ impl Recovery {
 
     /// Removes old session folders after the copies of their restored files
     /// have been written in this session, so no moment is left uncovered.
-    pub fn remove_after_write(&self, folders: Vec<PathBuf>) {
+    pub fn remove_after_write(&self, mut folders: Vec<PathBuf>) {
+        folders.retain(|f| *f != self.folder);
         self.send(Job::RemoveAfterWrite(folders));
     }
 
