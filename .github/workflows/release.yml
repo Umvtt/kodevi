@@ -1,17 +1,16 @@
 name: Release
 
-# Runs when a version tag such as v0.2.0 is pushed, or when a person presses
-# "Run workflow" on main in the Actions tab (the tag for the version in
-# Cargo.toml is then created with the release). It builds the installer and
-# uploads it as a DRAFT GitHub release. Nothing reaches students until a
+# Runs when a person presses "Run workflow" on main in the Actions tab; the
+# tag for the version in Cargo.toml is created when the release is
+# published. (It does not run on tag pushes: publishing creates the tag, and
+# that must not start a second build of a released version.) It builds the
+# installer and uploads it as a DRAFT GitHub release. Nothing reaches students until a
 # person reviews the draft and presses "Publish": only then does
 # guncelleme-kanali.yml move the update files (feed and packages) to the
 # "guncellemeler" channel that installed copies read, so the version's
 # release keeps only Setup.exe and Portable.zip.
 
 on:
-  push:
-    tags: ['v*']
   workflow_dispatch:
 
 permissions:
@@ -40,14 +39,8 @@ jobs:
         run: |
           $line = Select-String -Path Cargo.toml -Pattern '^version = "([^"]+)"' | Select-Object -First 1
           $version = $line.Matches[0].Groups[1].Value
-          if ($env:GITHUB_EVENT_NAME -eq 'workflow_dispatch') {
-            if ($env:GITHUB_REF_NAME -ne 'main') { throw "run the release from main, not $env:GITHUB_REF_NAME" }
-            $tag = "v$version"
-          }
-          else {
-            $tag = $env:GITHUB_REF_NAME
-            if ($tag -ne "v$version") { throw "tag $tag does not match version $version in Cargo.toml" }
-          }
+          if ($env:GITHUB_REF_NAME -ne 'main') { throw "run the release from main, not $env:GITHUB_REF_NAME" }
+          $tag = "v$version"
           "KODEVI_VERSION=$version" >> $env:GITHUB_ENV
           "KODEVI_TAG=$tag" >> $env:GITHUB_ENV
       - name: Tests
