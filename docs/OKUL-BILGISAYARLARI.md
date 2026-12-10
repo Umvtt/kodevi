@@ -7,9 +7,6 @@
   gerekmez.**
 - Masaüstüne ve Başlat menüsüne kısayol eklenir. Kaldırmak için Windows
   "Uygulamalar" listesinden Kodevi'yi kaldır.
-- Kurulum yapılamayan bilgisayarlarda `Kodevi-win-Portable.zip` dosyasını bir
-  klasöre (ya da USB belleğe) çıkarıp içindeki Kodevi programını
-  çalıştırabilirsin.
 
 ## "Windows bilgisayarınızı korudu" uyarısı
 

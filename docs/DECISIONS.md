@@ -187,9 +187,8 @@ release build has no console window, so students never see them.
 ## D-017 Installer and updates: Velopack (2026-12-10)
 
 Velopack 1.2.161 (MIT; Rust crate plus the `vpk` packing tool, pinned to the
-same version). It gives a per-user installer with no admin rights, a portable
-zip, delta updates with SHA-256 checks, and safe apply-on-exit, all from one
-Rust crate. Alternatives: an MSI/WiX installer plus a hand-written updater
+same version). It gives a per-user installer with no admin rights, delta
+updates with SHA-256 checks, and safe apply-on-exit, all from one Rust crate. Alternatives: an MSI/WiX installer plus a hand-written updater
 (much more code to get right), cargo-packager-updater (needs a separate
 signing key setup, no deltas), Inno Setup (installer only). Cost: the crate
 pulls in ureq, rustls with aws-lc-rs and webpki-roots; webpki-roots is
@@ -251,3 +250,13 @@ paths Velopack picks, and `ZipArchive::extract` / `ZipStreamReader` are never
 called, so none of the eight affected code paths is used. The archives are
 Kodevi's own SHA-256-checked packages. The IDs are listed in `deny.toml` and
 `.cargo/audit.toml`; remove them when a stable velopack with zip 9 ships.
+
+## D-023 Setup.exe only; first public release (2026-12-10)
+
+At the user's request the release offers only `Kodevi-win-Setup.exe` to
+people: `vpk pack --noPortable`, so there is no portable zip. A portable copy
+also cannot update itself as reliably and would be one more thing to explain
+to students. The release still carries `releases.win.json` and the `.nupkg`
+packages, because installed copies read them to update. The user asked for
+v0.1.0 to be released with auto-update, so the draft made by the release
+workflow was published.

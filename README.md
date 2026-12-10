@@ -15,8 +15,8 @@ açıklar, kodunu akış diyagramına dönüştürür.
 
 > **Durum:** Kodevi yapım aşamasında (sürüm 0.1.0, ilk aşama). Bu sürümde
 > arayüz, temalar ve örnek programlar var. Kod yazma, çalıştırma, Hata
-> Yardımcısı ve akış diyagramı sırayla geliyor. Henüz indirilebilir bir sürüm
-> yok.
+> Yardımcısı ve akış diyagramı sırayla geliyor. Kodevi kendini güncellediği
+> için yeni özellikler kurulu sürüme kendiliğinden gelecek.
 
 ## Neler olacak?
 
@@ -31,9 +31,10 @@ açıklar, kodunu akış diyagramına dönüştürür.
 
 ## Kurulum
 
-Kodevi henüz herkese açık bir sürüm olarak yayımlanmadı. Yayımlandığında
-[Sürümler](https://github.com/Umvtt/kodevi/releases) sayfasından
-`Kodevi-win-Setup.exe` indirilecek: yönetici izni istemez, kendini günceller.
+[Sürümler](https://github.com/Umvtt/kodevi/releases/latest) sayfasından
+`Kodevi-win-Setup.exe` dosyasını indirip çalıştır. Yönetici izni istemez ve
+kendini günceller. Kodevi henüz imzalı olmadığı için Windows "bilgisayarınızı
+korudu" uyarısı gösterebilir: **Ek bilgi** → **Yine de çalıştır**.
 Okullar için notlar: [docs/OKUL-BILGISAYARLARI.md](docs/OKUL-BILGISAYARLARI.md).
 Kodevi'nin yaptığı tek ağ isteği güncelleme denetimidir:
 [docs/AG-ISTEKLERI.md](docs/AG-ISTEKLERI.md).
