@@ -1,0 +1,19 @@
+[package]
+name = "kodevi-editor"
+description = "Kodevi's text engine: rope buffer, cursors, undo, Python-aware typing, search, encodings"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+# Line breaks are LF only inside the editor (files are normalized on load),
+# so ropey's Unicode and CR line-break features stay off.
+ropey = { version = "1.6", default-features = false, features = ["simd"] }
+regex-lite = "0.1"
+thiserror.workspace = true
+
+[lints]
+workspace = true

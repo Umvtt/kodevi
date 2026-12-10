@@ -13,13 +13,14 @@ kodevi-app ──> kodevi-ui ──> kodevi-theme   (renkler, ölçüler, kontra
 | --- | --- | --- |
 | `kodevi-i18n` | Türkçe metin kataloğu, `tr_upper`/`tr_lower`, Türkçe sıralama, sayı ve tarih biçimleri | Hayır |
 | `kodevi-theme` | Tasarım değerleri (`assets/theme.toml`) ve WCAG kontrast denetimi | Hayır |
+| `kodevi-editor` | Metin motoru: rope tampon, çoklu imleç, geri al/yinele, Python'a uygun yazma, satır komutları, bul/değiştir, kodlamalar (UTF-8, UTF-16, Windows-1254), güvenli kayıt | Hayır |
 | `kodevi-python` | Python renklendirme | Hayır |
+| `kodevi-update` | Güncelleme denetimi ve uygulama (Velopack) | Hayır |
 | `kodevi-ui` | iced ile arayüz: tema, ekranlar, ekran görüntüsü alma | Evet |
 | `kodevi-app` | `kodevi.exe`: pencere, komut satırı, Windows simgesi ve manifest | Evet |
 
-Sonraki aşamalarda gelecekler: `kodevi-editor` (metin tamponu), `kodevi-hata`
-(Hata Yardımcısı), `kodevi-akis` (akış diyagramı), `kodevi-runner` (Python'u
-çalıştırma), `kodevi-update` (güncelleme).
+Sonraki aşamalarda gelecekler: `kodevi-hata` (Hata Yardımcısı), `kodevi-akis`
+(akış diyagramı), `kodevi-runner` (Python'u çalıştırma).
 
 Geliştirici araçları `xtask` içindedir:
 

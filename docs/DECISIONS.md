@@ -288,3 +288,44 @@ only after the project owner says yes in the conversation. That commit is
 the "Publish" button now. "Run workflow" by hand still works as a retry.
 Nothing may be pushed to main while a release runs: the release's token
 cannot create its tag on a commit whose workflow files differ from main's.
+
+## D-025 The text engine, `kodevi-editor` (2026-12-10)
+
+Our own engine, as the brief asks, so the window draws only visible lines.
+
+- `ropey` 1.6 for the text, with its Unicode and CR line-break features off:
+  inside the editor every line ends with `\n`. Files are converted on load
+  and written back with their own line ending (mixed files are written with
+  the most common one). Positions are `char` indices.
+- Every command works on all cursors. Undo groups are natural steps: a word
+  of typing, a run of Backspaces, or one command; moving the cursor or saving
+  ends a step. At most 10,000 steps per file.
+- Python-aware typing: indent after `:` (comments ignored), one level less
+  after `return`/`pass`/`break`/`continue`/`raise`, Enter between brackets,
+  smart Backspace, auto-closed brackets and quotes with skip-over and wrap.
+- Search ignores case the Turkish way and folds `i ı I İ` together, so
+  `isim` finds `İsim` and `ISIM` from any keyboard. Regular expressions use
+  `regex-lite` (small, rust-lang, MIT/Apache) rather than `regex`.
+- Encodings: UTF-8 (with or without BOM), UTF-16 with BOM, and
+  Windows-1254 by a hand-written table rather than `encoding_rs`, to keep
+  the dependency count low. Unassigned 1254 bytes map to C1 controls, so
+  every byte round-trips. Files with NUL bytes are refused as binary; files
+  over 10 MB open only after the student agrees.
+- Saving writes a temporary file next to the target, flushes it, then
+  renames it over the target, so a power cut leaves the old or the new file.
+- Highlighting stays with the hand-written line highlighter in
+  `kodevi-python` for now (no C compiler needed, never fails on broken code).
+  tree-sitter is still the plan for scopes and the error helper (M3/M4) and
+  is decided there, not in M1.
+
+## D-026 Notes from the owner for later (2026-12-10)
+
+- **M2:** a separate uninstaller (like `uninstall.exe`). Today Kodevi is
+  removed from Windows' "Uygulamalar" list (Velopack registers it there).
+  Plan: a "Kodevi'yi kaldır" Start menu entry and a button in Ayarlar that
+  run Velopack's uninstall, so students and teachers find it without the
+  Windows settings.
+- **UI simpler for students** (applies from M1 on): fewer things on screen
+  at once, plain Turkish words instead of icons alone, one obvious next step
+  (Yeni dosya, Aç, Çalıştır), advanced panels hidden until needed.
+

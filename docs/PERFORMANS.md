@@ -10,6 +10,8 @@ Real numbers from old hardware will come from `kodevi --bench` (not built yet).
 | Opening a 5,000-line (150 KB) file | — | 70 ms load + 71 ms first frame | Phase 0 spike |
 | Flowchart pan, 200 symbols | 60 fps, never < 30 | 18.9 ms median (≈ 53 fps) without caching | Phase 0 spike |
 | Memory after spike tests | < 80 MB at start | 87 MB after all spike tests (not a start measurement) | Phase 0 spike |
+| Typing, 5,000-line file, text engine only (`kodevi-editor`, 2,000 keys) | < 16 ms | 0.023 ms worst key, drawing not included | `cargo test --release -p kodevi-editor speed -- --ignored --nocapture`, Linux VM |
+| Opening a 1 MB file, decode + rope (engine only) | < 300 ms | 4.4 ms | same test |
 | Cold start, memory at start, idle CPU | < 2 s, < 80 MB, ≈ 0 % | Not measured yet (no real window in this environment) | — |
 
 Notes:
