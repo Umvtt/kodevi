@@ -72,9 +72,9 @@ Kodevi ("code house") is a free, open-source, fully Turkish code editor for
 Windows, written in Rust, for students on very weak school PCs. It will explain
 Python errors in friendly Turkish, and turn code into flowcharts and back.
 
-**Status:** early development (0.1.0, milestone M0). The interface, themes and
-example programs are in place; editing, running code, the error helper and the
-flowchart tool come next. Build with `cargo run --release -p kodevi-app`.
+**Status:** early development (0.1.1). The interface, themes, example
+programs, installer and auto-update are in place; editing, running code, the
+error helper and the flowchart tool come next. Build with `cargo run --release -p kodevi-app`.
 Code, comments and commit messages are in English; everything the student sees
 is in Turkish. Design and architecture decisions are in
 [docs/DECISIONS.md](docs/DECISIONS.md). License: MIT.
