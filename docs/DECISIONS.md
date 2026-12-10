@@ -415,3 +415,26 @@ Our own engine, as the brief asks, so the window draws only visible lines.
   power cut or a killed process, and the data folder of a real installed or
   portable copy.
 
+## D-030 Settings, open files and recent files are remembered (2026-12-10)
+
+- Two small TOML files in the data folder of D-029: `ayarlar.toml` (the
+  chosen theme, the code size) and `oturum.toml` (open files in tab order,
+  the front tab, the eight most recent files). A missing or broken file
+  means defaults, never an error box. Settings that equal the default are
+  not written, so a later default change reaches everyone.
+- After every update the app compares what the files should hold with what
+  it last wrote and hands changed bytes to the recovery writer thread, which
+  writes them at once (atomic write). The UI thread never touches the disk.
+  While last session's files are still loading, the session file is not
+  written, so a crash at start cannot empty it.
+- At start the open files load in one background task, in tab order. A file
+  that is gone is skipped silently; the front tab comes back if it opened.
+  Reopening does not reorder the recent list. A recent file that cannot be
+  opened any more is dropped from the list after its error notice.
+- Only files with a path are remembered. Unsaved new files and edited
+  examples are covered by the recovery copies instead.
+- If a recovered copy belongs to a file that reopened unchanged, the copy
+  goes into that tab as one edit, so Ctrl+Z shows what is on disk.
+- The paths stay on the PC. They can contain the Windows user name; nothing
+  in these files is sent anywhere.
+

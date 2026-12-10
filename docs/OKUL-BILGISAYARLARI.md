@@ -48,6 +48,9 @@ adımlarla (`.github/workflows/release.yml`) üretilir.
   bilgisayar kapanırsa, Kodevi bir sonraki açılışta bu çalışmayı geri
   getirmeyi önerir. Kodevi düzgün kapatılınca kopyalar silinir.
 - Kopyalar yalnızca o bilgisayarda durur, hiçbir yere gönderilmez.
+- Aynı klasörde `ayarlar.toml` (tema, kod boyutu) ve `oturum.toml` (açık
+  dosyalar ve son açılanların yolları) da tutulur. Bunlar da yalnızca o
+  bilgisayarda kalır; silinirlerse Kodevi varsayılan ayarlarla açılır.
 - Her yeniden başlatmada diski sıfırlayan programlar (ör. Deep Freeze)
   kullanılıyorsa kurtarma kopyaları da silinir; bu bilgisayarlarda
   öğrencilerin çalışmalarını kalıcı bir klasöre ya da USB belleğe

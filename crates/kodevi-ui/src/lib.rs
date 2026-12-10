@@ -13,6 +13,7 @@ pub mod fonts;
 pub mod icons;
 mod recovery;
 pub mod snapshot;
+mod state;
 pub mod style;
 mod view;
 

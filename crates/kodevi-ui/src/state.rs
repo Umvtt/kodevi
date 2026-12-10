@@ -1,0 +1,109 @@
+//! What Kodevi remembers between runs, in two small TOML files in its data
+//! folder: the student's choices (`ayarlar.toml`) and the files that were
+//! open, plus the recently opened ones (`oturum.toml`).
+//!
+//! A missing or broken file is never an error: Kodevi starts with defaults,
+//! and the file is written again at the next change.
+
+use std::path::{Path, PathBuf};
+
+use serde::{Deserialize, Serialize};
+
+const SETTINGS: &str = "ayarlar.toml";
+const SESSION: &str = "oturum.toml";
+
+/// How many recently opened files are kept.
+pub const RECENT_LIMIT: usize = 8;
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default, rename_all = "kebab-case")]
+pub struct Settings {
+    /// The theme the student picked; empty means "follow Windows".
+    pub tema: Option<String>,
+    /// Code font size in pixels.
+    pub kod_boyutu: Option<f32>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default, rename_all = "kebab-case")]
+pub struct Session {
+    /// Files open in tabs, in tab order.
+    pub acik: Vec<PathBuf>,
+    /// Index into `acik` of the tab that was in front.
+    pub etkin: Option<usize>,
+    /// Recently opened or saved files, newest first.
+    pub son: Vec<PathBuf>,
+}
+
+impl Session {
+    /// Puts `path` first in the recent list.
+    pub fn remember(&mut self, path: &Path) {
+        self.son.retain(|p| p != path);
+        self.son.insert(0, path.to_path_buf());
+        self.son.truncate(RECENT_LIMIT);
+    }
+}
+
+pub fn settings_path(root: &Path) -> PathBuf {
+    root.join(SETTINGS)
+}
+
+pub fn session_path(root: &Path) -> PathBuf {
+    root.join(SESSION)
+}
+
+pub fn load<T: Default + for<'de> Deserialize<'de>>(path: &Path) -> T {
+    std::fs::read_to_string(path)
+        .ok()
+        .and_then(|text| toml::from_str(&text).ok())
+        .unwrap_or_default()
+}
+
+pub fn to_bytes<T: Serialize>(value: &T) -> Vec<u8> {
+    toml::to_string(value).unwrap_or_default().into_bytes()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn files_round_trip_and_bad_files_give_defaults() {
+        let root = crate::recovery::tests::temp_root("durum");
+        let settings = Settings {
+            tema: Some("gunduz".into()),
+            kod_boyutu: Some(17.0),
+        };
+        let mut session = Session {
+            acik: vec![PathBuf::from("/ödev/bir.py"), PathBuf::from("/iki.py")],
+            etkin: Some(1),
+            ..Session::default()
+        };
+        session.remember(Path::new("/iki.py"));
+        std::fs::write(settings_path(&root), to_bytes(&settings)).unwrap();
+        std::fs::write(session_path(&root), to_bytes(&session)).unwrap();
+        assert_eq!(load::<Settings>(&settings_path(&root)), settings);
+        assert_eq!(load::<Session>(&session_path(&root)), session);
+
+        std::fs::write(settings_path(&root), "tema = [bozuk").unwrap();
+        assert_eq!(load::<Settings>(&settings_path(&root)), Settings::default());
+        assert_eq!(load::<Session>(&root.join("yok.toml")), Session::default());
+        let _ = std::fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn the_recent_list_is_newest_first_without_repeats() {
+        let mut session = Session::default();
+        for i in 0..12 {
+            session.remember(Path::new(&format!("/{i}.py")));
+        }
+        session.remember(Path::new("/5.py"));
+        assert_eq!(session.son.len(), RECENT_LIMIT);
+        assert_eq!(session.son[0], PathBuf::from("/5.py"));
+        assert_eq!(session.son[1], PathBuf::from("/11.py"));
+        assert_eq!(
+            session.son.iter().filter(|p| p.ends_with("5.py")).count(),
+            1
+        );
+    }
+}

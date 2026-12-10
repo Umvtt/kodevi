@@ -16,6 +16,7 @@ use crate::document::{CodeMetrics, Document};
 use crate::files::{self, Loaded, OpenError, Saved};
 use crate::find::{Bar, FindOption};
 use crate::recovery::{self, Found, Recovery};
+use crate::state::{self, Session, Settings};
 use crate::style;
 
 /// The side panels, opened from the activity bar.
@@ -182,6 +183,16 @@ pub struct Kodevi {
     recovery_sent: HashMap<u64, u64>,
     /// Copies left by an earlier Kodevi, waiting for the student's answer.
     pub(crate) recovery_found: Option<Found>,
+    /// Kodevi's data folder, where settings and the session are kept.
+    data_root: Option<PathBuf>,
+    /// Recently opened or saved files, newest first.
+    pub(crate) recent: Vec<PathBuf>,
+    /// What was last written to the settings and session files.
+    settings_written: Settings,
+    session_written: Session,
+    /// The files of the last session are still loading; the session file
+    /// must not be overwritten with an empty list meanwhile.
+    session_loading: bool,
 }
 
 #[derive(Debug, Clone)]
@@ -210,6 +221,10 @@ pub enum Message {
     ConfirmSave,
     ConfirmDiscard,
     ConfirmCancel,
+    /// The files that were open last time, loaded in the background.
+    SessionLoaded(Vec<(PathBuf, Result<Loaded, OpenError>)>, Option<usize>),
+    /// A file in the welcome tab's recent list was clicked.
+    OpenRecent(PathBuf),
     /// Answers to [`Confirm::Recover`].
     RecoverRestore,
     RecoverDiscard,
@@ -284,6 +299,7 @@ impl Kodevi {
             }
         }
         if let Some(root) = recovery::data_folder() {
+            tasks.push(app.restore_state(&root));
             // Look before starting this window's own session.
             let found = recovery::find(&root);
             if let Ok(session) = Recovery::start(&root) {
@@ -293,6 +309,46 @@ impl Kodevi {
             app.offer_recovery(found);
         }
         (app, Task::batch(tasks))
+    }
+
+    /// Applies the saved settings and starts loading the files that were
+    /// open last time.
+    fn restore_state(&mut self, root: &std::path::Path) -> Task<Message> {
+        self.data_root = Some(root.to_path_buf());
+        let settings: Settings = state::load(&state::settings_path(root));
+        if let Some(theme) = settings
+            .tema
+            .as_deref()
+            .and_then(|key| ThemeKind::ALL.into_iter().find(|t| t.key() == key))
+        {
+            self.theme = theme;
+            self.theme_chosen = true;
+        }
+        if let Some(size) = settings.kod_boyutu {
+            let m = style::metrics();
+            self.code_size = size.clamp(m.code_font_min, m.code_font_max);
+        }
+        self.settings_written = settings;
+        let session: Session = state::load(&state::session_path(root));
+        self.recent = session.son.clone();
+        let paths = session.acik.clone();
+        let active = session.etkin;
+        self.session_written = session;
+        if paths.is_empty() {
+            return Task::none();
+        }
+        self.session_loading = true;
+        Task::perform(
+            async move {
+                let mut loaded = Vec::with_capacity(paths.len());
+                for path in paths {
+                    let result = files::load(path.clone()).await;
+                    loaded.push((path, result));
+                }
+                loaded
+            },
+            move |loaded| Message::SessionLoaded(loaded, active),
+        )
     }
 
     fn new(theme: ThemeKind) -> Self {
@@ -322,6 +378,11 @@ impl Kodevi {
             recovery: None,
             recovery_sent: HashMap::new(),
             recovery_found: None,
+            data_root: None,
+            recent: Vec::new(),
+            settings_written: Settings::default(),
+            session_written: Session::default(),
+            session_loading: false,
         }
     }
 
@@ -329,7 +390,12 @@ impl Kodevi {
     pub fn for_screen(theme: ThemeKind, screen: Screen) -> Self {
         let mut app = Self::new(theme);
         match screen {
-            Screen::Hosgeldin => {}
+            Screen::Hosgeldin => {
+                app.recent = vec![
+                    PathBuf::from(r"C:\Users\ogrenci\Belgeler\Python\odev-3.py"),
+                    PathBuf::from(r"D:\okul\proje\oyun.py"),
+                ];
+            }
             Screen::Kod => {
                 let _ = app.update(Message::OpenExample(4));
                 if let Some(doc) = app.documents.last_mut() {
@@ -390,6 +456,7 @@ impl Kodevi {
         let task = self.update_inner(message);
         self.refresh_find();
         self.sync_recovery();
+        self.sync_state();
         task
     }
 
@@ -489,6 +556,29 @@ impl Kodevi {
                 }
             }
             Message::RecoverRestore => self.restore_recovered(),
+            Message::SessionLoaded(loaded, active) => {
+                self.session_loading = false;
+                // Reopening must not reorder the recent list.
+                let recent = self.recent.clone();
+                let mut ids = Vec::new();
+                for (path, result) in loaded {
+                    // A file that was moved or deleted since is skipped.
+                    if result.is_ok() {
+                        self.file_loaded(path.clone(), result);
+                    }
+                    ids.push(
+                        self.documents
+                            .iter()
+                            .find(|d| d.path.as_ref() == Some(&path))
+                            .map(|d| d.id),
+                    );
+                }
+                self.recent = recent;
+                if let Some(Some(id)) = active.and_then(|i| ids.get(i)).copied() {
+                    self.show_document(id);
+                }
+            }
+            Message::OpenRecent(path) => return self.open_path(path),
             Message::RecoverDiscard => {
                 if let Some(found) = self.recovery_found.take() {
                     recovery::remove(&found);
@@ -734,6 +824,7 @@ impl Kodevi {
     /// own record is asked, not `self.update`: the download may have
     /// finished a moment before its result reached the UI.
     fn quit(&mut self) -> Task<Message> {
+        self.sync_state();
         // Nothing unsaved is left that the student did not choose to drop.
         if let Some(session) = self.recovery.take() {
             session.finish();
@@ -795,6 +886,8 @@ impl Kodevi {
                     OpenError::Io(message) => t!("dosya.acilamadi", ad = name, hata = message),
                 };
                 self.notice = Some(Notice::error(text));
+                // A recent file that cannot be opened any more leaves the list.
+                self.recent.retain(|p| *p != path);
                 return;
             }
         };
@@ -808,6 +901,7 @@ impl Kodevi {
             return;
         }
         self.last_folder = path.parent().map(PathBuf::from);
+        self.remember(&path);
         let decoded = loaded.decoded;
         let id = self.add_document(name.clone(), &decoded.text);
         if let Some(doc) = self.document_mut(id) {
@@ -876,6 +970,7 @@ impl Kodevi {
                 doc.encoding = saved.encoding;
                 let name = doc.name.clone();
                 self.last_folder = saved.path.parent().map(PathBuf::from);
+                self.remember(&saved.path);
                 if saved.switched_to_utf8 {
                     self.notice = Some(Notice::info(t!("dosya.utf8-kaydedildi", ad = name)));
                 }
@@ -892,6 +987,66 @@ impl Kodevi {
                     ad = name,
                     hata = message
                 )));
+            }
+        }
+    }
+
+    /// Puts a file first in the recent list.
+    fn remember(&mut self, path: &std::path::Path) {
+        let mut session = Session {
+            son: std::mem::take(&mut self.recent),
+            ..Session::default()
+        };
+        session.remember(path);
+        self.recent = session.son;
+    }
+
+    /// The settings as they should be on disk now.
+    fn settings(&self) -> Settings {
+        Settings {
+            tema: self.theme_chosen.then(|| self.theme.key().to_string()),
+            kod_boyutu: (self.code_size != style::metrics().code_font_size)
+                .then_some(self.code_size),
+        }
+    }
+
+    /// The open files and the recent list as they should be on disk now.
+    fn session(&self) -> Session {
+        let mut acik = Vec::new();
+        let mut etkin = None;
+        for (index, tab) in self.tabs.iter().enumerate() {
+            if let Tab::Document(id) = tab
+                && let Some(path) = self.document(*id).and_then(|d| d.path.clone())
+            {
+                if index == self.active_tab {
+                    etkin = Some(acik.len());
+                }
+                acik.push(path);
+            }
+        }
+        Session {
+            acik,
+            etkin,
+            son: self.recent.clone(),
+        }
+    }
+
+    /// Writes the settings and session files when they changed. The writes
+    /// happen on the recovery writer's thread.
+    fn sync_state(&mut self) {
+        let (Some(writer), Some(root)) = (&self.recovery, &self.data_root) else {
+            return;
+        };
+        let settings = self.settings();
+        if settings != self.settings_written {
+            writer.write_file(state::settings_path(root), state::to_bytes(&settings));
+            self.settings_written = settings;
+        }
+        if !self.session_loading {
+            let session = self.session();
+            if session != self.session_written {
+                writer.write_file(state::session_path(root), state::to_bytes(&session));
+                self.session_written = session;
             }
         }
     }
@@ -913,6 +1068,22 @@ impl Kodevi {
         };
         let count = found.files.len();
         for file in found.files {
+            // The file may already be open again from the last session: its
+            // tab gets the recovered text, as one step that Ctrl+Z undoes.
+            let open = file.meta.path.as_ref().and_then(|path| {
+                self.documents
+                    .iter()
+                    .find(|d| d.path.as_ref() == Some(path) && !d.is_modified())
+                    .map(|d| d.id)
+            });
+            if let Some(id) = open {
+                if let Some(doc) = self.document_mut(id) {
+                    doc.editor.replace_all_text(&file.text);
+                    doc.refresh();
+                }
+                self.show_document(id);
+                continue;
+            }
             let id = self.add_document(file.meta.name, &file.text);
             if let Some(doc) = self.document_mut(id) {
                 doc.path = file.meta.path;
@@ -1499,6 +1670,98 @@ mod tests {
         assert!(recovery::find(&root).is_empty());
         let left = std::fs::read_dir(root.join("kurtarma")).unwrap().count();
         assert_eq!(left, 0);
+        let _ = std::fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn settings_open_files_and_recent_files_come_back() {
+        let root = crate::recovery::tests::temp_root("oturum");
+        let first = root.join("bir.py");
+        let second = root.join("iki.py");
+        std::fs::write(&first, "a = 1\n").unwrap();
+        std::fs::write(&second, "b = 2\n").unwrap();
+        let load = |path: &PathBuf| {
+            (
+                path.clone(),
+                iced::futures::executor::block_on(files::load(path.clone())),
+            )
+        };
+
+        let mut app = Kodevi::new(ThemeKind::Gece);
+        let _ = app.restore_state(&root);
+        app.recovery = Some(Recovery::start(&root).unwrap());
+        for path in [&first, &second] {
+            let (path, loaded) = load(path);
+            let _ = app.update(Message::FileLoaded(path, loaded));
+        }
+        let _ = app.update(Message::SelectTab(1));
+        let _ = app.update(Message::ThemeSelected(ThemeKind::YuksekKontrast));
+        let _ = app.update(Message::CodeSize(SizeChange::Larger));
+        let size = app.code_size;
+        let _ = app.quit();
+
+        let mut app = Kodevi::new(ThemeKind::Gece);
+        let task = app.restore_state(&root);
+        drop(task);
+        assert_eq!(app.theme, ThemeKind::YuksekKontrast);
+        assert_eq!(app.code_size, size);
+        assert_eq!(app.recent, vec![second.clone(), first.clone()]);
+        // Windows' light mode no longer overrides the chosen theme.
+        let _ = app.update(Message::SystemMode(iced::theme::Mode::Light));
+        assert_eq!(app.theme, ThemeKind::YuksekKontrast);
+
+        // The first file was deleted meanwhile: it is skipped.
+        std::fs::remove_file(&first).unwrap();
+        let _ = app.update(Message::SessionLoaded(
+            vec![load(&first), load(&second)],
+            Some(0),
+        ));
+        assert_eq!(app.documents.len(), 1);
+        assert_eq!(app.documents[0].path.as_ref(), Some(&second));
+        // The front tab was the deleted file, so the file that did open is
+        // in front.
+        assert_eq!(app.active(), Tab::Document(app.documents[0].id));
+        assert_eq!(app.recent, vec![second.clone(), first.clone()]);
+
+        // Opening a recent file that is gone shows an error and drops it.
+        let _ = app.update(Message::FileLoaded(first.clone(), load(&first).1));
+        assert!(app.notice.as_ref().is_some_and(|n| n.error));
+        assert_eq!(app.recent, vec![second.clone()]);
+        let _ = std::fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn a_recovered_copy_of_an_open_file_goes_into_its_tab() {
+        let root = crate::recovery::tests::temp_root("ayni-dosya");
+        let path = root.join("odev.py");
+        std::fs::write(&path, "x = 1\n").unwrap();
+        let mut app = Kodevi::new(ThemeKind::Gece);
+        let loaded = iced::futures::executor::block_on(files::load(path.clone()));
+        let _ = app.update(Message::FileLoaded(path.clone(), loaded));
+        let id = app.documents[0].id;
+        app.offer_recovery(Found {
+            folders: Vec::new(),
+            files: vec![recovery::Recovered {
+                meta: recovery::Meta {
+                    name: "odev.py".into(),
+                    path: Some(path.clone()),
+                    encoding: kodevi_editor::encoding::Encoding::Utf8,
+                    line_ending: kodevi_editor::encoding::LineEnding::Lf,
+                    example: None,
+                },
+                text: "x = 2\n".into(),
+            }],
+        });
+        let _ = app.update(Message::RecoverRestore);
+        assert_eq!(app.documents.len(), 1);
+        let doc = app.document(id).unwrap();
+        assert_eq!(doc.editor.rope().to_string(), "x = 2\n");
+        assert!(doc.is_modified());
+        // Ctrl+Z goes back to what is on disk.
+        let _ = app.update(Message::Editor(id, Action::Command(Command::Undo)));
+        let doc = app.document(id).unwrap();
+        assert_eq!(doc.editor.rope().to_string(), "x = 1\n");
+        assert!(!doc.is_modified());
         let _ = std::fs::remove_dir_all(root);
     }
 

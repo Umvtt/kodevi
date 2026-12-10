@@ -14,6 +14,9 @@
 //!
 //! Release builds abort on panic, so nothing is dropped then. A panic hook
 //! asks the worker to write what it holds before the process ends.
+//!
+//! The same thread also writes Kodevi's small state files (settings, the
+//! list of open files), so the UI thread never waits for a disk.
 
 use std::collections::HashMap;
 use std::fs::{self, File};
@@ -76,6 +79,11 @@ enum Job {
         meta: Meta,
     },
     Forget(u64),
+    /// A small file to write soon, wherever it lives.
+    File {
+        path: PathBuf,
+        bytes: Vec<u8>,
+    },
     /// Removes these folders once the copies waiting now are written.
     RemoveAfterWrite(Vec<PathBuf>),
     /// Writes everything waiting now, then answers.
@@ -130,6 +138,12 @@ impl Recovery {
     /// The text of a file with unsaved changes; written within [`DELAY`].
     pub fn write(&self, id: u64, text: Rope, meta: Meta) {
         self.send(Job::Write { id, text, meta });
+    }
+
+    /// Writes a small file at once, off the UI thread. Newer bytes for the
+    /// same path replace older ones that were not written yet.
+    pub fn write_file(&self, path: PathBuf, bytes: Vec<u8>) {
+        self.send(Job::File { path, bytes });
     }
 
     /// The file was saved, its changes undone, or it was closed.
@@ -235,6 +249,7 @@ fn write_before_panic() {
 /// oldest waiting change is [`DELAY`] old.
 fn work(folder: &Path, receiver: &mpsc::Receiver<Job>) {
     let mut waiting: HashMap<u64, (Rope, Meta)> = HashMap::new();
+    let mut files: HashMap<PathBuf, Vec<u8>> = HashMap::new();
     let mut remove: Vec<PathBuf> = Vec::new();
     let mut due: Option<Instant> = None;
     loop {
@@ -254,6 +269,10 @@ fn work(folder: &Path, receiver: &mpsc::Receiver<Job>) {
                 waiting.insert(id, (text, meta));
                 due.get_or_insert_with(|| Instant::now() + DELAY);
             }
+            Some(Job::File { path, bytes }) => {
+                files.insert(path, bytes);
+                due = Some(Instant::now());
+            }
             Some(Job::Forget(id)) => {
                 waiting.remove(&id);
                 let _ = fs::remove_file(file_path(folder, id));
@@ -263,20 +282,31 @@ fn work(folder: &Path, receiver: &mpsc::Receiver<Job>) {
                 due.get_or_insert_with(|| Instant::now() + DELAY);
             }
             Some(Job::WriteNow(done)) => {
-                write_all(folder, &mut waiting, &mut remove);
+                write_all(folder, &mut waiting, &mut files, &mut remove);
                 due = None;
                 let _ = done.send(());
             }
             None => {
-                write_all(folder, &mut waiting, &mut remove);
+                write_all(folder, &mut waiting, &mut files, &mut remove);
                 due = None;
             }
         }
     }
-    write_all(folder, &mut waiting, &mut remove);
+    write_all(folder, &mut waiting, &mut files, &mut remove);
 }
 
-fn write_all(folder: &Path, waiting: &mut HashMap<u64, (Rope, Meta)>, remove: &mut Vec<PathBuf>) {
+fn write_all(
+    folder: &Path,
+    waiting: &mut HashMap<u64, (Rope, Meta)>,
+    files: &mut HashMap<PathBuf, Vec<u8>>,
+    remove: &mut Vec<PathBuf>,
+) {
+    for (path, bytes) in files.drain() {
+        if let Some(parent) = path.parent() {
+            let _ = fs::create_dir_all(parent);
+        }
+        let _ = kodevi_editor::file::save(&path, &bytes);
+    }
     let mut all_written = true;
     for (id, (text, meta)) in waiting.drain() {
         let bytes = encode(&text, &meta);

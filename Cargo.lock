@@ -1672,6 +1672,8 @@ dependencies = [
  "kodevi-update",
  "png 0.18.1",
  "rfd",
+ "serde",
+ "toml 0.9.12+spec-1.1.0",
 ]
 
 [[package]]

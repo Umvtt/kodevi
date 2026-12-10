@@ -21,6 +21,9 @@
 - Kaydedilmemiş çalışma kaybolmaz: Kodevi birkaç saniyede bir kurtarma
   kopyası tutar. Elektrik kesilir ya da bilgisayar kapanırsa bir sonraki
   açılışta "Geri getir" diye sorar.
+- Kodevi açık dosyaları, seçtiğin temayı ve kod boyutunu hatırlar; bir
+  sonraki açılışta kaldığın yerden devam edersin.
+- Hoş geldin sekmesinde "Son açılanlar" listesi: bir tıkla aç.
 - Örnek programlar artık değiştirilip denenebilir.
 - Alt çubukta gerçek satır, sütun, kodlama ve satır sonu bilgisi.
 

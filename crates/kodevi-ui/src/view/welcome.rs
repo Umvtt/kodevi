@@ -51,7 +51,7 @@ fn page(app: &Kodevi, available: f32) -> Element<'_, Message> {
         1
     };
 
-    let content = column![
+    let mut content = column![
         hero(app),
         section(
             app,
@@ -59,16 +59,25 @@ fn page(app: &Kodevi, available: f32) -> Element<'_, Message> {
             None,
             actions(app, action_columns)
         ),
-        section(
+    ];
+    if !app.recent.is_empty() {
+        content = content.push(section(
+            app,
+            t!("hosgeldin.son-dosyalar"),
+            None,
+            recent(app),
+        ));
+    }
+    let content = content
+        .push(section(
             app,
             t!("hosgeldin.ornekler"),
             Some(t!("hosgeldin.ornekler-aciklama")),
             examples(app, example_columns),
-        ),
-        info_cards(app, width),
-    ]
-    .spacing(m.space(8))
-    .width(Length::Fixed(width));
+        ))
+        .push(info_cards(app, width))
+        .spacing(m.space(8))
+        .width(Length::Fixed(width));
 
     scrollable(
         container(content)
@@ -277,6 +286,50 @@ fn actions(app: &Kodevi, columns: usize) -> Element<'_, Message> {
 }
 
 /// The example programs as a grid of cards; clicking one opens it.
+/// How many recent files the welcome tab lists.
+const RECENT_SHOWN: usize = 5;
+
+/// Recently opened files: name, then the folder it is in. One click opens it.
+fn recent(app: &Kodevi) -> Element<'_, Message> {
+    let m = metrics();
+    let p = style::palette(app.theme);
+    let rows = app.recent.iter().take(RECENT_SHOWN).map(|path| {
+        let (folder, name) = split_path(path);
+        button(
+            row![
+                icon(Icon::FileCode, m.icon_small + 2.0, color(p.accent_text)),
+                text(name)
+                    .size(m.ui_font_size + 1.0)
+                    .font(fonts::UI_MEDIUM)
+                    .wrapping(text::Wrapping::None),
+                text(folder)
+                    .size(m.ui_font_size)
+                    .wrapping(text::Wrapping::None)
+                    .style(style::text_color(color(p.muted_text))),
+            ]
+            .spacing(m.space(3))
+            .align_y(Alignment::Center),
+        )
+        .width(Fill)
+        .clip(true)
+        .padding([m.space(2), m.space(3)])
+        .style(style::row_button(app.theme, false))
+        .on_press(Message::OpenRecent(path.clone()))
+        .into()
+    });
+    column(rows).spacing(2).into()
+}
+
+/// The folder and the file name, split at the last `\\` or `/` (Windows
+/// accepts both), so the list looks the same in snapshots made on Linux.
+fn split_path(path: &std::path::Path) -> (String, String) {
+    let full = path.to_string_lossy();
+    match full.rfind(['\\', '/']) {
+        Some(at) => (full[..at].to_string(), full[at + 1..].to_string()),
+        None => (String::new(), full.into_owned()),
+    }
+}
+
 fn examples(app: &Kodevi, columns: usize) -> Element<'_, Message> {
     let m = metrics();
     let p = style::palette(app.theme);
@@ -583,4 +636,21 @@ fn roadmap_card(app: &Kodevi, height: Length) -> Element<'_, Message> {
         column(rows).spacing(m.space(2)).into(),
         height,
     )
+}
+
+#[cfg(test)]
+mod split_tests {
+    use super::split_path;
+    use std::path::Path;
+
+    #[test]
+    fn paths_split_at_either_slash() {
+        let split = |p: &str| split_path(Path::new(p));
+        assert_eq!(
+            split(r"C:\okul\ödev.py"),
+            (r"C:\okul".into(), "ödev.py".into())
+        );
+        assert_eq!(split("/home/ali/a.py"), ("/home/ali".into(), "a.py".into()));
+        assert_eq!(split("a.py"), (String::new(), "a.py".into()));
+    }
 }
