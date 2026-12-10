@@ -1,7 +1,7 @@
 //! The welcome tab: what Kodevi is, quick actions, example programs, a tip,
 //! the theme choice and the roadmap.
 
-use iced::widget::{Space, button, column, container, row, scrollable, svg, text};
+use iced::widget::{Space, button, column, container, responsive, row, scrollable, svg, text};
 use iced::{Alignment, Element, Fill, Length};
 use kodevi_i18n::{t, tr_upper};
 use kodevi_theme::ThemeKind;
@@ -12,52 +12,82 @@ use crate::icons::{Icon, icon};
 use crate::style::{self, color, metrics};
 
 const LOGO_SVG: &[u8] = include_bytes!("../../../../assets/logo/kodevi.svg");
-/// Width of the right column on wide windows.
-const SIDE_COLUMN: f32 = 344.0;
+/// The page never grows wider than this, so lines stay easy to read.
+const MAX_WIDTH: f32 = 960.0;
+/// Every tile on the page (actions, examples) has this height, so the grid
+/// lines up in rows and columns.
+const TILE_HEIGHT: f32 = 76.0;
+/// The three cards at the bottom share one height: enough for the roadmap,
+/// and more when the cards are narrow and the tip wraps onto more lines.
+const INFO_HEIGHT: f32 = 212.0;
+const INFO_HEIGHT_NARROW: f32 = 248.0;
 
+/// The welcome page: one centered column whose grids adapt to the width of
+/// the editor area (3, 2 or 1 columns).
 pub fn view(app: &Kodevi) -> Element<'_, Message> {
-    let m = metrics();
     let p = style::palette(app.theme);
-
-    let left = column![
-        hero(app),
-        Space::new().height(m.space(8)),
-        section_title(app, t!("hosgeldin.basla")),
-        actions(app),
-        Space::new().height(m.space(8)),
-        section_title(app, t!("hosgeldin.ornekler")),
-        text(t!("hosgeldin.ornekler-aciklama"))
-            .size(m.ui_font_size)
-            .style(style::text_color(color(p.muted_text))),
-        Space::new().height(m.space(1)),
-        examples(app),
-    ]
-    .spacing(m.space(2))
-    .width(Fill);
-
-    let right = column![tip_card(app), themes_card(app), roadmap_card(app)]
-        .spacing(m.space(4))
-        .width(Length::Fixed(SIDE_COLUMN));
-
-    let page = container(row![left, right].spacing(m.space(12)))
-        .max_width(1040)
-        .padding([m.space(12), m.space(12)]);
-
-    container(scrollable(container(page).center_x(Fill)).height(Fill))
+    container(responsive(move |size| page(app, size.width)))
         .width(Fill)
         .height(Fill)
         .style(style::surface(color(p.editor), None, 0.0))
         .into()
 }
 
+fn page(app: &Kodevi, available: f32) -> Element<'_, Message> {
+    let m = metrics();
+    let side = if available >= 720.0 {
+        m.space(12)
+    } else {
+        m.space(5)
+    };
+    let width = (available - 2.0 * side).clamp(240.0, MAX_WIDTH);
+    // An action tile needs about 260 px for its shortcut keys and badge.
+    let action_columns = if width >= 800.0 { 3 } else { 1 };
+    let example_columns = if width >= 720.0 {
+        3
+    } else if width >= 440.0 {
+        2
+    } else {
+        1
+    };
+
+    let content = column![
+        hero(app),
+        section(
+            app,
+            t!("hosgeldin.basla"),
+            None,
+            actions(app, action_columns)
+        ),
+        section(
+            app,
+            t!("hosgeldin.ornekler"),
+            Some(t!("hosgeldin.ornekler-aciklama")),
+            examples(app, example_columns),
+        ),
+        info_cards(app, width),
+    ]
+    .spacing(m.space(8))
+    .width(Length::Fixed(width));
+
+    scrollable(
+        container(content)
+            .center_x(Fill)
+            .padding([m.space(10), 0.0]),
+    )
+    .height(Fill)
+    .into()
+}
+
 fn hero(app: &Kodevi) -> Element<'_, Message> {
     let m = metrics();
     let p = style::palette(app.theme);
-    row![
-        svg(svg::Handle::from_memory(LOGO_SVG))
-            .width(m.logo_size)
-            .height(m.logo_size),
+    container(
         column![
+            svg(svg::Handle::from_memory(LOGO_SVG))
+                .width(m.logo_size)
+                .height(m.logo_size),
+            Space::new().height(m.space(2)),
             text(t!("hosgeldin.baslik"))
                 .size(m.title_font_size + 4.0)
                 .font(fonts::UI_SEMIBOLD),
@@ -65,11 +95,65 @@ fn hero(app: &Kodevi) -> Element<'_, Message> {
                 .size(m.ui_font_size + 3.0)
                 .style(style::text_color(color(p.muted_text))),
         ]
-        .spacing(m.space(1)),
-    ]
-    .spacing(m.space(5))
-    .align_y(Alignment::Center)
+        .spacing(m.space(1))
+        .align_x(Alignment::Center),
+    )
+    .center_x(Fill)
     .into()
+}
+
+/// A titled group: small uppercase heading, an optional line under it, then
+/// the content.
+fn section<'a>(
+    app: &Kodevi,
+    title: &'a str,
+    description: Option<&'a str>,
+    body: Element<'a, Message>,
+) -> Element<'a, Message> {
+    let m = metrics();
+    let p = style::palette(app.theme);
+    let mut header = column![section_title(app, title)].spacing(m.space(1));
+    if let Some(line) = description {
+        header = header.push(
+            text(line)
+                .size(m.ui_font_size)
+                .style(style::text_color(color(p.muted_text))),
+        );
+    }
+    column![header, body].spacing(m.space(3)).into()
+}
+
+/// Lays out equal cells in rows of `columns`. A short last row is filled
+/// with empty cells, so every cell has the same width.
+fn grid<'a>(
+    items: Vec<Element<'a, Message>>,
+    columns: usize,
+    row_height: Length,
+) -> Element<'a, Message> {
+    let gap = metrics().space(3);
+    let mut rows = column![].spacing(gap);
+    let mut items = items.into_iter().peekable();
+    while items.peek().is_some() {
+        let mut line = row![].spacing(gap).height(row_height);
+        for _ in 0..columns.max(1) {
+            line = match items.next() {
+                Some(item) => line.push(item),
+                None => line.push(Space::new().width(Fill)),
+            };
+        }
+        rows = rows.push(line);
+    }
+    rows.into()
+}
+
+/// The icon in a soft square, used by every tile so they line up.
+fn tile_icon<'a>(app: &Kodevi, glyph: Icon) -> Element<'a, Message> {
+    let m = metrics();
+    let p = style::palette(app.theme);
+    container(icon(glyph, m.icon_large, color(p.accent_text)))
+        .padding(m.space(2))
+        .style(style::surface(color(p.hover), None, m.radius_small))
+        .into()
 }
 
 /// A small uppercase heading above a group (Turkish-aware uppercase).
@@ -108,93 +192,122 @@ pub(crate) fn key_caps<'a>(app: &Kodevi, keys: &'a str) -> Element<'a, Message> 
 /// Quick actions. Files and folders arrive with the editor in milestone M1
 /// and flowcharts in M5, so these are marked "Yakında" instead of doing
 /// nothing silently.
-fn actions(app: &Kodevi) -> Element<'_, Message> {
+fn actions(app: &Kodevi, columns: usize) -> Element<'_, Message> {
     let m = metrics();
     let p = style::palette(app.theme);
     let action = |glyph: Icon, label: &'static str, keys: &'static str| -> Element<'_, Message> {
         let badge = container(
             text(t!("hosgeldin.yakinda"))
-                .size(m.ui_font_size - 1.0)
+                .size(m.ui_font_size - 2.0)
                 .style(style::text_color(color(p.muted_text))),
         )
         .padding([1.0, m.space(2)])
         .style(style::surface(color(p.hover), None, m.radius_small));
         container(
             row![
-                icon(glyph, m.icon_large, color(p.accent_text)),
-                text(label)
-                    .size(m.ui_font_size + 1.0)
-                    .font(fonts::UI_MEDIUM),
-                badge,
-                Space::new().width(Fill),
-                key_caps(app, keys),
+                tile_icon(app, glyph),
+                column![
+                    text(label)
+                        .size(m.ui_font_size + 1.0)
+                        .font(fonts::UI_MEDIUM),
+                    row![key_caps(app, keys), Space::new().width(Fill), badge]
+                        .align_y(Alignment::Center),
+                ]
+                .spacing(m.space(2))
+                .width(Fill),
             ]
             .spacing(m.space(3))
             .align_y(Alignment::Center),
         )
-        .padding([m.space(2), m.space(3)])
-        .height(Length::Fixed(m.row_height + m.space(3)))
+        .padding([0.0, m.space(3)])
+        .width(Fill)
+        .height(Fill)
+        .align_y(Alignment::Center)
+        .style(style::surface(
+            color(p.panel),
+            Some(color(p.border)),
+            m.radius_panel,
+        ))
         .into()
     };
-    column![
-        action(Icon::FilePlus, t!("hosgeldin.yeni-dosya"), "Ctrl N"),
-        action(Icon::FolderOpen, t!("hosgeldin.klasor-ac"), "Ctrl K O"),
-        action(Icon::Workflow, t!("hosgeldin.akis-ciz"), "Ctrl Shift A"),
-    ]
-    .into()
+    grid(
+        vec![
+            action(Icon::FilePlus, t!("hosgeldin.yeni-dosya"), "Ctrl N"),
+            action(Icon::FolderOpen, t!("hosgeldin.klasor-ac"), "Ctrl K O"),
+            action(Icon::Workflow, t!("hosgeldin.akis-ciz"), "Ctrl Shift A"),
+        ],
+        columns,
+        Length::Fixed(TILE_HEIGHT),
+    )
 }
 
-/// The example programs as a two-column grid of compact cards.
-fn examples(app: &Kodevi) -> Element<'_, Message> {
+/// The example programs as a grid of cards; clicking one opens it.
+fn examples(app: &Kodevi, columns: usize) -> Element<'_, Message> {
     let m = metrics();
     let p = style::palette(app.theme);
-    let items: Vec<Element<'_, Message>> = crate::examples::all()
+    let items = crate::examples::all()
         .into_iter()
         .enumerate()
         .map(|(index, example)| {
             button(
-                row![
-                    container(icon(Icon::FileCode, m.icon_large, color(p.accent_text)))
-                        .padding(m.space(2))
-                        .style(style::surface(color(p.hover), None, m.radius_small)),
-                    column![
-                        text(example.title)
-                            .size(m.ui_font_size + 1.0)
-                            .font(fonts::UI_MEDIUM),
-                        text(example.description)
-                            .size(m.ui_font_size)
-                            .style(style::text_color(color(p.muted_text))),
+                container(
+                    row![
+                        tile_icon(app, Icon::FileCode),
+                        column![
+                            text(example.title)
+                                .size(m.ui_font_size + 1.0)
+                                .font(fonts::UI_MEDIUM),
+                            text(example.description)
+                                .size(m.ui_font_size)
+                                .style(style::text_color(color(p.muted_text))),
+                        ]
+                        .spacing(2),
                     ]
-                    .spacing(2),
-                ]
-                .spacing(m.space(3))
+                    .spacing(m.space(3))
+                    .align_y(Alignment::Center),
+                )
+                .height(Fill)
                 .align_y(Alignment::Center),
             )
             .width(Fill)
-            .padding([m.space(3), m.space(3)])
+            .height(Fill)
+            .padding([0.0, m.space(3)])
             .style(style::card_button(app.theme, false))
             .on_press(Message::OpenExample(index))
             .into()
         })
         .collect();
-
-    let mut grid = column![].spacing(m.space(3));
-    let mut items = items.into_iter();
-    while let Some(first) = items.next() {
-        let second: Element<'_, Message> = items
-            .next()
-            .unwrap_or_else(|| Space::new().width(Fill).into());
-        grid = grid.push(row![first, second].spacing(m.space(3)));
-    }
-    grid.into()
+    grid(items, columns, Length::Fixed(TILE_HEIGHT))
 }
 
-/// A bordered card with an optional title.
+/// The three cards at the bottom: what Kodevi will do, the theme choice and
+/// the roadmap. Side by side they share one height.
+fn info_cards(app: &Kodevi, width: f32) -> Element<'_, Message> {
+    let columns = if width >= 720.0 { 3 } else { 1 };
+    let card_width = (width - 2.0 * metrics().space(3)) / 3.0;
+    let height = match (columns, card_width >= 290.0) {
+        (1, _) => Length::Shrink,
+        (_, true) => Length::Fixed(INFO_HEIGHT),
+        (_, false) => Length::Fixed(INFO_HEIGHT_NARROW),
+    };
+    grid(
+        vec![
+            tip_card(app, height),
+            themes_card(app, height),
+            roadmap_card(app, height),
+        ],
+        columns,
+        height,
+    )
+}
+
+/// A bordered card with an icon and a title.
 fn card<'a>(
     app: &Kodevi,
     glyph: Icon,
     title: &'a str,
     body: Element<'a, Message>,
+    height: Length,
 ) -> Element<'a, Message> {
     let m = metrics();
     let p = style::palette(app.theme);
@@ -210,10 +323,11 @@ fn card<'a>(
             .align_y(Alignment::Center),
             body,
         ]
-        .spacing(m.space(3)),
+        .spacing(m.space(4)),
     )
     .padding(m.space(4))
     .width(Fill)
+    .height(height)
     .style(style::surface(
         color(p.panel),
         Some(color(p.border)),
@@ -222,7 +336,7 @@ fn card<'a>(
     .into()
 }
 
-fn tip_card(app: &Kodevi) -> Element<'_, Message> {
+fn tip_card(app: &Kodevi, height: Length) -> Element<'_, Message> {
     let m = metrics();
     let p = style::palette(app.theme);
     card(
@@ -234,99 +348,144 @@ fn tip_card(app: &Kodevi) -> Element<'_, Message> {
             .line_height(m.ui_line_height)
             .style(style::text_color(color(p.muted_text)))
             .into(),
+        height,
     )
 }
 
-fn themes_card(app: &Kodevi) -> Element<'_, Message> {
+/// The theme choice as a short list: a small picture, the name and a check
+/// on the current one.
+fn themes_card(app: &Kodevi, height: Length) -> Element<'_, Message> {
     let m = metrics();
-    let previews = row(ThemeKind::ALL
-        .into_iter()
-        .map(|kind| theme_preview(app, kind)))
-    .spacing(m.space(2))
-    .height(Length::Fixed(104.0));
-    card(app, Icon::Braces, t!("hosgeldin.gorunum"), previews.into())
+    let p = style::palette(app.theme);
+    let rows = ThemeKind::ALL.into_iter().map(|kind| {
+        let selected = app.theme == kind;
+        let mut line = row![
+            theme_picture(kind, 56.0, 34.0),
+            text(crate::theme_name(kind))
+                .size(m.ui_font_size)
+                .font(if selected {
+                    fonts::UI_MEDIUM
+                } else {
+                    fonts::UI
+                }),
+            Space::new().width(Fill),
+        ]
+        .spacing(m.space(3))
+        .align_y(Alignment::Center);
+        if selected {
+            line = line.push(icon(Icon::CircleCheck, m.icon_small, color(p.accent_text)));
+        }
+        button(line)
+            .width(Fill)
+            .padding([m.space(1), m.space(2)])
+            .style(style::row_button(app.theme, selected))
+            .on_press(Message::ThemeSelected(kind))
+            .into()
+    });
+    card(
+        app,
+        Icon::Braces,
+        t!("hosgeldin.gorunum"),
+        column(rows).spacing(m.space(1)).into(),
+        height,
+    )
 }
 
-/// A tiny picture of a theme: its panel, editor and three lines of colored
-/// code. Clicking it switches the theme instantly.
-pub(crate) fn theme_preview(app: &Kodevi, kind: ThemeKind) -> Element<'_, Message> {
+/// A tiny picture of a theme: its panel, editor and four lines of colored
+/// code, `width` × `height` pixels.
+fn theme_picture<'a>(kind: ThemeKind, width: f32, height: f32) -> Element<'a, Message> {
     let m = metrics();
     let tp = style::palette(kind);
-    let selected = app.theme == kind;
-    let bar = |c: iced::Color, width: f32| {
+    // Bar lengths are fractions of the editor part, so the picture scales.
+    let unit = (width - 10.0) / 48.0;
+    let bar = |c: iced::Color, length: f32| {
         container(Space::new())
-            .width(Length::Fixed(width))
-            .height(Length::Fixed(4.0))
+            .width(Length::Fixed((length * unit).max(2.0)))
+            .height(Length::Fixed((height / 13.0).clamp(2.0, 4.0)))
             .style(style::surface(c, None, 2.0))
     };
+    let gap = (height / 17.0).clamp(1.0, 4.0);
     let code = column![
         row![
-            bar(color(tp.syntax.keyword), 10.0),
-            bar(color(tp.syntax.function), 22.0)
+            bar(color(tp.syntax.keyword), 7.0),
+            bar(color(tp.syntax.function), 15.0)
         ]
-        .spacing(3),
+        .spacing(gap),
         row![
-            Space::new().width(6),
-            bar(color(tp.text), 12.0),
-            bar(color(tp.syntax.string), 16.0)
+            Space::new().width(4.0 * unit),
+            bar(color(tp.text), 8.0),
+            bar(color(tp.syntax.string), 11.0)
         ]
-        .spacing(3),
+        .spacing(gap),
         row![
-            Space::new().width(6),
-            bar(color(tp.syntax.builtin), 14.0),
-            bar(color(tp.syntax.number), 6.0)
+            Space::new().width(4.0 * unit),
+            bar(color(tp.syntax.builtin), 9.0),
+            bar(color(tp.syntax.number), 4.0)
         ]
-        .spacing(3),
-        row![bar(color(tp.syntax.comment), 30.0)].spacing(3),
+        .spacing(gap),
+        row![bar(color(tp.syntax.comment), 20.0)],
     ]
-    .spacing(4);
+    .spacing(gap);
     let picture = row![
         container(Space::new())
-            .width(Length::Fixed(10.0))
+            .width(Length::Fixed((width / 8.0).round()))
             .height(Fill)
             .style(style::surface(color(tp.panel), None, 0.0)),
         container(code)
-            .padding(6)
+            .padding((height / 8.0).round())
             .width(Fill)
             .height(Fill)
             .style(style::surface(color(tp.editor), None, 0.0)),
-    ]
-    .height(Length::Fixed(52.0));
-    let picture = container(picture)
+    ];
+    container(picture)
+        .width(Length::Fixed(width))
+        .height(Length::Fixed(height))
         .style(style::surface(
             color(tp.background),
             Some(color(tp.border)),
             m.radius_small,
         ))
-        .clip(true);
+        .clip(true)
+        .into()
+}
 
+/// A theme card for the settings panel: the picture and the name. Clicking
+/// it switches the theme instantly.
+pub(crate) fn theme_preview(app: &Kodevi, kind: ThemeKind) -> Element<'_, Message> {
+    let m = metrics();
+    let selected = app.theme == kind;
     button(
-        column![
-            picture,
-            text(crate::theme_name(kind)).size(m.ui_font_size - 1.0)
+        row![
+            theme_picture(kind, 72.0, 44.0),
+            text(crate::theme_name(kind))
+                .size(m.ui_font_size)
+                .font(if selected {
+                    fonts::UI_MEDIUM
+                } else {
+                    fonts::UI
+                }),
         ]
-        .spacing(m.space(2))
-        .align_x(Alignment::Center),
+        .spacing(m.space(3))
+        .align_y(Alignment::Center),
     )
     .width(Fill)
-    .height(Fill)
-    .padding(m.space(1) + 2.0)
+    .padding(m.space(2))
     .style(style::card_button(app.theme, selected))
     .on_press(Message::ThemeSelected(kind))
     .into()
 }
 
-fn roadmap_card(app: &Kodevi) -> Element<'_, Message> {
+fn roadmap_card(app: &Kodevi, height: Length) -> Element<'_, Message> {
     let m = metrics();
     let p = style::palette(app.theme);
-    // Milestone M0 is the one this build delivers; M1 is next.
+    // M0 (foundation) and M6 (installer, updates) are done; M1 is next.
     let steps = [
         (t!("asama.temel"), true),
         (t!("asama.editor"), false),
         (t!("asama.calistirma"), false),
         (t!("asama.hata-yardimcisi"), false),
         (t!("asama.akis"), false),
-        (t!("asama.kurulum"), false),
+        (t!("asama.kurulum"), true),
     ];
     let rows = steps.into_iter().enumerate().map(|(index, (label, done))| {
         let next = !done && index == 1;
@@ -387,5 +546,6 @@ fn roadmap_card(app: &Kodevi) -> Element<'_, Message> {
         Icon::Workflow,
         t!("hosgeldin.yol-haritasi"),
         column(rows).spacing(m.space(2)).into(),
+        height,
     )
 }

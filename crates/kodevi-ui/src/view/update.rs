@@ -112,11 +112,15 @@ pub fn status_item(app: &Kodevi) -> Option<Element<'_, Message>> {
 
     let item: Element<'_, Message> = match &app.update {
         UpdateState::Unavailable => return None,
-        UpdateState::Ready { .. } => button(label(
-            Icon::Download,
-            color(p.on_accent),
-            t!("guncelleme.durum-hazir").to_string(),
-        ))
+        UpdateState::Ready { .. } => button(
+            container(label(
+                Icon::Download,
+                color(p.on_accent),
+                t!("guncelleme.durum-hazir").to_string(),
+            ))
+            .height(Fill)
+            .align_y(Alignment::Center),
+        )
         .padding([0.0, m.space(2)])
         .height(height)
         .style(style::button(app.theme, ButtonKind::Primary))
@@ -136,11 +140,15 @@ pub fn status_item(app: &Kodevi) -> Option<Element<'_, Message>> {
         })
         .into(),
         UpdateState::Idle | UpdateState::UpToDate | UpdateState::Failed => tooltip(
-            button(icon(Icon::Refresh, m.icon_small - 2.0, color(p.muted_text)))
-                .padding([0.0, m.space(2)])
-                .height(height)
-                .style(style::button(app.theme, ButtonKind::Ghost))
-                .on_press(Message::CheckUpdates),
+            button(
+                container(icon(Icon::Refresh, m.icon_small - 2.0, color(p.muted_text)))
+                    .height(Fill)
+                    .align_y(Alignment::Center),
+            )
+            .padding([0.0, m.space(2)])
+            .height(height)
+            .style(style::button(app.theme, ButtonKind::Ghost))
+            .on_press(Message::CheckUpdates),
             container(text(t!("guncelleme.denetle")).size(m.ui_font_size))
                 .padding([m.space(1), m.space(2)])
                 .style(style::floating(app.theme)),

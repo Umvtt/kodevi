@@ -104,6 +104,16 @@ fn files(app: &Kodevi) -> Element<'_, Message> {
         .into()
 }
 
+/// Cuts `line` to at most `max` characters, ending in "…" when cut.
+fn shorten(line: &str, max: usize) -> String {
+    if line.chars().count() <= max {
+        return line.to_string();
+    }
+    let mut short: String = line.chars().take(max.saturating_sub(1)).collect();
+    short.push('…');
+    short
+}
+
 /// Search in the bundled examples, Turkish-aware: `İ` and `i` match.
 fn search(app: &Kodevi) -> Element<'_, Message> {
     let m = metrics();
@@ -147,6 +157,11 @@ fn search(app: &Kodevi) -> Element<'_, Message> {
         t!("ara.sonuc-sayisi", dosya = groups.len(), sayi = total),
     ));
 
+    // How many code characters fit next to the line number; longer lines
+    // end in "…" instead of being cut at the panel edge. JetBrains Mono
+    // characters are 0.6 em wide.
+    let code_width = WIDTH - 2.0 * m.space(4) - m.space(6) - m.space(1);
+    let line_chars = (code_width / (0.6 * (m.ui_font_size - 1.0))).floor() as usize;
     let mut results = column![].spacing(m.space(1));
     for (index, hits) in groups {
         results = results.push(
@@ -158,7 +173,8 @@ fn search(app: &Kodevi) -> Element<'_, Message> {
             ]
             .spacing(m.space(2))
             .align_y(Alignment::Center)
-            .height(Length::Fixed(m.row_height)),
+            .height(Length::Fixed(m.row_height))
+            .padding([0.0, m.space(2)]),
         );
         for (line_number, line) in hits {
             results = results.push(
@@ -169,7 +185,7 @@ fn search(app: &Kodevi) -> Element<'_, Message> {
                             .font(fonts::CODE)
                             .width(Length::Fixed(m.space(6)))
                             .style(style::text_color(color(p.muted_text))),
-                        text(line.trim().to_string())
+                        text(shorten(line.trim(), line_chars))
                             .size(m.ui_font_size - 1.0)
                             .font(fonts::CODE)
                             .wrapping(text::Wrapping::None),
@@ -202,11 +218,11 @@ fn settings(app: &Kodevi) -> Element<'_, Message> {
             .font(fonts::UI_SEMIBOLD)
     };
 
-    let themes = column(ThemeKind::ALL.into_iter().map(|kind| {
-        container(super::welcome::theme_preview(app, kind))
-            .height(Length::Fixed(88.0))
-            .into()
-    }))
+    let themes = column(
+        ThemeKind::ALL
+            .into_iter()
+            .map(|kind| super::welcome::theme_preview(app, kind)),
+    )
     .spacing(m.space(2));
 
     let size_button = |glyph: &'static str, change: SizeChange| {
@@ -297,4 +313,16 @@ fn muted<'a>(app: &Kodevi, label: String) -> Element<'a, Message> {
         .line_height(metrics().ui_line_height)
         .style(style::text_color(color(p.muted_text)))
         .into()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::shorten;
+
+    #[test]
+    fn long_lines_end_in_an_ellipsis() {
+        assert_eq!(shorten("toplam = 0", 20), "toplam = 0");
+        assert_eq!(shorten("print(\"1'den\", n)", 8), "print(\"…");
+        assert_eq!(shorten("çğışöü", 4).chars().count(), 4);
+    }
 }

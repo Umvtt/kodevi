@@ -17,6 +17,7 @@ const LOGO_SVG: &[u8] = include_bytes!("../../../../assets/logo/kodevi.svg");
 pub fn activity_bar(app: &Kodevi) -> Element<'_, Message> {
     let m = metrics();
     let p = style::palette(app.theme);
+    let item_size = m.activity_bar_width - m.space(2);
 
     let item = |panel: Panel,
                 glyph: Icon,
@@ -42,8 +43,8 @@ pub fn activity_bar(app: &Kodevi) -> Element<'_, Message> {
                 0.0,
             ));
         let icon_button = button(container(icon(glyph, m.icon_large, tint)).center(Fill))
-            .width(Length::Fixed(m.activity_bar_width - m.space(2)))
-            .height(Length::Fixed(m.activity_bar_width - m.space(2)))
+            .width(Length::Fixed(item_size))
+            .height(Length::Fixed(item_size))
             .padding(0)
             .style(style::icon_button(app.theme))
             .on_press(Message::TogglePanel(panel));
@@ -60,13 +61,16 @@ pub fn activity_bar(app: &Kodevi) -> Element<'_, Message> {
         .into()
     };
 
+    // The logo sits in the same box as the items, and the space above it
+    // equals the space below the settings item.
     let logo = container(
         svg(svg::Handle::from_memory(LOGO_SVG))
-            .width(m.icon_large + m.space(2))
-            .height(m.icon_large + m.space(2)),
+            .width(m.icon_large + m.space(1))
+            .height(m.icon_large + m.space(1)),
     )
     .center_x(Fill)
-    .padding([m.space(2), 0.0]);
+    .height(Length::Fixed(item_size))
+    .align_y(Alignment::Center);
 
     let column = column![
         logo,
@@ -96,9 +100,9 @@ pub fn activity_bar(app: &Kodevi) -> Element<'_, Message> {
             t!("etkinlik.ayarlar"),
             "Ctrl+,"
         ),
-        Space::new().height(Length::Fixed(m.space(2))),
     ]
-    .spacing(m.space(1));
+    .spacing(m.space(1))
+    .padding([m.space(1), 0.0]);
 
     container(column)
         .width(Length::Fixed(m.activity_bar_width))
@@ -162,7 +166,7 @@ pub fn tab_bar(app: &Kodevi) -> Element<'_, Message> {
                 None,
                 0.0,
             ));
-        let body = button(label)
+        let body = button(container(label).height(Fill).align_y(Alignment::Center))
             .padding([0.0, m.space(3)])
             .height(Length::Fixed(m.title_bar_height - m.focus_ring))
             .style(move |_, _| button::Style {
@@ -322,11 +326,15 @@ pub fn status_bar(app: &Kodevi) -> Element<'_, Message> {
 
     let theme_button = tooltip(
         button(
-            row![
-                icon(Icon::Braces, m.icon_small - 2.0, color(p.muted_text)),
-                text(crate::theme_name(app.theme)).size(m.ui_font_size)
-            ]
-            .spacing(m.space(1))
+            container(
+                row![
+                    icon(Icon::Braces, m.icon_small - 2.0, color(p.muted_text)),
+                    text(crate::theme_name(app.theme)).size(m.ui_font_size)
+                ]
+                .spacing(m.space(1))
+                .align_y(Alignment::Center),
+            )
+            .height(Fill)
             .align_y(Alignment::Center),
         )
         .padding([0.0, m.space(2)])

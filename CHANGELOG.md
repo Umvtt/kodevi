@@ -1,5 +1,18 @@
 # Değişiklikler
 
+## 0.1.1 (yayımlanmadı)
+
+- Hoş geldin sayfası yeniden düzenlendi: ortalanmış, eşit sütunlu, simetrik
+  bir yerleşim; pencere daraldıkça 3, 2 ya da 1 sütuna iner.
+- Sekme adları, alt çubuktaki düğmeler ve güncelleme düğmesi dikeyde tam
+  ortalandı.
+- Sol çubukta logonun üstündeki ve ayarlar düğmesinin altındaki boşluklar
+  eşitlendi.
+- Arama sonuçları arama kutusuyla aynı hizada; uzun satırlar panelin
+  kenarında kesilmek yerine "…" ile biter.
+- Tema seçimi Ayarlar'da ve hoş geldin sayfasında daha sade bir listeye dönüştü.
+- Yol haritasında "Kurulum ve güncelleme" tamamlandı olarak gösteriliyor.
+
 ## 0.1.0 (2026-12-10)
 
 - Kodevi'nin temeli: üç tema (Gece, Gündüz, Yüksek Kontrast), Türkçe metin
