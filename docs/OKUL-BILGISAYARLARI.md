@@ -1,0 +1,46 @@
+# Okul bilgisayarlarında Kodevi
+
+## Kurulum
+
+- `Kodevi-win-Setup.exe` dosyasını çalıştır. Kodevi yalnızca o kullanıcı
+  için, `%LocalAppData%\Kodevi` klasörüne kurulur; **yönetici izni
+  gerekmez.**
+- Masaüstüne ve Başlat menüsüne kısayol eklenir. Kaldırmak için Windows
+  "Uygulamalar" listesinden Kodevi'yi kaldır.
+- Kurulum yapılamayan bilgisayarlarda `Kodevi-win-Portable.zip` dosyasını bir
+  klasöre (ya da USB belleğe) çıkarıp içindeki Kodevi programını
+  çalıştırabilirsin.
+
+## "Windows bilgisayarınızı korudu" uyarısı
+
+Kodevi henüz dijital olarak imzalı değil (imza sertifikası ücretli). Bu
+yüzden Windows SmartScreen ilk açılışta mavi bir uyarı gösterebilir:
+
+1. **Ek bilgi**'ye tıkla.
+2. **Yine de çalıştır**'a tıkla.
+
+Kodevi açık kaynaktır; kurulum dosyası GitHub'da herkesin görebildiği
+adımlarla (`.github/workflows/release.yml`) üretilir.
+
+## Güncellemeler
+
+- Kodevi günde en fazla bir kez yeni sürüm var mı diye bakar ve varsa arka
+  planda indirir. Hazır olunca sağ altta "Yeni sürüm hazır" kartı ve alt
+  çubukta "Güncelleme hazır" düğmesi görünür.
+- Öğrenci "Sonra" derse güncelleme, Kodevi kapatıldığında sessizce uygulanır.
+- İnternet yoksa ya da okul filtresi GitHub'ı engelliyorsa Kodevi hata
+  göstermez, çalışmaya devam eder.
+- Güvenlik duvarında izin verilecek adresler: `github.com`,
+  `objects.githubusercontent.com`, `release-assets.githubusercontent.com`.
+- Bilişim öğretmenleri güncellemeyi elle başlatabilir:
+  `"%LocalAppData%\Kodevi\current\kodevi.exe" --guncelle`
+  (çıkış kodları: 0 güncelleme uygulanıyor, 3 güncel, 4 kurulu değil,
+  5 denetlenemedi).
+- Güncellemeleri okulun kendi sunucusundan vermek için
+  `KODEVI_GUNCELLEME_ADRESI` ortam değişkenine bir adres ya da ağ klasörü
+  yazılabilir (içinde `releases.win.json` ve paketler olmalı).
+
+## Eski ya da zayıf bilgisayarlar
+
+Ekran kartı sürücüsü eski olan bilgisayarlarda Kodevi kendiliğinden yazılımla
+çizime geçer. Görüntü yine bozuksa Kodevi'yi `--yazilim-cizimi` ile başlat.

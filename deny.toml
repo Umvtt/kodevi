@@ -8,6 +8,23 @@ all-features = false
 # Unmaintained crates deep inside the UI toolkit are reported, not fatal.
 unmaintained = "workspace"
 yanked = "deny"
+# zip 8.6 advisories, reached only through velopack 1.2.161 (the updater).
+# Velopack compiles zip with the "deflate" feature only and reads entries one
+# by one into paths it picks itself: it never calls `ZipArchive::extract` or
+# `ZipStreamReader`, and the AES and legacy decoders are not compiled. The
+# packages it opens come from Kodevi's own release over HTTPS and are checked
+# against SHA-256 first. Remove these when a stable velopack moves to zip 9
+# (see docs/DECISIONS.md, D-022). Keep in sync with .cargo/audit.toml.
+ignore = [
+    { id = "RUSTSEC-2026-0367", reason = "zip extract(): not used by velopack" },
+    { id = "RUSTSEC-2026-0368", reason = "zip extract(): not used by velopack" },
+    { id = "RUSTSEC-2026-0369", reason = "zip extract()/ZipStreamReader: not used by velopack" },
+    { id = "RUSTSEC-2026-0429", reason = "zip extract(): not used by velopack" },
+    { id = "RUSTSEC-2026-0545", reason = "zip aes-crypto feature not compiled" },
+    { id = "RUSTSEC-2026-0546", reason = "zip extract(): not used by velopack" },
+    { id = "RUSTSEC-2026-0547", reason = "zip legacy decoders not compiled" },
+    { id = "RUSTSEC-2026-0548", reason = "zip ZipStreamReader: not used by velopack" },
+]
 
 [licenses]
 # Everything here is compatible with Kodevi's MIT license.

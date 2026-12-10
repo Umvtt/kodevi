@@ -29,6 +29,15 @@ açıklar, kodunu akış diyagramına dönüştürür.
   bile akıcı çalışır. Yönetici izni gerektirmez, Python'u içinde taşır.
 - **Telemetri yok, hesap yok, reklam yok.**
 
+## Kurulum
+
+Kodevi henüz herkese açık bir sürüm olarak yayımlanmadı. Yayımlandığında
+[Sürümler](https://github.com/Umvtt/kodevi/releases) sayfasından
+`Kodevi-win-Setup.exe` indirilecek: yönetici izni istemez, kendini günceller.
+Okullar için notlar: [docs/OKUL-BILGISAYARLARI.md](docs/OKUL-BILGISAYARLARI.md).
+Kodevi'nin yaptığı tek ağ isteği güncelleme denetimidir:
+[docs/AG-ISTEKLERI.md](docs/AG-ISTEKLERI.md).
+
 ## Kaynaktan derleme
 
 [Rust](https://rustup.rs) kurulu olmalı.

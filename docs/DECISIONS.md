@@ -183,3 +183,71 @@ needs a tray-icon dependency and is asked about before M6.
 `kodevi --snapshot` and `--yazilim-cizimi` are developer and IT tools, so
 their error messages are in English like the rest of the developer docs. The
 release build has no console window, so students never see them.
+
+## D-017 Installer and updates: Velopack (2026-12-10)
+
+Velopack 1.2.161 (MIT; Rust crate plus the `vpk` packing tool, pinned to the
+same version). It gives a per-user installer with no admin rights, a portable
+zip, delta updates with SHA-256 checks, and safe apply-on-exit, all from one
+Rust crate. Alternatives: an MSI/WiX installer plus a hand-written updater
+(much more code to get right), cargo-packager-updater (needs a separate
+signing key setup, no deltas), Inno Setup (installer only). Cost: the crate
+pulls in ureq, rustls with aws-lc-rs and webpki-roots; webpki-roots is
+CDLA-Permissive-2.0, added to `deny.toml`.
+
+## D-018 Update feed: `releases/latest/download`, no staging id (2026-12-10)
+
+Kodevi reads `https://github.com/Umvtt/kodevi/releases/latest/download/`
+with Velopack's plain HTTP source, not its GitHub source. The GitHub source
+uses `api.github.com`, which allows 60 requests an hour per IP: a classroom
+behind one school IP would run out. "latest" also skips drafts and
+pre-releases, so only a published release reaches students. Velopack's random
+per-install staging id is dropped (`PrivateSource`): Kodevi has no staged
+rollouts and sends nothing that identifies an installation.
+
+## D-019 How updates are applied (2026-12-10)
+
+Implements D-015. Auto-apply on startup is off. When a downloaded update waits,
+a non-blocking card appears at the bottom right on launch (or as soon as the
+download finishes), and a "Güncelleme hazır" item stays in the status bar.
+"Yeniden başlat ve güncelle" applies it now; otherwise it is applied quietly
+when the window closes (the close request goes through Kodevi). The user's
+"tray" request is read as this status-bar item; a Windows notification-area
+icon was not added (it would need another dependency and Kodevi is not a
+background app). Checks run at most daily, 3 s after start, on a worker
+thread; failures retry after 15 min, 1 h, then every 4 h, and are only shown
+in the settings panel, never as a pop-up.
+
+Note for M1: the restart button ends the process at once
+(`apply_updates_and_restart` calls `exit(0)`), and the close request applies
+the update before exiting. Once Kodevi can edit files, both must first save or
+ask about unsaved work.
+
+## D-020 Releases are drafts; pushed tags build them (2026-12-10)
+
+`.github/workflows/release.yml` builds and uploads a tagged version as a
+**draft** release with `vpk upload github` (no `--publish`). A person
+publishes it by hand, as the master prompt requires. The Setup.exe's own
+error dialogs come from Velopack and may be in English; this is accepted for
+now.
+
+## D-021 End-to-end update test in CI (2026-12-10)
+
+`packaging/e2e-update-test.ps1` runs on `windows-latest` for every push: it
+installs version A silently, checks failure paths, packs A+1, starts the
+installed A window with a local feed, waits for the background download,
+closes the window with `CloseMainWindow` (the same message as clicking X),
+checks A+1 is installed, then uninstalls. The "restart now" button uses
+Velopack's `apply_updates_and_restart`, which the test does not press.
+
+## D-022 zip advisories under Velopack are ignored, narrowly (2026-12-10)
+
+velopack 1.2.161 depends on zip 8.6, which has eight RustSec advisories. The
+only Velopack with zip 9 is 1.3.39-g8d2844f, a pre-release build; putting a
+pre-release updater in front of students is the bigger risk, because a broken
+updater cannot fix itself. Checked in velopack's source: zip is compiled with
+`deflate` only (no AES, no legacy decoders), entries are read by index into
+paths Velopack picks, and `ZipArchive::extract` / `ZipStreamReader` are never
+called, so none of the eight affected code paths is used. The archives are
+Kodevi's own SHA-256-checked packages. The IDs are listed in `deny.toml` and
+`.cargo/audit.toml`; remove them when a stable velopack with zip 9 ships.

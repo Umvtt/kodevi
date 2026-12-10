@@ -9,3 +9,7 @@
 - Altı örnek program, renklendirilmiş kodla incelenebilir.
 - Örneklerde Türkçe uyumlu arama (`İ` ile `i` eşleşir).
 - Kod yazı boyutu ayarı ve klavye kısayolları.
+- Yönetici izni gerektirmeyen Windows kurulum dosyası ve taşınabilir sürüm.
+- Kendiliğinden güncelleme: yeni sürüm arka planda iner, açılışta "Yeni
+  sürüm hazır" kartı ve alt çubukta "Güncelleme hazır" düğmesi görünür;
+  Kodevi kapatılınca sessizce uygulanır.
