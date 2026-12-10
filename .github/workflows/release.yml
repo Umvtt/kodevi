@@ -1,0 +1,58 @@
+name: Release
+
+# Runs when a version tag such as v0.2.0 is pushed. It builds the installer
+# and uploads it as a DRAFT GitHub release. Nothing reaches students until a
+# person reviews the draft and presses "Publish": Kodevi only updates from
+# the latest published release.
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+  # Must match the `velopack` crate version in Cargo.toml.
+  VPK_VERSION: 1.2.161
+  DOTNET_ROLL_FORWARD: Major
+
+jobs:
+  release:
+    name: Build the installer and draft a release
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+      - name: Install vpk
+        run: dotnet tool install -g vpk --version $env:VPK_VERSION
+      - name: Check that the tag matches the version in Cargo.toml
+        shell: pwsh
+        run: |
+          $line = Select-String -Path Cargo.toml -Pattern '^version = "([^"]+)"' | Select-Object -First 1
+          $version = $line.Matches[0].Groups[1].Value
+          if ("v$version" -ne $env:GITHUB_REF_NAME) {
+            throw "tag $env:GITHUB_REF_NAME does not match version $version in Cargo.toml"
+          }
+          "KODEVI_VERSION=$version" >> $env:GITHUB_ENV
+      - name: Tests
+        run: cargo test --workspace --locked
+      - name: Release build
+        run: cargo build --release --locked -p kodevi-app
+      - name: Fetch the previous release, for small delta updates
+        # The first release has nothing to fetch.
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: vpk download github --repoUrl "https://github.com/${{ github.repository }}" --token "$env:GH_TOKEN" --outputDir Releases
+      - name: Pack
+        shell: pwsh
+        run: ./packaging/pack.ps1 -Version $env:KODEVI_VERSION -Exe target/release/kodevi.exe -OutDir Releases
+      - name: Upload as a draft release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: vpk upload github --repoUrl "https://github.com/${{ github.repository }}" --token "$env:GH_TOKEN" --outputDir Releases --tag "$env:GITHUB_REF_NAME" --releaseName "Kodevi $env:KODEVI_VERSION"

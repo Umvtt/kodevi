@@ -296,7 +296,7 @@ pub fn bottom_panel(app: &Kodevi) -> Element<'_, Message> {
         .into()
 }
 
-/// The status bar: file facts on the left, theme and version on the right.
+/// The status bar: file facts on the left; update, theme and version on the right.
 pub fn status_bar(app: &Kodevi) -> Element<'_, Message> {
     let m = metrics();
     let p = style::palette(app.theme);
@@ -343,7 +343,10 @@ pub fn status_bar(app: &Kodevi) -> Element<'_, Message> {
     column![
         horizontal_line(color(p.border)),
         container(
-            row![left, Space::new().width(Fill), theme_button, version]
+            row![left, Space::new().width(Fill)]
+                .push(super::update::status_item(app))
+                .push(theme_button)
+                .push(version)
                 .spacing(m.space(1))
                 .align_y(Alignment::Center),
         )

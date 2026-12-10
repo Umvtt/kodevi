@@ -13,12 +13,32 @@ pub enum Command {
     /// Run again with the software renderer forced; holds the other arguments.
     SoftwareRendering(Vec<String>),
     Snapshot(SnapshotRequest, PathBuf),
+    /// Check for an update, download it and apply it, without a window.
+    Update,
+    /// Print the built and the installed version.
+    Version,
 }
 
-const USAGE: &str = "usage: kodevi [--yazilim-cizimi] | kodevi --snapshot <screen> \
-[--tema gece|gunduz|yuksek-kontrast] [--boyut 1366x768] [--olcek 1.5] [--cikti file.png]";
+const USAGE: &str = "usage: kodevi [--yazilim-cizimi] | kodevi --guncelle | kodevi --surum \
+| kodevi --snapshot <screen> [--tema gece|gunduz|yuksek-kontrast] [--boyut 1366x768] \
+[--olcek 1.5] [--cikti file.png]";
+
+/// Exit codes of `kodevi --guncelle`. 0 means an update was downloaded and is
+/// applied right after Kodevi exits, by the same path the window uses when
+/// it closes with an update waiting.
+pub mod update_exit {
+    pub const UP_TO_DATE: u8 = 3;
+    pub const NOT_INSTALLED: u8 = 4;
+    pub const FAILED: u8 = 5;
+}
 
 pub fn parse(args: &[String]) -> Result<Command, String> {
+    if args.iter().any(|a| a == "--guncelle") {
+        return Ok(Command::Update);
+    }
+    if args.iter().any(|a| a == "--surum") {
+        return Ok(Command::Version);
+    }
     if let Some(i) = args.iter().position(|a| a == "--yazilim-cizimi")
         && std::env::var_os("ICED_BACKEND").is_none()
     {
@@ -121,4 +141,54 @@ pub fn snapshot(request: SnapshotRequest, path: &std::path::Path) -> ExitCode {
             ExitCode::FAILURE
         }
     }
+}
+
+/// `kodevi --guncelle`: for IT staff and for the end-to-end update test.
+/// Prints what happened in English, like the other command-line tools.
+pub fn update() -> ExitCode {
+    use kodevi_update::{CheckOutcome, UpdateError, Updater};
+    let updater = match Updater::new() {
+        Ok(updater) => updater,
+        Err(_) => {
+            eprintln!("Kodevi is not installed with the installer; nothing to update");
+            return ExitCode::from(update_exit::NOT_INSTALLED);
+        }
+    };
+    if updater.pending().is_none() {
+        match updater.check_and_download() {
+            Ok(CheckOutcome::UpToDate) => {
+                println!("Kodevi {} is up to date", updater.current_version());
+                return ExitCode::from(update_exit::UP_TO_DATE);
+            }
+            Ok(CheckOutcome::Ready { version }) => println!("downloaded Kodevi {version}"),
+            Err(error) => {
+                eprintln!("{error}");
+                return ExitCode::from(update_exit::FAILED);
+            }
+        }
+    }
+    if let Some(clock) = updater.clock() {
+        clock.record(std::time::SystemTime::now());
+    }
+    match updater.apply_after_exit() {
+        Ok(()) => {
+            println!("the update is applied once Kodevi has closed");
+            ExitCode::SUCCESS
+        }
+        Err(UpdateError::NotInstalled) => ExitCode::from(update_exit::NOT_INSTALLED),
+        Err(error) => {
+            eprintln!("{error}");
+            ExitCode::from(update_exit::FAILED)
+        }
+    }
+}
+
+/// `kodevi --surum`: the built version and, when installed, the installed one.
+pub fn version() -> ExitCode {
+    println!("kodevi {}", env!("CARGO_PKG_VERSION"));
+    match kodevi_update::Updater::new() {
+        Ok(updater) => println!("installed {}", updater.current_version()),
+        Err(_) => println!("not installed"),
+    }
+    ExitCode::SUCCESS
 }

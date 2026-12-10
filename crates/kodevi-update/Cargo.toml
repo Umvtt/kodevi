@@ -1,0 +1,16 @@
+[package]
+name = "kodevi-update"
+description = "Kodevi's quiet auto-update: check, download and apply new versions (Velopack)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+# `public-utils` exposes the manifest type that a custom update source needs.
+velopack = { version = "=1.2.161", default-features = false, features = ["public-utils"] }
+
+[lints]
+workspace = true

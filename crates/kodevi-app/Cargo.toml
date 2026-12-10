@@ -15,6 +15,7 @@ path = "src/main.rs"
 [dependencies]
 kodevi-ui.workspace = true
 kodevi-theme.workspace = true
+kodevi-update.workspace = true
 iced.workspace = true
 png.workspace = true
 

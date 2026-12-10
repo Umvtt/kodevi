@@ -22,6 +22,8 @@ pub enum Icon {
     House,
     Variable,
     Braces,
+    Download,
+    Refresh,
 }
 
 impl Icon {
@@ -44,6 +46,8 @@ impl Icon {
             Icon::House => include_bytes!("../../../assets/icons/house.svg"),
             Icon::Variable => include_bytes!("../../../assets/icons/variable.svg"),
             Icon::Braces => include_bytes!("../../../assets/icons/braces.svg"),
+            Icon::Download => include_bytes!("../../../assets/icons/download.svg"),
+            Icon::Refresh => include_bytes!("../../../assets/icons/refresh-cw.svg"),
         }
     }
 }

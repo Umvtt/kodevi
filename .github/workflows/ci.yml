@@ -48,6 +48,30 @@ jobs:
             target/release/kodevi.exe
             hosgeldin-windows.png
 
+  installer:
+    name: Installer and auto-update, end to end (Windows)
+    runs-on: windows-latest
+    env:
+      # Must match the `velopack` crate version in Cargo.toml.
+      VPK_VERSION: 1.2.161
+      DOTNET_ROLL_FORWARD: Major
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+      - name: Install vpk
+        run: dotnet tool install -g vpk --version $env:VPK_VERSION
+      - name: Install, update by closing the window, uninstall
+        shell: pwsh
+        run: ./packaging/e2e-update-test.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kodevi-kurulum
+          path: target/e2e/artifacts
+
   snapshots:
     name: Screen snapshots
     runs-on: ubuntu-latest

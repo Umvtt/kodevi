@@ -239,6 +239,8 @@ fn settings(app: &Kodevi) -> Element<'_, Message> {
             group_title(t!("ayarlar.kod-boyutu")),
             muted(app, t!("ayarlar.kod-boyutu-aciklama").to_string()),
             size_row,
+            Space::new().height(m.space(3)),
+            super::update::settings_group(app),
         ]
         .spacing(m.space(3))
         .padding([0.0, m.space(4)]),

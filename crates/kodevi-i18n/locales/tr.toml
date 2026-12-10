@@ -36,6 +36,7 @@ bos-aciklama = "Yazarken ya da çalıştırırken bir sorun çıkarsa, Hata Yard
 
 [ayarlar]
 gorunum = "Görünüm"
+guncelleme = "Güncelleme"
 tema-aciklama = "Gözünü en az yoran temayı seç. Kodevi ilk açılışta Windows'un açık ya da koyu ayarına uyar."
 kod-boyutu = "Kod yazı boyutu"
 kod-boyutu-aciklama = "Kodu daha rahat okumak için büyüt. Kısayol: Ctrl + artı ve Ctrl + eksi."
@@ -106,3 +107,18 @@ kodlama = "UTF-8"
 satir-sonu = "LF"
 girinti = "Girinti: {sayi} boşluk"
 dil = "Python"
+
+[guncelleme]
+hazir-baslik = "Yeni sürüm hazır"
+hazir-metin = "Kodevi {surum} indirildi. Şimdi yeniden başlatıp güncelleyebilirsin. İstersen Kodevi'yi kapattığında kendiliğinden güncellenir."
+yeniden-baslat = "Yeniden başlat ve güncelle"
+sonra = "Sonra"
+kapat = "Kapat"
+durum-hazir = "Güncelleme hazır"
+durum-denetleniyor = "Denetleniyor…"
+denetle = "Güncellemeleri denetle"
+guncel = "Kodevi güncel."
+denetlenemedi = "Şu an güncelleme denetlenemedi. Kodevi daha sonra yeniden deneyecek."
+kurulu-degil = "Güncellemeler yalnızca kurulum dosyasıyla yüklenen Kodevi'de çalışır."
+kurulu-surum = "Kurulu sürüm: {surum}"
+uygulanamadi = "Güncelleme şu an uygulanamadı. Kodevi'yi kapatıp yeniden açtığında tekrar denenecek."

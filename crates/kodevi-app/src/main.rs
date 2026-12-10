@@ -7,6 +7,9 @@
 //! - `kodevi --snapshot <ekran> [--tema gece|gunduz|yuksek-kontrast]
 //!   [--boyut 1366x768] [--olcek 1.5] [--cikti dosya.png]`: renders a screen
 //!   to a PNG without opening a window (used for design checks).
+//! - `kodevi --guncelle`: checks for an update, downloads and applies it
+//!   without a window (for IT staff and the end-to-end update test).
+//! - `kodevi --surum`: prints the built and the installed version.
 
 // No console window behind the editor on Windows.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
@@ -16,11 +19,17 @@ mod cli;
 use std::process::ExitCode;
 
 fn main() -> ExitCode {
+    // Must come first: the installer and the updater start Kodevi with
+    // special arguments to run install, update and uninstall steps.
+    kodevi_update::startup();
+
     let args: Vec<String> = std::env::args().skip(1).collect();
     match cli::parse(&args) {
         Ok(cli::Command::Run) => run(),
         Ok(cli::Command::SoftwareRendering(rest)) => cli::rerun_with_software_rendering(&rest),
         Ok(cli::Command::Snapshot(request, path)) => cli::snapshot(request, &path),
+        Ok(cli::Command::Update) => cli::update(),
+        Ok(cli::Command::Version) => cli::version(),
         Err(message) => {
             eprintln!("{message}");
             ExitCode::from(2)
@@ -57,6 +66,9 @@ fn window_settings() -> iced::window::Settings {
         size: iced::Size::new(1280.0, 720.0),
         min_size: Some(iced::Size::new(800.0, 500.0)),
         icon: window_icon(),
+        // Closing goes through Kodevi first, so a downloaded update can be
+        // applied once the window is gone.
+        exit_on_close_request: false,
         ..iced::window::Settings::default()
     }
 }

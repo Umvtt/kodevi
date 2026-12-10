@@ -14,9 +14,10 @@
 mod chrome;
 mod code;
 mod panels;
+mod update;
 mod welcome;
 
-use iced::widget::{Space, column, container, row};
+use iced::widget::{Space, column, container, row, stack};
 use iced::{Color, Element, Fill, Length};
 
 use crate::app::{Kodevi, Message, Tab};
@@ -46,11 +47,14 @@ pub fn workbench(app: &Kodevi) -> Element<'_, Message> {
     }
     body = body.push(container(main).width(Fill).height(Fill));
 
-    container(column![body.height(Fill), chrome::status_bar(app)])
+    let window = container(column![body.height(Fill), chrome::status_bar(app)])
         .width(Fill)
         .height(Fill)
-        .style(style::surface(color(p.background), None, 0.0))
-        .into()
+        .style(style::surface(color(p.background), None, 0.0));
+    match update::prompt(app) {
+        Some(card) => stack![window, card].into(),
+        None => window.into(),
+    }
 }
 
 /// A 1 px vertical hairline.
