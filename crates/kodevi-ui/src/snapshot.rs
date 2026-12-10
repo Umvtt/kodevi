@@ -185,8 +185,12 @@ pub(crate) mod simulator {
                 // Keys no widget used go to the app's shortcuts, as the
                 // keyboard subscription does in the running program.
                 for (event, status) in events.iter().zip(statuses) {
-                    if let (Event::Keyboard(key_event), iced::event::Status::Ignored) =
-                        (event, status)
+                    let Event::Keyboard(key_event) = event else {
+                        continue;
+                    };
+                    if let Some(message) = crate::app::escape(key_event) {
+                        messages.push(message);
+                    } else if status == iced::event::Status::Ignored
                         && let Some(message) = crate::app::shortcut(key_event.clone())
                     {
                         messages.push(message);
@@ -196,11 +200,39 @@ pub(crate) mod simulator {
                     return;
                 }
                 for message in messages {
-                    let _ = self.app.update(message);
+                    self.apply(message);
                 }
                 events = vec![Event::Window(iced::window::Event::RedrawRequested(
                     std::time::Instant::now(),
                 ))];
+            }
+        }
+
+        /// Runs a message through the app, then the widget operations (such
+        /// as moving the focus) and messages its task produces.
+        pub fn apply(&mut self, message: crate::app::Message) {
+            use iced::futures::StreamExt;
+            use iced_runtime::Action;
+
+            let task = self.app.update(message);
+            let Some(stream) = iced_runtime::task::into_stream(task) else {
+                return;
+            };
+            for action in iced::futures::executor::block_on(stream.collect::<Vec<_>>()) {
+                match action {
+                    Action::Output(message) => self.apply(message),
+                    Action::Widget(mut operation) => {
+                        let mut ui = UserInterface::build(
+                            self.app.view(),
+                            self.size,
+                            std::mem::take(&mut self.cache),
+                            &mut self.renderer,
+                        );
+                        ui.operate(&self.renderer, operation.as_mut());
+                        self.cache = ui.into_cache();
+                    }
+                    _ => {}
+                }
             }
         }
 

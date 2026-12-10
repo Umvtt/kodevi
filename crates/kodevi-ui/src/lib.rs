@@ -8,6 +8,7 @@ mod code_view;
 mod document;
 pub mod examples;
 mod files;
+mod find;
 pub mod fonts;
 pub mod icons;
 pub mod snapshot;

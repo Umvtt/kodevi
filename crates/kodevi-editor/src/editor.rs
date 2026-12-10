@@ -1082,9 +1082,20 @@ mod speed {
         let decoded = crate::encoding::decode(mb.as_bytes()).unwrap();
         let big = Editor::new(&decoded.text);
         let open_mb = t.elapsed();
+        // The find bar searches again after every edit while it is open.
+        let t = Instant::now();
+        let found = e.find(&Query::plain("toplam")).unwrap().len();
+        let find_5000 = t.elapsed();
+        let t = Instant::now();
+        let found_mb = big.find(&Query::plain("ı")).unwrap().len();
+        let find_mb = t.elapsed();
         println!(
             "5000-line load {load:?}, worst key {worst:?}, 1 MB decode+load {open_mb:?} ({} lines)",
             big.len_lines()
+        );
+        println!(
+            "find in 5000 lines {find_5000:?} ({found} matches), \
+             in 1 MB {find_mb:?} ({found_mb} matches, capped)"
         );
     }
 }

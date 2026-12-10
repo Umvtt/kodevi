@@ -10,12 +10,14 @@ use iced::advanced::layout::{self, Layout};
 use iced::advanced::mouse::click;
 use iced::advanced::renderer::{self, Quad};
 use iced::advanced::text::{self as core_text, Shaping, Text, Wrapping};
-use iced::advanced::widget::{Tree, Widget, tree};
+use iced::advanced::widget::operation::{Focusable, Operation};
+use iced::advanced::widget::{Id, Tree, Widget, tree};
 use iced::advanced::{Shell, mouse};
 use iced::alignment;
 use iced::keyboard::{self, Key, key};
 use iced::{
-    Border, Color, Element, Event, Font, Length, Pixels, Point, Rectangle, Size, Theme, Vector,
+    Border, Color, Element, Event, Font, Length, Pixels, Point, Rectangle, Size, Task, Theme,
+    Vector,
 };
 use kodevi_editor::text::{column_at_visual, visual_width};
 use kodevi_editor::{Motion, Position};
@@ -84,6 +86,8 @@ pub struct CodeView<'a, Message> {
     font_size: f32,
     /// False while a question box is open: keys must not reach the text.
     enabled: bool,
+    /// Find matches to highlight, and the one that is selected.
+    matches: &'a [std::ops::Range<usize>],
     on_action: Box<dyn Fn(Action) -> Message + 'a>,
 }
 
@@ -99,8 +103,14 @@ impl<'a, Message> CodeView<'a, Message> {
             palette,
             font_size,
             enabled: true,
+            matches: &[],
             on_action: Box::new(on_action),
         }
+    }
+
+    pub fn matches(mut self, matches: &'a [std::ops::Range<usize>]) -> Self {
+        self.matches = matches;
+        self
     }
 
     pub fn enabled(mut self, enabled: bool) -> Self {
@@ -165,6 +175,29 @@ impl<'a, Message> CodeView<'a, Message> {
     }
 }
 
+fn editor_id() -> Id {
+    Id::new("kodevi-editor")
+}
+
+/// Gives the keyboard back to the code (after the find bar closes).
+pub fn focus_editor<T>() -> Task<T> {
+    iced::widget::operation::focus(editor_id())
+}
+
+impl Focusable for State {
+    fn is_focused(&self) -> bool {
+        self.focused
+    }
+
+    fn focus(&mut self) {
+        self.focused = true;
+    }
+
+    fn unfocus(&mut self) {
+        self.focused = false;
+    }
+}
+
 #[derive(Default)]
 struct State {
     focused: bool,
@@ -192,6 +225,17 @@ where
 
     fn size(&self) -> Size<Length> {
         Size::new(Length::Fill, Length::Fill)
+    }
+
+    fn operate(
+        &mut self,
+        tree: &mut Tree,
+        layout: Layout<'_>,
+        _renderer: &Renderer,
+        operation: &mut dyn Operation,
+    ) {
+        let state = tree.state.downcast_mut::<State>();
+        operation.focusable(Some(&editor_id()), layout.bounds(), state);
     }
 
     fn layout(
@@ -458,6 +502,44 @@ where
                         color(p.selection),
                     );
                 }
+            }
+
+            // Find matches: only those on visible lines are drawn.
+            let visible_start = editor.line_start(first);
+            let visible_end = editor.line_end(last.saturating_sub(1).max(first));
+            let from = self.matches.partition_point(|m| m.end < visible_start);
+            for found in self.matches[from..]
+                .iter()
+                .take_while(|m| m.start <= visible_end)
+            {
+                let current = found.start == primary.start() && found.end == primary.end();
+                let line = editor.line_of(found.start);
+                let end = found.end.min(editor.line_end(line));
+                let rect = Rectangle {
+                    x: x_of(found.start),
+                    y: line_top(line),
+                    width: (x_of(end) - x_of(found.start)).max(m.advance * 0.5),
+                    height: m.line_height,
+                };
+                r.fill_quad(
+                    Quad {
+                        bounds: rect,
+                        border: Border {
+                            color: if current {
+                                color(p.accent)
+                            } else {
+                                Color::TRANSPARENT
+                            },
+                            width: if current { 1.0 } else { 0.0 },
+                            radius: 2.0.into(),
+                        },
+                        ..Quad::default()
+                    },
+                    Color {
+                        a: 0.35,
+                        ..color(p.warning)
+                    },
+                );
             }
 
             // Matching brackets.

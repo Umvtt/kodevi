@@ -24,6 +24,8 @@ pub enum Icon {
     Braces,
     Download,
     Refresh,
+    ArrowUp,
+    ArrowDown,
 }
 
 impl Icon {
@@ -48,6 +50,8 @@ impl Icon {
             Icon::Braces => include_bytes!("../../../assets/icons/braces.svg"),
             Icon::Download => include_bytes!("../../../assets/icons/download.svg"),
             Icon::Refresh => include_bytes!("../../../assets/icons/refresh-cw.svg"),
+            Icon::ArrowUp => include_bytes!("../../../assets/icons/arrow-up.svg"),
+            Icon::ArrowDown => include_bytes!("../../../assets/icons/arrow-down.svg"),
         }
     }
 }

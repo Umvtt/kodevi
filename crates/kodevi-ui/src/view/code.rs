@@ -46,11 +46,20 @@ pub fn view<'a>(app: &'a Kodevi, doc: &'a Document) -> Element<'a, Message> {
     .padding([m.space(2), m.space(4)]);
 
     let id = doc.id;
+    let matches: &[std::ops::Range<usize>] = match &app.bar {
+        Some(crate::find::Bar::Find(find)) => &find.matches,
+        _ => &[],
+    };
     let editor = CodeView::new(doc, p, app.code_size, move |action| {
         Message::Editor(id, action)
     })
-    .enabled(app.confirm.is_none());
-    container(column![breadcrumb, editor])
+    .enabled(app.confirm.is_none())
+    .matches(matches);
+    let mut parts = column![breadcrumb];
+    if let Some(bar) = crate::find::view(app) {
+        parts = parts.push(bar);
+    }
+    container(parts.push(editor))
         .width(Fill)
         .height(Fill)
         .style(style::surface(color(p.editor), None, 0.0))

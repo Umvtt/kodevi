@@ -14,6 +14,10 @@
   (Windows-1254), UTF-8 ve UTF-16 doğru açılır; satır sonları korunur.
   Kayıt, elektrik kesilse bile dosyayı yarım bırakmayacak şekilde yapılır.
 - Kaydedilmemiş bir dosya kapatılırken Kaydet / Kaydetme / İptal sorulur.
+- Dosyada bul (Ctrl+F) ve değiştir (Ctrl+H): büyük/küçük harf, tam kelime ve
+  düzenli ifade seçenekleri; F3 / Shift+F3 ile sonraki ve önceki sonuç. Arama
+  Türkçe harfleri tanır: "sayi" yazınca "SAYI" ve "sayı" da bulunur.
+- Satıra git (Ctrl+G).
 - Örnek programlar artık değiştirilip denenebilir.
 - Alt çubukta gerçek satır, sütun, kodlama ve satır sonu bilgisi.
 

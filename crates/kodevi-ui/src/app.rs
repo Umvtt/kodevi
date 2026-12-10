@@ -13,6 +13,7 @@ use kodevi_update::{CheckOutcome, Updater};
 use crate::code_view::{Action, Command};
 use crate::document::{CodeMetrics, Document};
 use crate::files::{self, Loaded, OpenError, Saved};
+use crate::find::{Bar, FindOption};
 use crate::style;
 
 /// The side panels, opened from the activity bar.
@@ -58,6 +59,8 @@ pub enum Screen {
     Guncelleme,
     /// An edited example being closed: the "save changes?" question.
     Kaydet,
+    /// The find and replace bar over an example.
+    Bul,
 }
 
 /// Where the automatic update stands. Shown in the status bar, in the
@@ -100,7 +103,7 @@ pub enum Confirm {
 const STARTUP_CHECK_DELAY: Duration = Duration::from_secs(3);
 
 impl Screen {
-    pub const ALL: [Screen; 7] = [
+    pub const ALL: [Screen; 8] = [
         Screen::Hosgeldin,
         Screen::Kod,
         Screen::Ara,
@@ -108,6 +111,7 @@ impl Screen {
         Screen::Akis,
         Screen::Guncelleme,
         Screen::Kaydet,
+        Screen::Bul,
     ];
 
     /// The name used on the command line.
@@ -120,6 +124,7 @@ impl Screen {
             Screen::Akis => "akis",
             Screen::Guncelleme => "guncelleme",
             Screen::Kaydet => "kaydet",
+            Screen::Bul => "bul",
         }
     }
 
@@ -145,6 +150,8 @@ pub struct Kodevi {
     close_after_save: Option<u64>,
     /// Where the last file was opened or saved; dialogs start there.
     last_folder: Option<PathBuf>,
+    /// The find or go-to-line bar above the code, when open.
+    pub(crate) bar: Option<Bar>,
     pub(crate) active_tab: usize,
     pub(crate) bottom_tab: BottomTab,
     pub(crate) bottom_open: bool,
@@ -189,6 +196,22 @@ pub enum Message {
     ConfirmDiscard,
     ConfirmCancel,
     DismissNotice,
+    /// Esc: closes the question box, or else the find bar.
+    Escape,
+    /// Ctrl+F (false) or Ctrl+H (true).
+    FindOpen(bool),
+    FindQuery(String),
+    ReplaceText(String),
+    FindToggle(FindOption),
+    FindNext,
+    FindPrevious,
+    ReplaceOne,
+    ReplaceAll,
+    /// Ctrl+G.
+    GoToOpen,
+    GoToInput(String),
+    GoToSubmit,
+    CloseBar,
     SelectTab(usize),
     CloseTab(usize),
     CloseActiveTab,
@@ -257,6 +280,7 @@ impl Kodevi {
             confirm: None,
             close_after_save: None,
             last_folder: None,
+            bar: None,
             active_tab: 0,
             bottom_tab: BottomTab::Cikti,
             bottom_open: true,
@@ -292,6 +316,13 @@ impl Kodevi {
                 let _ = app.update(Message::Editor(id, Action::Type("#".into())));
                 let _ = app.update(Message::CloseActiveTab);
             }
+            Screen::Bul => {
+                let _ = app.update(Message::OpenExample(4));
+                let _ = app.update(Message::FindOpen(true));
+                let _ = app.update(Message::FindQuery("sayi".into()));
+                let _ = app.update(Message::ReplaceText("n".into()));
+                let _ = app.update(Message::FindNext);
+            }
             Screen::Ara => {
                 app.panel = Some(Panel::Ara);
                 app.search = "toplam".to_string();
@@ -310,6 +341,12 @@ impl Kodevi {
     }
 
     pub fn update(&mut self, message: Message) -> Task<Message> {
+        let task = self.update_inner(message);
+        self.refresh_find();
+        task
+    }
+
+    fn update_inner(&mut self, message: Message) -> Task<Message> {
         match message {
             Message::TogglePanel(panel) => {
                 self.panel = if self.panel == Some(panel) {
@@ -399,6 +436,65 @@ impl Kodevi {
             },
             Message::ConfirmCancel => self.confirm = None,
             Message::DismissNotice => self.notice = None,
+            Message::Escape => {
+                if self.confirm.take().is_none() && self.bar.take().is_some() {
+                    return crate::code_view::focus_editor();
+                }
+            }
+            Message::CloseBar => {
+                self.bar = None;
+                return crate::code_view::focus_editor();
+            }
+            Message::FindOpen(replace) => {
+                let selected = self.active_document().map(|d| d.editor.selected_text());
+                return self.open_find(replace, selected);
+            }
+            Message::FindQuery(text) => {
+                if let Some(Bar::Find(find)) = &mut self.bar {
+                    find.query.text = text;
+                    find.stale = true;
+                }
+            }
+            Message::ReplaceText(text) => {
+                if let Some(Bar::Find(find)) = &mut self.bar {
+                    find.replacement = text;
+                }
+            }
+            Message::FindToggle(option) => {
+                if let Some(Bar::Find(find)) = &mut self.bar {
+                    find.toggle(option);
+                }
+            }
+            Message::FindNext => self.find_step(true),
+            Message::FindPrevious => self.find_step(false),
+            Message::ReplaceOne => self.replace_one(),
+            Message::ReplaceAll => self.replace_all(),
+            Message::GoToOpen => {
+                if self.active_document().is_some() {
+                    self.bar = Some(Bar::GoTo(String::new()));
+                    return crate::find::focus_input();
+                }
+            }
+            Message::GoToInput(text) => {
+                if let Some(Bar::GoTo(value)) = &mut self.bar {
+                    *value = text.chars().filter(char::is_ascii_digit).take(7).collect();
+                }
+            }
+            Message::GoToSubmit => {
+                let line = match &self.bar {
+                    Some(Bar::GoTo(value)) => value.parse::<usize>().ok(),
+                    _ => None,
+                };
+                if let Some(line) = line {
+                    let size = self.code_size;
+                    if let Some(doc) = self.active_document_mut() {
+                        doc.editor.go_to_line(line.saturating_sub(1));
+                        doc.reveal_cursor(CodeMetrics::new(size));
+                    }
+                    self.bar = None;
+                    return crate::code_view::focus_editor();
+                }
+            }
             Message::SelectTab(index) => {
                 if index < self.tabs.len() {
                     self.active_tab = index;
@@ -754,6 +850,130 @@ impl Kodevi {
         self.documents.iter_mut().find(|d| d.id == id)
     }
 
+    fn active_document_mut(&mut self) -> Option<&mut Document> {
+        match self.active() {
+            Tab::Document(id) => self.document_mut(id),
+            Tab::Welcome => None,
+        }
+    }
+
+    fn open_find(&mut self, replace: bool, selected: Option<String>) -> Task<Message> {
+        if self.active_document().is_none() {
+            return Task::none();
+        }
+        let mut find = match self.bar.take() {
+            Some(Bar::Find(find)) => find,
+            _ => crate::find::FindBar::default(),
+        };
+        find.show_replace = replace;
+        if let Some(text) = selected.filter(|t| !t.is_empty() && !t.contains('\n')) {
+            find.query.text = text;
+        }
+        find.stale = true;
+        self.bar = Some(Bar::Find(find));
+        crate::find::focus_input()
+    }
+
+    /// Recomputes the matches when the query or the text changed.
+    fn refresh_find(&mut self) {
+        let Some(Bar::Find(find)) = &mut self.bar else {
+            return;
+        };
+        let Some(doc) = (match self.tabs.get(self.active_tab) {
+            Some(Tab::Document(id)) => self.documents.iter().find(|d| d.id == *id),
+            _ => None,
+        }) else {
+            find.matches.clear();
+            return;
+        };
+        let key = (doc.id, doc.editor.revision());
+        if !find.stale && find.computed_for == Some(key) {
+            return;
+        }
+        find.stale = false;
+        find.computed_for = Some(key);
+        match doc.editor.find(&find.query) {
+            Ok(matches) => {
+                find.matches = matches;
+                find.invalid = false;
+            }
+            Err(_) => {
+                find.matches.clear();
+                find.invalid = true;
+            }
+        }
+    }
+
+    /// Selects the next (or previous) match after the cursor, wrapping around.
+    fn find_step(&mut self, forward: bool) {
+        self.refresh_find();
+        let size = self.code_size;
+        let Some(Bar::Find(find)) = &self.bar else {
+            return;
+        };
+        let matches = find.matches.clone();
+        let Some(doc) = self.active_document_mut() else {
+            return;
+        };
+        if matches.is_empty() {
+            return;
+        }
+        let primary = doc.editor.selections().primary();
+        let target = if forward {
+            matches
+                .iter()
+                .find(|m| m.start >= primary.end() && **m != primary.range())
+                .or(matches.first())
+        } else {
+            matches
+                .iter()
+                .rev()
+                .find(|m| m.end <= primary.start() && **m != primary.range())
+                .or(matches.last())
+        };
+        if let Some(range) = target {
+            doc.editor.select_range(range.clone());
+            doc.reveal_cursor(CodeMetrics::new(size));
+        }
+    }
+
+    fn replace_one(&mut self) {
+        let Some(Bar::Find(find)) = &self.bar else {
+            return;
+        };
+        let (query, replacement) = (find.query.clone(), find.replacement.clone());
+        let matches = find.matches.clone();
+        if let Some(doc) = self.active_document_mut() {
+            let primary = doc.editor.selections().primary().range();
+            if matches.contains(&primary) {
+                doc.editor.replace_range(&query, primary, &replacement);
+                doc.refresh();
+            }
+        }
+        if let Some(Bar::Find(find)) = &mut self.bar {
+            find.stale = true;
+        }
+        self.find_step(true);
+    }
+
+    fn replace_all(&mut self) {
+        let Some(Bar::Find(find)) = &self.bar else {
+            return;
+        };
+        let (query, replacement) = (find.query.clone(), find.replacement.clone());
+        let mut replaced = 0;
+        if let Some(doc) = self.active_document_mut()
+            && let Ok(count) = doc.editor.replace_all(&query, &replacement)
+        {
+            doc.refresh();
+            replaced = count;
+        }
+        if let Some(Bar::Find(find)) = &mut self.bar {
+            find.stale = true;
+            find.replaced = Some(replaced);
+        }
+    }
+
     /// The document in the active tab.
     pub(crate) fn active_document(&self) -> Option<&Document> {
         match self.active() {
@@ -807,9 +1027,23 @@ impl Kodevi {
                 iced::Event::Window(window::Event::FileDropped(path)) => {
                     Some(Message::FileDropped(path))
                 }
+                iced::Event::Keyboard(key) => escape(&key),
                 _ => None,
             }),
         ])
+    }
+}
+
+/// Esc closes the question box or the find bar even when a text field or
+/// the editor used the key, so this one looks at every key press.
+pub(crate) fn escape(event: &keyboard::Event) -> Option<Message> {
+    match event {
+        keyboard::Event::KeyPressed {
+            key: Key::Named(key::Named::Escape),
+            modifiers,
+            ..
+        } if modifiers.is_empty() => Some(Message::Escape),
+        _ => None,
     }
 }
 
@@ -823,8 +1057,12 @@ pub(crate) fn shortcut(event: keyboard::Event) -> Option<Message> {
     else {
         return None;
     };
-    if key == Key::Named(key::Named::Escape) && modifiers.is_empty() {
-        return Some(Message::ConfirmCancel);
+    if key == Key::Named(key::Named::F3) {
+        return Some(if modifiers.shift() {
+            Message::FindPrevious
+        } else {
+            Message::FindNext
+        });
     }
     if !modifiers.command() || modifiers.alt() {
         return None;
@@ -853,6 +1091,9 @@ pub(crate) fn shortcut(event: keyboard::Event) -> Option<Message> {
     match (latin, typed) {
         (Some('n'), _) => Some(Message::NewFile),
         (Some('o'), _) => Some(Message::OpenFile),
+        (Some('f'), _) => Some(Message::FindOpen(false)),
+        (Some('h'), _) => Some(Message::FindOpen(true)),
+        (Some('g'), _) => Some(Message::GoToOpen),
         (Some('s'), _) => Some(Message::Save),
         (_, Some('+')) | (Some('='), _) => Some(Message::CodeSize(SizeChange::Larger)),
         (_, Some('-')) | (Some('-'), _) => Some(Message::CodeSize(SizeChange::Smaller)),
@@ -1027,6 +1268,51 @@ mod tests {
         assert!(app.notice.as_ref().is_some_and(|n| n.error));
         assert!(app.documents.is_empty());
         std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn find_replace_and_go_to_line() {
+        use crate::snapshot::simulator::Simulator;
+        use iced::keyboard::{Key, Modifiers, key};
+
+        let mut sim = Simulator::new(Kodevi::new(ThemeKind::Gece));
+        sim.ctrl("n");
+        sim.type_text("isim = 'Ayşe'\nprint(İSİM)\nprint(isim)");
+        let id = sim.app.documents[0].id;
+        let text = |sim: &Simulator| sim.app.document(id).unwrap().editor.rope().to_string();
+
+        sim.ctrl("h");
+        sim.type_text("isim");
+        let Some(Bar::Find(find)) = &sim.app.bar else {
+            panic!("find bar is open");
+        };
+        assert_eq!(find.matches.len(), 3, "Turkish-aware: İSİM matches isim");
+        // Typing went to the find field, not into the code.
+        assert!(text(&sim).ends_with("print(isim)"));
+
+        let _ = sim
+            .app
+            .update(Message::FindToggle(FindOption::CaseSensitive));
+        let _ = sim.app.update(Message::ReplaceText("ad".into()));
+        let _ = sim.app.update(Message::ReplaceAll);
+        assert_eq!(text(&sim), "ad = 'Ayşe'\nprint(İSİM)\nprint(ad)");
+
+        // Esc closes the bar, and the keyboard goes back to the code.
+        sim.key(Key::Named(key::Named::Escape), Modifiers::empty(), None);
+        assert!(sim.app.bar.is_none());
+        sim.ctrl("g");
+        sim.type_text("2");
+        sim.key(Key::Named(key::Named::Enter), Modifiers::empty(), None);
+        assert!(sim.app.bar.is_none());
+        let doc = sim.app.document(id).unwrap();
+        assert_eq!(
+            doc.editor
+                .position(doc.editor.selections().primary().head)
+                .line,
+            1
+        );
+        sim.type_text("#");
+        assert!(text(&sim).contains("\n#print(İSİM)"));
     }
 
     #[test]

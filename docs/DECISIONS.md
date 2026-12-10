@@ -361,3 +361,18 @@ Our own engine, as the brief asks, so the window draws only visible lines.
   mouse events through the widget tree and the shortcut handler; the tests
   use it, because this environment cannot open a real window.
 
+## D-028 Find, replace and go to line (2026-12-10)
+
+- One bar above the code (`kodevi-ui/src/find.rs`), for find (Ctrl+F),
+  find and replace (Ctrl+H) or go to line (Ctrl+G). It is a row inside the
+  code area, not a floating box, so it never covers code. Esc closes it and
+  puts the keyboard back in the editor.
+- Without "Büyük/küçük harfe dikkat et" the search folds I, İ and ı to i, so
+  a student who types "sayi" also finds "sayı" and "SAYI". Students mix the
+  dotless ı up often; finding too much is better than missing a line.
+- Matches are found again after every change while the bar is open. Measured
+  on the cloud VM: 1.3 ms in a 5,000-line file, 8 ms in a 1 MB file (10,000
+  matches, the cap). This fits the 16 ms key budget for school-size files.
+  If weak PCs lag on big files, the search can move off the key path then.
+- "Tümünü değiştir" is a single undo step. Regex replacements may use `$1`.
+
