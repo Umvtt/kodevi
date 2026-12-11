@@ -11,6 +11,7 @@ mod files;
 mod find;
 pub mod fonts;
 pub mod icons;
+mod palette;
 mod recovery;
 pub mod snapshot;
 mod state;

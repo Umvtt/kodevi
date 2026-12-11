@@ -53,7 +53,7 @@ pub fn view<'a>(app: &'a Kodevi, doc: &'a Document) -> Element<'a, Message> {
     let editor = CodeView::new(doc, p, app.code_size, move |action| {
         Message::Editor(id, action)
     })
-    .enabled(app.confirm.is_none())
+    .enabled(app.confirm.is_none() && app.palette.is_none())
     .matches(matches);
     let mut parts = column![breadcrumb];
     if let Some(bar) = crate::find::view(app) {

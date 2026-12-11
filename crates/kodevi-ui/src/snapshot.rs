@@ -190,6 +190,10 @@ pub(crate) mod simulator {
                     };
                     if let Some(message) = crate::app::escape(key_event) {
                         messages.push(message);
+                    } else if self.app.palette.is_some()
+                        && let Some(message) = crate::app::palette_key(key_event)
+                    {
+                        messages.push(message);
                     } else if status == iced::event::Status::Ignored
                         && let Some(message) = crate::app::shortcut(key_event.clone())
                     {

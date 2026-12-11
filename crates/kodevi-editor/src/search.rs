@@ -36,8 +36,9 @@ pub enum SearchError {
     InvalidRegex(String),
 }
 
-/// One character to one character, so `char` positions stay the same.
-fn fold(c: char) -> char {
+/// Lowercase the Turkish way, one character to one character, so `char`
+/// positions stay the same: I, İ and ı all become i.
+pub fn fold(c: char) -> char {
     match c {
         'I' | 'İ' | 'ı' => 'i',
         _ => {

@@ -473,3 +473,16 @@ Our own engine, as the brief asks, so the window draws only visible lines.
   indented with tabs keeps its tabs, but Tab inserts the chosen setting.
   Guessing can come later if students mix them up in practice.
 
+## D-033 Command palette doubles as the shortcut sheet (2026-12-11)
+
+- Ctrl+Shift+P (as in other editors) and F1 (the key students try for help)
+  open one box: a field and every command with its key caps. Typing filters
+  by every word, with Turkish case folding, so "satir" finds "Satıra git".
+  Commands also carry extra words ("kopyala" finds "Satırı çoğalt").
+- No separate cheat-sheet window: the palette with nothing typed is the
+  list of shortcuts, and running a command from it teaches its key.
+- Editing commands are listed only when a file is open. Up and down are
+  read from all key events while the palette is open, because its text
+  field has the keyboard. Running a command gives the editor the keyboard
+  back first, so find and go to line can take it after.
+

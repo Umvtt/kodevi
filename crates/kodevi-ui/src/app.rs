@@ -66,6 +66,8 @@ pub enum Screen {
     Bul,
     /// The question after a crash: restore the unsaved work?
     Kurtar,
+    /// The command palette over an example, with a word typed.
+    Komutlar,
 }
 
 /// Where the automatic update stands. Shown in the status bar, in the
@@ -114,7 +116,7 @@ pub enum Confirm {
 const STARTUP_CHECK_DELAY: Duration = Duration::from_secs(3);
 
 impl Screen {
-    pub const ALL: [Screen; 9] = [
+    pub const ALL: [Screen; 10] = [
         Screen::Hosgeldin,
         Screen::Kod,
         Screen::Ara,
@@ -124,6 +126,7 @@ impl Screen {
         Screen::Kaydet,
         Screen::Bul,
         Screen::Kurtar,
+        Screen::Komutlar,
     ];
 
     /// The name used on the command line.
@@ -138,6 +141,7 @@ impl Screen {
             Screen::Kaydet => "kaydet",
             Screen::Bul => "bul",
             Screen::Kurtar => "kurtar",
+            Screen::Komutlar => "komutlar",
         }
     }
 
@@ -201,6 +205,8 @@ pub struct Kodevi {
     quitting: bool,
     /// Indent and auto-close, the same for every open file.
     pub(crate) editor_config: kodevi_editor::Config,
+    /// The command palette, when open.
+    pub(crate) palette: Option<crate::palette::Palette>,
     /// The large file waiting for [`Confirm::OpenLarge`], and its size.
     pub(crate) large_pending: Option<(PathBuf, u64)>,
     /// Files changed on disk while they had unsaved changes here, asked
@@ -240,6 +246,14 @@ pub enum Message {
     OpenRecent(PathBuf),
     /// "Aç" in the large-file question.
     OpenLargeAnyway,
+    /// Ctrl+Shift+P or F1.
+    PaletteOpen,
+    PaletteQuery(String),
+    /// Up or down in the palette's list.
+    PaletteMove(isize),
+    /// Runs the command at this place in the filtered list.
+    PaletteRun(usize),
+    PaletteClose,
     /// Settings: what Tab inserts.
     SetIndent(kodevi_editor::Indent),
     /// Settings: close brackets and quotes automatically.
@@ -419,6 +433,7 @@ impl Kodevi {
             session_loading: false,
             quitting: false,
             editor_config: kodevi_editor::Config::default(),
+            palette: None,
             large_pending: None,
             disk_pending: Vec::new(),
         }
@@ -456,6 +471,12 @@ impl Kodevi {
                 let _ = app.update(Message::FindQuery("sayi".into()));
                 let _ = app.update(Message::ReplaceText("n".into()));
                 let _ = app.update(Message::FindNext);
+            }
+            Screen::Komutlar => {
+                let _ = app.update(Message::OpenExample(4));
+                let _ = app.update(Message::PaletteOpen);
+                let _ = app.update(Message::PaletteQuery("satır".into()));
+                let _ = app.update(Message::PaletteMove(1));
             }
             Screen::Kurtar => {
                 let file = |name: &str| recovery::Recovered {
@@ -620,6 +641,59 @@ impl Kodevi {
             }
             Message::OpenRecent(path) => return self.open_path(path),
             Message::WindowFocused => return self.check_disk(),
+            Message::PaletteOpen => {
+                if self.confirm.is_some() {
+                    return Task::none();
+                }
+                self.palette = Some(crate::palette::Palette::default());
+                return crate::palette::focus_input();
+            }
+            Message::PaletteQuery(query) => {
+                if let Some(palette) = &mut self.palette {
+                    palette.query = query;
+                    palette.selected = 0;
+                    return crate::palette::reveal(0);
+                }
+            }
+            Message::PaletteMove(delta) => {
+                if let Some(palette) = &self.palette {
+                    let count = crate::palette::filtered(self, &palette.query).len();
+                    let selected = palette
+                        .selected
+                        .saturating_add_signed(delta)
+                        .min(count.saturating_sub(1));
+                    if let Some(palette) = &mut self.palette {
+                        palette.selected = selected;
+                    }
+                    return crate::palette::reveal(selected);
+                }
+            }
+            Message::PaletteRun(index) => {
+                let Some(palette) = self.palette.take() else {
+                    return Task::none();
+                };
+                let Some(entry) = crate::palette::filtered(self, &palette.query)
+                    .into_iter()
+                    .nth(index)
+                else {
+                    self.palette = Some(palette);
+                    return Task::none();
+                };
+                // The editor gets the keyboard back first; a command that
+                // opens its own field (find, go to line) then takes it.
+                let focus = if self.active_document().is_some() {
+                    crate::code_view::focus_editor()
+                } else {
+                    Task::none()
+                };
+                let task = self.update_inner(entry.message);
+                return Task::batch([focus, task]);
+            }
+            Message::PaletteClose => {
+                if self.palette.take().is_some() && self.active_document().is_some() {
+                    return crate::code_view::focus_editor();
+                }
+            }
             Message::SetIndent(indent) => {
                 self.editor_config.indent = indent;
                 self.apply_editor_config();
@@ -648,7 +722,13 @@ impl Kodevi {
             }
             Message::DismissNotice => self.notice = None,
             Message::Escape => {
-                if self.confirm.take().is_none() && self.bar.take().is_some() {
+                if self.confirm.take().is_some() {
+                    return Task::none();
+                }
+                if self.palette.is_some() {
+                    return self.update_inner(Message::PaletteClose);
+                }
+                if self.bar.take().is_some() {
                     return crate::code_view::focus_editor();
                 }
             }
@@ -1510,7 +1590,16 @@ impl Kodevi {
     /// work the same on Turkish Q and Turkish F keyboards. No shortcut uses
     /// Ctrl+Alt, which is AltGr on Turkish keyboards.
     pub fn subscription(&self) -> Subscription<Message> {
+        let palette_keys = if self.palette.is_some() {
+            iced::event::listen_with(|event, _, _| match event {
+                iced::Event::Keyboard(key) => palette_key(&key),
+                _ => None,
+            })
+        } else {
+            Subscription::none()
+        };
         Subscription::batch([
+            palette_keys,
             keyboard::listen().filter_map(shortcut),
             window::close_requests().map(Message::CloseRequested),
             iced::event::listen_with(|event, _, _| match event {
@@ -1522,6 +1611,22 @@ impl Kodevi {
                 _ => None,
             }),
         ])
+    }
+}
+
+/// Up and down move through the command palette's list while it is open,
+/// even though its text field has the keyboard.
+pub(crate) fn palette_key(event: &keyboard::Event) -> Option<Message> {
+    match event {
+        keyboard::Event::KeyPressed {
+            key: Key::Named(key::Named::ArrowUp),
+            ..
+        } => Some(Message::PaletteMove(-1)),
+        keyboard::Event::KeyPressed {
+            key: Key::Named(key::Named::ArrowDown),
+            ..
+        } => Some(Message::PaletteMove(1)),
+        _ => None,
     }
 }
 
@@ -1548,6 +1653,9 @@ pub(crate) fn shortcut(event: keyboard::Event) -> Option<Message> {
     else {
         return None;
     };
+    if key == Key::Named(key::Named::F1) {
+        return Some(Message::PaletteOpen);
+    }
     if key == Key::Named(key::Named::F3) {
         return Some(if modifiers.shift() {
             Message::FindPrevious
@@ -1568,6 +1676,9 @@ pub(crate) fn shortcut(event: keyboard::Event) -> Option<Message> {
     };
     if modifiers.shift() && latin == Some('s') {
         return Some(Message::SaveAs);
+    }
+    if modifiers.shift() && latin == Some('p') {
+        return Some(Message::PaletteOpen);
     }
     if modifiers.shift() {
         let panel = match latin? {
@@ -2067,6 +2178,75 @@ mod tests {
                 .starts_with("# benim ")
         );
         let _ = std::fs::remove_dir_all(root);
+    }
+
+    /// The command palette, driven by real key events.
+    #[test]
+    fn the_command_palette_finds_and_runs_commands() {
+        use crate::snapshot::simulator::Simulator;
+        use iced::keyboard::{Key, Modifiers, key};
+
+        let mut sim = Simulator::new(Kodevi::new(ThemeKind::Gece));
+        // Without a file only general commands are listed.
+        sim.key(Key::Named(key::Named::F1), Modifiers::empty(), None);
+        assert!(sim.app.palette.is_some(), "F1 opens the palette");
+        assert!(crate::palette::filtered(&sim.app, "kaydet").is_empty());
+        sim.key(Key::Named(key::Named::Escape), Modifiers::empty(), None);
+        assert!(sim.app.palette.is_none(), "Esc closes it");
+
+        sim.ctrl("n");
+        let id = sim.app.documents[0].id;
+        sim.type_text("x = 1");
+        sim.key(
+            Key::Character("p".into()),
+            Modifiers::CTRL | Modifiers::SHIFT,
+            None,
+        );
+        assert!(sim.app.palette.is_some(), "Ctrl+Shift+P opens the palette");
+        // Typing goes to the palette, not to the code. Case and the dotless
+        // ı do not matter.
+        sim.type_text("YORUM");
+        assert_eq!(sim.app.palette.as_ref().unwrap().query, "YORUM");
+        assert_eq!(
+            sim.app.document(id).unwrap().editor.rope().to_string(),
+            "x = 1"
+        );
+        sim.key(Key::Named(key::Named::Enter), Modifiers::empty(), None);
+        assert!(sim.app.palette.is_none());
+        assert_eq!(
+            sim.app.document(id).unwrap().editor.rope().to_string(),
+            "# x = 1"
+        );
+        // The editor has the keyboard again.
+        sim.type_text("!");
+        assert!(
+            sim.app
+                .document(id)
+                .unwrap()
+                .editor
+                .rope()
+                .to_string()
+                .contains('!')
+        );
+
+        // Arrows choose; "satir" finds "Satıra git" and the line commands.
+        sim.key(Key::Named(key::Named::F1), Modifiers::empty(), None);
+        sim.type_text("satir");
+        let found: Vec<_> = crate::palette::filtered(&sim.app, "satir")
+            .iter()
+            .map(|e| e.label)
+            .collect();
+        assert!(found.contains(&t!("komut.satira-git")));
+        let go_to = found
+            .iter()
+            .position(|l| *l == t!("komut.satira-git"))
+            .unwrap();
+        for _ in 0..go_to {
+            sim.key(Key::Named(key::Named::ArrowDown), Modifiers::empty(), None);
+        }
+        assert_eq!(sim.app.palette.as_ref().unwrap().selected, go_to);
+        sim.key(Key::Named(key::Named::Enter), Modifiers::empty(), None);
+        assert!(matches!(sim.app.bar, Some(Bar::GoTo(_))), "Satıra git ran");
     }
 
     #[test]

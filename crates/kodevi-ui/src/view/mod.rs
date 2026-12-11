@@ -59,6 +59,7 @@ pub fn workbench(app: &Kodevi) -> Element<'_, Message> {
     for layer in [
         update::prompt(app),
         dialogs::notice(app),
+        crate::palette::view(app),
         dialogs::confirm(app),
     ]
     .into_iter()

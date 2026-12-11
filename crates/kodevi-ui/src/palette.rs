@@ -1,0 +1,342 @@
+//! The command palette (Ctrl+Shift+P or F1): every command with its
+//! shortcut, filtered as the student types. It doubles as the shortcut cheat
+//! sheet: opening it with nothing typed lists them all.
+
+use iced::widget::{Id, column, container, mouse_area, opaque, row, scrollable, text, text_input};
+use iced::{Alignment, Color, Element, Fill, Length, Task};
+use kodevi_editor::search::fold;
+use kodevi_i18n::t;
+use kodevi_theme::ThemeKind;
+
+use crate::app::{Kodevi, Message, Panel, SizeChange};
+use crate::code_view::{Action, Command};
+use crate::fonts;
+use crate::style::{self, color, metrics};
+
+const WIDTH: f32 = 560.0;
+/// Rows shown before the list scrolls.
+const VISIBLE_ROWS: usize = 10;
+/// Space between two rows of the list.
+const ROW_GAP: f32 = 1.0;
+
+fn row_height() -> f32 {
+    metrics().row_height + metrics().space(2)
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Palette {
+    pub query: String,
+    /// Index into the filtered list.
+    pub selected: usize,
+}
+
+/// One command in the list.
+#[derive(Debug, Clone)]
+pub struct Entry {
+    pub label: &'static str,
+    /// Key caps separated by spaces; empty when there is no shortcut.
+    pub keys: &'static str,
+    /// Other words that should find it.
+    pub also: &'static str,
+    pub message: Message,
+}
+
+pub fn input_id() -> Id {
+    Id::new("kodevi-komutlar")
+}
+
+pub fn focus_input() -> Task<Message> {
+    iced::widget::operation::focus(input_id())
+}
+
+/// Every command that makes sense now. Editing commands need an open file.
+pub fn commands(app: &Kodevi) -> Vec<Entry> {
+    let entry = |label, keys, also, message| Entry {
+        label,
+        keys,
+        also,
+        message,
+    };
+    let mut list = vec![
+        entry(t!("komut.yeni-dosya"), "Ctrl N", "", Message::NewFile),
+        entry(t!("komut.dosya-ac"), "Ctrl O", "", Message::OpenFile),
+    ];
+    if let Some(doc) = app.active_document() {
+        let id = doc.id;
+        let edit = |c: Command| Message::Editor(id, Action::Command(c));
+        list.extend([
+            entry(t!("komut.kaydet"), "Ctrl S", "", Message::Save),
+            entry(
+                t!("komut.farkli-kaydet"),
+                "Ctrl Shift S",
+                "",
+                Message::SaveAs,
+            ),
+            entry(t!("komut.geri-al"), "Ctrl Z", "", edit(Command::Undo)),
+            entry(t!("komut.yinele"), "Ctrl Y", "", edit(Command::Redo)),
+            entry(
+                t!("komut.tumunu-sec"),
+                "Ctrl A",
+                "",
+                edit(Command::SelectAll),
+            ),
+            entry(t!("komut.bul"), "Ctrl F", "ara", Message::FindOpen(false)),
+            entry(
+                t!("komut.degistir"),
+                "Ctrl H",
+                "bul ara",
+                Message::FindOpen(true),
+            ),
+            entry(t!("komut.satira-git"), "Ctrl G", "", Message::GoToOpen),
+            entry(
+                t!("komut.yorum"),
+                "Ctrl /",
+                "#",
+                edit(Command::ToggleComment),
+            ),
+            entry(
+                t!("komut.yukari-tasi"),
+                "Alt ↑",
+                "",
+                edit(Command::MoveLines(true)),
+            ),
+            entry(
+                t!("komut.asagi-tasi"),
+                "Alt ↓",
+                "",
+                edit(Command::MoveLines(false)),
+            ),
+            entry(
+                t!("komut.cogalt"),
+                "Shift Alt ↓",
+                "kopyala",
+                edit(Command::DuplicateLines(false)),
+            ),
+            entry(
+                t!("komut.satiri-sil"),
+                "Ctrl Shift K",
+                "",
+                edit(Command::DeleteLines),
+            ),
+            entry(
+                t!("komut.sonrakini-sec"),
+                "Ctrl D",
+                "imleç",
+                edit(Command::SelectNext),
+            ),
+            entry(
+                t!("komut.girinti-azalt"),
+                "Shift Tab",
+                "",
+                edit(Command::Dedent),
+            ),
+            entry(
+                t!("komut.sekmeyi-kapat"),
+                "Ctrl W",
+                "",
+                Message::CloseActiveTab,
+            ),
+        ]);
+    }
+    list.extend([
+        entry(t!("komut.sonraki-sekme"), "Ctrl Tab", "", Message::NextTab),
+        entry(
+            t!("komut.buyut"),
+            "Ctrl +",
+            "yazı boyutu",
+            Message::CodeSize(SizeChange::Larger),
+        ),
+        entry(
+            t!("komut.kucult"),
+            "Ctrl -",
+            "yazı boyutu",
+            Message::CodeSize(SizeChange::Smaller),
+        ),
+        entry(
+            t!("komut.boyut-sifirla"),
+            "Ctrl 0",
+            "yazı boyutu",
+            Message::CodeSize(SizeChange::Reset),
+        ),
+        entry(
+            t!("komut.tema"),
+            "",
+            "gece gündüz karanlık açık",
+            Message::NextTheme,
+        ),
+        entry(
+            t!("komut.dosyalar"),
+            "Ctrl Shift E",
+            "panel",
+            Message::TogglePanel(Panel::Dosyalar),
+        ),
+        entry(
+            t!("komut.ara-paneli"),
+            "Ctrl Shift F",
+            "panel",
+            Message::TogglePanel(Panel::Ara),
+        ),
+        entry(
+            t!("komut.ayarlar"),
+            "Ctrl ,",
+            "girinti tema",
+            Message::TogglePanel(Panel::Ayarlar),
+        ),
+        entry(
+            t!("komut.alt-panel"),
+            "Ctrl J",
+            "çıktı",
+            Message::ToggleBottomPanel,
+        ),
+    ]);
+    list
+}
+
+/// The commands whose name or extra words contain every typed word, in
+/// list order. Case and I/İ/ı do not matter.
+pub fn filtered(app: &Kodevi, query: &str) -> Vec<Entry> {
+    let folded = |s: &str| s.chars().map(fold).collect::<String>();
+    let words: Vec<String> = query.split_whitespace().map(folded).collect();
+    commands(app)
+        .into_iter()
+        .filter(|e| {
+            let haystack = folded(&format!("{} {}", e.label, e.also));
+            words.iter().all(|w| haystack.contains(w.as_str()))
+        })
+        .collect()
+}
+
+/// The palette over a dimmed window, near the top.
+pub fn view(app: &Kodevi) -> Option<Element<'_, Message>> {
+    let palette = app.palette.as_ref()?;
+    let m = metrics();
+    let p = style::palette(app.theme);
+    let entries = filtered(app, &palette.query);
+
+    let input = text_input(t!("komut.ipucu"), &palette.query)
+        .id(input_id())
+        .on_input(Message::PaletteQuery)
+        .on_submit(Message::PaletteRun(palette.selected))
+        .size(m.ui_font_size + 2.0)
+        .padding([m.space(2), m.space(3)])
+        .style(style::search_field(app.theme));
+
+    let rows: Vec<Element<'_, Message>> = if entries.is_empty() {
+        vec![
+            container(
+                text(t!("komut.yok"))
+                    .size(m.ui_font_size)
+                    .style(style::text_color(color(p.muted_text))),
+            )
+            .padding([m.space(2), m.space(3)])
+            .into(),
+        ]
+    } else {
+        entries
+            .iter()
+            .enumerate()
+            .map(|(index, entry)| row_view(app.theme, entry, index, index == palette.selected))
+            .collect()
+    };
+    let shown = rows.len().clamp(1, VISIBLE_ROWS) as f32;
+    let list_height = row_height() * shown + ROW_GAP * (shown - 1.0);
+    // Room on the right, so the scrollbar never covers the key caps.
+    let list = scrollable(
+        column(rows)
+            .spacing(ROW_GAP)
+            .padding(iced::Padding::default().right(m.space(3))),
+    )
+    .id(list_id())
+    .height(Length::Fixed(list_height));
+
+    let card = container(
+        column![
+            input,
+            list,
+            text(t!("komut.alt-bilgi"))
+                .size(m.ui_font_size - 1.0)
+                .style(style::text_color(color(p.muted_text))),
+        ]
+        .spacing(m.space(2)),
+    )
+    .padding(m.space(3))
+    .width(Length::Fixed(WIDTH))
+    .style(style::floating(app.theme));
+
+    let backdrop = container(card)
+        .width(Fill)
+        .height(Fill)
+        .align_x(Alignment::Center)
+        .padding([m.space(12), m.space(4)])
+        .style(style::surface(
+            Color {
+                a: 0.35,
+                ..Color::BLACK
+            },
+            None,
+            0.0,
+        ));
+    Some(opaque(mouse_area(backdrop).on_press(Message::PaletteClose)))
+}
+
+pub fn list_id() -> Id {
+    Id::new("kodevi-komut-listesi")
+}
+
+/// Scrolls the list so the selected row is on screen.
+pub fn reveal(selected: usize) -> Task<Message> {
+    let row_height = row_height() + ROW_GAP;
+    let first_visible = (selected + 1).saturating_sub(VISIBLE_ROWS);
+    iced::widget::operation::scroll_to(
+        list_id(),
+        iced::widget::operation::AbsoluteOffset {
+            x: None,
+            y: Some(first_visible as f32 * row_height),
+        },
+    )
+}
+
+fn row_view(
+    theme: ThemeKind,
+    entry: &Entry,
+    index: usize,
+    selected: bool,
+) -> Element<'static, Message> {
+    let m = metrics();
+    let p = style::palette(theme);
+    let keys: Element<'static, Message> = if entry.keys.is_empty() {
+        iced::widget::Space::new().into()
+    } else {
+        row(entry.keys.split(' ').map(|k| {
+            container(
+                text(k)
+                    .size(m.ui_font_size - 1.0)
+                    .font(fonts::CODE)
+                    .style(style::text_color(color(p.muted_text))),
+            )
+            .padding([1.0, m.space(1) + 2.0])
+            .style(style::surface(
+                color(p.raised),
+                Some(color(p.strong_border)),
+                m.radius_small,
+            ))
+            .into()
+        }))
+        .spacing(m.space(1))
+        .into()
+    };
+    iced::widget::button(
+        row![
+            text(entry.label).size(m.ui_font_size + 1.0).width(Fill),
+            keys,
+        ]
+        .height(Fill)
+        .align_y(Alignment::Center),
+    )
+    .width(Fill)
+    .height(Length::Fixed(row_height()))
+    .padding([0.0, m.space(3)])
+    .style(style::row_button(theme, selected))
+    .on_press(Message::PaletteRun(index))
+    .into()
+}
