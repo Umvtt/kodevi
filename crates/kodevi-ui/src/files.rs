@@ -19,7 +19,12 @@ pub struct Loaded {
 /// Why a file could not be opened, in a form the window can explain.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum OpenError {
+    /// Over 10 MB: the student is asked first.
     TooLarge {
+        megabytes: u64,
+    },
+    /// Over 64 MB: never opens.
+    Huge {
         megabytes: u64,
     },
     NotText,
@@ -28,18 +33,62 @@ pub enum OpenError {
 }
 
 pub async fn load(path: PathBuf) -> Result<Loaded, OpenError> {
-    match file::load(&path, false) {
+    read(path, false)
+}
+
+/// Like [`load`], for a large file the student agreed to open.
+pub async fn load_large(path: PathBuf) -> Result<Loaded, OpenError> {
+    read(path, true)
+}
+
+fn read(path: PathBuf, allow_large: bool) -> Result<Loaded, OpenError> {
+    let megabytes = |size: u64| size.div_ceil(1024 * 1024);
+    match file::load(&path, allow_large) {
         Ok((decoded, stamp)) => Ok(Loaded {
             path,
             decoded,
             stamp,
         }),
         Err(LoadError::TooLarge { size }) => Err(OpenError::TooLarge {
-            megabytes: size.div_ceil(1024 * 1024),
+            megabytes: megabytes(size),
+        }),
+        Err(LoadError::Huge { size }) => Err(OpenError::Huge {
+            megabytes: megabytes(size),
         }),
         Err(LoadError::Decode(_)) => Err(OpenError::NotText),
         Err(LoadError::Io(e)) => Err(OpenError::Io(e.to_string())),
     }
+}
+
+/// What happened on disk to an open file since Kodevi last read or wrote it.
+#[derive(Debug, Clone)]
+pub enum DiskChange {
+    /// Another program changed it; its new content.
+    Changed(Loaded),
+    /// It is gone (deleted, moved, or its USB stick removed).
+    Deleted,
+}
+
+/// Compares each file with the stamp Kodevi knows and reads the ones that
+/// changed. Only metadata is read for the unchanged ones.
+pub async fn check_disk(files: Vec<(u64, PathBuf, FileStamp)>) -> Vec<(u64, DiskChange)> {
+    let mut changes = Vec::new();
+    for (id, path, known) in files {
+        match FileStamp::of(&path) {
+            Ok(stamp) if stamp == known => {}
+            Ok(_) => {
+                // A file that became unreadable or binary is left alone.
+                if let Ok(loaded) = read(path, true) {
+                    changes.push((id, DiskChange::Changed(loaded)));
+                }
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+                changes.push((id, DiskChange::Deleted));
+            }
+            Err(_) => {}
+        }
+    }
+    changes
 }
 
 /// A finished save.

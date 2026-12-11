@@ -13,7 +13,7 @@ use kodevi_update::{CheckOutcome, Updater};
 
 use crate::code_view::{Action, Command};
 use crate::document::{CodeMetrics, Document};
-use crate::files::{self, Loaded, OpenError, Saved};
+use crate::files::{self, DiskChange, Loaded, OpenError, Saved};
 use crate::find::{Bar, FindOption};
 use crate::recovery::{self, Found, Recovery};
 use crate::state::{self, Session, Settings};
@@ -103,6 +103,10 @@ pub enum Confirm {
     Quit,
     /// Copies of unsaved work from a Kodevi that did not close properly.
     Recover,
+    /// A file over 10 MB: open it anyway?
+    OpenLarge,
+    /// A file with unsaved changes was also changed by another program.
+    DiskChanged,
 }
 
 /// How long Kodevi waits after starting before the automatic check, so the
@@ -195,6 +199,11 @@ pub struct Kodevi {
     session_loading: bool,
     /// Set once Kodevi has started closing.
     quitting: bool,
+    /// The large file waiting for [`Confirm::OpenLarge`], and its size.
+    pub(crate) large_pending: Option<(PathBuf, u64)>,
+    /// Files changed on disk while they had unsaved changes here, asked
+    /// about one after the other ([`Confirm::DiskChanged`]).
+    pub(crate) disk_pending: Vec<(u64, Loaded)>,
 }
 
 #[derive(Debug, Clone)]
@@ -227,6 +236,14 @@ pub enum Message {
     SessionLoaded(Vec<(PathBuf, Result<Loaded, OpenError>)>, Option<usize>),
     /// A file in the welcome tab's recent list was clicked.
     OpenRecent(PathBuf),
+    /// "Aç" in the large-file question.
+    OpenLargeAnyway,
+    /// The window came to the front: look for files changed on disk.
+    WindowFocused,
+    DiskChecked(Vec<(u64, DiskChange)>),
+    /// Answers to [`Confirm::DiskChanged`].
+    DiskReload,
+    DiskKeepMine,
     /// Answers to [`Confirm::Recover`].
     RecoverRestore,
     RecoverDiscard,
@@ -344,7 +361,8 @@ impl Kodevi {
             async move {
                 let mut loaded = Vec::with_capacity(paths.len());
                 for path in paths {
-                    let result = files::load(path.clone()).await;
+                    // Large files reopen: the student agreed to them before.
+                    let result = files::load_large(path.clone()).await;
                     loaded.push((path, result));
                 }
                 loaded
@@ -386,6 +404,8 @@ impl Kodevi {
             session_written: Session::default(),
             session_loading: false,
             quitting: false,
+            large_pending: None,
+            disk_pending: Vec::new(),
         }
     }
 
@@ -549,15 +569,17 @@ impl Kodevi {
             Message::ConfirmDiscard => match self.confirm.take() {
                 Some(Confirm::CloseTab(id)) => self.close_document(id),
                 Some(Confirm::Quit) => return self.quit(),
-                Some(Confirm::Recover) | None => {}
+                Some(Confirm::Recover | Confirm::OpenLarge | Confirm::DiskChanged) | None => {}
             },
             // For the recovery question this means "later": the copies stay
             // and are offered again at the next start.
-            Message::ConfirmCancel => {
-                if self.confirm.take() == Some(Confirm::Recover) {
-                    self.recovery_found = None;
-                }
-            }
+            Message::ConfirmCancel => match self.confirm.take() {
+                // Esc or a click outside keeps the student's text.
+                Some(Confirm::DiskChanged) => self.answer_disk_change(false),
+                Some(Confirm::Recover) => self.recovery_found = None,
+                Some(Confirm::OpenLarge) => self.large_pending = None,
+                _ => {}
+            },
             Message::RecoverRestore => self.restore_recovered(),
             Message::SessionLoaded(loaded, active) => {
                 self.session_loading = false;
@@ -582,6 +604,19 @@ impl Kodevi {
                 }
             }
             Message::OpenRecent(path) => return self.open_path(path),
+            Message::WindowFocused => return self.check_disk(),
+            Message::DiskChecked(changes) => self.disk_checked(changes),
+            Message::DiskReload => self.answer_disk_change(true),
+            Message::DiskKeepMine => self.answer_disk_change(false),
+            Message::OpenLargeAnyway => {
+                self.confirm = None;
+                if let Some((path, _)) = self.large_pending.take() {
+                    let key = path.clone();
+                    return Task::perform(files::load_large(path), move |result| {
+                        Message::FileLoaded(key.clone(), result)
+                    });
+                }
+            }
             Message::RecoverDiscard => {
                 if let Some(found) = self.recovery_found.take() {
                     recovery::remove(&found);
@@ -886,9 +921,14 @@ impl Kodevi {
         let name = files::display_name(&path);
         let loaded = match result {
             Ok(loaded) => loaded,
+            Err(OpenError::TooLarge { megabytes }) => {
+                self.large_pending = Some((path, megabytes));
+                self.confirm = Some(Confirm::OpenLarge);
+                return;
+            }
             Err(error) => {
                 let text = match error {
-                    OpenError::TooLarge { megabytes } => {
+                    OpenError::TooLarge { megabytes } | OpenError::Huge { megabytes } => {
                         t!("dosya.cok-buyuk", ad = name, mb = megabytes)
                     }
                     OpenError::NotText => t!("dosya.metin-degil", ad = name),
@@ -998,6 +1038,98 @@ impl Kodevi {
                 )));
             }
         }
+    }
+
+    /// Starts a background look at the open files on disk.
+    fn check_disk(&self) -> Task<Message> {
+        let files: Vec<_> = self
+            .documents
+            .iter()
+            .filter_map(|d| Some((d.id, d.path.clone()?, d.stamp?)))
+            .collect();
+        if files.is_empty() {
+            return Task::none();
+        }
+        Task::perform(files::check_disk(files), Message::DiskChecked)
+    }
+
+    fn disk_checked(&mut self, changes: Vec<(u64, DiskChange)>) {
+        for (id, change) in changes {
+            let Some(doc) = self.document_mut(id) else {
+                continue;
+            };
+            match change {
+                DiskChange::Changed(loaded) => {
+                    // Kodevi's own save may have finished meanwhile.
+                    if doc.stamp == Some(loaded.stamp) {
+                        continue;
+                    }
+                    if doc.editor.rope() == loaded.decoded.text.as_str() {
+                        doc.stamp = Some(loaded.stamp);
+                    } else if doc.is_modified() {
+                        if !self.disk_pending.iter().any(|(p, _)| *p == id) {
+                            self.disk_pending.push((id, loaded));
+                        }
+                    } else {
+                        let name = doc.name.clone();
+                        self.reload(id, loaded);
+                        self.notice = Some(Notice::info(t!("disk.yeniden-yuklendi", ad = name)));
+                    }
+                }
+                DiskChange::Deleted => {
+                    if doc.stamp.is_none() {
+                        continue;
+                    }
+                    // Unsaved now: closing asks, and saving writes it again.
+                    doc.stamp = None;
+                    doc.editor.mark_unsaved();
+                    let name = doc.name.clone();
+                    self.notice = Some(Notice::error(t!("disk.silindi", ad = name)));
+                }
+            }
+        }
+        self.ask_next_disk_change();
+    }
+
+    /// Answers the question about the first changed file, then asks about
+    /// the next one.
+    fn answer_disk_change(&mut self, reload: bool) {
+        self.confirm = None;
+        if !self.disk_pending.is_empty() {
+            let (id, loaded) = self.disk_pending.remove(0);
+            if reload {
+                self.reload(id, loaded);
+            } else if let Some(doc) = self.document_mut(id) {
+                // The new stamp stops the same change from being asked about
+                // again; the next save writes the student's text.
+                doc.stamp = Some(loaded.stamp);
+            }
+        }
+        self.ask_next_disk_change();
+    }
+
+    fn ask_next_disk_change(&mut self) {
+        if self.confirm.is_none() && !self.disk_pending.is_empty() {
+            let (id, _) = &self.disk_pending[0];
+            self.show_document(*id);
+            self.confirm = Some(Confirm::DiskChanged);
+        }
+    }
+
+    /// Puts the disk's version of a file into its tab, as one edit that
+    /// Ctrl+Z undoes.
+    fn reload(&mut self, id: u64, loaded: Loaded) {
+        let Some(doc) = self.document_mut(id) else {
+            return;
+        };
+        doc.editor.replace_all_text(&loaded.decoded.text);
+        doc.editor.mark_saved();
+        doc.encoding = loaded.decoded.encoding;
+        if let Some(ending) = loaded.decoded.line_ending {
+            doc.line_ending = ending;
+        }
+        doc.stamp = Some(loaded.stamp);
+        doc.refresh();
     }
 
     /// Puts a file first in the recent list.
@@ -1346,6 +1478,7 @@ impl Kodevi {
                 iced::Event::Window(window::Event::FileDropped(path)) => {
                     Some(Message::FileDropped(path))
                 }
+                iced::Event::Window(window::Event::Focused) => Some(Message::WindowFocused),
                 iced::Event::Keyboard(key) => escape(&key),
                 _ => None,
             }),
@@ -1771,6 +1904,111 @@ mod tests {
         let doc = app.document(id).unwrap();
         assert_eq!(doc.editor.rope().to_string(), "x = 1\n");
         assert!(!doc.is_modified());
+        let _ = std::fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn a_large_file_opens_only_after_asking() {
+        let root = crate::recovery::tests::temp_root("buyuk-dosya");
+        let path = root.join("veri.txt");
+        let line = "1;2;3;4;5;6;7;8;9\n";
+        let size = kodevi_editor::file::LARGE_FILE as usize + line.len();
+        std::fs::write(&path, line.repeat(size / line.len())).unwrap();
+        let load = || iced::futures::executor::block_on(files::load(path.clone()));
+
+        let mut app = Kodevi::new(ThemeKind::Gece);
+        let _ = app.update(Message::FileLoaded(path.clone(), load()));
+        assert_eq!(app.confirm, Some(Confirm::OpenLarge));
+        assert_eq!(app.large_pending, Some((path.clone(), 11)));
+        assert!(app.documents.is_empty());
+        let _ = app.update(Message::ConfirmCancel);
+        assert!(app.large_pending.is_none());
+        assert!(app.documents.is_empty());
+
+        let _ = app.update(Message::FileLoaded(path.clone(), load()));
+        let _ = app.update(Message::OpenLargeAnyway);
+        assert!(app.confirm.is_none());
+        assert!(app.large_pending.is_none());
+        // The returned task loads it with permission. Building an 11 MB
+        // document is slow in a debug build, so only the read is checked.
+        let loaded = iced::futures::executor::block_on(files::load_large(path.clone()));
+        assert!(loaded.is_ok());
+        let _ = std::fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn files_changed_on_disk_are_noticed() {
+        let root = crate::recovery::tests::temp_root("disk");
+        let [a, b, c] = ["a.py", "b.py", "c.py"].map(|n| root.join(n));
+        for path in [&a, &b, &c] {
+            std::fs::write(path, "x = 1\n").unwrap();
+        }
+        let mut app = Kodevi::new(ThemeKind::Gece);
+        for path in [&a, &b, &c] {
+            let loaded = iced::futures::executor::block_on(files::load(path.clone()));
+            let _ = app.update(Message::FileLoaded(path.clone(), loaded));
+        }
+        let id = |app: &Kodevi, path: &PathBuf| {
+            app.documents
+                .iter()
+                .find(|d| d.path.as_ref() == Some(path))
+                .unwrap()
+                .id
+        };
+        let (ida, idb, idc) = (id(&app, &a), id(&app, &b), id(&app, &c));
+        let _ = app.update(Message::Editor(idb, Action::Type("# benim ".into())));
+        // Another program: new text (another length, so the stamp differs
+        // even with a coarse clock) and a deleted file.
+        std::fs::write(&a, "x = 22\n").unwrap();
+        std::fs::write(&b, "y = 333\n").unwrap();
+        std::fs::remove_file(&c).unwrap();
+        let check = |app: &Kodevi| {
+            let files: Vec<_> = app
+                .documents
+                .iter()
+                .filter_map(|d| Some((d.id, d.path.clone()?, d.stamp?)))
+                .collect();
+            iced::futures::executor::block_on(files::check_disk(files))
+        };
+        let changes = check(&app);
+        assert_eq!(changes.len(), 3);
+        let _ = app.update(Message::DiskChecked(changes));
+
+        // Unchanged here: reloaded quietly, and Ctrl+Z goes back.
+        let doc_a = app.document(ida).unwrap();
+        assert_eq!(doc_a.editor.rope().to_string(), "x = 22\n");
+        assert!(!doc_a.is_modified());
+        // Deleted: unsaved now, with a notice.
+        assert!(app.document(idc).unwrap().is_modified());
+        assert!(app.notice.as_ref().is_some_and(|n| n.error));
+        // Changed here too: asked, with its tab in front.
+        assert_eq!(app.confirm, Some(Confirm::DiskChanged));
+        assert_eq!(app.active(), Tab::Document(idb));
+        let _ = app.update(Message::ConfirmCancel);
+        assert!(app.confirm.is_none());
+        let doc_b = app.document(idb).unwrap();
+        assert!(doc_b.editor.rope().to_string().starts_with("# benim "));
+        assert!(doc_b.is_modified());
+        // The same change is not asked about again.
+        assert!(check(&app).is_empty());
+
+        // Next time the student takes the disk's version.
+        std::fs::write(&b, "y = 4444\n").unwrap();
+        let _ = app.update(Message::DiskChecked(check(&app)));
+        assert_eq!(app.confirm, Some(Confirm::DiskChanged));
+        let _ = app.update(Message::DiskReload);
+        let doc_b = app.document(idb).unwrap();
+        assert_eq!(doc_b.editor.rope().to_string(), "y = 4444\n");
+        assert!(!doc_b.is_modified());
+        let _ = app.update(Message::Editor(idb, Action::Command(Command::Undo)));
+        assert!(
+            app.document(idb)
+                .unwrap()
+                .editor
+                .rope()
+                .to_string()
+                .starts_with("# benim ")
+        );
         let _ = std::fs::remove_dir_all(root);
     }
 

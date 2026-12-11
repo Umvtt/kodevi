@@ -11,6 +11,10 @@ use crate::encoding::{self, DecodeError, Decoded};
 /// stays fast up to here on a weak PC.
 pub const LARGE_FILE: u64 = 10 * 1024 * 1024;
 
+/// Files larger than this never open: a text editor is the wrong tool for
+/// them, and reading one could use up a school PC's memory.
+pub const HUGE_FILE: u64 = 64 * 1024 * 1024;
+
 /// What a file looked like on disk when it was read or written. A different
 /// stamp later means another program changed it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -33,16 +37,23 @@ impl FileStamp {
 pub enum LoadError {
     #[error(transparent)]
     Io(#[from] io::Error),
+    /// Over [`LARGE_FILE`]: may open if the student agrees.
     #[error("file is {size} bytes")]
     TooLarge { size: u64 },
+    /// Over [`HUGE_FILE`]: never opens.
+    #[error("file is {size} bytes, over the limit")]
+    Huge { size: u64 },
     #[error(transparent)]
     Decode(#[from] DecodeError),
 }
 
 /// Reads and decodes a file. Files over [`LARGE_FILE`] are refused unless
-/// `allow_large` is set.
+/// `allow_large` is set, files over [`HUGE_FILE`] always.
 pub fn load(path: &Path, allow_large: bool) -> Result<(Decoded, FileStamp), LoadError> {
     let stamp = FileStamp::of(path)?;
+    if stamp.len > HUGE_FILE {
+        return Err(LoadError::Huge { size: stamp.len });
+    }
     if stamp.len > LARGE_FILE && !allow_large {
         return Err(LoadError::TooLarge { size: stamp.len });
     }
@@ -129,6 +140,16 @@ mod tests {
         let file = fs::File::create(&big).unwrap();
         file.set_len(LARGE_FILE + 1).unwrap();
         assert!(matches!(load(&big, false), Err(LoadError::TooLarge { .. })));
+        // With permission the size passes; this sparse file is all NUL
+        // bytes, so decoding is what refuses it.
+        assert!(matches!(
+            load(&big, true),
+            Err(LoadError::Decode(DecodeError::Binary))
+        ));
+        let huge = dir.join("dev.txt");
+        let file = fs::File::create(&huge).unwrap();
+        file.set_len(HUGE_FILE + 1).unwrap();
+        assert!(matches!(load(&huge, true), Err(LoadError::Huge { .. })));
         fs::remove_dir_all(&dir).unwrap();
     }
 }

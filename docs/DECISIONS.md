@@ -438,3 +438,29 @@ Our own engine, as the brief asks, so the window draws only visible lines.
 - The paths stay on the PC. They can contain the Windows user name; nothing
   in these files is sent anywhere.
 
+## D-031 Incremental highlighting, large files, files changed on disk (2026-12-11)
+
+- `Document::refresh` used to redo the highlighter state and width of every
+  line after each key: 25 ms in a 1 MB file, over the 16 ms budget. The
+  editor now reports the changed region (`Editor::take_dirty`: an unchanged
+  prefix and suffix, taken from the inverse change sets, merged across
+  edits, undos and redos). The document redoes widths for the changed lines
+  and highlighter states from the first changed line until the state equals
+  the stored one past the change. A random test compares the result with a
+  full refresh after every edit, undo and redo.
+- Files over 10 MB ask "Yine de açılsın mı?" instead of being refused.
+  Files over 64 MB never open (`HUGE_FILE`): too much for a weak PC's
+  memory, and the wrong tool. Files that were open last session reopen
+  without asking again.
+- When the window comes to the front, a background task compares each open
+  file's size and modified time with what Kodevi last read or wrote.
+  Unchanged tabs reload quietly (one Ctrl+Z step, notice). Tabs with unsaved
+  changes ask "Benimkini tut" / "Diskteki hâli aç", one file at a time; Esc
+  keeps the student's text. A deleted file becomes unsaved, so closing asks
+  and saving recreates it. No polling and no file watcher: nothing runs
+  while Kodevi is in the background, and focus is when the student comes
+  back from the other program.
+- Known gap: if the window gets focus while Kodevi's own save is still being
+  written, and the student typed meanwhile, the question can appear for
+  Kodevi's own save. Rare; the answer "Benimkini tut" is safe.
+

@@ -24,6 +24,12 @@
 - Kodevi açık dosyaları, seçtiğin temayı ve kod boyutunu hatırlar; bir
   sonraki açılışta kaldığın yerden devam edersin.
 - Hoş geldin sekmesinde "Son açılanlar" listesi: bir tıkla aç.
+- Başka bir programda değişen dosyalar fark edilir: değiştirmediysen yeni
+  hâli açılır, değiştirdiysen hangisinin kalacağı sorulur. Silinen dosya
+  için uyarı çıkar.
+- 10 MB'tan büyük dosyalar artık sorularak açılabilir (en çok 64 MB).
+- Büyük dosyalarda yazmak çok daha hızlı: renklendirme yalnızca değişen
+  satırlar için yeniden yapılıyor.
 - Örnek programlar artık değiştirilip denenebilir.
 - Alt çubukta gerçek satır, sütun, kodlama ve satır sonu bilgisi.
 

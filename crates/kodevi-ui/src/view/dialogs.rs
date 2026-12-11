@@ -69,6 +69,49 @@ pub fn confirm(app: &Kodevi) -> Option<Element<'_, Message>> {
                 ],
             )
         }
+        Confirm::OpenLarge => {
+            let (name, megabytes) = app
+                .large_pending
+                .as_ref()
+                .map(|(path, mb)| (crate::files::display_name(path), *mb))
+                .unwrap_or_default();
+            (
+                t!("dosya.buyuk-baslik").to_string(),
+                t!("dosya.buyuk-metin", ad = name, mb = megabytes),
+                row![
+                    action(
+                        t!("dosya.buyuk-ac"),
+                        ButtonKind::Primary,
+                        Message::OpenLargeAnyway
+                    ),
+                    Space::new().width(Fill),
+                    action(t!("onay.iptal"), ButtonKind::Ghost, Message::ConfirmCancel),
+                ],
+            )
+        }
+        Confirm::DiskChanged => {
+            let name = app
+                .disk_pending
+                .first()
+                .and_then(|(id, _)| app.document(*id))
+                .map_or("", |d| d.name.as_str());
+            (
+                t!("disk.baslik", ad = name),
+                t!("disk.metin").to_string(),
+                row![
+                    action(
+                        t!("disk.benimki"),
+                        ButtonKind::Primary,
+                        Message::DiskKeepMine
+                    ),
+                    action(
+                        t!("disk.diskteki"),
+                        ButtonKind::Secondary,
+                        Message::DiskReload
+                    ),
+                ],
+            )
+        }
         Confirm::Recover => {
             let files = app
                 .recovery_found
