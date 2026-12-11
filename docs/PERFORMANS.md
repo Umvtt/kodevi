@@ -13,9 +13,13 @@ Real numbers from old hardware will come from `kodevi --bench` (not built yet).
 | Typing, 5,000-line file, text engine only (`kodevi-editor`, 2,000 keys) | < 16 ms | 0.023 ms worst key, drawing not included | `cargo test --release -p kodevi-editor speed -- --ignored --nocapture`, Linux VM |
 | Opening a 1 MB file, decode + rope (engine only) | < 300 ms | 4.4 ms | same test |
 | Find in file, every key while the find bar is open | < 16 ms | 1.3 ms in 5,000 lines; 8 ms in 1 MB (10,000 matches, the cap) | same test |
+| Highlighter update after one key (`Document::refresh`) | < 16 ms | before: 25 ms in 1 MB, 275 ms in 10 MB (whole file every key); now incremental: 10 µs in 1 MB, 63 µs in 10 MB, 0.3 ms in 30 MB | `cargo test --release -p kodevi-ui document::speed -- --ignored --nocapture` |
+| Opening a 10 MB file (document only) | — | 400 ms | same test |
 | Cold start, memory at start, idle CPU | < 2 s, < 80 MB, ≈ 0 % | Not measured yet (no real window in this environment) | — |
 
 Notes:
 - The spike numbers include rasterizing the whole 1366×768 frame in software
   every time, which is the worst case.
 - The canvas needs geometry caching and culling in M5 to be safe on weak PCs.
+- An edit that changes how every later line is coloured (typing `'''` near
+  the top of a big file) still redoes the rest of the file once.

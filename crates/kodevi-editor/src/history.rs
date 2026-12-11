@@ -89,10 +89,17 @@ impl History {
         self.open = None;
     }
 
-    pub(crate) fn undo(&mut self, rope: &mut Rope) -> Option<Selections> {
+    /// Undoes the last group. `applied` sees each change set as applied,
+    /// with ranges in the new text.
+    pub(crate) fn undo(
+        &mut self,
+        rope: &mut Rope,
+        mut applied: impl FnMut(&ChangeSet, &Rope),
+    ) -> Option<Selections> {
         let group = self.undo.pop_back()?;
         for step in group.steps.iter().rev() {
-            step.inverse.apply(rope);
+            let done = step.inverse.apply(rope);
+            applied(&done, rope);
         }
         let before = group.before.clone();
         self.redo.push(group);
@@ -100,10 +107,15 @@ impl History {
         Some(before)
     }
 
-    pub(crate) fn redo(&mut self, rope: &mut Rope) -> Option<Selections> {
+    pub(crate) fn redo(
+        &mut self,
+        rope: &mut Rope,
+        mut applied: impl FnMut(&ChangeSet, &Rope),
+    ) -> Option<Selections> {
         let group = self.redo.pop()?;
         for step in &group.steps {
-            step.forward.apply(rope);
+            let done = step.forward.apply(rope);
+            applied(&done, rope);
         }
         let after = group.after.clone();
         self.undo.push_back(group);

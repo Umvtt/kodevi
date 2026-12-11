@@ -108,6 +108,36 @@ const BRACKET_SCAN_LIMIT: usize = 50_000;
 /// Find and replace stops after this many matches.
 pub const MAX_MATCHES: usize = 10_000;
 
+/// The part of the text that changed since [`Editor::take_dirty`] was last
+/// called: the first `from` characters and the last `suffix` characters are
+/// the same as before. Lets a highlighter redo only the changed lines.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Dirty {
+    pub from: usize,
+    pub suffix: usize,
+}
+
+impl Dirty {
+    /// Adds a change set that was just applied. `done` is what `apply`
+    /// returned: its ranges are in the new text, of length `len`.
+    fn add(dirty: &mut Option<Dirty>, done: &ChangeSet, len: usize) {
+        let (Some(first), Some(last)) = (done.changes().first(), done.changes().last()) else {
+            return;
+        };
+        let new = Dirty {
+            from: first.start,
+            suffix: len.saturating_sub(last.end),
+        };
+        *dirty = Some(match *dirty {
+            Some(old) => Dirty {
+                from: old.from.min(new.from),
+                suffix: old.suffix.min(new.suffix),
+            },
+            None => new,
+        });
+    }
+}
+
 pub struct Editor {
     pub(crate) text: Rope,
     pub(crate) selections: Selections,
@@ -117,6 +147,7 @@ pub struct Editor {
     saved: u64,
     /// The last character typed, while typing continues the same step.
     pub(crate) last_typed: Option<char>,
+    dirty: Option<Dirty>,
 }
 
 impl std::fmt::Debug for Editor {
@@ -148,7 +179,13 @@ impl Editor {
             revision: 0,
             saved: 0,
             last_typed: None,
+            dirty: None,
         }
+    }
+
+    /// What changed since the last call; `None` when nothing did.
+    pub fn take_dirty(&mut self) -> Option<Dirty> {
+        self.dirty.take()
     }
 
     // ---- Reading ----------------------------------------------------------
@@ -297,17 +334,25 @@ impl Editor {
     }
 
     pub fn undo(&mut self) -> bool {
-        let Some(selections) = self.history.undo(&mut self.text) else {
+        let mut dirty = self.dirty;
+        let Some(selections) = self.history.undo(&mut self.text, |done, rope| {
+            Dirty::add(&mut dirty, done, rope.len_chars());
+        }) else {
             return false;
         };
+        self.dirty = dirty;
         self.after_history(selections);
         true
     }
 
     pub fn redo(&mut self) -> bool {
-        let Some(selections) = self.history.redo(&mut self.text) else {
+        let mut dirty = self.dirty;
+        let Some(selections) = self.history.redo(&mut self.text, |done, rope| {
+            Dirty::add(&mut dirty, done, rope.len_chars());
+        }) else {
             return false;
         };
+        self.dirty = dirty;
         self.after_history(selections);
         true
     }
@@ -330,6 +375,7 @@ impl Editor {
         let set = ChangeSet::new(vec![change]);
         let before = self.selections.clone();
         let inverse = set.apply(&mut self.text);
+        Dirty::add(&mut self.dirty, &inverse, self.text.len_chars());
         self.revision += 1;
         let cursor = Selection::cursor(self.char_index(primary));
         self.selections = Selections::single(cursor);
@@ -416,6 +462,7 @@ impl Editor {
         }
         let before = self.selections.clone();
         let inverse = set.apply(&mut self.text);
+        Dirty::add(&mut self.dirty, &inverse, self.text.len_chars());
         self.revision += 1;
         self.selections = self.clamp(after);
         self.history
@@ -1070,6 +1117,70 @@ pub(crate) mod tests {
         assert_eq!(e.rope().to_string(), start);
         while e.redo() {}
         assert_eq!(&e.rope().to_string(), states.last().unwrap());
+    }
+
+    /// Outside the reported dirty region the text is the same as before,
+    /// over random edits, undos and redos taken one or several at a time.
+    #[test]
+    fn the_dirty_region_covers_every_change() {
+        let mut seed: u64 = 0xD1E7;
+        let mut next = move |n: usize| {
+            seed = seed
+                .wrapping_mul(6364136223846793005)
+                .wrapping_add(1442695040888963407);
+            ((seed >> 33) as usize) % n.max(1)
+        };
+        let mut e = Editor::new("def f(x):\n    return x * 2\n\nprint(f(3))\n");
+        let mut before: Vec<char> = e.rope().chars().collect();
+        assert_eq!(e.take_dirty(), None);
+        for round in 0..600 {
+            let len = e.len_chars();
+            let a = next(len + 1);
+            let b = next(len + 1);
+            if next(3) == 0 {
+                e.toggle_cursor(a);
+            } else {
+                e.set_selections(Selections::single(Selection::new(a, b)));
+            }
+            match next(10) {
+                0 => e.type_char(['x', '(', '"', 'ş'][next(4)]),
+                1 => e.newline(),
+                2 => e.backspace(),
+                3 => e.toggle_comment(),
+                4 => e.move_lines(next(2) == 0),
+                5 => e.paste("a\nb"),
+                6 => {
+                    e.undo();
+                }
+                7 => {
+                    e.redo();
+                }
+                8 => e.delete_lines(),
+                _ => e.replace_all_text("yeni\nmetin"),
+            }
+            // Sometimes several edits pile up before the region is read.
+            if round % 3 == 0 {
+                continue;
+            }
+            let after: Vec<char> = e.rope().chars().collect();
+            match e.take_dirty() {
+                None => assert_eq!(after, before, "round {round}"),
+                Some(d) => {
+                    assert!(d.from + d.suffix <= after.len(), "round {round}: {d:?}");
+                    assert_eq!(
+                        after[..d.from],
+                        before[..d.from.min(before.len())],
+                        "round {round}"
+                    );
+                    assert_eq!(
+                        after[after.len() - d.suffix..],
+                        before[before.len() - d.suffix.min(before.len())..],
+                        "round {round}"
+                    );
+                }
+            }
+            before = after;
+        }
     }
 }
 
