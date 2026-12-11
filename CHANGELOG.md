@@ -28,6 +28,9 @@
   hâli açılır, değiştirdiysen hangisinin kalacağı sorulur. Silinen dosya
   için uyarı çıkar.
 - 10 MB'tan büyük dosyalar artık sorularak açılabilir (en çok 64 MB).
+- Ayarlar'da "Yazarken" bölümü: Tab tuşu 4 boşluk, 2 boşluk ya da sekme
+  eklesin; parantez ve tırnakların kendiliğinden kapanması açılıp
+  kapatılabilir.
 - Büyük dosyalarda yazmak çok daha hızlı: renklendirme yalnızca değişen
   satırlar için yeniden yapılıyor.
 - Örnek programlar artık değiştirilip denenebilir.

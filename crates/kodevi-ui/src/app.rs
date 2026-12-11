@@ -199,6 +199,8 @@ pub struct Kodevi {
     session_loading: bool,
     /// Set once Kodevi has started closing.
     quitting: bool,
+    /// Indent and auto-close, the same for every open file.
+    pub(crate) editor_config: kodevi_editor::Config,
     /// The large file waiting for [`Confirm::OpenLarge`], and its size.
     pub(crate) large_pending: Option<(PathBuf, u64)>,
     /// Files changed on disk while they had unsaved changes here, asked
@@ -238,6 +240,10 @@ pub enum Message {
     OpenRecent(PathBuf),
     /// "Aç" in the large-file question.
     OpenLargeAnyway,
+    /// Settings: what Tab inserts.
+    SetIndent(kodevi_editor::Indent),
+    /// Settings: close brackets and quotes automatically.
+    SetAutoClose(bool),
     /// The window came to the front: look for files changed on disk.
     WindowFocused,
     DiskChecked(Vec<(u64, DiskChange)>),
@@ -347,6 +353,14 @@ impl Kodevi {
             let m = style::metrics();
             self.code_size = size.clamp(m.code_font_min, m.code_font_max);
         }
+        match settings.girinti.as_deref() {
+            Some("2") => self.editor_config.indent = kodevi_editor::Indent::Spaces(2),
+            Some("sekme") => self.editor_config.indent = kodevi_editor::Indent::Tab,
+            _ => {}
+        }
+        if let Some(on) = settings.otomatik_kapat {
+            self.editor_config.auto_close = on;
+        }
         self.settings_written = settings;
         let session: Session = state::load(&state::session_path(root));
         self.recent = session.son.clone();
@@ -404,6 +418,7 @@ impl Kodevi {
             session_written: Session::default(),
             session_loading: false,
             quitting: false,
+            editor_config: kodevi_editor::Config::default(),
             large_pending: None,
             disk_pending: Vec::new(),
         }
@@ -605,6 +620,14 @@ impl Kodevi {
             }
             Message::OpenRecent(path) => return self.open_path(path),
             Message::WindowFocused => return self.check_disk(),
+            Message::SetIndent(indent) => {
+                self.editor_config.indent = indent;
+                self.apply_editor_config();
+            }
+            Message::SetAutoClose(on) => {
+                self.editor_config.auto_close = on;
+                self.apply_editor_config();
+            }
             Message::DiskChecked(changes) => self.disk_checked(changes),
             Message::DiskReload => self.answer_disk_change(true),
             Message::DiskKeepMine => self.answer_disk_change(false),
@@ -1142,12 +1165,26 @@ impl Kodevi {
         self.recent = session.son;
     }
 
-    /// The settings as they should be on disk now.
+    /// The settings as they should be on disk now. Values equal to the
+    /// default are left out.
     fn settings(&self) -> Settings {
+        let default = kodevi_editor::Config::default();
+        let config = self.editor_config;
         Settings {
             tema: self.theme_chosen.then(|| self.theme.key().to_string()),
             kod_boyutu: (self.code_size != style::metrics().code_font_size)
                 .then_some(self.code_size),
+            girinti: (config.indent != default.indent).then(|| match config.indent {
+                kodevi_editor::Indent::Tab => "sekme".to_string(),
+                kodevi_editor::Indent::Spaces(n) => n.to_string(),
+            }),
+            otomatik_kapat: (config.auto_close != default.auto_close).then_some(config.auto_close),
+        }
+    }
+
+    fn apply_editor_config(&mut self) {
+        for doc in &mut self.documents {
+            doc.editor.config = self.editor_config;
         }
     }
 
@@ -1281,7 +1318,9 @@ impl Kodevi {
     fn add_document(&mut self, name: String, text: &str) -> u64 {
         let id = self.next_document;
         self.next_document += 1;
-        self.documents.push(Document::new(id, name, text));
+        let mut doc = Document::new(id, name, text);
+        doc.editor.config = self.editor_config;
+        self.documents.push(doc);
         self.tabs.push(Tab::Document(id));
         self.active_tab = self.tabs.len() - 1;
         id
@@ -1839,6 +1878,14 @@ mod tests {
         let _ = app.update(Message::SelectTab(1));
         let _ = app.update(Message::ThemeSelected(ThemeKind::YuksekKontrast));
         let _ = app.update(Message::CodeSize(SizeChange::Larger));
+        let _ = app.update(Message::SetIndent(kodevi_editor::Indent::Tab));
+        let _ = app.update(Message::SetAutoClose(false));
+        // Already open files follow the change.
+        assert!(
+            app.documents
+                .iter()
+                .all(|d| d.editor.config == app.editor_config)
+        );
         let size = app.code_size;
         let _ = app.quit();
 
@@ -1847,6 +1894,16 @@ mod tests {
         drop(task);
         assert_eq!(app.theme, ThemeKind::YuksekKontrast);
         assert_eq!(app.code_size, size);
+        assert_eq!(app.editor_config.indent, kodevi_editor::Indent::Tab);
+        assert!(!app.editor_config.auto_close);
+        // New files get the settings too.
+        let _ = app.update(Message::NewFile);
+        let id = app.documents.last().unwrap().id;
+        let _ = app.update(Message::Editor(id, Action::Type("(".into())));
+        let _ = app.update(Message::Editor(id, Action::Command(Command::Tab)));
+        assert_eq!(app.document(id).unwrap().editor.rope().to_string(), "(\t");
+        let _ = app.update(Message::CloseActiveTab);
+        let _ = app.update(Message::ConfirmDiscard);
         assert_eq!(app.recent, vec![second.clone(), first.clone()]);
         // Windows' light mode no longer overrides the chosen theme.
         let _ = app.update(Message::SystemMode(iced::theme::Mode::Light));

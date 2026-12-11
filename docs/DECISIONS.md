@@ -464,3 +464,12 @@ Our own engine, as the brief asks, so the window draws only visible lines.
   written, and the student typed meanwhile, the question can appear for
   Kodevi's own save. Rare; the answer "Benimkini tut" is safe.
 
+## D-032 Indent and auto-close settings (2026-12-11)
+
+- One setting for all files, in Ayarlar > Yazarken: 4 spaces (default, as
+  PEP 8 says), 2 spaces or a tab, and whether brackets and quotes close by
+  themselves. Saved in `ayarlar.toml` only when not the default.
+- Kodevi does not guess a file's indentation from its content yet. A file
+  indented with tabs keeps its tabs, but Tab inserts the chosen setting.
+  Guessing can come later if students mix them up in practice.
+

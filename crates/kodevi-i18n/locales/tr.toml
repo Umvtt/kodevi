@@ -42,6 +42,12 @@ tema-aciklama = "Gözünü en az yoran temayı seç. Kodevi ilk açılışta Win
 kod-boyutu = "Kod yazı boyutu"
 kod-boyutu-aciklama = "Kodu daha rahat okumak için büyüt. Kısayol: Ctrl + artı ve Ctrl + eksi."
 piksel = "{boyut} px"
+yazarken = "Yazarken"
+girinti-aciklama = "Tab tuşuna basınca ne eklensin? Python'da 4 boşluk önerilir."
+girinti-4 = "4 boşluk"
+girinti-2 = "2 boşluk"
+girinti-sekme = "Sekme"
+otomatik-kapat = "Parantezleri ve tırnakları kendiliğinden kapat"
 
 [hosgeldin]
 baslik = "Kodevi'ye hoş geldin"

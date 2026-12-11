@@ -1,6 +1,6 @@
 //! The side panels opened from the activity bar.
 
-use iced::widget::{Space, button, column, container, row, scrollable, text, text_input};
+use iced::widget::{Space, button, checkbox, column, container, row, scrollable, text, text_input};
 use iced::{Alignment, Element, Fill, Length};
 use kodevi_i18n::{fold_case, t, tr_upper};
 use kodevi_theme::ThemeKind;
@@ -246,6 +246,30 @@ fn settings(app: &Kodevi) -> Element<'_, Message> {
     .spacing(m.space(2))
     .align_y(Alignment::Center);
 
+    let indent_button = |label: &'static str, indent: kodevi_editor::Indent| {
+        let kind = if app.editor_config.indent == indent {
+            ButtonKind::Primary
+        } else {
+            ButtonKind::Secondary
+        };
+        button(container(text(label).size(m.ui_font_size)).center_x(Fill))
+            .width(Fill)
+            .padding([m.space(1), m.space(2)])
+            .style(style::button(app.theme, kind))
+            .on_press(Message::SetIndent(indent))
+    };
+    let indent_row = row![
+        indent_button(t!("ayarlar.girinti-4"), kodevi_editor::Indent::Spaces(4)),
+        indent_button(t!("ayarlar.girinti-2"), kodevi_editor::Indent::Spaces(2)),
+        indent_button(t!("ayarlar.girinti-sekme"), kodevi_editor::Indent::Tab),
+    ]
+    .spacing(m.space(2));
+    let auto_close = checkbox(app.editor_config.auto_close)
+        .label(t!("ayarlar.otomatik-kapat"))
+        .size(m.ui_font_size + 2.0)
+        .text_size(m.ui_font_size)
+        .on_toggle(Message::SetAutoClose);
+
     scrollable(
         column![
             group_title(t!("ayarlar.gorunum")),
@@ -255,6 +279,11 @@ fn settings(app: &Kodevi) -> Element<'_, Message> {
             group_title(t!("ayarlar.kod-boyutu")),
             muted(app, t!("ayarlar.kod-boyutu-aciklama").to_string()),
             size_row,
+            Space::new().height(m.space(3)),
+            group_title(t!("ayarlar.yazarken")),
+            muted(app, t!("ayarlar.girinti-aciklama").to_string()),
+            indent_row,
+            auto_close,
             Space::new().height(m.space(3)),
             super::update::settings_group(app),
         ]
