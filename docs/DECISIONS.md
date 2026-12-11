@@ -486,3 +486,22 @@ Our own engine, as the brief asks, so the window draws only visible lines.
   field has the keyboard. Running a command gives the editor the keyboard
   back first, so find and go to line can take it after.
 
+## D-034 Open folder and file tree (2026-12-11)
+
+- "Klasör aç" (Ctrl+Shift+O, the welcome tab, the palette, or dropping a
+  folder on the window) shows one folder at a time in the Dosyalar panel,
+  above the bundled examples. Students keep a folder per assignment or per
+  week; one folder is enough, and no workspace files are written into it.
+- Each folder is read only when it is expanded, in the background, and at
+  most 1,000 entries are listed, so a downloads folder or a whole USB stick
+  cannot freeze a weak PC. Hidden entries (names starting with a dot) and
+  `__pycache__` are left out. Folders come first, then files, in Turkish
+  alphabetical order ignoring case.
+- No file watcher: the open folders are read again when the window comes
+  to the front (as in D-031) and after a save into one of them.
+- The open folder is saved in `oturum.toml` (`klasor`) and comes back at the
+  next start, unless it is gone (a USB stick that was taken out). Which
+  subfolders were expanded is not saved.
+- Not yet: creating, renaming or deleting files from the tree. The student
+  uses "Farklı kaydet" or Windows Explorer for now; this can come with the
+  uninstaller and other M2 work if students ask for it.

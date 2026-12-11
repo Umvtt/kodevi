@@ -37,6 +37,8 @@ pub struct Session {
     pub etkin: Option<usize>,
     /// Recently opened or saved files, newest first.
     pub son: Vec<PathBuf>,
+    /// The folder open in the file panel.
+    pub klasor: Option<PathBuf>,
 }
 
 impl Session {

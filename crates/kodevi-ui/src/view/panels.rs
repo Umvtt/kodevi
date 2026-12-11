@@ -9,6 +9,7 @@ use crate::app::{Kodevi, Message, Panel, SizeChange};
 use crate::fonts;
 use crate::icons::{Icon, icon};
 use crate::style::{self, ButtonKind, color, metrics};
+use crate::tree::{self, Item, Tree};
 
 /// Width of the side panel.
 const WIDTH: f32 = 264.0;
@@ -58,9 +59,158 @@ pub fn view(app: &Kodevi, panel: Panel) -> Element<'_, Message> {
         .into()
 }
 
-/// The file tree. For now it lists the bundled examples; opening folders
-/// arrives with the editor in milestone M1.
+/// The file panel: the student's open folder (or a button to open one),
+/// then the bundled examples.
 fn files(app: &Kodevi) -> Element<'_, Message> {
+    let m = metrics();
+    let mut content = column![].padding([0.0, m.space(2)]);
+    content = match &app.tree {
+        Some(tree) => content.extend(folder_rows(app, tree)),
+        None => content.push(open_folder(app)),
+    };
+    content = content.push(Space::new().height(m.space(2)));
+    content = content.extend(example_rows(app));
+    scrollable(content).height(Fill).into()
+}
+
+/// Shown while no folder is open.
+fn open_folder(app: &Kodevi) -> Element<'_, Message> {
+    let m = metrics();
+    let p = style::palette(app.theme);
+    let label = row![
+        icon(Icon::FolderOpen, m.icon_small, color(p.text)),
+        text(t!("dosyalar.klasor-ac")).size(m.ui_font_size),
+    ]
+    .spacing(m.space(2))
+    .align_y(Alignment::Center);
+    column![
+        button(label)
+            .width(Fill)
+            .padding([m.space(1) + 2.0, m.space(3)])
+            .style(style::button(app.theme, ButtonKind::Secondary))
+            .on_press(Message::OpenFolder),
+        text(t!("dosyalar.klasor-ipucu"))
+            .size(m.ui_font_size - 1.0)
+            .style(style::text_color(color(p.muted_text))),
+    ]
+    .spacing(m.space(2))
+    .padding([m.space(1), m.space(2)])
+    .into()
+}
+
+/// The open folder's name with a close button, then its tree.
+fn folder_rows<'a>(app: &'a Kodevi, tree: &'a Tree) -> Vec<Element<'a, Message>> {
+    let m = metrics();
+    let p = style::palette(app.theme);
+    let close = button(icon(Icon::Close, m.icon_small, color(p.muted_text)))
+        .padding(m.space(1))
+        .style(style::icon_button(app.theme))
+        .on_press(Message::CloseFolder);
+    let header = row![
+        icon(Icon::ChevronDown, m.icon_small, color(p.muted_text)),
+        icon(Icon::FolderOpen, m.icon_small, color(p.accent_text)),
+        text(tree.name())
+            .size(m.ui_font_size)
+            .font(fonts::UI_MEDIUM)
+            .wrapping(text::Wrapping::None)
+            .width(Fill),
+        close,
+    ]
+    .spacing(m.space(1) + 2.0)
+    .align_y(Alignment::Center)
+    .height(Length::Fixed(m.row_height))
+    .padding([0.0, m.space(2)]);
+
+    let active = app.active_document().and_then(|d| d.path.as_ref());
+    // Each level starts under the folder icon of the level above.
+    let step = m.icon_small + m.space(1) + 2.0;
+    let indent = |depth: usize| m.space(2) + step * (depth + 1) as f32;
+    let mut rows: Vec<Element<'a, Message>> = vec![header.into()];
+    for row in tree.rows() {
+        let note = |message: String| -> Element<'a, Message> {
+            container(
+                text(message)
+                    .size(m.ui_font_size - 1.0)
+                    .style(style::text_color(color(p.muted_text))),
+            )
+            .height(Length::Fixed(m.row_height))
+            .align_y(Alignment::Center)
+            .padding(iced::Padding::ZERO.left(indent(row.depth + 1)))
+            .into()
+        };
+        let entry = match row.item {
+            Item::Entry(entry) => entry,
+            Item::Empty => {
+                rows.push(note(t!("dosyalar.klasor-bos").to_string()));
+                continue;
+            }
+            Item::Cut => {
+                rows.push(note(
+                    t!("dosyalar.fazla-dosya", sayi = tree::MAX_ENTRIES).to_string(),
+                ));
+                continue;
+            }
+        };
+        let (chevron, kind, message) = if entry.is_dir {
+            let open = tree.expanded.contains(&entry.path);
+            (
+                Some(if open {
+                    Icon::ChevronDown
+                } else {
+                    Icon::ChevronRight
+                }),
+                (
+                    if open { Icon::FolderOpen } else { Icon::Folder },
+                    p.accent_text,
+                ),
+                Message::TreeToggle(entry.path.clone()),
+            )
+        } else {
+            let python = entry
+                .path
+                .extension()
+                .is_some_and(|e| e.eq_ignore_ascii_case("py") || e.eq_ignore_ascii_case("pyw"));
+            (
+                None,
+                if python {
+                    (Icon::FileCode, p.info)
+                } else {
+                    (Icon::File, p.muted_text)
+                },
+                Message::TreeOpen(entry.path.clone()),
+            )
+        };
+        let chevron: Element<'a, Message> = match chevron {
+            Some(c) => icon(c, m.icon_small, color(p.muted_text)).into(),
+            None => Space::new().width(m.icon_small).into(),
+        };
+        let selected = active == Some(&entry.path);
+        rows.push(
+            button(
+                row![
+                    chevron,
+                    icon(kind.0, m.icon_small, color(kind.1)),
+                    text(entry.name.as_str())
+                        .size(m.ui_font_size)
+                        .wrapping(text::Wrapping::None),
+                ]
+                .spacing(m.space(1) + 2.0)
+                .align_y(Alignment::Center),
+            )
+            .width(Fill)
+            .height(Length::Fixed(m.row_height))
+            .padding(iced::Padding::ZERO.left(indent(row.depth)))
+            .clip(true)
+            .style(style::row_button(app.theme, selected))
+            .on_press(message)
+            .into(),
+        );
+    }
+    rows
+}
+
+/// The bundled examples, as a fixed folder.
+fn example_rows(app: &Kodevi) -> Vec<Element<'_, Message>> {
     let m = metrics();
     let p = style::palette(app.theme);
     let examples = crate::examples::all();
@@ -99,9 +249,7 @@ fn files(app: &Kodevi) -> Element<'_, Message> {
             .on_press(Message::OpenExample(index))
             .into()
         });
-    scrollable(column![folder].extend(files).padding([0.0, m.space(2)]))
-        .height(Fill)
-        .into()
+    std::iter::once(folder.into()).chain(files).collect()
 }
 
 /// Cuts `line` to at most `max` characters, ending in "…" when cut.

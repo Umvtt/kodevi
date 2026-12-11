@@ -49,7 +49,7 @@ adımlarla (`.github/workflows/release.yml`) üretilir.
   getirmeyi önerir. Kodevi düzgün kapatılınca kopyalar silinir.
 - Kopyalar yalnızca o bilgisayarda durur, hiçbir yere gönderilmez.
 - Aynı klasörde `ayarlar.toml` (tema, kod boyutu) ve `oturum.toml` (açık
-  dosyalar ve son açılanların yolları) da tutulur. Bunlar da yalnızca o
+  dosyalar, açık klasör ve son açılanların yolları) da tutulur. Bunlar da yalnızca o
   bilgisayarda kalır; silinirlerse Kodevi varsayılan ayarlarla açılır.
 - Her yeniden başlatmada diski sıfırlayan programlar (ör. Deep Freeze)
   kullanılıyorsa kurtarma kopyaları da silinir; bu bilgisayarlarda

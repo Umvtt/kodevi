@@ -18,6 +18,7 @@ use crate::find::{Bar, FindOption};
 use crate::recovery::{self, Found, Recovery};
 use crate::state::{self, Session, Settings};
 use crate::style;
+use crate::tree::{self, Listing, Tree};
 
 /// The side panels, opened from the activity bar.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -68,6 +69,8 @@ pub enum Screen {
     Kurtar,
     /// The command palette over an example, with a word typed.
     Komutlar,
+    /// An open folder in the file panel, a file from it in the editor.
+    Klasor,
 }
 
 /// Where the automatic update stands. Shown in the status bar, in the
@@ -116,7 +119,7 @@ pub enum Confirm {
 const STARTUP_CHECK_DELAY: Duration = Duration::from_secs(3);
 
 impl Screen {
-    pub const ALL: [Screen; 10] = [
+    pub const ALL: [Screen; 11] = [
         Screen::Hosgeldin,
         Screen::Kod,
         Screen::Ara,
@@ -127,6 +130,7 @@ impl Screen {
         Screen::Bul,
         Screen::Kurtar,
         Screen::Komutlar,
+        Screen::Klasor,
     ];
 
     /// The name used on the command line.
@@ -142,6 +146,7 @@ impl Screen {
             Screen::Bul => "bul",
             Screen::Kurtar => "kurtar",
             Screen::Komutlar => "komutlar",
+            Screen::Klasor => "klasor",
         }
     }
 
@@ -212,6 +217,8 @@ pub struct Kodevi {
     /// Files changed on disk while they had unsaved changes here, asked
     /// about one after the other ([`Confirm::DiskChanged`]).
     pub(crate) disk_pending: Vec<(u64, Loaded)>,
+    /// The folder open in the file panel.
+    pub(crate) tree: Option<Tree>,
 }
 
 #[derive(Debug, Clone)]
@@ -226,8 +233,19 @@ pub enum Message {
     /// Ctrl+O.
     OpenFile,
     FilePicked(Option<PathBuf>),
-    /// A file was dropped on the window.
+    /// A file or folder was dropped on the window.
     FileDropped(PathBuf),
+    /// "Klasör aç": asks for a folder to show in the file panel.
+    OpenFolder,
+    FolderPicked(Option<PathBuf>),
+    /// A folder of the open tree was read.
+    DirListed(PathBuf, Option<Listing>),
+    /// A folder row was clicked: expand or collapse it.
+    TreeToggle(PathBuf),
+    /// A file row was clicked.
+    TreeOpen(PathBuf),
+    /// Closes the open folder (not its files).
+    CloseFolder,
     FileLoaded(PathBuf, Result<Loaded, OpenError>),
     /// Ctrl+S on the active file.
     Save,
@@ -380,12 +398,17 @@ impl Kodevi {
         self.recent = session.son.clone();
         let paths = session.acik.clone();
         let active = session.etkin;
+        // A folder that is gone (a USB stick taken out) is simply not shown.
+        let folder = match &session.klasor {
+            Some(root) if root.is_dir() => self.open_folder(root.clone()),
+            _ => Task::none(),
+        };
         self.session_written = session;
         if paths.is_empty() {
-            return Task::none();
+            return folder;
         }
         self.session_loading = true;
-        Task::perform(
+        let load = Task::perform(
             async move {
                 let mut loaded = Vec::with_capacity(paths.len());
                 for path in paths {
@@ -396,7 +419,8 @@ impl Kodevi {
                 loaded
             },
             move |loaded| Message::SessionLoaded(loaded, active),
-        )
+        );
+        Task::batch([load, folder])
     }
 
     fn new(theme: ThemeKind) -> Self {
@@ -436,6 +460,7 @@ impl Kodevi {
             palette: None,
             large_pending: None,
             disk_pending: Vec::new(),
+            tree: None,
         }
     }
 
@@ -493,6 +518,49 @@ impl Kodevi {
                     folders: Vec::new(),
                     files: vec![file("odev-3.py"), file("adsiz-1.py")],
                 });
+            }
+            Screen::Klasor => {
+                let root = PathBuf::from(r"D:\okul\python-odevleri");
+                let entry = |dir: &PathBuf, name: &str, is_dir: bool| tree::Entry {
+                    path: dir.join(name),
+                    name: name.to_string(),
+                    is_dir,
+                };
+                let hafta = root.join("3-hafta");
+                let mut tree = Tree::new(root.clone());
+                tree.listings.insert(
+                    root.clone(),
+                    Listing {
+                        entries: vec![
+                            entry(&root, "1-hafta", true),
+                            entry(&root, "2-hafta", true),
+                            entry(&root, "3-hafta", true),
+                            entry(&root, "notlar.txt", false),
+                        ],
+                        cut: false,
+                    },
+                );
+                tree.expanded.insert(hafta.clone());
+                tree.listings.insert(
+                    hafta.clone(),
+                    Listing {
+                        entries: vec![
+                            entry(&hafta, "resimler", true),
+                            entry(&hafta, "hesap-makinesi.py", false),
+                            entry(&hafta, "not-ortalamasi.py", false),
+                            entry(&hafta, "veriler.csv", false),
+                        ],
+                        cut: false,
+                    },
+                );
+                app.tree = Some(tree);
+                let _ = app.update(Message::OpenExample(4));
+                if let Some(doc) = app.documents.last_mut() {
+                    let path = hafta.join("not-ortalamasi.py");
+                    doc.name = files::display_name(&path);
+                    doc.path = Some(path);
+                    doc.example = None;
+                }
             }
             Screen::Ara => {
                 app.panel = Some(Panel::Ara);
@@ -565,9 +633,42 @@ impl Kodevi {
                     Message::FilePicked,
                 );
             }
+            Message::FileDropped(path) if path.is_dir() => {
+                self.panel = Some(Panel::Dosyalar);
+                return self.open_folder(path);
+            }
             Message::FilePicked(Some(path)) | Message::FileDropped(path) => {
                 return self.open_path(path);
             }
+            Message::OpenFolder => {
+                if !files::HAS_DIALOGS {
+                    self.notice = Some(Notice::error(t!("dosya.pencere-yok")));
+                    return Task::none();
+                }
+                let start = self
+                    .tree
+                    .as_ref()
+                    .map(|t| t.root.clone())
+                    .or_else(|| self.last_folder.clone());
+                return Task::perform(files::pick_folder(start), Message::FolderPicked);
+            }
+            Message::FolderPicked(Some(path)) => {
+                self.panel = Some(Panel::Dosyalar);
+                return self.open_folder(path);
+            }
+            Message::FolderPicked(None) => {}
+            Message::DirListed(dir, listing) => self.dir_listed(dir, listing),
+            Message::TreeToggle(dir) => {
+                if let Some(tree) = &mut self.tree {
+                    if tree.expanded.remove(&dir) {
+                        return Task::none();
+                    }
+                    tree.expanded.insert(dir.clone());
+                    return list_dirs(vec![dir]);
+                }
+            }
+            Message::TreeOpen(path) => return self.open_path(path),
+            Message::CloseFolder => self.tree = None,
             Message::FilePicked(None) => {}
             Message::FileLoaded(path, result) => self.file_loaded(path, result),
             Message::Save => {
@@ -595,7 +696,7 @@ impl Kodevi {
                     self.close_after_save = None;
                 }
             }
-            Message::Saved(id, mark, result) => self.saved(id, mark, result),
+            Message::Saved(id, mark, result) => return self.saved(id, mark, result),
             Message::ConfirmSave => {
                 if let Some(Confirm::CloseTab(id)) = self.confirm.take() {
                     self.close_after_save = Some(id);
@@ -640,7 +741,9 @@ impl Kodevi {
                 }
             }
             Message::OpenRecent(path) => return self.open_path(path),
-            Message::WindowFocused => return self.check_disk(),
+            Message::WindowFocused => {
+                return Task::batch([self.check_disk(), self.relist_tree()]);
+            }
             Message::PaletteOpen => {
                 if self.confirm.is_some() {
                     return Task::none();
@@ -1111,9 +1214,9 @@ impl Kodevi {
         }
     }
 
-    fn saved(&mut self, id: u64, mark: u64, result: Result<Saved, String>) {
+    fn saved(&mut self, id: u64, mark: u64, result: Result<Saved, String>) -> Task<Message> {
         let Some(doc) = self.document_mut(id) else {
-            return;
+            return Task::none();
         };
         match result {
             Ok(saved) => {
@@ -1130,6 +1233,12 @@ impl Kodevi {
                     self.close_after_save = None;
                     self.close_document(id);
                 }
+                // A new file saved into the open folder shows up in it.
+                if let (Some(tree), Some(parent)) = (&self.tree, saved.path.parent())
+                    && tree.expanded.contains(parent)
+                {
+                    return list_dirs(vec![parent.to_path_buf()]);
+                }
             }
             Err(message) => {
                 let name = doc.name.clone();
@@ -1140,6 +1249,49 @@ impl Kodevi {
                     hata = message
                 )));
             }
+        }
+        Task::none()
+    }
+
+    /// Shows `root` in the file panel, replacing the folder open before.
+    fn open_folder(&mut self, root: PathBuf) -> Task<Message> {
+        self.last_folder = Some(root.clone());
+        let tree = Tree::new(root);
+        let task = list_dirs(tree.to_list());
+        self.tree = Some(tree);
+        task
+    }
+
+    fn dir_listed(&mut self, dir: PathBuf, listing: Option<Listing>) {
+        let Some(tree) = &mut self.tree else {
+            return;
+        };
+        // A late answer for a folder closed meanwhile is dropped.
+        if !tree.expanded.contains(&dir) {
+            return;
+        }
+        match listing {
+            Some(listing) => {
+                tree.listings.insert(dir, listing);
+            }
+            None if dir == tree.root => {
+                let name = tree.name();
+                self.tree = None;
+                self.notice = Some(Notice::error(t!("dosyalar.klasor-okunamadi", ad = name)));
+            }
+            // A subfolder that was deleted or cannot be read closes.
+            None => {
+                tree.expanded.remove(&dir);
+                tree.listings.remove(&dir);
+            }
+        }
+    }
+
+    /// Reads the open folders again, for files added or removed outside.
+    fn relist_tree(&self) -> Task<Message> {
+        match &self.tree {
+            Some(tree) => list_dirs(tree.to_list()),
+            None => Task::none(),
         }
     }
 
@@ -1286,6 +1438,7 @@ impl Kodevi {
             acik,
             etkin,
             son: self.recent.clone(),
+            klasor: self.tree.as_ref().map(|t| t.root.clone()),
         }
     }
 
@@ -1680,6 +1833,9 @@ pub(crate) fn shortcut(event: keyboard::Event) -> Option<Message> {
     if modifiers.shift() && latin == Some('p') {
         return Some(Message::PaletteOpen);
     }
+    if modifiers.shift() && latin == Some('o') {
+        return Some(Message::OpenFolder);
+    }
     if modifiers.shift() {
         let panel = match latin? {
             'e' => Panel::Dosyalar,
@@ -1792,6 +1948,15 @@ fn apply_action(doc: &mut Document, action: Action, metrics: CodeMetrics) {
     } else {
         doc.clamp_scroll(metrics);
     }
+}
+
+/// Reads these folders in the background, each answering on its own.
+fn list_dirs(dirs: Vec<PathBuf>) -> Task<Message> {
+    Task::batch(dirs.into_iter().map(|dir| {
+        Task::perform(tree::list(dir), |(dir, listing)| {
+            Message::DirListed(dir, listing)
+        })
+    }))
 }
 
 #[cfg(test)]
@@ -1962,6 +2127,83 @@ mod tests {
         assert!(recovery::find(&root).is_empty());
         let left = std::fs::read_dir(root.join("kurtarma")).unwrap().count();
         assert_eq!(left, 0);
+        let _ = std::fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn a_folder_opens_in_the_file_panel_and_comes_back() {
+        let root = crate::recovery::tests::temp_root("klasor");
+        let project = root.join("proje");
+        std::fs::create_dir_all(project.join("veriler")).unwrap();
+        std::fs::write(project.join("ana.py"), "print(1)\n").unwrap();
+        let listed = |dir: &PathBuf| {
+            let (dir, listing) = iced::futures::executor::block_on(tree::list(dir.clone()));
+            Message::DirListed(dir, listing)
+        };
+
+        let mut app = Kodevi::new(ThemeKind::Gece);
+        let _ = app.restore_state(&root);
+        app.recovery = Some(Recovery::start(&root).unwrap());
+        app.panel = None;
+        let _ = app.update(Message::FileDropped(project.clone()));
+        assert_eq!(app.panel, Some(Panel::Dosyalar));
+        let _ = app.update(listed(&project));
+        let names = |app: &Kodevi| -> Vec<String> {
+            app.tree
+                .as_ref()
+                .unwrap()
+                .rows()
+                .iter()
+                .map(|r| match r.item {
+                    tree::Item::Entry(e) => e.name.clone(),
+                    other => format!("{other:?}"),
+                })
+                .collect()
+        };
+        assert_eq!(names(&app), ["veriler", "ana.py"]);
+
+        // Expanding an empty folder, then collapsing it.
+        let veriler = project.join("veriler");
+        let _ = app.update(Message::TreeToggle(veriler.clone()));
+        let _ = app.update(listed(&veriler));
+        assert_eq!(names(&app), ["veriler", "Empty", "ana.py"]);
+        let _ = app.update(Message::TreeToggle(veriler.clone()));
+        // A listing that arrives after collapsing is dropped.
+        let _ = app.update(listed(&veriler));
+        assert_eq!(names(&app), ["veriler", "ana.py"]);
+
+        // A file saved into the folder from elsewhere shows after focus.
+        std::fs::write(project.join("yeni.py"), "").unwrap();
+        let _ = app.update(Message::WindowFocused);
+        let _ = app.update(listed(&project));
+        assert_eq!(names(&app), ["veriler", "ana.py", "yeni.py"]);
+
+        // Clicking a file opens it.
+        let ana = project.join("ana.py");
+        let task = app.update(Message::TreeOpen(ana.clone()));
+        drop(task);
+        let loaded = iced::futures::executor::block_on(files::load(ana.clone()));
+        let _ = app.update(Message::FileLoaded(ana.clone(), loaded));
+        assert_eq!(app.active_document().unwrap().path.as_ref(), Some(&ana));
+        let _ = app.quit();
+
+        // The folder comes back at the next start.
+        let mut app = Kodevi::new(ThemeKind::Gece);
+        drop(app.restore_state(&root));
+        assert_eq!(app.tree.as_ref().unwrap().root, project);
+
+        // A folder deleted meanwhile closes with a message.
+        std::fs::remove_dir_all(&project).unwrap();
+        let _ = app.update(listed(&project));
+        assert!(app.tree.is_none());
+        assert!(app.notice.as_ref().unwrap().error);
+        let _ = app.update(Message::CloseFolder);
+        let _ = app.quit();
+
+        // A folder that is gone at start is not shown.
+        let mut app = Kodevi::new(ThemeKind::Gece);
+        drop(app.restore_state(&root));
+        assert!(app.tree.is_none());
         let _ = std::fs::remove_dir_all(root);
     }
 

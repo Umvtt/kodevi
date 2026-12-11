@@ -42,7 +42,13 @@ fn page(app: &Kodevi, available: f32) -> Element<'_, Message> {
     };
     let width = (available - 2.0 * side).clamp(240.0, MAX_WIDTH);
     // An action tile needs about 260 px for its shortcut keys and badge.
-    let action_columns = if width >= 800.0 { 3 } else { 1 };
+    let action_columns = if width >= 1040.0 {
+        4
+    } else if width >= 520.0 {
+        2
+    } else {
+        1
+    };
     let example_columns = if width >= 720.0 {
         3
     } else if width >= 440.0 {
@@ -268,10 +274,16 @@ fn actions(app: &Kodevi, columns: usize) -> Element<'_, Message> {
                 Some(Message::NewFile),
             ),
             action(
-                Icon::FolderOpen,
+                Icon::File,
                 t!("hosgeldin.dosya-ac"),
                 "Ctrl O",
                 Some(Message::OpenFile),
+            ),
+            action(
+                Icon::FolderOpen,
+                t!("hosgeldin.klasor-ac"),
+                "Ctrl Shift O",
+                Some(Message::OpenFolder),
             ),
             action(
                 Icon::Workflow,

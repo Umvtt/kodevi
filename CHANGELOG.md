@@ -24,6 +24,9 @@
 - Kodevi açık dosyaları, seçtiğin temayı ve kod boyutunu hatırlar; bir
   sonraki açılışta kaldığın yerden devam edersin.
 - Hoş geldin sekmesinde "Son açılanlar" listesi: bir tıkla aç.
+- Klasör aç (Ctrl+Shift+O ya da klasörü pencereye sürükle): klasördeki
+  dosyalar Dosyalar panelinde ağaç olarak görünür, bir tıkla açılır. Açtığın
+  klasör bir sonraki açılışta da açık olur.
 - Başka bir programda değişen dosyalar fark edilir: değiştirmediysen yeni
   hâli açılır, değiştirdiysen hangisinin kalacağı sorulur. Silinen dosya
   için uyarı çıkar.

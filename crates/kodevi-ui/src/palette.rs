@@ -60,6 +60,12 @@ pub fn commands(app: &Kodevi) -> Vec<Entry> {
     let mut list = vec![
         entry(t!("komut.yeni-dosya"), "Ctrl N", "", Message::NewFile),
         entry(t!("komut.dosya-ac"), "Ctrl O", "", Message::OpenFile),
+        entry(
+            t!("komut.klasor-ac"),
+            "Ctrl Shift O",
+            "proje",
+            Message::OpenFolder,
+        ),
     ];
     if let Some(doc) = app.active_document() {
         let id = doc.id;

@@ -26,6 +26,8 @@ pub enum Icon {
     Refresh,
     ArrowUp,
     ArrowDown,
+    Folder,
+    File,
 }
 
 impl Icon {
@@ -52,6 +54,8 @@ impl Icon {
             Icon::Refresh => include_bytes!("../../../assets/icons/refresh-cw.svg"),
             Icon::ArrowUp => include_bytes!("../../../assets/icons/arrow-up.svg"),
             Icon::ArrowDown => include_bytes!("../../../assets/icons/arrow-down.svg"),
+            Icon::Folder => include_bytes!("../../../assets/icons/folder.svg"),
+            Icon::File => include_bytes!("../../../assets/icons/file.svg"),
         }
     }
 }

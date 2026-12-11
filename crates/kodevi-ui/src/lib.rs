@@ -16,6 +16,7 @@ mod recovery;
 pub mod snapshot;
 mod state;
 pub mod style;
+mod tree;
 mod view;
 
 use kodevi_i18n::t;

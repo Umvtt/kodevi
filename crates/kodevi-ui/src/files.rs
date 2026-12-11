@@ -143,6 +143,11 @@ pub async fn pick_save_path(name: String, folder: Option<PathBuf>) -> Option<Pat
     dialogs::pick_save_path(name, folder).await
 }
 
+/// Asks for a folder to show in the file panel.
+pub async fn pick_folder(folder: Option<PathBuf>) -> Option<PathBuf> {
+    dialogs::pick_folder(folder).await
+}
+
 /// True when this system can show file dialogs.
 pub const HAS_DIALOGS: bool = cfg!(windows);
 
@@ -172,6 +177,17 @@ mod dialogs {
             .map(|handle| handle.path().to_path_buf())
     }
 
+    pub async fn pick_folder(folder: Option<PathBuf>) -> Option<PathBuf> {
+        let dialog = AsyncFileDialog::new().set_title(t!("dosya.klasor-baslik"));
+        match folder {
+            Some(folder) => dialog.set_directory(folder),
+            None => dialog,
+        }
+        .pick_folder()
+        .await
+        .map(|handle| handle.path().to_path_buf())
+    }
+
     pub async fn pick_save_path(name: String, folder: Option<PathBuf>) -> Option<PathBuf> {
         dialog(folder)
             .set_title(t!("dosya.kaydet-baslik"))
@@ -187,6 +203,10 @@ mod dialogs {
     use std::path::PathBuf;
 
     pub async fn pick_file(_folder: Option<PathBuf>) -> Option<PathBuf> {
+        None
+    }
+
+    pub async fn pick_folder(_folder: Option<PathBuf>) -> Option<PathBuf> {
         None
     }
 
