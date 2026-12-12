@@ -26,6 +26,9 @@ pub struct Settings {
     pub girinti: Option<String>,
     /// Close brackets and quotes automatically.
     pub otomatik_kapat: Option<bool>,
+    /// Show an İpucu before running code that deletes files or runs
+    /// commands.
+    pub riskli_kod_ipucu: Option<bool>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -81,6 +84,7 @@ mod tests {
             kod_boyutu: Some(17.0),
             girinti: Some("sekme".into()),
             otomatik_kapat: Some(false),
+            riskli_kod_ipucu: Some(false),
         };
         let mut session = Session {
             acik: vec![PathBuf::from("/ödev/bir.py"), PathBuf::from("/iki.py")],

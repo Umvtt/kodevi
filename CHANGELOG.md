@@ -12,6 +12,12 @@
   örnekler de çalıştırılabilir.
 - Durdur, programın açtığı başka programları da kapatır. Çok fazla bellek
   kullanan (1 GB'tan fazla) bir program bilgisayarı kilitlemeden durdurulur.
+- Bir program uzun süre hiçbir şey yazmadan çalışırsa Kodevi sonsuz
+  döngüde olabileceğini söyler ve Durdur düğmesini gösterir.
+- Dosya silen ya da başka bir komut çalıştıran kod (`os.remove`,
+  `shutil.rmtree`, `os.system`, `subprocess`…) çalışmadan önce, hangi
+  satırda olduğunu gösteren bir İpucu çıkar. "Yine de çalıştır" ile
+  çalıştırabilirsin; Ayarlar'dan kapatılabilir.
 - Kodevi kendi Python'unu (3.15) getiriyor: okul bilgisayarına Python
   kurmak gerekmez. `turtle` ve `tkinter` de çalışır.
 

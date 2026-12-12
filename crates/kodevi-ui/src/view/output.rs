@@ -7,8 +7,9 @@ use iced::widget::{
 use iced::{Alignment, Element, Fill, Length};
 use kodevi_i18n::t;
 
-use crate::app::{Kodevi, Message};
+use crate::app::{Kodevi, Message, RiskTip};
 use crate::fonts;
+use crate::icons::{Icon, icon};
 use crate::run::{Kind, Status, seconds};
 use crate::style::{self, ButtonKind, color, metrics};
 
@@ -20,6 +21,9 @@ pub fn input_id() -> Id {
 pub fn status(app: &Kodevi) -> Option<Element<'static, Message>> {
     let m = metrics();
     let p = style::palette(app.theme);
+    if app.risk_tip.is_some() {
+        return None;
+    }
     let (label, tint) = match app.output.status {
         Status::Idle => return None,
         Status::Running if app.output.waiting => {
@@ -45,6 +49,9 @@ pub fn view(app: &Kodevi) -> Option<Element<'_, Message>> {
     let m = metrics();
     let p = style::palette(app.theme);
     let output = &app.output;
+    if let Some(tip) = &app.risk_tip {
+        return Some(risk_tip(app, tip));
+    }
     if let Some(problem) = &output.problem {
         return Some(
             container(
@@ -93,6 +100,9 @@ pub fn view(app: &Kodevi) -> Option<Element<'_, Message>> {
     .height(Fill);
 
     let mut content = column![printed];
+    if output.long_running {
+        content = content.push(long_running(app));
+    }
     if app.running.is_some() {
         let placeholder = if output.waiting {
             t!("calistir.girdi-yer-tutucu-bekliyor")
@@ -121,4 +131,95 @@ pub fn view(app: &Kodevi) -> Option<Element<'_, Message>> {
         content = content.push(Space::new().height(Length::Fixed(m.space(1))));
     }
     Some(content.into())
+}
+
+/// "Program uzun süredir çalışıyor…" with a Durdur button, above the
+/// input line.
+fn long_running(app: &Kodevi) -> Element<'_, Message> {
+    let m = metrics();
+    let p = style::palette(app.theme);
+    let stop = button(
+        row![
+            icon(Icon::Square, m.icon_small, color(p.text)),
+            text(t!("ust.durdur")).size(m.ui_font_size),
+        ]
+        .spacing(m.space(2))
+        .align_y(Alignment::Center),
+    )
+    .padding([m.space(1) + 2.0, m.space(3)])
+    .style(style::button(app.theme, ButtonKind::Secondary))
+    .on_press(Message::Stop);
+    container(
+        row![
+            icon(Icon::CircleAlert, m.icon_small + 2.0, color(p.warning)),
+            text(t!("calistir.uzun-suredir"))
+                .size(m.ui_font_size)
+                .width(Fill),
+            stop,
+        ]
+        .spacing(m.space(3))
+        .align_y(Alignment::Center),
+    )
+    .padding([m.space(2), m.space(4)])
+    .width(Fill)
+    .into()
+}
+
+/// The İpucu shown before running code that deletes files or runs other
+/// programs. It never blocks: "Yine de çalıştır" (or F5 again) runs it.
+fn risk_tip<'a>(app: &'a Kodevi, tip: &'a RiskTip) -> Element<'a, Message> {
+    use kodevi_python::risky::RiskKind;
+    let m = metrics();
+    let p = style::palette(app.theme);
+    let line = tip.risk.line.to_string();
+    let what = match tip.risk.kind {
+        RiskKind::Deletes => t!("ipucu.siliyor", satir = line, ad = tip.risk.name),
+        RiskKind::RunsCommands => t!("ipucu.komut", satir = line, ad = tip.risk.name),
+    };
+    let run = button(
+        row![
+            icon(Icon::Play, m.icon_small, color(p.on_accent)),
+            text(t!("ipucu.yine-de-calistir")).size(m.ui_font_size),
+        ]
+        .spacing(m.space(2))
+        .align_y(Alignment::Center),
+    )
+    .padding([m.space(1) + 2.0, m.space(3)])
+    .style(style::button(app.theme, ButtonKind::Primary))
+    .on_press(Message::RiskRunAnyway);
+    let cancel = button(text(t!("ipucu.vazgec")).size(m.ui_font_size))
+        .padding([m.space(1) + 2.0, m.space(3)])
+        .style(style::button(app.theme, ButtonKind::Secondary))
+        .on_press(Message::RiskCancel);
+    let never = button(text(t!("ipucu.bir-daha-gosterme")).size(m.ui_font_size))
+        .padding([m.space(1) + 2.0, m.space(3)])
+        .style(style::button(app.theme, ButtonKind::Ghost))
+        .on_press(Message::RiskNeverShow);
+    container(
+        row![
+            icon(Icon::Lightbulb, m.icon_small + 4.0, color(p.warning)),
+            column![
+                text(t!("ipucu.baslik"))
+                    .size(m.ui_font_size + 1.0)
+                    .font(fonts::UI_MEDIUM),
+                text(what)
+                    .size(m.ui_font_size)
+                    .line_height(m.ui_line_height),
+                text(t!("ipucu.anladiysan"))
+                    .size(m.ui_font_size)
+                    .line_height(m.ui_line_height)
+                    .style(style::text_color(color(p.muted_text))),
+                row![run, cancel, Space::new().width(Fill), never]
+                    .spacing(m.space(2))
+                    .align_y(Alignment::Center),
+            ]
+            .spacing(m.space(2))
+            .width(Fill),
+        ]
+        .spacing(m.space(3))
+        .align_y(Alignment::Start),
+    )
+    .padding([m.space(3), m.space(4)])
+    .width(Fill)
+    .into()
 }

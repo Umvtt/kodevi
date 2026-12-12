@@ -61,6 +61,9 @@ pub struct Output {
     pub status: Status,
     /// The program called `input()` and waits.
     pub waiting: bool,
+    /// The program has worked hard for a while without printing anything
+    /// ([`kodevi_runner::Event::LongRunning`]); cleared when it prints.
+    pub long_running: bool,
     /// The text in the input field.
     pub input: String,
     /// The unhandled error the run ended with, for the error helper (M3).
@@ -77,6 +80,7 @@ impl Default for Output {
             dropped: false,
             status: Status::Idle,
             waiting: false,
+            long_running: false,
             input: String::new(),
             error: None,
             problem: None,
@@ -96,6 +100,7 @@ impl Output {
     /// Adds text as it arrived. `\n` ends a line; a lone `\r` starts the
     /// line again (progress counters); `\r\n` is a newline.
     pub fn push(&mut self, kind: Kind, text: &str) {
+        self.long_running = false;
         let text = strip_ansi(text);
         let mut rest = text.as_str();
         while let Some(at) = rest.find(['\n', '\r']) {
@@ -115,6 +120,7 @@ impl Output {
     /// The student's answer to `input()`: shown after the prompt, then the
     /// line ends, as in a console.
     pub fn typed(&mut self, text: &str) {
+        self.long_running = false;
         self.current.push(Kind::Typed, text);
         self.end_line();
     }

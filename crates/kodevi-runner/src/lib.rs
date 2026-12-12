@@ -13,7 +13,7 @@ use std::hash::{BuildHasher, Hasher};
 use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Child, ChildStdin, Command, Stdio};
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, mpsc};
 use std::thread;
 use std::time::{Duration, Instant};
@@ -39,6 +39,10 @@ pub const MEMORY_LIMIT: usize = 1 << 30;
 
 /// How often the memory use is looked at, in waits of 15 ms.
 const MEMORY_EVERY: u32 = 10;
+
+/// How long a program may work hard without printing anything before
+/// [`Event::LongRunning`] says it may be stuck in an endless loop.
+pub const BUSY_AFTER: Duration = Duration::from_secs(5);
 
 /// A Python that can run programs.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -103,6 +107,10 @@ pub enum Event {
     WaitingForInput,
     /// The program stopped on an unhandled error.
     Error(PythonError),
+    /// The program has used the processor for [`Spec::busy_after`] without
+    /// printing anything: it may be in an endless loop. Sent again only
+    /// after it prints something and goes quiet once more.
+    LongRunning,
     /// The last event of every run.
     Exited(Exit),
 }
@@ -155,6 +163,8 @@ pub struct Spec {
     pub file: PathBuf,
     /// In bytes; normally [`MEMORY_LIMIT`].
     pub memory_limit: usize,
+    /// Normally [`BUSY_AFTER`].
+    pub busy_after: Duration,
 }
 
 /// A running program. Dropping it stops the program.
@@ -211,12 +221,17 @@ impl Run {
         let stopped = Arc::new(AtomicBool::new(false));
         let (events, receiver) = unbounded();
 
+        // When the program last wrote anything, in milliseconds since it
+        // started.
+        let heard = Arc::new(AtomicU64::new(0));
         let (done, readers_done) = mpsc::channel();
         if let Some(stdout) = stdout {
             let events = events.clone();
             let done = done.clone();
+            let heard = Arc::clone(&heard);
             thread::spawn(move || {
                 read_stream(stdout, |text| {
+                    heard.store(millis(started.elapsed()), Ordering::SeqCst);
                     let _ = events.unbounded_send(Event::Output(text));
                 });
                 let _ = done.send(());
@@ -225,9 +240,13 @@ impl Run {
         if let Some(stderr) = stderr {
             let events = events.clone();
             let done = done.clone();
+            let heard = Arc::clone(&heard);
             thread::spawn(move || {
                 let mut parser = StderrParser::new(nonce);
-                read_stream(stderr, |text| parser.push(&text, &events));
+                read_stream(stderr, |text| {
+                    heard.store(millis(started.elapsed()), Ordering::SeqCst);
+                    parser.push(&text, &events);
+                });
                 parser.finish(&events);
                 let _ = done.send(());
             });
@@ -237,10 +256,16 @@ impl Run {
         let waiter_child = Arc::clone(&child);
         let waiter_job = Arc::clone(&job);
         let waiter_stopped = Arc::clone(&stopped);
-        let memory_limit = spec.memory_limit;
+        let watch = Watch {
+            memory_limit: spec.memory_limit,
+            busy_after: spec.busy_after,
+            started,
+            heard,
+            events: events.clone(),
+        };
         thread::spawn(move || {
             let over = AtomicBool::new(false);
-            let code = wait(&waiter_child, memory_limit, &over);
+            let code = wait(&waiter_child, &waiter_job, &watch, &over);
             let elapsed = started.elapsed();
             // Nothing the program started stays running after it.
             close_job(&waiter_job);
@@ -315,11 +340,70 @@ fn close_job(job: &Mutex<Option<limits::Job>>) {
     }
 }
 
+/// What the waiting thread keeps an eye on.
+struct Watch {
+    memory_limit: usize,
+    busy_after: Duration,
+    started: Instant,
+    /// See `heard` in [`Run::start`].
+    heard: Arc<AtomicU64>,
+    events: UnboundedSender<Event>,
+}
+
+fn millis(time: Duration) -> u64 {
+    u64::try_from(time.as_millis()).unwrap_or(u64::MAX)
+}
+
+/// Decides when a quiet program has been busy long enough for
+/// [`Event::LongRunning`]: it counts the processor time used since the
+/// program last wrote something, so a program sleeping or waiting for
+/// `input()` is never reported.
+#[derive(Debug, Default)]
+struct Quiet {
+    /// The `heard` value this quiet stretch started at.
+    since: u64,
+    /// Processor time used when it started, once known.
+    cpu_at_start: Option<Duration>,
+    told: bool,
+}
+
+impl Quiet {
+    /// `heard` and `now` are milliseconds since the start. True when the
+    /// event should be sent now.
+    fn look(&mut self, heard: u64, now: u64, cpu: Option<Duration>, busy_after: Duration) -> bool {
+        if heard != self.since || self.cpu_at_start.is_none() {
+            if heard != self.since {
+                self.told = false;
+            }
+            self.since = heard;
+            self.cpu_at_start = cpu;
+            return false;
+        }
+        let (Some(cpu), Some(at_start)) = (cpu, self.cpu_at_start) else {
+            return false;
+        };
+        let quiet = Duration::from_millis(now.saturating_sub(self.since));
+        // Half a processor's time: a loop on a busy school PC still counts.
+        if !self.told && quiet >= busy_after && cpu.saturating_sub(at_start) >= busy_after / 2 {
+            self.told = true;
+            return true;
+        }
+        false
+    }
+}
+
 /// Waits for the process without holding the lock between looks, so
 /// [`Run::stop`] can always take it. Stops the program when it uses more
-/// than `memory_limit` bytes, and says so in `over`.
-fn wait(child: &Mutex<Child>, memory_limit: usize, over: &AtomicBool) -> Option<i32> {
+/// than the memory limit, and says so in `over`; sends
+/// [`Event::LongRunning`].
+fn wait(
+    child: &Mutex<Child>,
+    job: &Mutex<Option<limits::Job>>,
+    watch: &Watch,
+    over: &AtomicBool,
+) -> Option<i32> {
     let mut looks = 0u32;
+    let mut quiet = Quiet::default();
     loop {
         {
             let Ok(mut child) = child.lock() else {
@@ -331,12 +415,19 @@ fn wait(child: &Mutex<Child>, memory_limit: usize, over: &AtomicBool) -> Option<
                 Err(_) => return None,
             }
             looks += 1;
-            if looks.is_multiple_of(MEMORY_EVERY)
-                && !over.load(Ordering::SeqCst)
-                && limits::memory(&child).is_some_and(|used| used > memory_limit)
-            {
-                over.store(true, Ordering::SeqCst);
-                let _ = child.kill();
+            if looks.is_multiple_of(MEMORY_EVERY) {
+                if !over.load(Ordering::SeqCst)
+                    && limits::memory(&child).is_some_and(|used| used > watch.memory_limit)
+                {
+                    over.store(true, Ordering::SeqCst);
+                    let _ = child.kill();
+                }
+                let cpu = limits::cpu_time(&child, job);
+                let heard = watch.heard.load(Ordering::SeqCst);
+                let now = millis(watch.started.elapsed());
+                if quiet.look(heard, now, cpu, watch.busy_after) {
+                    let _ = watch.events.unbounded_send(Event::LongRunning);
+                }
             }
         }
         thread::sleep(Duration::from_millis(15));
@@ -348,6 +439,7 @@ fn wait(child: &Mutex<Child>, memory_limit: usize, over: &AtomicBool) -> Option<
 mod limits {
     use std::os::windows::io::AsRawHandle;
     use std::process::Child;
+    use std::time::Duration;
 
     pub type Job = win32job::Job;
 
@@ -368,12 +460,20 @@ mod limits {
             .ok()
             .map(|counters| counters.private_usage)
     }
+
+    /// Processor time used by every process in the job so far.
+    pub fn cpu_time(_child: &Child, job: &std::sync::Mutex<Option<Job>>) -> Option<Duration> {
+        let job = job.lock().ok()?;
+        let info = job.as_ref()?.query_basic_and_io_accounting_info().ok()?;
+        Some(info.total_user_time + info.total_kernel_time)
+    }
 }
 
 /// Elsewhere (development, Linux CI): no job; memory from `/proc`.
 #[cfg(not(windows))]
 mod limits {
     use std::process::Child;
+    use std::time::Duration;
 
     #[derive(Debug)]
     pub struct Job;
@@ -387,6 +487,18 @@ mod limits {
         let statm = std::fs::read_to_string(format!("/proc/{}/statm", child.id())).ok()?;
         let pages: usize = statm.split_whitespace().nth(1)?.parse().ok()?;
         Some(pages * 4096)
+    }
+
+    /// Processor time the program itself used (Linux only; Linux counts
+    /// it in hundredths of a second).
+    pub fn cpu_time(child: &Child, _job: &std::sync::Mutex<Option<Job>>) -> Option<Duration> {
+        let stat = std::fs::read_to_string(format!("/proc/{}/stat", child.id())).ok()?;
+        // The name in brackets may hold spaces; fields 14 and 15 count
+        // from just after it.
+        let mut fields = stat.rsplit_once(')')?.1.split_whitespace().skip(11);
+        let user: u64 = fields.next()?.parse().ok()?;
+        let system: u64 = fields.next()?.parse().ok()?;
+        Some(Duration::from_millis((user + system) * 10))
     }
 }
 

@@ -32,6 +32,7 @@ bitti = "Program bitti • {sure} sn"
 hata = "Hata ile bitti • {sure} sn"
 durduruldu = "Durduruldu"
 bellek = "Bellek sınırı aşıldı"
+uzun-suredir = "Program uzun süredir çalışıyor ama hiçbir şey yazmadı. Sonsuz döngüde olabilir."
 bellek-aciklama = "Program 1 GB'tan fazla bellek kullandığı için durduruldu. Bir döngü bir listeye durmadan eleman ekliyor olabilir mi?"
 baslamadi = "Program başlatılamadı: {hata}"
 python-yok = "Python bulunamadı, bu yüzden program çalıştırılamadı. Kodevi'yi yeniden kurmayı dene."
@@ -39,6 +40,15 @@ girdi-yer-tutucu = "Programa bir şey yazmak için buraya yaz ve Enter'a bas"
 girdi-yer-tutucu-bekliyor = "Program cevabını bekliyor: yaz ve Enter'a bas"
 girisi-bitir = "Girişi bitir"
 eski-silindi = "En eski satırlar silindi."
+
+[ipucu]
+baslik = "İpucu"
+siliyor = "{satir}. satırdaki {ad} dosya ya da klasör siliyor. Silinen dosyalar Geri Dönüşüm Kutusu'na gitmez, geri getirilemez."
+komut = "{satir}. satırdaki {ad} bilgisayarda başka bir program ya da komut çalıştırıyor."
+anladiysan = "Bu kodun ne yaptığını anladıysan çalıştırabilirsin. Emin değilsen önce öğretmenine sor."
+yine-de-calistir = "Yine de çalıştır"
+vazgec = "Vazgeç"
+bir-daha-gosterme = "Bu ipucunu bir daha gösterme"
 
 [dosyalar]
 ornekler-klasoru = "Örnek programlar"
@@ -77,6 +87,9 @@ girinti-4 = "4 boşluk"
 girinti-2 = "2 boşluk"
 girinti-sekme = "Sekme"
 otomatik-kapat = "Parantezleri ve tırnakları kendiliğinden kapat"
+calistirma = "Çalıştırma"
+riskli-kod = "Dosya silen ya da komut çalıştıran koddan önce ipucu göster"
+riskli-kod-aciklama = "İnternetten kopyalanan kod bazen dosyaları siler. Kodevi böyle kodu çalıştırmadan önce sana bir kez sorar."
 
 [hosgeldin]
 baslik = "Kodevi'ye hoş geldin"

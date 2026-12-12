@@ -4,3 +4,4 @@
 //! error-tolerant syntax tree (tree-sitter), scopes and a symbol table.
 
 pub mod highlight;
+pub mod risky;

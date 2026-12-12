@@ -36,6 +36,7 @@ fn start_in(dir: &Path, file: &str, code: &str) -> (Run, UnboundedReceiver<Event
         wrapper,
         file: path,
         memory_limit: MEMORY_LIMIT,
+        busy_after: BUSY_AFTER,
     })
     .unwrap()
 }
@@ -317,6 +318,7 @@ fn a_program_using_too_much_memory_is_stopped() {
         wrapper: write_wrapper(&dir.join(".kodevi")).unwrap(),
         file: path,
         memory_limit: 200 << 20,
+        busy_after: BUSY_AFTER,
     })
     .unwrap();
     let events = collect(&mut events);
@@ -324,6 +326,76 @@ fn a_program_using_too_much_memory_is_stopped() {
     assert!(exit.memory_limit, "{events:?}");
     assert!(!exit.stopped);
     let _ = std::fs::remove_dir_all(dir);
+}
+
+/// Starts `code` with a one-second [`Spec::busy_after`].
+fn start_quick_busy(name: &str, code: &str) -> (PathBuf, Run, UnboundedReceiver<Event>) {
+    let dir = folder(name);
+    let path = dir.join("dongu.py");
+    std::fs::write(&path, code).unwrap();
+    let (run, events) = Run::start(&Spec {
+        python: python().path,
+        wrapper: write_wrapper(&dir.join(".kodevi")).unwrap(),
+        file: path,
+        memory_limit: MEMORY_LIMIT,
+        busy_after: Duration::from_secs(1),
+    })
+    .unwrap();
+    (dir, run, events)
+}
+
+#[test]
+fn a_quiet_busy_program_is_reported_as_long_running() {
+    let (dir, run, mut events) = start_quick_busy(
+        "uzun",
+        "print('basla')\nsayi = 0\nwhile True:\n    sayi += 1\n",
+    );
+    let before = wait_for(&mut events, |event| matches!(event, Event::LongRunning));
+    assert_eq!(output(&before), "basla\n");
+    run.stop();
+    let rest = collect(&mut events);
+    assert!(exit(&rest).stopped);
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
+fn a_sleeping_or_waiting_program_is_not_long_running() {
+    let (dir, _run, mut events) = start_quick_busy(
+        "uyuyan",
+        "import time\nprint('a')\ntime.sleep(3)\nprint('b')\n",
+    );
+    let events = collect(&mut events);
+    assert_eq!(output(&events), "a\nb\n");
+    assert!(
+        !events
+            .iter()
+            .any(|event| matches!(event, Event::LongRunning)),
+        "{events:?}"
+    );
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
+fn quiet_counts_processor_time_since_the_last_output() {
+    let second = Duration::from_secs(1);
+    let cpu = |ms| Some(Duration::from_millis(ms));
+    let mut quiet = Quiet::default();
+    // The first look only notes where the stretch starts.
+    assert!(!quiet.look(0, 100, cpu(50), second));
+    // Quiet long enough, but hardly any processor time: sleeping.
+    assert!(!quiet.look(0, 1500, cpu(100), second));
+    // Busy for most of it.
+    assert!(quiet.look(0, 2000, cpu(900), second));
+    // Said once per quiet stretch.
+    assert!(!quiet.look(0, 4000, cpu(2900), second));
+    // It printed something: a new stretch starts.
+    assert!(!quiet.look(4100, 4150, cpu(3000), second));
+    assert!(!quiet.look(4100, 4600, cpu(3500), second));
+    assert!(quiet.look(4100, 5200, cpu(4100), second));
+    // Without processor times nothing is ever said.
+    let mut blind = Quiet::default();
+    assert!(!blind.look(0, 100, None, second));
+    assert!(!blind.look(0, 9000, None, second));
 }
 
 /// The program's output up to and including its first newline.

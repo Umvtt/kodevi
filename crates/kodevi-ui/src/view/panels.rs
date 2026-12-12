@@ -416,6 +416,11 @@ fn settings(app: &Kodevi) -> Element<'_, Message> {
         .size(m.ui_font_size + 2.0)
         .text_size(m.ui_font_size)
         .on_toggle(Message::SetAutoClose);
+    let risk_tips = checkbox(app.risk_tips)
+        .label(t!("ayarlar.riskli-kod"))
+        .size(m.ui_font_size + 2.0)
+        .text_size(m.ui_font_size)
+        .on_toggle(Message::SetRiskTips);
 
     scrollable(
         column![
@@ -431,6 +436,10 @@ fn settings(app: &Kodevi) -> Element<'_, Message> {
             muted(app, t!("ayarlar.girinti-aciklama").to_string()),
             indent_row,
             auto_close,
+            Space::new().height(m.space(3)),
+            group_title(t!("ayarlar.calistirma")),
+            muted(app, t!("ayarlar.riskli-kod-aciklama").to_string()),
+            risk_tips,
             Space::new().height(m.space(3)),
             super::update::settings_group(app),
         ]

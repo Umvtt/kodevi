@@ -604,3 +604,28 @@ icons meant. The new frame keeps the same places but changes how they read:
   `/proc`, so the limit is tested on Linux too. The Windows parts are tested
   in Windows CI.
 
+
+## D-039 "Uzun süredir çalışıyor" and the İpucu for risky code (2026-12-12)
+
+- Long runs: the runner counts the processor time a program has used since
+  it last wrote anything (Windows: the Job Object's accounting, so programs
+  it started count too; Linux: `/proc/<pid>/stat`). After 5 s of quiet with
+  at least half of that time spent working, it sends one `LongRunning`
+  event; the Çıktı panel then says the program may be in an endless loop
+  and offers Durdur. A program that sleeps or waits for `input()` uses
+  almost no processor time and is never reported. Printing clears the
+  notice and starts a new quiet stretch.
+- Pointing at the hot line and the loop's variables (section 8) is left to
+  the Hata Yardımcısı milestones: it needs the wrapper to sample the
+  program, and the notice is useful without it.
+- Risky code: before a run, `kodevi_python::risky` looks outside strings
+  and comments for `os.remove`, `os.unlink`, `os.rmdir`, `os.removedirs`,
+  `shutil.rmtree`, `Path(...).unlink()/.rmdir()`, `os.system`, `os.popen`,
+  `os.startfile`, `os.exec*`/`os.spawn*` and `subprocess`, including
+  `from os import remove`. `liste.remove(x)` is not matched.
+- When something is found, the Çıktı panel shows an İpucu with the line
+  instead of running at once: "Yine de çalıştır" (or F5 again) runs it,
+  "Vazgeç" closes it. The brief asks for a hint, not a block, so it is one
+  click and is asked once per file until Kodevi restarts. "Bu ipucunu bir
+  daha gösterme" turns it off; Ayarlar → Çalıştırma turns it back on. It is
+  a hint for copied code, not a security boundary.

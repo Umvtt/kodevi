@@ -1,7 +1,7 @@
 //! The application state, its messages and how they change the state.
 //! Drawing lives in [`crate::view`].
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 use std::time::{Duration, SystemTime};
 
@@ -231,6 +231,20 @@ pub struct Kodevi {
     run_generation: u64,
     /// Run this document once its save succeeds (Çalıştır saves first).
     run_after_save: Option<u64>,
+    /// The İpucu shown instead of running code that deletes files or runs
+    /// commands, until it is answered.
+    pub(crate) risk_tip: Option<RiskTip>,
+    /// Documents whose risky code the student chose to run anyway; not
+    /// asked again until Kodevi restarts.
+    risk_ok: HashSet<u64>,
+    /// Settings: show [`RiskTip`]s at all.
+    pub(crate) risk_tips: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct RiskTip {
+    pub doc: u64,
+    pub risk: kodevi_python::risky::Risk,
 }
 
 /// A program started with Çalıştır. Dropping it stops the program.
@@ -305,6 +319,12 @@ pub enum Message {
     SetIndent(kodevi_editor::Indent),
     /// Settings: close brackets and quotes automatically.
     SetAutoClose(bool),
+    /// Settings: show an İpucu before running risky code.
+    SetRiskTips(bool),
+    /// Answers to the [`RiskTip`].
+    RiskRunAnyway,
+    RiskCancel,
+    RiskNeverShow,
     /// The window came to the front: look for files changed on disk.
     WindowFocused,
     DiskChecked(Vec<(u64, DiskChange)>),
@@ -422,6 +442,9 @@ impl Kodevi {
         if let Some(on) = settings.otomatik_kapat {
             self.editor_config.auto_close = on;
         }
+        if let Some(on) = settings.riskli_kod_ipucu {
+            self.risk_tips = on;
+        }
         self.settings_written = settings;
         let session: Session = state::load(&state::session_path(root));
         self.recent = session.son.clone();
@@ -494,6 +517,9 @@ impl Kodevi {
             running: None,
             run_generation: 0,
             run_after_save: None,
+            risk_tip: None,
+            risk_ok: HashSet::new(),
+            risk_tips: true,
         }
     }
 
@@ -788,7 +814,18 @@ impl Kodevi {
                 }
             }
             Message::OpenRecent(path) => return self.open_path(path),
-            Message::Run => return self.run_active(),
+            Message::Run => {
+                // F5 again while the İpucu is shown means "run anyway".
+                let active = self.active_document().map(|doc| doc.id);
+                if self
+                    .risk_tip
+                    .as_ref()
+                    .is_some_and(|tip| Some(tip.doc) == active)
+                {
+                    return self.update_inner(Message::RiskRunAnyway);
+                }
+                return self.run_active();
+            }
             Message::Stop => {
                 if let Some(active) = &self.running {
                     active.run.stop();
@@ -874,6 +911,18 @@ impl Kodevi {
             Message::SetAutoClose(on) => {
                 self.editor_config.auto_close = on;
                 self.apply_editor_config();
+            }
+            Message::SetRiskTips(on) => self.risk_tips = on,
+            Message::RiskRunAnyway => {
+                if let Some(tip) = self.risk_tip.take() {
+                    self.risk_ok.insert(tip.doc);
+                    return self.run_active();
+                }
+            }
+            Message::RiskCancel => self.risk_tip = None,
+            Message::RiskNeverShow => {
+                self.risk_tip = None;
+                self.risk_tips = false;
             }
             Message::DiskChecked(changes) => self.disk_checked(changes),
             Message::DiskReload => self.answer_disk_change(true),
@@ -1334,10 +1383,20 @@ impl Kodevi {
     /// saved first; a file that was never saved (a new file, an example)
     /// runs from a copy in Kodevi's data folder.
     fn run_active(&mut self) -> Task<Message> {
+        self.risk_tip = None;
         let Some(doc) = self.active_document() else {
             return Task::none();
         };
         let id = doc.id;
+        if self.risk_tips && !self.risk_ok.contains(&id) {
+            let source = doc.editor.rope().to_string();
+            if let Some(risk) = kodevi_python::risky::find(&source).into_iter().next() {
+                self.risk_tip = Some(RiskTip { doc: id, risk });
+                self.bottom_open = true;
+                self.bottom_tab = BottomTab::Cikti;
+                return Task::none();
+            }
+        }
         if let Some(path) = doc.path.clone() {
             if doc.is_modified() {
                 self.run_after_save = Some(id);
@@ -1401,6 +1460,7 @@ impl Kodevi {
             wrapper,
             file,
             memory_limit: kodevi_runner::MEMORY_LIMIT,
+            busy_after: kodevi_runner::BUSY_AFTER,
         };
         match kodevi_runner::Run::start(&spec) {
             Ok((run, events)) => {
@@ -1437,9 +1497,11 @@ impl Kodevi {
                 self.output.push(Kind::Err, &error.text);
                 self.output.error = Some(error);
             }
+            Event::LongRunning => self.output.long_running = !self.output.waiting,
             Event::Exited(exit) => {
                 self.running = None;
                 self.output.waiting = false;
+                self.output.long_running = false;
                 self.output.status = if exit.memory_limit {
                     if !self.output.current.pieces.is_empty() {
                         self.output.push(Kind::Err, "\n");
@@ -1616,6 +1678,7 @@ impl Kodevi {
                 kodevi_editor::Indent::Spaces(n) => n.to_string(),
             }),
             otomatik_kapat: (config.auto_close != default.auto_close).then_some(config.auto_close),
+            riskli_kod_ipucu: (!self.risk_tips).then_some(false),
         }
     }
 
@@ -2708,12 +2771,31 @@ mod tests {
         let _ = sim.app.update(Message::Run);
         assert!(sim.app.output.lines.is_empty());
         let generation = sim.app.run_generation;
+        // A quiet, busy program gets the "uzun süredir" notice until it
+        // prints again.
+        let _ = sim
+            .app
+            .update(Message::RunEvent(generation, Event::LongRunning));
+        assert!(sim.app.output.long_running);
+        let _ = sim
+            .app
+            .update(Message::RunEvent(generation, Event::Output(".".into())));
+        assert!(!sim.app.output.long_running);
+        let _ = sim
+            .app
+            .update(Message::RunEvent(generation, Event::LongRunning));
+        assert!(sim.app.output.long_running);
         // An event from the older run is ignored.
         let _ = sim.app.update(Message::RunEvent(
             generation - 1,
             Event::Output("eski".into()),
         ));
-        assert!(sim.app.output.current.pieces.is_empty());
+        assert!(
+            !sim.app
+                .output
+                .all_lines()
+                .any(|line| line.pieces.iter().any(|(_, text)| text.contains("eski")))
+        );
         sim.key(Key::Named(key::Named::F5), Modifiers::SHIFT, None);
         assert!(
             sim.app.running.is_some(),
@@ -2741,6 +2823,52 @@ mod tests {
         let _ = sim.app.update(Message::Run);
         assert_eq!(sim.app.run_after_save, Some(id));
         let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn risky_code_gets_an_ipucu_before_it_runs() {
+        use crate::snapshot::simulator::Simulator;
+        use kodevi_python::risky::RiskKind;
+
+        let mut sim = Simulator::new(Kodevi::new(ThemeKind::Gece));
+        sim.ctrl("n");
+        sim.type_text("import os; os.remove('yok.txt')");
+        // Tasks are dropped here: nothing really runs.
+        let _ = sim.app.update(Message::Run);
+        let tip = sim.app.risk_tip.clone().expect("an İpucu instead of a run");
+        assert_eq!((tip.risk.kind, tip.risk.line), (RiskKind::Deletes, 1));
+        assert!(sim.app.running.is_none());
+        assert_eq!(sim.app.bottom_tab, BottomTab::Cikti);
+        let _ = sim.app.update(Message::RiskCancel);
+        assert!(sim.app.risk_tip.is_none());
+        assert!(sim.app.running.is_none());
+
+        // F5 again while it is shown runs the code, and this file is not
+        // asked about again.
+        let _ = sim.app.update(Message::Run);
+        assert!(sim.app.risk_tip.is_some());
+        let _ = sim.app.update(Message::Run);
+        assert!(sim.app.risk_tip.is_none());
+        assert!(sim.app.running.is_some() || sim.app.output.problem.is_some());
+        let _ = sim.app.update(Message::Stop);
+        let _ = sim.app.update(Message::Run);
+        assert!(sim.app.risk_tip.is_none());
+
+        // Another file asks again; "bir daha gösterme" turns tips off and
+        // is remembered in the settings.
+        sim.ctrl("n");
+        sim.type_text("import subprocess");
+        let _ = sim.app.update(Message::Run);
+        assert_eq!(
+            sim.app.risk_tip.as_ref().map(|tip| tip.risk.kind),
+            Some(RiskKind::RunsCommands)
+        );
+        let _ = sim.app.update(Message::RiskNeverShow);
+        assert!(!sim.app.risk_tips);
+        assert_eq!(sim.app.settings().riskli_kod_ipucu, Some(false));
+        let _ = sim.app.update(Message::Run);
+        assert!(sim.app.risk_tip.is_none());
+        sim.app.running = None;
     }
 
     #[test]
