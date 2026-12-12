@@ -29,6 +29,7 @@ pub fn status(app: &Kodevi) -> Option<Element<'static, Message>> {
         Status::Finished(time) => (t!("calistir.bitti", sure = seconds(time)), p.success),
         Status::Failed(time) => (t!("calistir.hata", sure = seconds(time)), p.error),
         Status::Stopped => (t!("calistir.durduruldu").to_string(), p.muted_text),
+        Status::OutOfMemory => (t!("calistir.bellek").to_string(), p.error),
     };
     Some(
         text(label)

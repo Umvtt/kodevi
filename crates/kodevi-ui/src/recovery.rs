@@ -626,7 +626,9 @@ pub(crate) mod tests {
         let found = find(&root);
         assert_eq!(found.files.len(), 1);
 
-        let session = Recovery::start(&root).unwrap();
+        // A long delay: on a busy machine the normal 2 s could pass before
+        // the first check below.
+        let session = Recovery::start_with_delay(&root, Duration::from_secs(60)).unwrap();
         session.write(1, Rope::from_str("eski"), meta("e.py"));
         session.remove_after_write(found.folders.clone());
         assert!(found.folders[0].exists());

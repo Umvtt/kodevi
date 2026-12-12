@@ -551,9 +551,7 @@ icons meant. The new frame keeps the same places but changes how they read:
   `\r` and strips ANSI color codes. The answer typed for `input()` appears
   after the prompt in the accent color. Status: "Çalışıyor…", "Program bitti
   • 0,42 sn", "Hata ile bitti", "Durduruldu".
-- Not done yet, in this order: run inside a
-  Windows Job Object with a memory limit so Durdur also ends programs the
-  student's program started, the "uzun süredir çalışıyor" notice, the gentle
+- Not done yet: the "uzun süredir çalışıyor" notice, the gentle
   İpucu before `os.remove` or `subprocess`, and the error card and variable
   snapshot of the Hata Yardımcısı (M3). Python is bundled since D-037.
 
@@ -584,4 +582,25 @@ icons meant. The new frame keeps the same places but changes how they read:
   Ayarlar comes later.
 - The download happens only when Kodevi is built, never in the app: Kodevi
   still makes no network requests besides the update check.
+
+## D-038 Job Object and memory limit (2026-12-12)
+
+- On Windows every run is put in its own Job Object that ends all its
+  processes when closed. Durdur, and the end of a run, close it, so a
+  program the student's program started (a `subprocess`, a second window)
+  never stays running in the background. Python takes tens of
+  milliseconds to start, so the process is in the job long before student
+  code runs.
+- Memory: while a program runs, Kodevi looks at its private committed
+  memory every 150 ms and stops it above 1 GB ("Bellek sınırı aşıldı", with
+  a hint about a list growing in a loop), so a runaway program cannot
+  freeze a 2 GB school PC. The brief's "50 % of free memory" needs a Windows
+  call that is not available without `unsafe` code; 1 GB is its upper end.
+- The job comes from `win32job` (MIT OR Apache-2.0, 15 KB; its `windows`
+  and `thiserror` dependencies were already in the tree), so Kodevi itself
+  still has no `unsafe` code. Its limit fields are private, so the memory
+  check is a poll, not a job memory limit.
+- Elsewhere (development, Linux CI) there is no job; the memory check reads
+  `/proc`, so the limit is tested on Linux too. The Windows parts are tested
+  in Windows CI.
 

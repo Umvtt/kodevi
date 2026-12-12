@@ -10,6 +10,8 @@
   panelinin altındaki satıra yazarsın. Çıktı anında gelir; program bitince
   ne kadar sürdüğü ya da hatayla bittiği yazar. Kaydedilmemiş dosyalar ve
   örnekler de çalıştırılabilir.
+- Durdur, programın açtığı başka programları da kapatır. Çok fazla bellek
+  kullanan (1 GB'tan fazla) bir program bilgisayarı kilitlemeden durdurulur.
 - Kodevi kendi Python'unu (3.15) getiriyor: okul bilgisayarına Python
   kurmak gerekmez. `turtle` ve `tkinter` de çalışır.
 

@@ -14,5 +14,10 @@ serde_json = "1"
 # Already in the tree through iced: the events are a stream the UI can run.
 futures-channel = "0.3.34"
 
+[target.'cfg(windows)'.dependencies]
+# A safe wrapper over Windows Job Objects (Durdur ends everything a program
+# started; memory limit). Its dependencies are already in the tree.
+win32job = "2.1"
+
 [lints]
 workspace = true

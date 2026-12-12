@@ -1400,6 +1400,7 @@ impl Kodevi {
             python: python.path,
             wrapper,
             file,
+            memory_limit: kodevi_runner::MEMORY_LIMIT,
         };
         match kodevi_runner::Run::start(&spec) {
             Ok((run, events)) => {
@@ -1439,7 +1440,13 @@ impl Kodevi {
             Event::Exited(exit) => {
                 self.running = None;
                 self.output.waiting = false;
-                self.output.status = if exit.stopped {
+                self.output.status = if exit.memory_limit {
+                    if !self.output.current.pieces.is_empty() {
+                        self.output.push(Kind::Err, "\n");
+                    }
+                    self.output.push(Kind::Err, t!("calistir.bellek-aciklama"));
+                    Status::OutOfMemory
+                } else if exit.stopped {
                     Status::Stopped
                 } else if exit.code == Some(0) && self.output.error.is_none() {
                     Status::Finished(exit.elapsed)
@@ -2689,6 +2696,7 @@ mod tests {
             code: Some(0),
             elapsed: Duration::from_millis(420),
             stopped: false,
+            memory_limit: false,
         })));
         assert!(sim.app.running.is_none());
         assert_eq!(
@@ -2717,6 +2725,7 @@ mod tests {
                 code: None,
                 elapsed: Duration::from_millis(10),
                 stopped: true,
+                memory_limit: false,
             }),
         ));
         assert_eq!(sim.app.output.status, Status::Stopped);

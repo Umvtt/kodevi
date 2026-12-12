@@ -35,6 +35,7 @@ fn start_in(dir: &Path, file: &str, code: &str) -> (Run, UnboundedReceiver<Event
         python: python().path,
         wrapper,
         file: path,
+        memory_limit: MEMORY_LIMIT,
     })
     .unwrap()
 }
@@ -299,5 +300,88 @@ fn the_python_next_to_kodevi_comes_first() {
             bundled: true
         })
     );
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
+fn a_program_using_too_much_memory_is_stopped() {
+    let dir = folder("bellek");
+    let path = dir.join("buyuk.py");
+    std::fs::write(
+        &path,
+        "import time\nparcalar = []\nwhile True:\n    parcalar.append(b'x' * 20_000_000)\n    time.sleep(0.01)\n",
+    )
+    .unwrap();
+    let (_run, mut events) = Run::start(&Spec {
+        python: python().path,
+        wrapper: write_wrapper(&dir.join(".kodevi")).unwrap(),
+        file: path,
+        memory_limit: 200 << 20,
+    })
+    .unwrap();
+    let events = collect(&mut events);
+    let exit = exit(&events);
+    assert!(exit.memory_limit, "{events:?}");
+    assert!(!exit.stopped);
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+/// The program's output up to and including its first newline.
+#[cfg(windows)]
+fn first_line(receiver: &mut UnboundedReceiver<Event>) -> String {
+    let mut text = String::new();
+    let deadline = Instant::now() + Duration::from_secs(30);
+    while !text.contains('\n') {
+        assert!(Instant::now() < deadline, "no line: {text:?}");
+        match receiver.try_recv() {
+            Ok(Event::Output(more)) => text.push_str(&more),
+            Ok(Event::Exited(exit)) => panic!("ended first: {exit:?}"),
+            Ok(_) => {}
+            Err(TryRecvError::Closed) => panic!("ended first"),
+            Err(TryRecvError::Empty) => thread::sleep(Duration::from_millis(5)),
+        }
+    }
+    text
+}
+
+/// Whether a process with this id still runs (Windows).
+#[cfg(windows)]
+fn alive(pid: u32) -> bool {
+    let out = Command::new("tasklist")
+        .args(["/FI", &format!("PID eq {pid}"), "/NH", "/FO", "CSV"])
+        .output()
+        .unwrap();
+    String::from_utf8_lossy(&out.stdout).contains(&format!("\"{pid}\""))
+}
+
+#[cfg(windows)]
+#[test]
+fn stop_and_the_end_of_a_run_also_end_what_the_program_started() {
+    let start_child = "import subprocess, sys, time\np = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(60)'])\nprint(p.pid, flush=True)\n";
+    let gone_soon = |pid: u32| {
+        let deadline = Instant::now() + Duration::from_secs(5);
+        while alive(pid) {
+            assert!(Instant::now() < deadline, "process {pid} is still running");
+            thread::sleep(Duration::from_millis(50));
+        }
+    };
+    let pid_of = |events: &[Event]| -> u32 { output(events).trim().parse().unwrap() };
+
+    let dir = folder("is");
+    // Durdur while both run.
+    let (run, mut events) = start_in(&dir, "bekle.py", &format!("{start_child}time.sleep(60)\n"));
+    let pid = first_line(&mut events).trim().parse().unwrap();
+    assert!(alive(pid));
+    run.stop();
+    assert!(exit(&collect(&mut events)).stopped);
+    gone_soon(pid);
+    let _ = std::fs::remove_dir_all(&dir);
+
+    // The program ends by itself; what it started is ended with it.
+    let dir = folder("is2");
+    let (_run, mut events) = start_in(&dir, "birak.py", start_child);
+    let events = collect(&mut events);
+    assert_eq!(exit(&events).code, Some(0), "{events:?}");
+    gone_soon(pid_of(&events));
     let _ = std::fs::remove_dir_all(dir);
 }

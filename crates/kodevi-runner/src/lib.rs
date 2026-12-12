@@ -33,6 +33,13 @@ const RECORD: char = '\u{1e}';
 /// program it started still holds the pipes open.
 const DRAIN: Duration = Duration::from_millis(500);
 
+/// A program using more memory than this is stopped, so a runaway list can
+/// never freeze a school PC with 2 GB of memory.
+pub const MEMORY_LIMIT: usize = 1 << 30;
+
+/// How often the memory use is looked at, in waits of 15 ms.
+const MEMORY_EVERY: u32 = 10;
+
 /// A Python that can run programs.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Python {
@@ -106,6 +113,8 @@ pub struct Exit {
     pub elapsed: Duration,
     /// Ended by [`Run::stop`].
     pub stopped: bool,
+    /// Stopped because it used more than the memory limit.
+    pub memory_limit: bool,
 }
 
 /// An unhandled error, as the wrapper reported it.
@@ -144,12 +153,17 @@ pub struct Spec {
     pub wrapper: PathBuf,
     /// The student's file; it also decides the working folder.
     pub file: PathBuf,
+    /// In bytes; normally [`MEMORY_LIMIT`].
+    pub memory_limit: usize,
 }
 
 /// A running program. Dropping it stops the program.
 #[derive(Debug)]
 pub struct Run {
     child: Arc<Mutex<Child>>,
+    /// On Windows, the Job Object holding the program and everything it
+    /// starts; closing it ends them all.
+    job: Arc<Mutex<Option<limits::Job>>>,
     stdin: Option<ChildStdin>,
     stopped: Arc<AtomicBool>,
 }
@@ -187,6 +201,9 @@ impl Run {
 
         let started = Instant::now();
         let mut child = command.spawn()?;
+        // Python takes tens of milliseconds to start, long before the
+        // student's code could start another program.
+        let job = Arc::new(Mutex::new(limits::job_for(&child)));
         let stdin = child.stdin.take();
         let stdout = child.stdout.take();
         let stderr = child.stderr.take();
@@ -218,10 +235,15 @@ impl Run {
         drop(done);
 
         let waiter_child = Arc::clone(&child);
+        let waiter_job = Arc::clone(&job);
         let waiter_stopped = Arc::clone(&stopped);
+        let memory_limit = spec.memory_limit;
         thread::spawn(move || {
-            let code = wait(&waiter_child);
+            let over = AtomicBool::new(false);
+            let code = wait(&waiter_child, memory_limit, &over);
             let elapsed = started.elapsed();
+            // Nothing the program started stays running after it.
+            close_job(&waiter_job);
             let deadline = Instant::now() + DRAIN;
             for _ in 0..2 {
                 let left = deadline.saturating_duration_since(Instant::now());
@@ -233,12 +255,14 @@ impl Run {
                 code,
                 elapsed,
                 stopped: waiter_stopped.load(Ordering::SeqCst),
+                memory_limit: over.load(Ordering::SeqCst),
             }));
         });
 
         Ok((
             Run {
                 child,
+                job,
                 stdin,
                 stopped,
             },
@@ -268,6 +292,7 @@ impl Run {
         if let Ok(mut child) = self.child.lock() {
             let _ = child.kill();
         }
+        close_job(&self.job);
     }
 }
 
@@ -279,19 +304,89 @@ impl Drop for Run {
             self.stopped.store(true, Ordering::SeqCst);
             let _ = child.kill();
         }
+        close_job(&self.job);
     }
 }
 
-/// Waits for the process without holding the lock, so [`Run::stop`] can
-/// always take it.
-fn wait(child: &Mutex<Child>) -> Option<i32> {
+/// Closes the run's job, which ends every process still in it.
+fn close_job(job: &Mutex<Option<limits::Job>>) {
+    if let Ok(mut job) = job.lock() {
+        let _ = job.take();
+    }
+}
+
+/// Waits for the process without holding the lock between looks, so
+/// [`Run::stop`] can always take it. Stops the program when it uses more
+/// than `memory_limit` bytes, and says so in `over`.
+fn wait(child: &Mutex<Child>, memory_limit: usize, over: &AtomicBool) -> Option<i32> {
+    let mut looks = 0u32;
     loop {
-        match child.lock().map(|mut c| c.try_wait()) {
-            Ok(Ok(Some(status))) => return status.code(),
-            Ok(Ok(None)) => {}
-            _ => return None,
+        {
+            let Ok(mut child) = child.lock() else {
+                return None;
+            };
+            match child.try_wait() {
+                Ok(Some(status)) => return status.code(),
+                Ok(None) => {}
+                Err(_) => return None,
+            }
+            looks += 1;
+            if looks.is_multiple_of(MEMORY_EVERY)
+                && !over.load(Ordering::SeqCst)
+                && limits::memory(&child).is_some_and(|used| used > memory_limit)
+            {
+                over.store(true, Ordering::SeqCst);
+                let _ = child.kill();
+            }
         }
         thread::sleep(Duration::from_millis(15));
+    }
+}
+
+/// Windows: a Job Object per run, and the memory a process has committed.
+#[cfg(windows)]
+mod limits {
+    use std::os::windows::io::AsRawHandle;
+    use std::process::Child;
+
+    pub type Job = win32job::Job;
+
+    /// A job that ends all its processes when closed, holding `child`.
+    /// `None` when Windows refuses (the run still works, Durdur then ends
+    /// only the program itself).
+    pub fn job_for(child: &Child) -> Option<Job> {
+        let mut info = win32job::ExtendedLimitInfo::new();
+        info.limit_kill_on_job_close();
+        let job = Job::create_with_limit_info(&info).ok()?;
+        job.assign_process(child.as_raw_handle() as isize).ok()?;
+        Some(job)
+    }
+
+    /// Private committed memory, in bytes.
+    pub fn memory(child: &Child) -> Option<usize> {
+        win32job::utils::get_process_memory_info(child.as_raw_handle() as isize)
+            .ok()
+            .map(|counters| counters.private_usage)
+    }
+}
+
+/// Elsewhere (development, Linux CI): no job; memory from `/proc`.
+#[cfg(not(windows))]
+mod limits {
+    use std::process::Child;
+
+    #[derive(Debug)]
+    pub struct Job;
+
+    pub fn job_for(_child: &Child) -> Option<Job> {
+        None
+    }
+
+    /// Resident memory, in bytes (Linux only).
+    pub fn memory(child: &Child) -> Option<usize> {
+        let statm = std::fs::read_to_string(format!("/proc/{}/statm", child.id())).ok()?;
+        let pages: usize = statm.split_whitespace().nth(1)?.parse().ok()?;
+        Some(pages * 4096)
     }
 }
 

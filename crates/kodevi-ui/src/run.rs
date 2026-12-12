@@ -47,6 +47,8 @@ pub enum Status {
     Finished(Duration),
     Failed(Duration),
     Stopped,
+    /// Stopped for using more memory than the limit.
+    OutOfMemory,
 }
 
 #[derive(Debug, Clone)]
