@@ -1,0 +1,13 @@
+id = "calisma-zamani/uzunluk-metodu"
+kind = "runtime"
+severity = "hata"
+exception = "AttributeError"
+priority = 20
+message_regex = "'(?P<tur>list|str|dict|tuple|set)' object has no attribute '(?P<ad>len|length|lenght|lengh|lenth|size|uzunluk)'"
+title = "Uzunluk için len(...) kullan"
+ne_oldu = "{satir}. satırda `{tur}` türündeki bir değerin uzunluğunu `.{ad}` ile almaya çalıştın."
+neden = "Python'da uzunluk bir metot değildir. Liste, metin ya da sözlüğün uzunluğunu `len(...)` fonksiyonu verir."
+ne_yapmali = ["`x.{ad}()` yerine `len(x)` yaz."]
+yanlis = "isimler = [\"Ali\", \"Ayşe\"]\nprint(isimler.length())"
+dogru = "isimler = [\"Ali\", \"Ayşe\"]\nprint(len(isimler))"
+ornek = "isimler = ['Ali', 'Ayşe']\nprint(isimler.lenght())\n"
