@@ -706,3 +706,23 @@ icons meant. The new frame keeps the same places but changes how they read:
   error; M4's checks must not flag them either). Python changes messages
   between versions (3.14 reworded unhashable keys and `list.index`), so the
   rules are checked with Python 3.13, 3.14 and 3.15.
+
+## D-042 Notes from the owner for later: the flowchart first (2026-12-12)
+
+Recorded only; no work started. The owner's words: "akış diyagramı is the
+main thing. Like start the app only with that and simple UI. Also make the
+UI verrryyyyy simple. and very navigatable."
+
+- **The flowchart (akış diyagramı) is Kodevi's main feature**, ahead of the
+  editor's other panels. Its milestone (M5) should come next, before more
+  editor or Hata Yardımcısı polish (M4).
+- **Kodevi starts with it:** the first screen is built around code and its
+  flowchart side by side, with little else. To confirm with the owner when
+  the work starts: whether a fresh start opens straight into an empty
+  program with its (empty) flowchart, and which of today's panels (Ara,
+  Hatalar, Akış as a side panel) stay visible.
+- **A very simple, very navigable UI:** as few controls on screen as
+  possible, every place reachable in one click from a visible, labeled
+  button, and always an obvious way back. This builds on D-026 ("UI simpler
+  for students") and goes further: the redesign is done together with the
+  flowchart screen, not as a separate pass.
