@@ -1,6 +1,6 @@
 # Değişiklikler
 
-## Yayımlanmadı
+## 0.1.2 (2026-12-12)
 
 - Gerçek kod editörü: yazma, seçme, çoklu imleç (Alt+tık, Ctrl+D), geri al ve
   yinele (kelime kelime), kes, kopyala, yapıştır.
