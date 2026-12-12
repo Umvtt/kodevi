@@ -163,6 +163,19 @@ fn run_example(
     code: &str,
     files: &std::collections::BTreeMap<String, String>,
 ) -> std::io::Result<Option<PythonError>> {
+    run_program(python, folder, code, files, &[])
+}
+
+/// Runs `code` as `ornek.py` in a fresh `folder` with `files` next to it,
+/// answering `input()` with `input` line by line, and returns the error it
+/// ended with, if any. For the rule examples and the test corpora.
+pub fn run_program(
+    python: &Path,
+    folder: &Path,
+    code: &str,
+    files: &std::collections::BTreeMap<String, String>,
+    input: &[&str],
+) -> std::io::Result<Option<PythonError>> {
     if folder.exists() {
         std::fs::remove_dir_all(folder)?;
     }
@@ -180,7 +193,11 @@ fn run_example(
         memory_limit: MEMORY_LIMIT,
         busy_after: BUSY_AFTER,
     })?;
-    // Examples never read input; `input()` then sees the end at once.
+    // Every answer goes in at once; after the last one `input()` sees the
+    // end of the input.
+    for line in input {
+        run.send_line(line)?;
+    }
     run.end_input();
     let deadline = Instant::now() + Duration::from_secs(30);
     let mut found = None;

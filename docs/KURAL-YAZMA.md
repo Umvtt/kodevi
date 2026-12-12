@@ -137,3 +137,22 @@ hâlini birlikte düşün; CI testi Kodevi'nin kendi Python'uyla da çalıştır
 zaman ya örneği ya da `priority` değerini düzelt. Python'u
 `KODEVI_TEST_PYTHON` ortam değişkeniyle seçebilirsin; yoksa PATH'teki Python
 kullanılır.
+
+## Gerçek programlar (test derlemi)
+
+Bir öğrencinin gerçek bir programında kuralın doğru çalıştığını da göster:
+`tests/hata-corpus/` klasörüne çöken programı ekle ve ilk satırına hangi
+kuralın açıklaması gerektiğini yaz. Program `input()` ile bir şey soruyorsa
+cevapları `# girdi:` satırlarıyla sırayla ver:
+
+```python
+# beklenen: calisma-zamani/metin-sayi-karsilastirma
+# girdi: 15
+yas = input("Yaşın: ")
+if yas >= 18:
+    print("Ehliyet alabilirsin")
+```
+
+`tests/dogru-programlar/` ise **hatasız** programları tutar: bunlar hiçbir
+hata vermeden çalışmalıdır. İkisi de `cargo test -p kodevi-errors` ile
+denenir.

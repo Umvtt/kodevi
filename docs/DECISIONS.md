@@ -699,3 +699,10 @@ icons meant. The new frame keeps the same places but changes how they read:
   values, and then runs every rule's `ornek` in a real Python and checks
   the rule's own id explains it. CI runs it on Linux and with the bundled
   Python on Windows. Matching uses `regex-lite`, already in the tree.
+- Two corpora back the rules with real-looking programs:
+  `tests/hata-corpus/` (each names the rule that must explain it, and
+  gives its `input()` answers in `# girdi:` lines) and
+  `tests/dogru-programlar/` plus `examples/` (they must run without an
+  error; M4's checks must not flag them either). Python changes messages
+  between versions (3.14 reworded unhashable keys and `list.index`), so the
+  rules are checked with Python 3.13, 3.14 and 3.15.
