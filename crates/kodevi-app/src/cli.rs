@@ -19,10 +19,12 @@ pub enum Command {
     Version,
     /// Ask, then start the uninstaller (the Start menu's "Kodevi'yi kaldır").
     Uninstall,
+    /// Check every Hata Yardımcısı rule and run its example.
+    RulesTest,
 }
 
 const USAGE: &str = "usage: kodevi [--yazilim-cizimi] | kodevi --guncelle | kodevi --surum \
-| kodevi --kaldir \
+| kodevi --kaldir | kodevi rules test \
 | kodevi --snapshot <screen> [--tema gece|gunduz|yuksek-kontrast] [--boyut 1366x768] \
 [--olcek 1.5] [--cikti file.png]";
 
@@ -41,6 +43,12 @@ pub fn parse(args: &[String]) -> Result<Command, String> {
     }
     if args.iter().any(|a| a == "--surum") {
         return Ok(Command::Version);
+    }
+    if args.first().map(String::as_str) == Some("rules") {
+        return match args.get(1).map(String::as_str) {
+            Some("test") if args.len() == 2 => Ok(Command::RulesTest),
+            _ => Err(USAGE.to_string()),
+        };
     }
     if args.iter().any(|a| a == kodevi_update::shortcut::ARGUMENT) {
         return Ok(Command::Uninstall);
@@ -190,6 +198,26 @@ pub fn update() -> ExitCode {
 }
 
 /// `kodevi --surum`: the built version and, when installed, the installed one.
+/// `kodevi rules test`: every rule file is valid and every example is
+/// explained by its own rule.
+pub fn rules_test() -> ExitCode {
+    let report = kodevi_errors::check::everything();
+    for problem in &report.problems {
+        println!("FAIL {problem}");
+    }
+    println!(
+        "{} rules, {} examples run, {} problems",
+        report.rules,
+        report.examples,
+        report.problems.len()
+    );
+    if report.problems.is_empty() {
+        ExitCode::SUCCESS
+    } else {
+        ExitCode::FAILURE
+    }
+}
+
 pub fn version() -> ExitCode {
     println!("kodevi {}", env!("CARGO_PKG_VERSION"));
     match kodevi_update::Updater::new() {

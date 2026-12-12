@@ -1,0 +1,16 @@
+id = "genel/kendi-hatasi"
+kind = "runtime"
+severity = "hata"
+title = "Program kendi hatasını fırlattı: {hata}"
+ne_oldu = "Programın kendi tanımladığı {hata} hatası fırlatıldı ve yakalanmadı."
+neden = "Kodda `raise {hata}(...)` ile bu hata bilerek fırlatılıyor. Mesajı: \"{mesaj}\""
+ne_yapmali = [
+    "Hatanın fırlatıldığı satıra bak: hangi durumda fırlatılıyor?",
+    "Bu durum beklenen bir şeyse, çağıran kodda `try:` ve `except {hata}:` ile yakala.",
+]
+ornek = """
+class NotHatasi(Exception):
+    pass
+
+raise NotHatasi("not 100'den büyük olamaz")
+"""

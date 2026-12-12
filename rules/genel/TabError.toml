@@ -1,0 +1,10 @@
+id = "genel/TabError"
+kind = "runtime"
+severity = "hata"
+generic = true
+exception = "TabError"
+title = "Sekme ve boşluk karışmış"
+ne_oldu = "{satir}. satırın girintisinde sekme (Tab) ve boşluk karışık kullanılmış."
+neden = "Python, sekme ve boşluğu karıştıran girintiyi kabul etmez."
+ne_yapmali = ["Bu bloktaki bütün satırların girintisini yalnızca boşlukla yap (4 boşluk önerilir)."]
+ornek = "if True:\n        x = 1\n\ty = 2\n"

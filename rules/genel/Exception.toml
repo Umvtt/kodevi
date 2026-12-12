@@ -1,0 +1,10 @@
+id = "genel/Exception"
+kind = "runtime"
+severity = "hata"
+generic = true
+exception = "Exception"
+title = "Program bir hatayla durdu"
+ne_oldu = "{satir}. satırda program bir `Exception` fırlattı ve kimse onu yakalamadı."
+neden = "Bu hatayı genellikle programın kendisi `raise Exception(...)` ile fırlatır."
+ne_yapmali = ["Satırdaki `raise` ifadesine ve yanındaki mesaja bak.", "Hatayı yakalamak istiyorsan o kodu `try:` ve `except Exception:` içine al."]
+ornek = "raise Exception('olmadı')\n"

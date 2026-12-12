@@ -1,0 +1,13 @@
+id = "calisma-zamani/int-yanlis-tur"
+kind = "runtime"
+severity = "hata"
+exception = "TypeError"
+message_regex = "(?P<f>int|float)\\(\\) argument must be a string(?:, a bytes-like object)? or a(?: real)? number, not '(?P<tur>[^']+)'"
+title = "{tur} türü sayıya çevrilemez"
+ne_oldu = "{satir}. satırda `{f}(...)` fonksiyonuna `{tur}` türünde bir değer verdin."
+neden = "`{f}()` metni ya da sayıyı çevirebilir. `None` genellikle `return` yazılmamış bir fonksiyondan gelir; bir listeyi ise öğe öğe çevirmek gerekir."
+ne_yapmali = [
+    "Değişkenler sekmesinde `{f}`'a giden değere bak.",
+    "Bir listenin öğelerini çevirmek için: `[int(x) for x in liste]`.",
+]
+ornek = "def yas_bul():\n    yas = 15\n\nprint(int(yas_bul()))\n"

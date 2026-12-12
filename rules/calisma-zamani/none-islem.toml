@@ -1,0 +1,16 @@
+id = "calisma-zamani/none-islem"
+kind = "runtime"
+severity = "hata"
+exception = "TypeError"
+priority = 10
+message_regex = "unsupported operand type\\(s\\) for (?P<islem>[^:]+): '(?:NoneType' and '[^']+|[^']+' and 'NoneType)'"
+title = "Bir değer None (boş)"
+ne_oldu = "{satir}. satırda `{islem}` işlemindeki değerlerden biri `None`, yani hiçbir şey."
+neden = "Genellikle bir fonksiyon sonucu `return` etmeyi unutunca olur: `return` yazılmayan fonksiyon `None` döndürür."
+ne_yapmali = [
+    "Bu değeri üreten fonksiyonun sonunda `return` olduğundan emin ol.",
+    "`print` ile yazdırmak, değeri döndürmek değildir.",
+]
+yanlis = "def topla(a, b):\n    print(a + b)\n\nsonuc = topla(2, 3) * 2"
+dogru = "def topla(a, b):\n    return a + b\n\nsonuc = topla(2, 3) * 2"
+ornek = "def topla(a, b):\n    print(a + b)\n\nsonuc = topla(2, 3) * 2\n"

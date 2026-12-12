@@ -1,0 +1,13 @@
+id = "calisma-zamani/anahtar-yok-genel"
+kind = "runtime"
+severity = "hata"
+exception = "KeyError"
+message_regex = "(?P<anahtar>.+)"
+title = "{anahtar} anahtarı yok"
+ne_oldu = "{satir}. satırda bir sözlükten {anahtar} anahtarını istedin ama sözlükte böyle bir anahtar yok."
+neden = "Sözlükler yalnızca eklenmiş anahtarları bilir. Büyük-küçük harf ve boşluklar da önemlidir."
+ne_yapmali = [
+    "Anahtar olmayabilirse `sozluk.get(anahtar)` kullan.",
+    "Ya da önce kontrol et: `if anahtar in sozluk:`.",
+]
+ornek = "notlar = {'ali': 90}\nnotlar.pop('ayse')\n"

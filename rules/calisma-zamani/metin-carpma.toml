@@ -1,0 +1,15 @@
+id = "calisma-zamani/metin-carpma"
+kind = "runtime"
+severity = "hata"
+exception = "TypeError"
+message_regex = "can't multiply sequence by non-int of type '(?P<tur>[^']+)'"
+title = "Metin ya da liste bu değerle çarpılamaz"
+ne_oldu = "{satir}. satırda bir metni (ya da listeyi) `{tur}` türünde bir değerle çarpmaya çalıştın."
+neden = "Değerlerden biri metin. `input()` her zaman metin döndürür; `\"3\" * 2` sayı çarpmaz, metni tekrarlar."
+ne_yapmali = [
+    "Metni çarpmadan önce sayıya çevir: `int(...)` ya da `float(...)`.",
+    "Girdi `input()`'tan geliyorsa: `fiyat = float(input(\"Fiyat: \"))`.",
+]
+yanlis = "fiyat = input(\"Fiyat: \")\nprint(fiyat * 1.2)"
+dogru = "fiyat = float(input(\"Fiyat: \"))\nprint(fiyat * 1.2)"
+ornek = "fiyat = '40'\nprint(fiyat * 1.2)\n"

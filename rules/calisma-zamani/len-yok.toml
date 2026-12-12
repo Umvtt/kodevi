@@ -1,0 +1,15 @@
+id = "calisma-zamani/len-yok"
+kind = "runtime"
+severity = "hata"
+exception = "TypeError"
+message_regex = "object of type '(?P<tur>[^']+)' has no len\\(\\)"
+title = "Bu değerin uzunluğu yok"
+ne_oldu = "{satir}. satırda `len(...)` ile `{tur}` türünde bir değerin uzunluğunu sordun."
+neden = "`len()` liste, metin ya da sözlük gibi öğeleri olan değerlerle çalışır. Bir sayının uzunluğu olmaz."
+ne_yapmali = [
+    "Bir sayının basamak sayısını istiyorsan önce metne çevir: `len(str(sayi))`.",
+    "Değişkenler sekmesinde `len`'e giden değere bak.",
+]
+yanlis = "sayi = 2026\nprint(len(sayi))"
+dogru = "sayi = 2026\nprint(len(str(sayi)))"
+ornek = "sayi = 2026\nprint(len(sayi))\n"

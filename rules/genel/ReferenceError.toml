@@ -1,0 +1,9 @@
+id = "genel/ReferenceError"
+kind = "runtime"
+severity = "hata"
+generic = true
+exception = "ReferenceError"
+title = "Nesne artık yok"
+ne_oldu = "Zayıf bir başvurunun gösterdiği nesne silinmiş."
+neden = "Bu ileri düzey bir hatadır (`weakref`)."
+ne_yapmali = ["Nesneyi başka bir yerde de saklayarak silinmesini engelle."]

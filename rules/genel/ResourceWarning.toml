@@ -1,0 +1,9 @@
+id = "genel/ResourceWarning"
+kind = "runtime"
+severity = "hata"
+generic = true
+exception = "ResourceWarning"
+title = "Açık kalan kaynak"
+ne_oldu = "Bir dosya ya da bağlantı kapatılmadan bırakıldı."
+neden = "Açılan dosyalar işin sonunda kapatılmalı."
+ne_yapmali = ["Dosyaları `with open(...) as dosya:` ile aç; iş bitince kendiliğinden kapanır."]

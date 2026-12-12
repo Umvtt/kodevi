@@ -1,0 +1,17 @@
+id = "calisma-zamani/sayi-virgul"
+kind = "runtime"
+severity = "hata"
+exception = "ValueError"
+priority = 20
+message_regex = "(?:could not convert string to float|invalid literal for int\\(\\) with base 10): (?P<deger>.+)"
+detector = "virgullu_sayi"
+title = "Ondalık sayıda virgül yerine nokta kullan"
+ne_oldu = "{satir}. satırda {deger} değerini sayıya çevirmeye çalıştın."
+neden = "Türkçede ondalık sayılar virgülle yazılır ama Python nokta bekler: {duzgun}"
+ne_yapmali = [
+    "Sayıyı noktayla yaz: {duzgun}",
+    "Kullanıcı virgülle yazabilirse çevirmeden önce virgülü noktaya çevir: `float(metin.replace(\",\", \".\"))`.",
+]
+yanlis = "float(\"3,5\")"
+dogru = "float(\"3.5\")"
+ornek = "float('3,5')\n"

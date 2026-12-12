@@ -1,0 +1,9 @@
+id = "genel/UnboundLocalError"
+kind = "runtime"
+severity = "hata"
+generic = true
+exception = "UnboundLocalError"
+title = "Değişken değer almadan kullanıldı"
+ne_oldu = "{satir}. satırda bir fonksiyonun içindeki değişkeni, ona değer vermeden kullandın."
+neden = "Fonksiyonun içinde bir değişkene değer verirsen Python onu o fonksiyonun kendi değişkeni sayar; dışarıdakini görmez."
+ne_yapmali = ["Değeri fonksiyona parametre olarak ver ve sonucu `return` ile döndür.", "Dışarıdaki değişkeni değiştirmek gerçekten gerekiyorsa fonksiyonun başına `global ad` yaz."]

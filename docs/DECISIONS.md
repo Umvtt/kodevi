@@ -668,3 +668,34 @@ icons meant. The new frame keeps the same places but changes how they read:
   it was used on.
 - Uninstalling removes Kodevi's data folder (settings, recovery copies)
   but never the student's own files.
+
+## D-041 Hata Yardımcısı rules as data files (2026-12-12)
+
+- Each rule is a TOML file under `rules/<kategori>/<id>.toml`, embedded in
+  the binary by `kodevi-errors`' build script, so a teacher can read and
+  write one without knowing Rust, and Kodevi needs no files next to it.
+  Turkish texts use `{placeholders}`; a placeholder without a value makes
+  the rule not apply, so a half-filled card is never shown.
+- Matching walks the exception's class and its parents (the wrapper sends
+  the MRO): for each class, the specific rules by priority, then the
+  class's generic rule. Every class Python defines has a generic card in
+  `rules/genel/` that says Kodevi has no special explanation yet, and
+  `genel/bilinmeyen` catches anything else, so every crash gets a card. A
+  class the program defines itself gets `genel/kendi-hatasi`: its parents'
+  rules would only guess at the program's own message.
+- What needs logic (a close name for a typo, which list was empty, which
+  divisor was zero, a `.txt.txt` file, a file hiding a standard module, a
+  built-in replaced by a variable) is a small detector in Rust that a rule
+  names. A detector that is not sure returns nothing and the rule is
+  skipped: a wrong hint is worse than the generic card.
+- The wrapper sends what the detectors need: the failing columns of each
+  line, the classes, the error chain, and each frame's variables. Variables
+  are formatted safely: only exact built-in types are shown by value (at
+  most 200 characters, 10 items, two levels), anything else as
+  "<Tür nesnesi>", so the student's own `__repr__` never runs after a
+  crash. Deep recursion sends the first 10 and the last 30 frames.
+- `kodevi rules test` (and a workspace test) checks every file, every
+  placeholder against the regex groups, the detector and the built-in
+  values, and then runs every rule's `ornek` in a real Python and checks
+  the rule's own id explains it. CI runs it on Linux and with the bundled
+  Python on Windows. Matching uses `regex-lite`, already in the tree.

@@ -1,0 +1,14 @@
+id = "calisma-zamani/int-donusum-bos"
+kind = "runtime"
+severity = "hata"
+exception = "ValueError"
+priority = 20
+message_regex = "invalid literal for int\\(\\) with base 10: ''"
+title = "Boş bir metin sayıya çevrilemez"
+ne_oldu = "{satir}. satırda boş bir metni `int(...)` ile sayıya çevirmeye çalıştın."
+neden = "Büyük olasılıkla bir soru sorulduğunda hiçbir şey yazmadan Enter'a basıldı."
+ne_yapmali = [
+    "Programı yeniden çalıştır ve sorulduğunda bir sayı yaz.",
+    "Girdiyi çevirmeden önce boş olup olmadığını kontrol edebilirsin: `if metin != \"\":`.",
+]
+ornek = "int('')\n"

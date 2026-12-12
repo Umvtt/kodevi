@@ -1,0 +1,10 @@
+id = "calisma-zamani/float-donusum"
+kind = "runtime"
+severity = "hata"
+exception = "ValueError"
+message_regex = "could not convert string to float: (?P<deger>.+)"
+title = "{deger} sayıya çevrilemez"
+ne_oldu = "{satir}. satırda {deger} metnini `float(...)` ile sayıya çevirmeye çalıştın."
+neden = "Metinde sayı olmayan karakterler var (harf ya da boşluk gibi)."
+ne_yapmali = ["Girilen değerin bir sayı olduğundan emin ol, örneğin `3.5`."]
+ornek = "float('üç')\n"

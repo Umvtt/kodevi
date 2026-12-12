@@ -1,0 +1,15 @@
+id = "calisma-zamani/liste-bos"
+kind = "runtime"
+severity = "hata"
+exception = "IndexError"
+priority = 20
+message_regex = "(?:list|tuple|string) index out of range"
+detector = "bos_liste"
+title = "'{liste}' boş"
+ne_oldu = "{satir}. satırda `{liste}` içinden bir öğe almaya çalıştın ama `{liste}` boş."
+neden = "Boş bir listede hiç öğe yoktur; `{liste}[0]` bile yoktur."
+ne_yapmali = [
+    "Öğeleri gerçekten eklediğinden emin ol (`{liste}.append(...)`).",
+    "Öğe almadan önce boş olup olmadığını kontrol et: `if {liste}:`.",
+]
+ornek = "notlar = []\nprint(notlar[0])\n"

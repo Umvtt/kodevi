@@ -1,0 +1,10 @@
+id = "genel/FileExistsError"
+kind = "runtime"
+severity = "hata"
+generic = true
+exception = "FileExistsError"
+title = "Bu dosya zaten var"
+ne_oldu = "Oluşturmak istediğin dosya ya da klasör zaten var."
+neden = "Aynı adla ikinci bir dosya ya da klasör oluşturulamaz."
+ne_yapmali = ["Başka bir ad seç ya da önce var olup olmadığını `os.path.exists(...)` ile kontrol et."]
+ornek = "import os\nos.mkdir('ornek-klasor')\nos.mkdir('ornek-klasor')\n"

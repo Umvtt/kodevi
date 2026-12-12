@@ -1,0 +1,9 @@
+id = "genel/ImportWarning"
+kind = "runtime"
+severity = "hata"
+generic = true
+exception = "ImportWarning"
+title = "İçe aktarmada uyarı"
+ne_oldu = "Bir modül içe aktarılırken Python bir uyarı verdi."
+neden = "Modül arama yolunda beklenmedik bir durum var."
+ne_yapmali = ["Ham Python çıktısındaki uyarıyı oku."]

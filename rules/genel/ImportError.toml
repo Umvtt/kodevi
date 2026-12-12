@@ -1,0 +1,10 @@
+id = "genel/ImportError"
+kind = "runtime"
+severity = "hata"
+generic = true
+exception = "ImportError"
+title = "İçe aktarma yapılamadı"
+ne_oldu = "{satir}. satırdaki `import` istenen şeyi getiremedi."
+neden = "Modül var ama içinde o ad yok, ya da modül yüklenirken bir sorun çıktı."
+ne_yapmali = ["`from ... import ...` satırındaki adların yazımını kontrol et.", "Klasöründe Python modülleriyle aynı adda bir dosya (örneğin `random.py`) olmadığından emin ol."]
+ornek = "from . import ayarlar\n"

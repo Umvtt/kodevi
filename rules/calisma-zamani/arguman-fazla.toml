@@ -1,0 +1,15 @@
+id = "calisma-zamani/arguman-fazla"
+kind = "runtime"
+severity = "hata"
+exception = "TypeError"
+message_regex = "(?P<f>[^\\s(]+)\\(\\) takes (?:from \\d+ to )?(?P<beklenen>\\d+) positional arguments? but (?P<verilen>\\d+) (?:was|were) given"
+title = "'{f}' fonksiyonuna fazla değer verdin"
+ne_oldu = "{satir}. satırda `{f}()` fonksiyonuna {verilen} değer verdin ama o en çok {beklenen} değer alıyor."
+neden = "Fonksiyonu çağırırken verdiğin değerlerin sayısı, `def` satırındaki parametrelerin sayısıyla aynı olmalı."
+ne_yapmali = [
+    "`def {f}(...)` satırına bak ve kaç parametre aldığını say.",
+    "Ya çağırırken fazla değeri sil ya da fonksiyona yeni bir parametre ekle.",
+]
+yanlis = "def selamla(ad):\n    print(\"Merhaba\", ad)\n\nselamla(\"Ali\", \"Ayşe\")"
+dogru = "def selamla(ad):\n    print(\"Merhaba\", ad)\n\nselamla(\"Ali\")\nselamla(\"Ayşe\")"
+ornek = "def selamla(ad):\n    print('Merhaba', ad)\n\nselamla('Ali', 'Ayşe')\n"

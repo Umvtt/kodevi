@@ -1,0 +1,9 @@
+id = "genel/SyntaxWarning"
+kind = "runtime"
+severity = "hata"
+generic = true
+exception = "SyntaxWarning"
+title = "Şüpheli yazım"
+ne_oldu = "Python, kodda büyük olasılıkla yanlış olan bir yazım gördü."
+neden = "Kod çalışabilir ama düşündüğün gibi davranmayabilir."
+ne_yapmali = ["Ham Python çıktısındaki uyarıyı oku."]

@@ -1,0 +1,9 @@
+id = "genel/StopAsyncIteration"
+kind = "runtime"
+severity = "hata"
+generic = true
+exception = "StopAsyncIteration"
+title = "Eşzamansız döngü bitti"
+ne_oldu = "Eşzamansız bir yineleyicide eleman kalmadı."
+neden = "Bu ileri düzey bir durumdur (`async for`)."
+ne_yapmali = ["Yineleyiciyi `async for` içinde kullan."]

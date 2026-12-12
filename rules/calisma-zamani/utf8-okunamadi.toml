@@ -1,0 +1,13 @@
+id = "calisma-zamani/utf8-okunamadi"
+kind = "runtime"
+severity = "hata"
+exception = "UnicodeDecodeError"
+message_regex = "'(?P<kodlama>utf-8|utf8)' codec can't decode.*"
+title = "Dosya UTF-8 olarak okunamadı"
+ne_oldu = "{satir}. satırda bir dosyayı okurken Python bazı harfleri çözemedi."
+neden = "Dosya UTF-8 olarak kaydedilmemiş. Eski Not Defteri gibi programlar Türkçe harfleri başka bir biçimde (Windows-1254) kaydedebilir."
+ne_yapmali = [
+    "Dosyayı Kodevi'de açıp yeniden kaydet; Kodevi UTF-8 olarak kaydeder.",
+    "Ya da açarken biçimi belirt: `open(\"dosya.txt\", encoding=\"cp1254\")`.",
+]
+ornek = "open('eski.txt', 'wb').write(bytes([0x66, 0xfd, 0x73]))\nprint(open('eski.txt', encoding='utf-8').read())\n"

@@ -1,0 +1,11 @@
+id = "genel/bilinmeyen"
+kind = "runtime"
+severity = "hata"
+title = "Program bir hatayla durdu: {hata}"
+ne_oldu = "Program, Python'un {hata} hatasıyla durdu."
+neden = "Bu hata için henüz özel bir açıklamam yok. Hatanın yeri ve değişkenlerin o anki değerleri aşağıda."
+ne_yapmali = [
+    "İşaretli satırı ve Değişkenler sekmesindeki değerleri incele.",
+    "Ham Python çıktısındaki mesajı oku; çoğu zaman sorunun adını verir.",
+    "Çözemezsen Raporu kopyala ile hatayı öğretmenine gösterebilirsin.",
+]

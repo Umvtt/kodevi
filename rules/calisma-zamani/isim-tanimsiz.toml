@@ -1,0 +1,14 @@
+id = "calisma-zamani/isim-tanimsiz"
+kind = "runtime"
+severity = "hata"
+exception = "NameError"
+message_regex = "name '(?P<ad>[^']+)' is not defined.*"
+title = "'{ad}' henüz tanımlanmadı"
+ne_oldu = "{satir}. satırda '{ad}' adını kullandın ama bu ada daha önce bir değer verilmedi."
+neden = "Bir değişkeni kullanmadan önce ona bir değer vermelisin. Bir metin yazmak istediysen tırnak unutulmuş olabilir."
+ne_yapmali = [
+    "'{ad}' değişkenine bu satırdan önce bir değer ver, örneğin `{ad} = 0`.",
+    "Bir metin yazmak istediysen tırnak içine al: `\"{ad}\"`.",
+    "Değişkeni bir fonksiyonun içinde oluşturduysan, dışarıdan görünmez: sonucu `return` ile döndür.",
+]
+ornek = "print(sonuc)\n"

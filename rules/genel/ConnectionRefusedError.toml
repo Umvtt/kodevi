@@ -1,0 +1,9 @@
+id = "genel/ConnectionRefusedError"
+kind = "runtime"
+severity = "hata"
+generic = true
+exception = "ConnectionRefusedError"
+title = "Bağlantı reddedildi"
+ne_oldu = "Bağlanmaya çalıştığın yer bağlantıyı kabul etmedi."
+neden = "O adreste dinleyen bir program yok ya da bağlantıyı engelliyor."
+ne_yapmali = ["Adresi ve bağlantı noktasını (port) kontrol et.", "Bağlandığın programın çalıştığından emin ol."]

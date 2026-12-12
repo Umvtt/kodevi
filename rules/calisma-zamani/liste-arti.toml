@@ -1,0 +1,15 @@
+id = "calisma-zamani/liste-arti"
+kind = "runtime"
+severity = "hata"
+exception = "TypeError"
+message_regex = "can only concatenate (?P<tur>list|tuple) \\(not \"(?P<verilen>[^\"]+)\"\\) to (?:list|tuple)"
+title = "Listeye + ile tek bir değer eklenemez"
+ne_oldu = "{satir}. satırda bir `{tur}` ile `{verilen}` türünde bir değeri `+` ile birleştirmeye çalıştın."
+neden = "`+` iki listeyi birleştirir. Tek bir öğe eklemek için başka bir yol gerekir."
+ne_yapmali = [
+    "Tek bir öğe eklemek için `liste.append(oge)` yaz.",
+    "Ya da öğeyi köşeli paranteze al: `liste + [oge]`.",
+]
+yanlis = "sayilar = [1, 2]\nsayilar = sayilar + 3"
+dogru = "sayilar = [1, 2]\nsayilar.append(3)"
+ornek = "sayilar = [1, 2]\nsayilar = sayilar + 3\n"

@@ -1,0 +1,9 @@
+id = "genel/ModuleNotFoundError"
+kind = "runtime"
+severity = "hata"
+generic = true
+exception = "ModuleNotFoundError"
+title = "Bu modül bulunamadı"
+ne_oldu = "{satir}. satırda içe aktarmak istediğin modül bulunamadı."
+neden = "Modülün adı yanlış yazılmış olabilir ya da modül Python'la gelmiyor."
+ne_yapmali = ["Modül adının yazımını kontrol et.", "Kodevi yalnızca Python'la gelen modülleri içerir; başka paketler kurulamaz."]

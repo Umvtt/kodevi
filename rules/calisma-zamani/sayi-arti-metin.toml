@@ -1,0 +1,15 @@
+id = "calisma-zamani/sayi-arti-metin"
+kind = "runtime"
+severity = "hata"
+exception = "TypeError"
+message_regex = "unsupported operand type\\(s\\) for (?P<islem>[^:]+): '(?P<sol>int|float)' and 'str'"
+title = "Sayı ile metin arasında {islem} yapılamaz"
+ne_oldu = "{satir}. satırda bir sayı ile bir metin arasında `{islem}` işlemi yapmaya çalıştın."
+neden = "Değerlerden biri metin (`str`). `input()` her zaman metin döndürür; sayı olarak kullanmak için çevirmek gerekir."
+ne_yapmali = [
+    "Metni sayıya çevir: `int(...)` ya da `float(...)`.",
+    "Girdi `input()`'tan geliyorsa: `sayi = int(input(\"Bir sayı: \"))`.",
+]
+yanlis = "sayi = input(\"Sayı: \")\nprint(sayi * 2 + 1)"
+dogru = "sayi = int(input(\"Sayı: \"))\nprint(sayi * 2 + 1)"
+ornek = "x = 5\nprint(x + '3')\n"

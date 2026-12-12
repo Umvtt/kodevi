@@ -1,0 +1,9 @@
+id = "genel/TimeoutError"
+kind = "runtime"
+severity = "hata"
+generic = true
+exception = "TimeoutError"
+title = "Süre doldu"
+ne_oldu = "Bir işlem belirlenen süre içinde bitmedi."
+neden = "Bağlanılan yer yanıt vermedi ya da işlem çok uzun sürdü."
+ne_yapmali = ["Ağ bağlantını kontrol et ve tekrar dene."]

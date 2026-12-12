@@ -1,0 +1,13 @@
+id = "calisma-zamani/acma-eksik"
+kind = "runtime"
+severity = "hata"
+exception = "ValueError"
+message_regex = "not enough values to unpack \\(expected (?P<beklenen>\\d+), got (?P<gelen>\\d+)\\)"
+title = "Değer sayısı değişken sayısından az"
+ne_oldu = "{satir}. satırda {beklenen} değişkene değer atadın ama sağ tarafta yalnızca {gelen} değer var."
+neden = "`a, b = ...` yazınca sağ taraftaki değerlerin sayısı soldaki değişkenlerin sayısıyla aynı olmalı."
+ne_yapmali = [
+    "Sol taraftaki değişkenleri azalt ya da sağ tarafa değer ekle.",
+    "`split()` kullandıysan girilen metinde beklediğin kadar parça olup olmadığına bak.",
+]
+ornek = "ad, soyad = 'Ali'.split()\n"

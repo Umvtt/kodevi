@@ -1,0 +1,13 @@
+id = "calisma-zamani/matematik-tanim"
+kind = "runtime"
+severity = "hata"
+exception = "ValueError"
+message_regex = "math domain error|expected a nonnegative input.*|expected a positive input.*"
+title = "Bu matematik işlemi bu değerle yapılamaz"
+ne_oldu = "{satir}. satırda bir matematik fonksiyonuna tanımlı olmadığı bir değer verdin."
+neden = "Örneğin negatif bir sayının karekökü (`math.sqrt(-4)`) ya da sıfırın logaritması (`math.log(0)`) gerçek sayılarda yoktur."
+ne_yapmali = [
+    "Değişkenler sekmesinde fonksiyona giden değere bak.",
+    "Fonksiyonu çağırmadan önce değeri kontrol et: `if x >= 0:`.",
+]
+ornek = "import math\nprint(math.sqrt(-4))\n"

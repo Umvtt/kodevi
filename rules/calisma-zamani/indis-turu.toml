@@ -1,0 +1,15 @@
+id = "calisma-zamani/indis-turu"
+kind = "runtime"
+severity = "hata"
+exception = "TypeError"
+message_regex = "(?P<tur>list|tuple|string) indices must be integers(?: or slices)?, not '?(?P<verilen>[A-Za-z_]+)'?"
+title = "Liste numarası tam sayı olmalı"
+ne_oldu = "{satir}. satırda köşeli parantez içine `{verilen}` türünde bir değer yazdın."
+neden = "Liste ve metinlerde öğeler 0, 1, 2 gibi tam sayılarla numaralanır. `input()`'tan gelen bir değer metindir, sayı değildir."
+ne_yapmali = [
+    "Numarayı `int(...)` ile tam sayıya çevir.",
+    "Ad ile öğe bulmak istiyorsan liste yerine sözlük kullan.",
+]
+yanlis = "sira = input(\"Kaçıncı? \")\nprint(liste[sira])"
+dogru = "sira = int(input(\"Kaçıncı? \"))\nprint(liste[sira])"
+ornek = "liste = [10, 20]\nsira = '1'\nprint(liste[sira])\n"

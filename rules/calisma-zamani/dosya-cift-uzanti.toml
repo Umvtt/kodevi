@@ -1,0 +1,19 @@
+id = "calisma-zamani/dosya-cift-uzanti"
+kind = "runtime"
+severity = "hata"
+exception = "FileNotFoundError"
+priority = 20
+message_regex = "\\[Errno 2\\] No such file or directory: '(?P<yol>[^']+)'"
+detector = "cift_uzanti"
+title = "Dosyanın gerçek adı '{gercek_ad}'"
+ne_oldu = "{satir}. satırda `{yol}` dosyasını açmaya çalıştın ama klasördeki dosyanın gerçek adı `{gercek_ad}`."
+neden = "Windows dosya uzantılarını gizleyebilir. Dosyaya `{yol}` adını verirken sonuna bir uzantı daha eklenmiş."
+ne_yapmali = [
+    "Dosyanın adını `{yol}` olarak değiştir.",
+    "Ya da kodda `{gercek_ad}` yaz.",
+    "Dosya Gezgini'nde Görünüm menüsünden \"Dosya adı uzantıları\"nı açarsan uzantıları görebilirsin.",
+]
+ornek = "dosya = open('notlar.txt', encoding='utf-8')\nprint(dosya.read())\n"
+
+[ornek_dosyalar]
+"notlar.txt.txt" = "Ali 90\n"

@@ -27,6 +27,8 @@ jobs:
         run: cargo clippy --workspace --all-targets -- -D warnings
       - name: Tests (text catalog, Turkish rules, contrast, snapshots)
         run: cargo test --workspace
+      - name: Hata Yardımcısı rules (every example really triggers its rule)
+        run: cargo run -p kodevi-app -- rules test
 
   windows:
     name: Build and test (Windows)
@@ -46,6 +48,8 @@ jobs:
           $env:KODEVI_TEST_PYTHON = (Resolve-Path python-paketi/python.exe).Path
           cargo test -p kodevi-runner
           if ($LASTEXITCODE -ne 0) { throw "runner tests failed with the bundled Python" }
+          cargo run -p kodevi-app -- rules test
+          if ($LASTEXITCODE -ne 0) { throw "rules test failed with the bundled Python" }
           & $env:KODEVI_TEST_PYTHON -I -c "import tkinter, turtle; root = tkinter.Tk(); print('Tk', root.tk.call('info', 'patchlevel')); root.destroy()"
           if ($LASTEXITCODE -ne 0) { throw "tkinter does not work in the bundled Python" }
       - name: Release build

@@ -1,0 +1,16 @@
+id = "calisma-zamani/metin-arti-sayi"
+kind = "runtime"
+severity = "hata"
+exception = "TypeError"
+priority = 5
+message_regex = "can only concatenate str \\(not \"(?P<tur>int|float)\"\\) to str"
+title = "Metin ile sayı birleştirilemez"
+ne_oldu = "{satir}. satırda bir metne `+` ile bir sayı (`{tur}`) eklemeye çalıştın."
+neden = "Python metin (`str`) ile sayıyı kendiliğinden birleştirmez; önce sayıyı metne çevirmen gerekir."
+ne_yapmali = [
+    "Sayıyı `str(...)` ile metne çevir.",
+    "Ya da `print` içinde virgülle ayır: `print(\"Yaş:\", yas)`.",
+]
+yanlis = "yas = 15\nprint(\"Yaş: \" + yas)"
+dogru = "yas = 15\nprint(\"Yaş: \" + str(yas))"
+ornek = "yas = 15\nprint('Yaş: ' + yas)\n"

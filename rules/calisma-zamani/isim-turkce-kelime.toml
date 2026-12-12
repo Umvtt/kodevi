@@ -1,0 +1,14 @@
+id = "calisma-zamani/isim-turkce-kelime"
+kind = "runtime"
+severity = "hata"
+exception = "NameError"
+priority = 30
+message_regex = "name '(?P<ad>[^']+)' is not defined.*"
+detector = "turkce_kelime"
+title = "Python '{ad}' kelimesini bilmiyor"
+ne_oldu = "{satir}. satırda '{ad}' yazdın. Python bunu bir değişken adı sandı ama böyle bir değişken yok."
+neden = "Python'un kelimeleri İngilizcedir. '{ad}' yerine Python '{dogru}' kelimesini kullanır."
+ne_yapmali = ["'{ad}' yerine '{dogru}' yaz."]
+yanlis = "yazdır(\"Merhaba\")"
+dogru = "print(\"Merhaba\")"
+ornek = "yazdır('Merhaba')\n"

@@ -1,0 +1,9 @@
+id = "genel/ArithmeticError"
+kind = "runtime"
+severity = "hata"
+generic = true
+exception = "ArithmeticError"
+title = "Hesaplamada bir sorun çıktı"
+ne_oldu = "{satir}. satırdaki bir hesaplama yapılamadı."
+neden = "Sayılarla yapılan bir işlem matematiksel olarak mümkün değil."
+ne_yapmali = ["Satırdaki işlemlere ve değişkenlerin o anki değerlerine bak."]

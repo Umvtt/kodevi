@@ -1,0 +1,9 @@
+id = "genel/BaseExceptionGroup"
+kind = "runtime"
+severity = "hata"
+generic = true
+exception = "BaseExceptionGroup"
+title = "Birden fazla hata birlikte oluştu"
+ne_oldu = "Program aynı anda birkaç hatayla durdu."
+neden = "Bazı araçlar birden çok hatayı bir grup olarak bildirir."
+ne_yapmali = ["Ham Python çıktısında gruptaki hataların her birine bak.", "Her hatayı tek tek düzelt."]

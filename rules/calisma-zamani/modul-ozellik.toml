@@ -1,0 +1,13 @@
+id = "calisma-zamani/modul-ozellik"
+kind = "runtime"
+severity = "hata"
+exception = "AttributeError"
+message_regex = "module '(?P<modul>[^']+)' has no attribute '(?P<ad>[^']+)'.*"
+title = "'{modul}' modülünde '{ad}' yok"
+ne_oldu = "{satir}. satırda `{modul}.{ad}` kullandın ama `{modul}` modülünde `{ad}` adında bir şey yok."
+neden = "Büyük olasılıkla yazım hatası, ya da bu fonksiyon başka bir modülde."
+ne_yapmali = [
+    "Adın yazımını kontrol et.",
+    "Modülde neler olduğunu görmek için: `print(dir({modul}))`.",
+]
+ornek = "import math\nprint(math.karekok(16))\n"

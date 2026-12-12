@@ -1,0 +1,9 @@
+id = "genel/NotADirectoryError"
+kind = "runtime"
+severity = "hata"
+generic = true
+exception = "NotADirectoryError"
+title = "Bu bir dosya, klasör değil"
+ne_oldu = "Klasör sandığın şey aslında bir dosya."
+neden = "Yolun bir parçası klasör değil, dosya."
+ne_yapmali = ["Yolu kontrol et: klasör adlarıyla dosya adını karıştırmış olabilirsin."]

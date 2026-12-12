@@ -1,0 +1,9 @@
+id = "genel/ProcessLookupError"
+kind = "runtime"
+severity = "hata"
+generic = true
+exception = "ProcessLookupError"
+title = "Program bulunamadı"
+ne_oldu = "İşlem yapılmak istenen program artık çalışmıyor."
+neden = "Program zaten kapanmış olabilir."
+ne_yapmali = ["Okul ödevlerinde nadir görülür; kodu öğretmenine göster."]

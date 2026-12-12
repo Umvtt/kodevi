@@ -1,0 +1,13 @@
+id = "calisma-zamani/import-isim"
+kind = "runtime"
+severity = "hata"
+exception = "ImportError"
+message_regex = "cannot import name '(?P<ad>[^']+)' from '(?P<modul>[^']+)'.*"
+title = "'{modul}' içinde '{ad}' yok"
+ne_oldu = "{satir}. satırda `from {modul} import {ad}` yazdın ama `{modul}` içinde `{ad}` adında bir şey yok."
+neden = "Büyük olasılıkla yazım hatası, ya da bu ad başka bir modülde."
+ne_yapmali = [
+    "Adın yazımını kontrol et.",
+    "Kendi dosyansa, o dosyada `{ad}` tanımlı mı bak.",
+]
+ornek = "from math import karekok\n"

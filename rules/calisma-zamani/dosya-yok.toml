@@ -1,0 +1,16 @@
+id = "calisma-zamani/dosya-yok"
+kind = "runtime"
+severity = "hata"
+exception = "FileNotFoundError"
+priority = 10
+message_regex = "\\[Errno 2\\] No such file or directory: '(?P<yol>[^']+)'"
+detector = "calisma_klasoru"
+title = "'{yol}' dosyası bulunamadı"
+ne_oldu = "{satir}. satırda `{yol}` dosyasını açmaya çalıştın ama böyle bir dosya yok."
+neden = "Python dosyayı programının klasöründe arar: {klasor}"
+ne_yapmali = [
+    "Dosyanın bu klasörde olduğundan emin ol.",
+    "Adın yazımını ve uzantısını (`.txt`, `.csv`) kontrol et.",
+    "Dosyayı yazmak (oluşturmak) istiyorsan `open(..., \"w\")` kullan.",
+]
+ornek = "dosya = open('olmayan.txt')\n"

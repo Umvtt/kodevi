@@ -1,0 +1,9 @@
+id = "genel/BytesWarning"
+kind = "runtime"
+severity = "hata"
+generic = true
+exception = "BytesWarning"
+title = "Bayt ve metin karıştı"
+ne_oldu = "Bayt (`b'...'`) ile metin karşılaştırıldı ya da birleştirildi."
+neden = "`b'abc'` ile `'abc'` farklı türlerdir."
+ne_yapmali = ["Metni `.encode()` ile bayta ya da baytı `.decode()` ile metne çevir."]

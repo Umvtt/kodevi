@@ -1,0 +1,14 @@
+id = "calisma-zamani/dongu-ici-degisti"
+kind = "runtime"
+severity = "hata"
+exception = "RuntimeError"
+message_regex = "(?P<tur>dictionary|set) changed size during iteration"
+title = "Döngü sırasında sözlük değişti"
+ne_oldu = "{satir}. satırda bir sözlüğün (ya da kümenin) üzerinde dönerken ona öğe ekledin ya da sildin."
+neden = "Python, üzerinde döndüğün bir sözlüğün boyunun değişmesine izin vermez."
+ne_yapmali = [
+    "Bir kopyasının üzerinde dön: `for anahtar in list(sozluk):`.",
+]
+yanlis = "for ad in notlar:\n    if notlar[ad] < 50:\n        del notlar[ad]"
+dogru = "for ad in list(notlar):\n    if notlar[ad] < 50:\n        del notlar[ad]"
+ornek = "notlar = {'ali': 40, 'ayse': 90}\nfor ad in notlar:\n    if notlar[ad] < 50:\n        del notlar[ad]\n"

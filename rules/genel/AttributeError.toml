@@ -1,0 +1,10 @@
+id = "genel/AttributeError"
+kind = "runtime"
+severity = "hata"
+generic = true
+exception = "AttributeError"
+title = "Böyle bir özellik ya da metot yok"
+ne_oldu = "{satir}. satırda bir değerin sahip olmadığı bir özelliğe ya da metoda ulaşmaya çalıştın."
+neden = "Nokta (`.`) ile yazdığın ad yanlış yazılmış olabilir ya da değer sandığın türde değil."
+ne_yapmali = ["Noktadan sonraki adın yazımını kontrol et.", "Değişkenler sekmesinde değerin türüne bak: sandığın tür mü?"]
+ornek = "class Kedi:\n    pass\n\nprint(Kedi.ad)\n"

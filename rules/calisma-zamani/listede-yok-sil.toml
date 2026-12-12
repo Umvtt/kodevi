@@ -1,0 +1,13 @@
+id = "calisma-zamani/listede-yok-sil"
+kind = "runtime"
+severity = "hata"
+exception = "ValueError"
+message_regex = "list\\.remove\\(x\\): x not in list"
+title = "Silmek istediğin öğe listede yok"
+ne_oldu = "{satir}. satırda `remove(...)` ile listeden bir öğe silmek istedin ama o öğe listede yok."
+neden = "`remove` yalnızca listede olan bir öğeyi silebilir."
+ne_yapmali = [
+    "Silmeden önce kontrol et: `if oge in liste: liste.remove(oge)`.",
+    "Değişkenler sekmesinde listenin içine bak.",
+]
+ornek = "meyveler = ['elma', 'armut']\nmeyveler.remove('muz')\n"

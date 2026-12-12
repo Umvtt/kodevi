@@ -1,0 +1,15 @@
+id = "calisma-zamani/ozyineleme"
+kind = "runtime"
+severity = "hata"
+exception = "RecursionError"
+message_regex = "maximum recursion depth exceeded.*"
+title = "Fonksiyon kendini durmadan çağırıyor"
+ne_oldu = "{satir}. satırdaki fonksiyon kendini çağırdı, o da kendini çağırdı... Python bin kadar çağrıdan sonra durdu."
+neden = "Kendini çağıran (özyinelemeli) bir fonksiyonun bir durma koşulu olmalı. Koşul hiç sağlanmıyorsa çağrılar sonsuza dek sürer."
+ne_yapmali = [
+    "Fonksiyonun başına bir durma koşulu ekle: `if n == 0: return ...`.",
+    "Her çağrıda değerin durma koşuluna yaklaştığından emin ol (örneğin `n - 1`).",
+]
+yanlis = "def geri_say(n):\n    print(n)\n    geri_say(n - 1)"
+dogru = "def geri_say(n):\n    if n == 0:\n        return\n    print(n)\n    geri_say(n - 1)"
+ornek = "def geri_say(n):\n    geri_say(n - 1)\n\ngeri_say(5)\n"

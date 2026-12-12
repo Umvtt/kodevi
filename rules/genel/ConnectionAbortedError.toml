@@ -1,0 +1,9 @@
+id = "genel/ConnectionAbortedError"
+kind = "runtime"
+severity = "hata"
+generic = true
+exception = "ConnectionAbortedError"
+title = "Bağlantı yarıda kesildi"
+ne_oldu = "Ağ bağlantısı karşı taraf ya da bilgisayar tarafından kesildi."
+neden = "Bağlantı beklenmedik biçimde kapandı."
+ne_yapmali = ["Tekrar dene; sorun sürerse ağ bağlantını kontrol et."]

@@ -1,0 +1,17 @@
+id = "calisma-zamani/liste-sinir"
+kind = "runtime"
+severity = "hata"
+exception = "IndexError"
+priority = 10
+message_regex = "(?:list|tuple|string|range object) index out of range"
+detector = "liste_sinir"
+title = "'{liste}' içinde {istenen} numaralı öğe yok"
+ne_oldu = "{satir}. satırda `{liste}` içinden {istenen} numaralı öğeyi istedin ama `{liste}` içinde {uzunluk} öğe var."
+neden = "Sayma 0'dan başlar: {uzunluk} öğeli bir listede numaralar 0 ile {son} arasındadır. Son öğe `{liste}[{son}]` ya da `{liste}[-1]`."
+ne_yapmali = [
+    "Numarayı 0 ile {son} arasında tut.",
+    "Döngüde `range(len({liste}))` kullan; `range(len({liste}) + 1)` bir fazla döner.",
+]
+yanlis = "harfler = [\"a\", \"b\", \"c\"]\nprint(harfler[3])"
+dogru = "harfler = [\"a\", \"b\", \"c\"]\nprint(harfler[2])"
+ornek = "notlar = [80, 95, 70]\nsira = 3\nprint(notlar[sira])\n"

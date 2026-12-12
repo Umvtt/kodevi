@@ -1,0 +1,12 @@
+id = "calisma-zamani/metin-sayi-karsilastirma"
+kind = "runtime"
+severity = "hata"
+exception = "TypeError"
+message_regex = "'(?P<islem>[<>]=?)' not supported between instances of '(?:str' and '(?:int|float)|(?:int|float)' and 'str)'"
+title = "Metin ile sayı karşılaştırılamaz"
+ne_oldu = "{satir}. satırda bir metin ile bir sayıyı `{islem}` ile karşılaştırdın."
+neden = "Değerlerden biri metin. `input()` her zaman metin döndürür, `\"15\"` ile `15` aynı şey değildir."
+ne_yapmali = ["Metni karşılaştırmadan önce `int(...)` ya da `float(...)` ile sayıya çevir."]
+yanlis = "yas = input(\"Yaşın: \")\nif yas > 12:"
+dogru = "yas = int(input(\"Yaşın: \"))\nif yas > 12:"
+ornek = "yas = '15'\nif yas > 12:\n    print('büyük')\n"

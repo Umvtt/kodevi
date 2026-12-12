@@ -1,0 +1,14 @@
+id = "calisma-zamani/modul-yok"
+kind = "runtime"
+severity = "hata"
+exception = "ModuleNotFoundError"
+message_regex = "No module named '(?P<modul>[^']+)'"
+title = "'{modul}' modülü bulunamadı"
+ne_oldu = "{satir}. satırda `{modul}` modülünü içe aktarmaya (`import`) çalıştın ama Python onu bulamadı."
+neden = "Ya adı yanlış yazıldı, ya bu modül Python ile birlikte gelmiyor ve ayrıca kurulması gerekiyor, ya da kendi dosyansa programınla aynı klasörde değil."
+ne_yapmali = [
+    "Modülün adını kontrol et; büyük-küçük harf önemlidir.",
+    "Kendi dosyansa (`{modul}.py`) programınla aynı klasörde olduğundan emin ol.",
+    "Ayrıca kurulan bir modülse (örneğin `pygame`) öğretmenine sor.",
+]
+ornek = "import olmayan_bir_modul\n"

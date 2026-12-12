@@ -1,0 +1,9 @@
+id = "genel/SystemExit"
+kind = "runtime"
+severity = "hata"
+generic = true
+exception = "SystemExit"
+title = "Program çıkış istedi"
+ne_oldu = "Program `sys.exit()` ile kendini sonlandırdı."
+neden = "Bu genellikle bilerek yapılır."
+ne_yapmali = ["Program erken bitmemeliyse `exit()` ya da `sys.exit()` satırını kontrol et."]

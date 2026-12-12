@@ -1,0 +1,9 @@
+id = "genel/KeyboardInterrupt"
+kind = "runtime"
+severity = "hata"
+generic = true
+exception = "KeyboardInterrupt"
+title = "Program durduruldu"
+ne_oldu = "Program, çalışırken durduruldu."
+neden = "Bu bir hata değil: programı sen ya da Kodevi durdurdu."
+ne_yapmali = ["Program uzun sürüyorsa sonsuz bir döngü olup olmadığına bak."]

@@ -1,0 +1,9 @@
+id = "genel/UserWarning"
+kind = "runtime"
+severity = "hata"
+generic = true
+exception = "UserWarning"
+title = "Programdan uyarı"
+ne_oldu = "Program ya da bir kütüphane bir uyarı verdi."
+neden = "Uyarının nedeni mesajında yazar."
+ne_yapmali = ["Ham Python çıktısındaki mesajı oku."]

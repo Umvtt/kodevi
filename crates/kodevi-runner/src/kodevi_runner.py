@@ -10,6 +10,7 @@ the program prints can never be taken for a message.
 
 import builtins
 import json
+import linecache
 import os
 import sys
 import tokenize
@@ -17,6 +18,95 @@ import traceback
 import types
 
 RUNNER = os.path.normcase(os.path.abspath(__file__))
+
+# What a variable snapshot may cost: a short text per value, a few items
+# per collection, a few variables per frame.
+VALUE_LIMIT = 200
+ITEM_LIMIT = 10
+VARIABLE_LIMIT = 40
+FRAME_LIMIT = 40
+
+# Only these types are shown by value. Anything else (the student's own
+# classes, subclasses of these) is shown by its type name, because asking
+# it for its text could run the student's code again.
+SCALARS = (int, float, bool, complex, type(None))
+TEXTS = (str, bytes)
+SEQUENCES = (list, tuple, set, frozenset)
+# Not shown as variables: they are the program's parts, not its values.
+SKIPPED = (
+    types.ModuleType,
+    types.FunctionType,
+    types.BuiltinFunctionType,
+    types.MethodType,
+    type,
+)
+
+
+def short(text, limit=VALUE_LIMIT):
+    if len(text) > limit:
+        return text[: limit - 1] + "\u2026"
+    return text
+
+
+def safe_repr(value, depth=0):
+    kind = type(value)
+    if kind in SCALARS:
+        return repr(value)
+    if kind in TEXTS:
+        return repr(value[:VALUE_LIMIT])
+    if kind is range:
+        return repr(value)
+    if depth >= 2:
+        if kind in SEQUENCES or kind is dict:
+            return "\u2026"
+        return "<" + kind.__name__ + ">"
+    if kind in SEQUENCES:
+        items = []
+        for index, item in enumerate(value):
+            if index == ITEM_LIMIT:
+                items.append("\u2026")
+                break
+            items.append(safe_repr(item, depth + 1))
+        inner = ", ".join(items)
+        if kind is list:
+            return "[" + inner + "]"
+        if kind is tuple:
+            return "(" + inner + ("," if len(items) == 1 else "") + ")"
+        if not items:
+            return kind.__name__ + "()"
+        return "{" + inner + "}"
+    if kind is dict:
+        items = []
+        for index, (key, item) in enumerate(value.items()):
+            if index == ITEM_LIMIT:
+                items.append("\u2026")
+                break
+            items.append(safe_repr(key, depth + 1) + ": " + safe_repr(item, depth + 1))
+        return "{" + ", ".join(items) + "}"
+    return "<" + kind.__name__ + " nesnesi>"
+
+
+def snapshot(names):
+    found = []
+    for name, value in names.items():
+        if name.startswith("__") or isinstance(value, SKIPPED):
+            continue
+        if len(found) == VARIABLE_LIMIT:
+            break
+        kind = type(value)
+        entry = {"name": name, "type": kind.__name__, "value": short(safe_repr(value))}
+        if kind in SEQUENCES or kind in TEXTS or kind is dict or kind is range:
+            entry["length"] = len(value)
+        found.append(entry)
+    return found
+
+
+def char_column(filename, lineno, byte_column):
+    """Python counts columns in UTF-8 bytes; Kodevi counts characters."""
+    if byte_column is None or not lineno:
+        return 0
+    line = linecache.getline(filename, lineno)
+    return len(line.encode("utf-8")[:byte_column].decode("utf-8", "replace")) + 1
 
 
 def main():
@@ -47,36 +137,84 @@ def main():
             line = line[:-1]
         return line
 
+    def message_of(exc):
+        try:
+            return str(exc)
+        except Exception:
+            return ""
+
     def report(exc):
-        frames = [
-            f
-            for f in traceback.extract_tb(exc.__traceback__)
-            if os.path.normcase(os.path.abspath(f.filename)) != RUNNER
+        # The traceback's summaries and its live frames, side by side, so
+        # each summary gets its frame's variables.
+        summaries = traceback.extract_tb(exc.__traceback__)
+        live = [frame for frame, _ in traceback.walk_tb(exc.__traceback__)]
+        pairs = [
+            (summary, frame)
+            for summary, frame in zip(summaries, live)
+            if os.path.normcase(os.path.abspath(summary.filename)) != RUNNER
         ]
+        kept = [summary for summary, _ in pairs]
+        # Deep recursion leaves a thousand frames: send the first few and
+        # the last ones.
+        skipped = max(0, len(pairs) - FRAME_LIMIT)
+        if skipped:
+            pairs = pairs[: FRAME_LIMIT // 4] + pairs[len(pairs) - (FRAME_LIMIT - FRAME_LIMIT // 4) :]
+        frames = []
+        for summary, frame in pairs:
+            entry = {
+                "file": summary.filename,
+                "line": summary.lineno or 0,
+                "function": summary.name,
+                "code": summary.line or "",
+                "variables": snapshot(frame.f_locals),
+            }
+            colno = getattr(summary, "colno", None)
+            end_colno = getattr(summary, "end_colno", None)
+            end_lineno = getattr(summary, "end_lineno", None)
+            if colno is not None and end_colno is not None:
+                entry["column"] = char_column(summary.filename, summary.lineno, colno)
+                entry["end_line"] = end_lineno or summary.lineno or 0
+                entry["end_column"] = char_column(
+                    summary.filename, entry["end_line"], end_colno
+                )
+            frames.append(entry)
         text = []
         if frames:
             text.append("Traceback (most recent call last):\n")
-            text.extend(traceback.format_list(frames))
+            # Formatting the summary folds repeated lines, as Python does.
+            text.extend(traceback.StackSummary.from_list(kept).format())
         text.extend(traceback.format_exception_only(type(exc), exc))
         data = {
             "type": type(exc).__name__,
-            "message": str(exc),
-            "frames": [
-                {
-                    "file": f.filename,
-                    "line": f.lineno or 0,
-                    "function": f.name,
-                    "code": f.line or "",
-                }
-                for f in frames
-            ],
+            # The class and its parents, for the error helper's rules; and
+            # whether Python itself defines it or the program does.
+            "classes": [c.__name__ for c in type(exc).__mro__ if c is not object],
+            "builtin": type(exc).__module__ == "builtins",
+            "message": message_of(exc),
+            "frames": frames,
+            "skipped_frames": skipped,
             "text": "".join(text),
         }
+        # Earlier errors this one came from ("During handling of the above
+        # exception..."), innermost cause first, at most a few.
+        chain = []
+        seen = {id(exc)}
+        earlier = exc.__cause__ or (None if exc.__suppress_context__ else exc.__context__)
+        while earlier is not None and id(earlier) not in seen and len(chain) < 5:
+            seen.add(id(earlier))
+            chain.append({"type": type(earlier).__name__, "message": message_of(earlier)})
+            earlier = earlier.__cause__ or (
+                None if earlier.__suppress_context__ else earlier.__context__
+            )
+        if chain:
+            data["chain"] = chain
         if isinstance(exc, SyntaxError):
             data["message"] = exc.msg or ""
             data["file"] = exc.filename or ""
             data["line"] = exc.lineno or 0
             data["column"] = exc.offset or 0
+            data["end_line"] = getattr(exc, "end_lineno", None) or data["line"]
+            data["end_column"] = getattr(exc, "end_offset", None) or data["column"]
         send("error", **data)
 
     folder = os.path.dirname(path)

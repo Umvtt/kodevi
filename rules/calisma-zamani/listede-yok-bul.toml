@@ -1,0 +1,13 @@
+id = "calisma-zamani/listede-yok-bul"
+kind = "runtime"
+severity = "hata"
+exception = "ValueError"
+message_regex = "(?P<deger>.+) is not in list"
+title = "{deger} listede yok"
+ne_oldu = "{satir}. satırda `index(...)` ile {deger} değerinin listedeki yerini sordun ama o değer listede yok."
+neden = "`index` yalnızca listede olan bir değerin yerini bulabilir."
+ne_yapmali = [
+    "Önce kontrol et: `if deger in liste:`.",
+    "Büyük-küçük harfe ve boşluklara dikkat et: `\"Ali\"` ile `\"ali \"` farklıdır.",
+]
+ornek = "meyveler = ['elma', 'armut']\nprint(meyveler.index('muz'))\n"

@@ -1,0 +1,10 @@
+id = "genel/ValueError"
+kind = "runtime"
+severity = "hata"
+generic = true
+exception = "ValueError"
+title = "Değer uygun değil"
+ne_oldu = "{satir}. satırdaki işlem doğru türde ama uygun olmayan bir değer aldı."
+neden = "Örneğin `int(\"abc\")`: metin sayıya çevrilemez."
+ne_yapmali = ["Değişkenler sekmesinde değerlere bak.", "Kullanıcıdan gelen girdiyi çevirmeden önce kontrol et."]
+ornek = "print(chr(-1))\n"

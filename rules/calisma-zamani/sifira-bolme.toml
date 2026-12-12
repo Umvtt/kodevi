@@ -1,0 +1,17 @@
+id = "calisma-zamani/sifira-bolme"
+kind = "runtime"
+severity = "hata"
+exception = "ZeroDivisionError"
+priority = 10
+message_regex = ".*"
+detector = "sifir_bolen"
+title = "Sıfıra bölünemez"
+ne_oldu = "{satir}. satırda bir sayıyı `{bolen}` ile böldün ama `{bolen}` değeri 0."
+neden = "Matematikte olduğu gibi Python'da da bir sayı 0'a bölünemez."
+ne_yapmali = [
+    "Değişkenler sekmesinde `{bolen}` değerinin neden 0 olduğuna bak.",
+    "Bölmeden önce kontrol et: `if {bolen} != 0:`.",
+]
+yanlis = "ortalama = toplam / adet"
+dogru = "if adet != 0:\n    ortalama = toplam / adet"
+ornek = "toplam = 250\nadet = 0\nprint(toplam / adet)\n"

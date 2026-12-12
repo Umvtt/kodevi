@@ -1,0 +1,9 @@
+id = "genel/OSError"
+kind = "runtime"
+severity = "hata"
+generic = true
+exception = "OSError"
+title = "İşletim sistemi işlemi yapamadı"
+ne_oldu = "{satir}. satırda bir dosya, klasör ya da sistem işlemi başarısız oldu."
+neden = "Dosya yolu, izinler ya da disk ile ilgili bir sorun olabilir."
+ne_yapmali = ["Dosya ve klasör adlarını kontrol et.", "Dosya başka bir programda açıksa onu kapat."]

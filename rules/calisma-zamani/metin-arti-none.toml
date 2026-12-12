@@ -1,0 +1,16 @@
+id = "calisma-zamani/metin-arti-none"
+kind = "runtime"
+severity = "hata"
+exception = "TypeError"
+priority = 10
+message_regex = "can only concatenate str \\(not \"NoneType\"\\) to str"
+title = "Metne None (boş değer) eklenemez"
+ne_oldu = "{satir}. satırda bir metne `+` ile `None` eklemeye çalıştın."
+neden = "Eklediğin değer `None`, yani hiçbir şey. Çoğu zaman `return` yazılmamış bir fonksiyonun sonucudur."
+ne_yapmali = [
+    "Bu değeri üreten fonksiyonun bir şey `return` ettiğinden emin ol.",
+    "Değişkenler sekmesinde hangi değişkenin `None` olduğuna bak.",
+]
+yanlis = "def ad_sor():\n    input(\"Adın: \")\n\nprint(\"Merhaba \" + ad_sor())"
+dogru = "def ad_sor():\n    return input(\"Adın: \")\n\nprint(\"Merhaba \" + ad_sor())"
+ornek = "def selam():\n    print(\"selam\")\n\nprint(\"Sonuç: \" + selam())\n"

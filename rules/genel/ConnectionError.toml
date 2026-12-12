@@ -1,0 +1,9 @@
+id = "genel/ConnectionError"
+kind = "runtime"
+severity = "hata"
+generic = true
+exception = "ConnectionError"
+title = "Bağlantı kurulamadı"
+ne_oldu = "Program bir ağ bağlantısında sorun yaşadı."
+neden = "İnternet ya da bağlanılan program yanıt vermiyor olabilir."
+ne_yapmali = ["İnternet bağlantını kontrol et.", "Bağlandığın adresin doğru yazıldığından emin ol."]

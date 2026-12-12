@@ -1,0 +1,10 @@
+id = "genel/SyntaxError"
+kind = "runtime"
+severity = "hata"
+generic = true
+exception = "SyntaxError"
+title = "Python bu satırı okuyamadı"
+ne_oldu = "{satir}. satırda Python'un dil kurallarına uymayan bir şey var."
+neden = "Bir parantez, iki nokta (`:`) ya da tırnak eksik olabilir ya da bir kelime yanlış yazılmış."
+ne_yapmali = ["İşaretli yerin hemen öncesine bak: eksik `:`, `)` ya da tırnak var mı?", "Python anahtar kelimeleri İngilizcedir: `if`, `for`, `while`, `print`."]
+ornek = "print('merhaba'\n"

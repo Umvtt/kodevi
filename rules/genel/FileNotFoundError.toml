@@ -1,0 +1,9 @@
+id = "genel/FileNotFoundError"
+kind = "runtime"
+severity = "hata"
+generic = true
+exception = "FileNotFoundError"
+title = "Dosya bulunamadı"
+ne_oldu = "{satir}. satırda açmak istediğin dosya ya da klasör bulunamadı."
+neden = "Dosyanın adı yanlış yazılmış olabilir ya da dosya başka bir klasörde."
+ne_yapmali = ["Dosya adını ve uzantısını kontrol et.", "Dosyanın programınla aynı klasörde olduğundan emin ol."]

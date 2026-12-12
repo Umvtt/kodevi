@@ -1,0 +1,13 @@
+id = "calisma-zamani/bos-en-buyuk"
+kind = "runtime"
+severity = "hata"
+exception = "ValueError"
+message_regex = "(?P<f>max|min)\\(\\) (?:iterable argument is empty|arg is an empty sequence)"
+title = "Boş bir listenin {f} değeri olmaz"
+ne_oldu = "{satir}. satırda `{f}(...)` fonksiyonuna boş bir liste verdin."
+neden = "Hiç öğesi olmayan bir listenin en büyüğü ya da en küçüğü yoktur."
+ne_yapmali = [
+    "Listeye öğelerin gerçekten eklendiğinden emin ol.",
+    "Önce kontrol et: `if liste:`, ya da varsayılan değer ver: `{f}(liste, default=0)`.",
+]
+ornek = "notlar = []\nprint(max(notlar))\n"

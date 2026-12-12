@@ -1,0 +1,14 @@
+id = "calisma-zamani/int-donusum"
+kind = "runtime"
+severity = "hata"
+exception = "ValueError"
+message_regex = "invalid literal for int\\(\\) with base 10: (?P<deger>.+)"
+title = "{deger} tam sayıya çevrilemez"
+ne_oldu = "{satir}. satırda {deger} metnini `int(...)` ile tam sayıya çevirmeye çalıştın."
+neden = "`int()` yalnızca rakamlardan oluşan metni çevirebilir. Harf, boşluk ya da ondalık nokta varsa çeviremez."
+ne_yapmali = [
+    "Girilen değerin yalnızca rakam olduğundan emin ol.",
+    "Ondalık bir sayıysa `float(...)` kullan.",
+    "Girdiyi kontrol etmek için: `if metin.isdigit():`.",
+]
+ornek = "int('on beş')\n"

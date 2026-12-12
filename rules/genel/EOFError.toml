@@ -1,0 +1,9 @@
+id = "genel/EOFError"
+kind = "runtime"
+severity = "hata"
+generic = true
+exception = "EOFError"
+title = "Okunacak girdi kalmadı"
+ne_oldu = "{satir}. satırda `input()` bir şey bekledi ama girdi bitmişti."
+neden = "Programa cevap yazılmadan girdi kapatıldı, örneğin \"Girişi bitir\"e basıldı."
+ne_yapmali = ["Programı yeniden çalıştır ve soruları Çıktı panelinin altındaki satıra yazıp Enter'a bas.", "\"Girişi bitir\"e yalnızca program daha fazla girdi beklemiyorsa bas."]

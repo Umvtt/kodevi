@@ -1,0 +1,10 @@
+id = "genel/NotImplementedError"
+kind = "runtime"
+severity = "hata"
+generic = true
+exception = "NotImplementedError"
+title = "Bu kısım henüz yazılmamış"
+ne_oldu = "{satir}. satırda çağrılan kod henüz yazılmamış olduğunu söylüyor."
+neden = "Bir fonksiyon ya da metot `raise NotImplementedError` ile \"beni sonra yaz\" diyor."
+ne_yapmali = ["O fonksiyonun içini yaz ya da alt sınıfta bu metodu tanımla."]
+ornek = "def hesapla():\n    raise NotImplementedError\n\nhesapla()\n"

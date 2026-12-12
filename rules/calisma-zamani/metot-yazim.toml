@@ -1,0 +1,16 @@
+id = "calisma-zamani/metot-yazim"
+kind = "runtime"
+severity = "hata"
+exception = "AttributeError"
+priority = 10
+message_regex = "'(?P<tur>list|str|dict)' object has no attribute '(?P<ad>[^']+)'"
+detector = "metot_oner"
+title = "'{ad}' diye bir metot yok; '{oneri}' mi demek istedin?"
+ne_oldu = "{satir}. satırda `{tur}` türündeki bir değerin `{ad}` metodunu kullandın ama böyle bir metot yok."
+neden = "Büyük olasılıkla yazım hatası: `{tur}` türünün `{oneri}` adında bir metodu var."
+ne_yapmali = [
+    "`{ad}` yerine `{oneri}` yaz.",
+]
+yanlis = "liste.apend(5)"
+dogru = "liste.append(5)"
+ornek = "liste = [1, 2]\nliste.apend(3)\n"

@@ -1,0 +1,10 @@
+id = "genel/OverflowError"
+kind = "runtime"
+severity = "hata"
+generic = true
+exception = "OverflowError"
+title = "Sayı çok büyük"
+ne_oldu = "{satir}. satırdaki bir hesabın sonucu, saklanabilecek kadar küçük değil."
+neden = "Genellikle ondalık sayılarla çok büyük bir üs alınınca olur."
+ne_yapmali = ["Hesaptaki sayıları ve üsleri kontrol et.", "Tam sayılarla (`int`) çalışmak bazen bu sınırı kaldırır."]
+ornek = "print(10.0 ** 1000)\n"

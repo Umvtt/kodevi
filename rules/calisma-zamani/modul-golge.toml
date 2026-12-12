@@ -1,0 +1,18 @@
+id = "calisma-zamani/modul-golge"
+kind = "runtime"
+severity = "hata"
+exception = "AttributeError"
+priority = 20
+message_regex = "module '(?P<modul>[^']+)' has no attribute '(?P<ad>[^']+)'.*"
+detector = "golge_modul"
+title = "'{dosya_adi}' dosyan Python'un '{modul}' modülünü gölgeliyor"
+ne_oldu = "{satir}. satırda `{modul}.{ad}` kullandın ama Python kendi `{modul}` modülü yerine senin `{dosya_adi}` dosyanı açtı."
+neden = "Programının klasöründe `{dosya_adi}` adında bir dosya var. `import {modul}` önce kendi klasörüne bakar, bu yüzden Python'un modülüne hiç ulaşamaz."
+ne_yapmali = [
+    "`{dosya_adi}` dosyasının adını değiştir, örneğin `benim_{dosya_adi}`.",
+    "Klasörde `__pycache__` varsa onu da silebilirsin.",
+]
+ornek = "import random\nprint(random.randint(1, 6))\n"
+
+[ornek_dosyalar]
+"random.py" = "print('Bu benim dosyam')\n"

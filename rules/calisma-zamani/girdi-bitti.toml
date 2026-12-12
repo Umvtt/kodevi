@@ -1,0 +1,12 @@
+id = "calisma-zamani/girdi-bitti"
+kind = "runtime"
+severity = "hata"
+exception = "EOFError"
+message_regex = "EOF when reading a line"
+title = "Girdi bekleniyordu ama gelmedi"
+ne_oldu = "{satir}. satırda `input()` bir şey yazmanı bekliyordu ama girdi kapandı."
+neden = "Program girdi beklerken girdi akışı kapandı, örneğin Ctrl+Z ya da Ctrl+D ile."
+ne_yapmali = [
+    "Programı yeniden çalıştır ve sorulduğunda cevabını yazıp Enter'a bas.",
+]
+ornek = "ad = input('Adın: ')\n"

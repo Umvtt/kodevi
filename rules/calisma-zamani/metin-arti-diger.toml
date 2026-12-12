@@ -1,0 +1,13 @@
+id = "calisma-zamani/metin-arti-diger"
+kind = "runtime"
+severity = "hata"
+exception = "TypeError"
+message_regex = "can only concatenate str \\(not \"(?P<tur>[^\"]+)\"\\) to str"
+title = "Metne {tur} eklenemez"
+ne_oldu = "{satir}. satırda bir metne `+` ile `{tur}` türünde bir değer eklemeye çalıştın."
+neden = "`+` ile bir metne yalnızca başka bir metin eklenebilir."
+ne_yapmali = [
+    "Değeri `str(...)` ile metne çevir.",
+    "Ya da `print` içinde virgülle ayır: `print(\"Liste:\", liste)`.",
+]
+ornek = "liste = [1, 2]\nprint(\"Liste: \" + liste)\n"

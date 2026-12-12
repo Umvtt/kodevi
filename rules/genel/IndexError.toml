@@ -1,0 +1,9 @@
+id = "genel/IndexError"
+kind = "runtime"
+severity = "hata"
+generic = true
+exception = "IndexError"
+title = "Sıra numarası sınırın dışında"
+ne_oldu = "{satir}. satırda bir listede ya da metinde olmayan bir sıraya ulaşmaya çalıştın."
+neden = "Sıralar 0'dan başlar; 3 elemanlı bir listenin son sırası 2'dir."
+ne_yapmali = ["Değişkenler sekmesinde listenin uzunluğuna bak.", "Döngü kullanıyorsan sınırın `len(...)` ile uyumlu olduğundan emin ol."]

@@ -1,0 +1,9 @@
+id = "genel/InterruptedError"
+kind = "runtime"
+severity = "hata"
+generic = true
+exception = "InterruptedError"
+title = "İşlem yarıda kesildi"
+ne_oldu = "Bir bekleme ya da okuma işlemi dışarıdan kesildi."
+neden = "Program beklerken bir sinyal geldi."
+ne_yapmali = ["Tekrar dene; sorun sürerse kodu öğretmenine göster."]

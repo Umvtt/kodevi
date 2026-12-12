@@ -1,0 +1,14 @@
+id = "calisma-zamani/ozellik-yok"
+kind = "runtime"
+severity = "hata"
+exception = "AttributeError"
+message_regex = "'(?P<tur>[^']+)' object has no attribute '(?P<ad>[^']+)'"
+title = "'{tur}' türünde '{ad}' yok"
+ne_oldu = "{satir}. satırda `{tur}` türündeki bir değerin `.{ad}` özelliğini ya da metodunu kullandın ama böyle bir şey yok."
+neden = "Her türün kendi metotları vardır: örneğin `append` listelerde vardır, metinlerde yoktur. Kendi sınıfınsa, `self.{ad}` hiç atanmamış olabilir."
+ne_yapmali = [
+    "Değişkenler sekmesinde değerin türüne bak; düşündüğün tür mü?",
+    "Kendi sınıfınsa `__init__` içinde `self.{ad} = ...` yazdığından emin ol.",
+    "Yazımı kontrol et.",
+]
+ornek = "sayi = 5\nsayi.append(6)\n"

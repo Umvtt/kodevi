@@ -1,0 +1,15 @@
+id = "calisma-zamani/arguman-eksik"
+kind = "runtime"
+severity = "hata"
+exception = "TypeError"
+message_regex = "(?P<f>[^\\s(]+)\\(\\) missing (?P<sayi>\\d+) required positional arguments?: (?P<adlar>.+)"
+title = "'{f}' fonksiyonuna eksik değer verdin"
+ne_oldu = "{satir}. satırda `{f}()` fonksiyonunu çağırdın ama şu parametrelere değer vermedin: {adlar}."
+neden = "`def` satırındaki her parametre için çağırırken bir değer vermen gerekir."
+ne_yapmali = [
+    "Çağırırken eksik değerleri de yaz, sırası `def` satırındakiyle aynı olsun.",
+    "Bir parametre isteğe bağlı olacaksa ona varsayılan değer ver: `def f(a, b=0):`.",
+]
+yanlis = "def topla(a, b):\n    return a + b\n\nprint(topla(5))"
+dogru = "def topla(a, b):\n    return a + b\n\nprint(topla(5, 3))"
+ornek = "def topla(a, b):\n    return a + b\n\nprint(topla(5))\n"

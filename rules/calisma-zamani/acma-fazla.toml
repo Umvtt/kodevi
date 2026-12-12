@@ -1,0 +1,13 @@
+id = "calisma-zamani/acma-fazla"
+kind = "runtime"
+severity = "hata"
+exception = "ValueError"
+message_regex = "too many values to unpack \\(expected (?P<beklenen>\\d+)(?:, got (?P<gelen>\\d+))?\\)"
+title = "Değer sayısı değişken sayısından fazla"
+ne_oldu = "{satir}. satırda {beklenen} değişkene değer atadın ama sağ tarafta daha fazla değer var."
+neden = "`a, b = ...` yazınca sağ taraftaki değerlerin sayısı soldaki değişkenlerin sayısıyla aynı olmalı."
+ne_yapmali = [
+    "Sol tarafa bir değişken ekle ya da sağ taraftaki değerleri azalt.",
+    "`split()` kullandıysan metinde beklediğinden fazla boşluk olabilir.",
+]
+ornek = "a, b = [1, 2, 3]\n"

@@ -1,0 +1,9 @@
+id = "genel/RecursionError"
+kind = "runtime"
+severity = "hata"
+generic = true
+exception = "RecursionError"
+title = "Fonksiyon kendini çok fazla çağırdı"
+ne_oldu = "{satir}. satırdaki fonksiyon kendini durmadan çağırdı ve Python bir sınırda durdurdu."
+neden = "Özyinelemeli (kendini çağıran) fonksiyonda durma koşulu yok ya da hiç sağlanmıyor."
+ne_yapmali = ["Fonksiyonun başında kendini çağırmadan dönen bir durum (temel durum) olduğundan emin ol.", "Her çağrıda değerin bu temel duruma yaklaştığını kontrol et."]

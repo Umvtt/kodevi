@@ -1,0 +1,9 @@
+id = "genel/PermissionError"
+kind = "runtime"
+severity = "hata"
+generic = true
+exception = "PermissionError"
+title = "Bu işlem için izin yok"
+ne_oldu = "{satir}. satırdaki dosya ya da klasör işlemine izin verilmedi."
+neden = "Dosya başka bir programda açık olabilir ya da o klasöre yazma iznin yok."
+ne_yapmali = ["Dosyayı açık tutan programı (örneğin Excel) kapat.", "Dosyayı kendi klasörüne (Belgeler gibi) kaydetmeyi dene."]

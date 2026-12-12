@@ -1,0 +1,10 @@
+id = "genel/AssertionError"
+kind = "runtime"
+severity = "hata"
+generic = true
+exception = "AssertionError"
+title = "Bir `assert` tutmadı"
+ne_oldu = "{satir}. satırdaki `assert`, doğru olmasını beklediğin bir şeyin yanlış olduğunu gördü."
+neden = "`assert koşul` yazınca Python koşulu kontrol eder; koşul yanlışsa program durur."
+ne_yapmali = ["Değişkenler sekmesinde koşuldaki değerlere bak.", "Koşul mu yanlış yazıldı, yoksa daha önceki bir satır beklenmedik bir değer mi üretti, onu bul."]
+ornek = "x = 3\nassert x == 5\n"

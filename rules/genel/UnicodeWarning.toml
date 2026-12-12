@@ -1,0 +1,9 @@
+id = "genel/UnicodeWarning"
+kind = "runtime"
+severity = "hata"
+generic = true
+exception = "UnicodeWarning"
+title = "Kodlama uyarısı"
+ne_oldu = "Metinlerin kodlamasıyla ilgili şüpheli bir durum var."
+neden = "Farklı kodlamalardaki metinler karşılaştırılmış olabilir."
+ne_yapmali = ["Ham Python çıktısındaki uyarıyı oku."]

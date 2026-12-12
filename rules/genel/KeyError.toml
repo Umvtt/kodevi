@@ -1,0 +1,9 @@
+id = "genel/KeyError"
+kind = "runtime"
+severity = "hata"
+generic = true
+exception = "KeyError"
+title = "Sözlükte bu anahtar yok"
+ne_oldu = "{satir}. satırda sözlükte olmayan bir anahtarı istedin: {mesaj}"
+neden = "Anahtar hiç eklenmemiş ya da farklı yazılmış (büyük/küçük harf, boşluk) olabilir."
+ne_yapmali = ["Anahtarın yazımını kontrol et.", "Anahtar olmayabilirse `sozluk.get(anahtar)` kullan; yoksa `None` döner."]

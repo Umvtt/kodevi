@@ -1,0 +1,9 @@
+id = "genel/GeneratorExit"
+kind = "runtime"
+severity = "hata"
+generic = true
+exception = "GeneratorExit"
+title = "Üreteç kapatıldı"
+ne_oldu = "Bir üreteç (`yield` kullanan fonksiyon) işi bitmeden kapatıldı."
+neden = "Bu genellikle normaldir; üreteci kullanan kod onu erken bıraktı."
+ne_yapmali = ["Üreteç içinde `GeneratorExit` yakalıyorsan onu yeniden fırlat ya da hiç yakalama."]

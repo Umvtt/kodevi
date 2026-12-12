@@ -1,0 +1,9 @@
+id = "genel/UnicodeTranslateError"
+kind = "runtime"
+severity = "hata"
+generic = true
+exception = "UnicodeTranslateError"
+title = "Karakter çevrilemedi"
+ne_oldu = "Bir metindeki karakter çevrilemedi."
+neden = "Kullanılan çeviri bu karakteri tanımıyor."
+ne_yapmali = ["Metindeki özel karakterleri kontrol et."]

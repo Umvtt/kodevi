@@ -1,0 +1,9 @@
+id = "genel/PendingDeprecationWarning"
+kind = "runtime"
+severity = "hata"
+generic = true
+exception = "PendingDeprecationWarning"
+title = "İleride kaldırılacak bir özellik"
+ne_oldu = "Kod, ileride kaldırılması planlanan bir özellik kullanıyor."
+neden = "Şimdilik çalışıyor ama yakında değişebilir."
+ne_yapmali = ["Ham Python çıktısındaki öneriyi oku."]

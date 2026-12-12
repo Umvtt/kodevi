@@ -1,0 +1,10 @@
+id = "genel/IndentationError"
+kind = "runtime"
+severity = "hata"
+generic = true
+exception = "IndentationError"
+title = "Girinti hatalı"
+ne_oldu = "{satir}. satırdaki girinti (satır başındaki boşluk) Python'un beklediği gibi değil."
+neden = "Python'da bloklar girintiyle belirlenir; bir satır fazla ya da az içeride."
+ne_yapmali = ["Bu satırın girintisini üstündeki satırlarla karşılaştır.", "Bir bloktaki bütün satırlar aynı sayıda boşlukla başlamalı (genellikle 4)."]
+ornek = "if True:\nprint('merhaba')\n"

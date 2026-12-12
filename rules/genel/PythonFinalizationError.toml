@@ -1,0 +1,9 @@
+id = "genel/PythonFinalizationError"
+kind = "runtime"
+severity = "hata"
+generic = true
+exception = "PythonFinalizationError"
+title = "Python kapanırken bir işlem yapıldı"
+ne_oldu = "Python kapanırken yeni bir iş başlatılmak istendi."
+neden = "Program biterken çalışan bir kod yeni bir işlem başlattı."
+ne_yapmali = ["Programın sonundaki kodları ve arka planda çalışan işleri kontrol et."]

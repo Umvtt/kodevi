@@ -1,0 +1,9 @@
+id = "genel/RuntimeWarning"
+kind = "runtime"
+severity = "hata"
+generic = true
+exception = "RuntimeWarning"
+title = "Çalışırken uyarı"
+ne_oldu = "Python şüpheli bir işlem gördü."
+neden = "Kod çalıştı ama sonucu beklediğin gibi olmayabilir."
+ne_yapmali = ["Ham Python çıktısındaki uyarıyı oku."]

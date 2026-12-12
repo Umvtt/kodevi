@@ -131,17 +131,65 @@ pub struct PythonError {
     /// The exception's class name, such as `ZeroDivisionError`.
     #[serde(rename = "type")]
     pub kind: String,
+    /// The class and its parents, the class first: `FileNotFoundError`,
+    /// `OSError`, `Exception`, `BaseException`.
+    #[serde(default)]
+    pub classes: Vec<String>,
+    /// Python defines the class (not the student's program).
+    #[serde(default = "yes")]
+    pub builtin: bool,
     pub message: String,
-    /// Innermost last, without the wrapper's own frames.
+    /// Innermost last, without the wrapper's own frames. Deep recursion
+    /// sends only the first and the last frames.
     #[serde(default)]
     pub frames: Vec<Frame>,
+    /// How many frames in the middle were left out.
+    #[serde(default)]
+    pub skipped_frames: u32,
     /// Python's usual traceback text.
     pub text: String,
-    /// For a syntax error: where Python stopped reading.
+    /// For a syntax error: where Python stopped reading. Columns count
+    /// characters from 1.
     #[serde(default)]
     pub line: u32,
     #[serde(default)]
     pub column: u32,
+    #[serde(default)]
+    pub end_line: u32,
+    #[serde(default)]
+    pub end_column: u32,
+    /// The earlier errors this one happened while handling, innermost
+    /// cause first.
+    #[serde(default)]
+    pub chain: Vec<Chained>,
+}
+
+fn yes() -> bool {
+    true
+}
+
+/// An earlier error in a chain ("During handling of the above
+/// exception...").
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct Chained {
+    #[serde(rename = "type")]
+    pub kind: String,
+    pub message: String,
+}
+
+/// A variable of a failing frame, copied safely by the wrapper.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct Variable {
+    pub name: String,
+    /// The type's name, such as `list`.
+    #[serde(rename = "type")]
+    pub kind: String,
+    /// A short text form, at most 200 characters. The student's own
+    /// objects show only their type.
+    pub value: String,
+    /// For text and collections.
+    #[serde(default)]
+    pub length: Option<u64>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
@@ -151,6 +199,17 @@ pub struct Frame {
     pub function: String,
     #[serde(default)]
     pub code: String,
+    /// The part of the line that failed (Python 3.11 and newer); columns
+    /// count characters from 1, 0 when unknown.
+    #[serde(default)]
+    pub column: u32,
+    #[serde(default)]
+    pub end_line: u32,
+    #[serde(default)]
+    pub end_column: u32,
+    /// The frame's variables when the error happened.
+    #[serde(default)]
+    pub variables: Vec<Variable>,
 }
 
 /// What to run.

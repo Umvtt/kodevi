@@ -1,0 +1,9 @@
+id = "genel/ChildProcessError"
+kind = "runtime"
+severity = "hata"
+generic = true
+exception = "ChildProcessError"
+title = "Alt program bulunamadı"
+ne_oldu = "Program, başlattığı başka bir programla ilgili bir işlem yapamadı."
+neden = "Beklenen alt program artık çalışmıyor."
+ne_yapmali = ["Okul ödevlerinde nadir görülür; kodu öğretmenine göster."]

@@ -1,0 +1,9 @@
+id = "genel/BrokenPipeError"
+kind = "runtime"
+severity = "hata"
+generic = true
+exception = "BrokenPipeError"
+title = "Bağlantı kapandı"
+ne_oldu = "Program, karşı tarafı kapanmış bir bağlantıya yazmaya çalıştı."
+neden = "Veri gönderilen program ya da bağlantı artık dinlemiyor."
+ne_yapmali = ["Karşı tarafın hâlâ açık olduğundan emin ol."]

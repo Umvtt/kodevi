@@ -1,0 +1,9 @@
+id = "genel/BaseException"
+kind = "runtime"
+severity = "hata"
+generic = true
+exception = "BaseException"
+title = "Program bir hatayla durdu"
+ne_oldu = "Program, Python'un en genel türdeki bir hatasıyla durdu."
+neden = "Bu hatayı genellikle program kendisi `raise` ile fırlatır."
+ne_yapmali = ["Hatanın olduğu satıra bak: orada `raise` var mı?", "Mesajı oku; programın kendisi ne olduğunu yazmış olabilir."]

@@ -1,0 +1,9 @@
+id = "genel/NameError"
+kind = "runtime"
+severity = "hata"
+generic = true
+exception = "NameError"
+title = "Bu ad tanımlı değil"
+ne_oldu = "{satir}. satırda henüz tanımlanmamış bir ad kullandın."
+neden = "Ad yanlış yazılmış olabilir ya da değişkene daha önce değer verilmemiş."
+ne_yapmali = ["Adın yazımını kontrol et (büyük/küçük harf de önemli).", "Değişkene bu satırdan önce bir değer verdiğinden emin ol.", "Bir metin yazmak istediysen tırnak içine al: `\"merhaba\"`."]

@@ -1,0 +1,10 @@
+id = "genel/UnicodeEncodeError"
+kind = "runtime"
+severity = "hata"
+generic = true
+exception = "UnicodeEncodeError"
+title = "Harfler bu kodlamaya çevrilemedi"
+ne_oldu = "{satir}. satırda bazı karakterler istenen kodlamaya yazılamadı."
+neden = "Seçilen kodlama (örneğin `ascii`) Türkçe harfleri içermiyor."
+ne_yapmali = ["Dosyayı `encoding=\"utf-8\"` ile aç ya da yaz."]
+ornek = "'şeker'.encode('ascii')\n"

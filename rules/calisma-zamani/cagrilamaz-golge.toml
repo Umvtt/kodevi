@@ -1,0 +1,17 @@
+id = "calisma-zamani/cagrilamaz-golge"
+kind = "runtime"
+severity = "hata"
+exception = "TypeError"
+priority = 20
+message_regex = "'(?P<tur>[^']+)' object is not callable"
+detector = "golge_yerlesik"
+title = "'{ad}' artık bir fonksiyon değil"
+ne_oldu = "{satir}. satırda `{ad}(...)` fonksiyonunu çağırdın ama programında `{ad}` adına bir değer atanmış."
+neden = "`{ad} = ...` yazınca Python'un kendi `{ad}` fonksiyonunun üzerine yazdın; artık o ad senin değişkenini gösteriyor."
+ne_yapmali = [
+    "Değişkenine başka bir ad ver, örneğin `{ad}_degeri`.",
+    "Değişikliği yaptıktan sonra programı yeniden çalıştır.",
+]
+yanlis = "sum = 0\nprint(sum([1, 2, 3]))"
+dogru = "toplam = 0\nprint(sum([1, 2, 3]))"
+ornek = "print = 'merhaba'\nprint('selam')\n"

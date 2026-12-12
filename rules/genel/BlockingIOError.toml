@@ -1,0 +1,9 @@
+id = "genel/BlockingIOError"
+kind = "runtime"
+severity = "hata"
+generic = true
+exception = "BlockingIOError"
+title = "Dosya ya da bağlantı hazır değildi"
+ne_oldu = "Bir okuma ya da yazma işlemi beklemeden yapılmak istendi ama veri hazır değildi."
+neden = "Bu genellikle ağ ya da özel dosya işlemlerinde olur."
+ne_yapmali = ["Okul ödevlerinde nadir görülür; kodu öğretmenine göster."]

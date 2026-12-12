@@ -1622,6 +1622,7 @@ name = "kodevi-app"
 version = "0.1.3"
 dependencies = [
  "iced",
+ "kodevi-errors",
  "kodevi-theme",
  "kodevi-ui",
  "kodevi-update",
@@ -1636,6 +1637,18 @@ dependencies = [
  "regex-lite",
  "ropey",
  "thiserror 2.0.21",
+]
+
+[[package]]
+name = "kodevi-errors"
+version = "0.1.3"
+dependencies = [
+ "kodevi-python",
+ "kodevi-runner",
+ "regex-lite",
+ "serde",
+ "serde_json",
+ "toml 0.9.12+spec-1.1.0",
 ]
 
 [[package]]

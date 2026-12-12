@@ -1,0 +1,10 @@
+id = "genel/StopIteration"
+kind = "runtime"
+severity = "hata"
+generic = true
+exception = "StopIteration"
+title = "Sırada eleman kalmadı"
+ne_oldu = "{satir}. satırda `next()` bir sonraki elemanı istedi ama eleman kalmamıştı."
+neden = "Yineleyicinin bütün elemanları zaten kullanılmış."
+ne_yapmali = ["`next(yineleyici, varsayilan)` yazarak eleman kalmadığında bir değer al.", "Ya da elemanları `for` döngüsüyle dolaş."]
+ornek = "sayilar = iter([1])\nnext(sayilar)\nnext(sayilar)\n"

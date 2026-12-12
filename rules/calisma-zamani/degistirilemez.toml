@@ -1,0 +1,15 @@
+id = "calisma-zamani/degistirilemez"
+kind = "runtime"
+severity = "hata"
+exception = "TypeError"
+message_regex = "'(?P<tur>str|tuple)' object does not support item assignment"
+title = "Bu değerin bir parçası değiştirilemez"
+ne_oldu = "{satir}. satırda `{tur}` türünde bir değerin bir öğesini `[...] =` ile değiştirmeye çalıştın."
+neden = "Metinler (`str`) ve demetler (`tuple`) değiştirilemez. Yeni bir değer oluşturman gerekir."
+ne_yapmali = [
+    "Metinde: `yeni = metin.replace(\"a\", \"e\")` ya da parçaları birleştir: `metin[:2] + \"x\" + metin[3:]`.",
+    "Öğeleri değiştirmen gerekiyorsa demet yerine liste kullan: `[1, 2]`.",
+]
+yanlis = "ad = \"kedi\"\nad[0] = \"K\""
+dogru = "ad = \"kedi\"\nad = \"K\" + ad[1:]"
+ornek = "ad = 'kedi'\nad[0] = 'K'\n"

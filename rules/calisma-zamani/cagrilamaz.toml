@@ -1,0 +1,15 @@
+id = "calisma-zamani/cagrilamaz"
+kind = "runtime"
+severity = "hata"
+exception = "TypeError"
+message_regex = "'(?P<tur>[^']+)' object is not callable"
+title = "Bu değer bir fonksiyon değil"
+ne_oldu = "{satir}. satırda `{tur}` türünde bir değerin arkasına `(...)` yazarak onu fonksiyon gibi çağırdın."
+neden = "Parantez yalnızca fonksiyonları çağırır. Matematikteki gibi `x(2 + 3)` yazmak Python'da çarpma demek değildir."
+ne_yapmali = [
+    "Çarpmak istiyorsan `*` yaz: `x * (2 + 3)`.",
+    "Bir değişkenle bir fonksiyon aynı adı taşıyorsa birinin adını değiştir.",
+]
+yanlis = "x = 4\ny = x(2 + 3)"
+dogru = "x = 4\ny = x * (2 + 3)"
+ornek = "x = 5\ny = x(2 + 3)\n"

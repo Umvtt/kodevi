@@ -1,0 +1,9 @@
+id = "genel/FloatingPointError"
+kind = "runtime"
+severity = "hata"
+generic = true
+exception = "FloatingPointError"
+title = "Ondalık sayı hesabı yapılamadı"
+ne_oldu = "Ondalık sayılarla yapılan bir hesap geçersiz bir sonuç verdi."
+neden = "Hesap, ondalık sayıların sınırlarını aştı."
+ne_yapmali = ["Satırdaki hesaba ve değerlere bak."]

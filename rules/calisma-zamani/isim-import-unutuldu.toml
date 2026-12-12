@@ -1,0 +1,13 @@
+id = "calisma-zamani/isim-import-unutuldu"
+kind = "runtime"
+severity = "hata"
+exception = "NameError"
+priority = 20
+message_regex = "name '(?P<modul>math|random|time|turtle|datetime|statistics|os|sys|string|json|csv|tkinter)' is not defined.*"
+title = "'{modul}' modülünü içe aktarmayı unuttun"
+ne_oldu = "{satir}. satırda '{modul}' modülünü kullandın ama programın başında içe aktarmadın."
+neden = "Python'la gelen modüller hazırdır ama kullanmadan önce `import` ile çağrılmaları gerekir."
+ne_yapmali = ["Programın en başına `import {modul}` satırını ekle."]
+yanlis = "print(math.sqrt(16))"
+dogru = "import math\nprint(math.sqrt(16))"
+ornek = "print(math.sqrt(16))\n"

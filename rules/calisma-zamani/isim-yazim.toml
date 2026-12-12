@@ -1,0 +1,17 @@
+id = "calisma-zamani/isim-yazim"
+kind = "runtime"
+severity = "hata"
+exception = "NameError"
+priority = 10
+message_regex = "name '(?P<ad>[^']+)' is not defined.*"
+detector = "benzer_isim"
+title = "'{ad}' diye bir şey bulamadım"
+ne_oldu = "{satir}. satırda '{ad}' adını kullandın ama bu ad tanımlı değil."
+neden = "Büyük olasılıkla yazım hatası: buna çok benzeyen '{oneri}' adı var."
+ne_yapmali = [
+    "Bunu mu demek istedin: '{oneri}'? Yazımı düzelt.",
+    "Python büyük ve küçük harfi ayırır: `Print` ile `print` farklıdır.",
+]
+yanlis = "toplam = 0\nprint(toplm)"
+dogru = "toplam = 0\nprint(toplam)"
+ornek = "toplam = 10\nprint(toplm)\n"

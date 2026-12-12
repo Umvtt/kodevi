@@ -1,0 +1,10 @@
+id = "genel/UnicodeDecodeError"
+kind = "runtime"
+severity = "hata"
+generic = true
+exception = "UnicodeDecodeError"
+title = "Dosyadaki harfler okunamadı"
+ne_oldu = "{satir}. satırda bir dosya okunurken bazı karakterler çözülemedi."
+neden = "Dosya, okunduğu kodlamadan farklı bir kodlamayla kaydedilmiş; Türkçe harfler buna en sık yol açar."
+ne_yapmali = ["Dosyayı `open(ad, encoding=\"utf-8\")` ile aç.", "Olmazsa `encoding=\"cp1254\"` (Windows Türkçe) dene."]
+ornek = "veri = 'şeker'.encode('utf-8')\nprint(veri.decode('ascii'))\n"

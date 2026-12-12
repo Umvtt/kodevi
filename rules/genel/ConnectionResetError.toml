@@ -1,0 +1,9 @@
+id = "genel/ConnectionResetError"
+kind = "runtime"
+severity = "hata"
+generic = true
+exception = "ConnectionResetError"
+title = "Bağlantı sıfırlandı"
+ne_oldu = "Karşı taraf bağlantıyı aniden kapattı."
+neden = "Bağlanılan program kapanmış ya da bağlantıyı kesmiş olabilir."
+ne_yapmali = ["Tekrar dene; sorun sürerse karşı taraftaki programı kontrol et."]

@@ -1,0 +1,9 @@
+id = "genel/Warning"
+kind = "runtime"
+severity = "hata"
+generic = true
+exception = "Warning"
+title = "Uyarı"
+ne_oldu = "Python bir uyarı verdi."
+neden = "Kod çalıştı ama dikkat edilmesi gereken bir şey var."
+ne_yapmali = ["Ham Python çıktısındaki uyarıyı oku."]

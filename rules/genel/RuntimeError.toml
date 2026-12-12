@@ -1,0 +1,9 @@
+id = "genel/RuntimeError"
+kind = "runtime"
+severity = "hata"
+generic = true
+exception = "RuntimeError"
+title = "Çalışırken bir sorun çıktı"
+ne_oldu = "{satir}. satırda program, devam edemeyeceği bir durumla karşılaştı."
+neden = "Bu genel bir hatadır; mesaj ne olduğunu anlatır."
+ne_yapmali = ["Ham Python çıktısındaki mesajı oku.", "Bir sözlük ya da kümede döngü kurarken onu değiştiriyorsan, önce bir kopyasını al."]

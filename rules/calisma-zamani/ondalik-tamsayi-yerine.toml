@@ -1,0 +1,15 @@
+id = "calisma-zamani/ondalik-tamsayi-yerine"
+kind = "runtime"
+severity = "hata"
+exception = "TypeError"
+message_regex = "'float' object cannot be interpreted as an integer"
+title = "Burada tam sayı gerekiyor"
+ne_oldu = "{satir}. satırda tam sayı bekleyen bir yere ondalık bir sayı (`float`) verdin."
+neden = "`range()` gibi fonksiyonlar yalnızca tam sayıyla çalışır. `/` ile bölmenin sonucu her zaman ondalıktır: `10 / 2` sonucu `5.0`."
+ne_yapmali = [
+    "Tam sayı bölmesi için `//` kullan: `10 // 2` sonucu `5`.",
+    "Ya da `int(...)` ile tam sayıya çevir.",
+]
+yanlis = "for i in range(10 / 2):"
+dogru = "for i in range(10 // 2):"
+ornek = "for i in range(10 / 2):\n    print(i)\n"

@@ -1,0 +1,9 @@
+id = "genel/SystemError"
+kind = "runtime"
+severity = "hata"
+generic = true
+exception = "SystemError"
+title = "Python'un içinde bir hata"
+ne_oldu = "Python'un kendisinde beklenmedik bir hata oluştu."
+neden = "Bu senin hatan değil; nadir görülen bir durumdur."
+ne_yapmali = ["Programı yeniden çalıştır.", "Sorun sürerse Raporu kopyala ile öğretmenine göster."]

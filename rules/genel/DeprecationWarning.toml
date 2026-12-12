@@ -1,0 +1,9 @@
+id = "genel/DeprecationWarning"
+kind = "runtime"
+severity = "hata"
+generic = true
+exception = "DeprecationWarning"
+title = "Eski bir özellik kullanıldı"
+ne_oldu = "Kod, Python'da artık kullanılmaması önerilen bir özelliği kullanıyor."
+neden = "Bu özellik ileride kaldırılabilir."
+ne_yapmali = ["Ham Python çıktısındaki öneriyi oku ve yeni yolu kullan."]

@@ -1,0 +1,14 @@
+id = "calisma-zamani/indis-desteklemez"
+kind = "runtime"
+severity = "hata"
+exception = "TypeError"
+message_regex = "'(?P<tur>[^']+)' object is not subscriptable"
+title = "Bu değerin içinden [ ] ile öğe alınamaz"
+ne_oldu = "{satir}. satırda `{tur}` türünde bir değerin içinden `[...]` ile öğe almaya çalıştın."
+neden = "Köşeli parantez liste, metin ve sözlükle çalışır. Bir sayının öğeleri yoktur."
+ne_yapmali = [
+    "Değişkenler sekmesinde `[...]` kullandığın değere bak.",
+    "Bir sayının basamağını istiyorsan önce metne çevir: `str(sayi)[0]`.",
+    "Bir fonksiyonu çağırmak istediysen köşeli değil normal parantez kullan: `f(3)`.",
+]
+ornek = "sayi = 2026\nprint(sayi[0])\n"

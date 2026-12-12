@@ -1,0 +1,9 @@
+id = "genel/TypeError"
+kind = "runtime"
+severity = "hata"
+generic = true
+exception = "TypeError"
+title = "Bu işlem bu türde yapılamaz"
+ne_oldu = "{satir}. satırda bir işlem, uygun olmayan türde bir değerle yapılmak istendi."
+neden = "Örneğin metinle sayı toplanamaz, sayının uzunluğu alınamaz."
+ne_yapmali = ["Değişkenler sekmesinde değerlerin türlerine bak (`int`, `str`, `list`).", "Gerekirse `int(...)`, `float(...)` ya da `str(...)` ile türü çevir."]

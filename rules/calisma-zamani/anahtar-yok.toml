@@ -1,0 +1,16 @@
+id = "calisma-zamani/anahtar-yok"
+kind = "runtime"
+severity = "hata"
+exception = "KeyError"
+priority = 10
+message_regex = "(?P<anahtar>.+)"
+detector = "sozluk_adi"
+title = "'{sozluk}' içinde {anahtar} yok"
+ne_oldu = "{satir}. satırda `{sozluk}` sözlüğünden {anahtar} anahtarını istedin ama sözlükte böyle bir anahtar yok."
+neden = "Sözlükler yalnızca eklenmiş anahtarları bilir. Büyük-küçük harf ve boşluklar da önemlidir: `\"Ali\"` ile `\"ali\"` farklıdır."
+ne_yapmali = [
+    "Değişkenler sekmesinde `{sozluk}` içindeki anahtarlara bak.",
+    "Anahtar olmayabilirse `{sozluk}.get(anahtar)` kullan; anahtar yoksa `None` döner.",
+    "Ya da önce kontrol et: `if anahtar in {sozluk}:`.",
+]
+ornek = "notlar = {'ali': 90}\nprint(notlar['ayse'])\n"

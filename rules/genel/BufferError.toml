@@ -1,0 +1,9 @@
+id = "genel/BufferError"
+kind = "runtime"
+severity = "hata"
+generic = true
+exception = "BufferError"
+title = "Bellek alanı kullanılamadı"
+ne_oldu = "Python bir veri alanını şu an değiştiremedi."
+neden = "Bu, ileri düzey bir hata; genellikle özel kütüphanelerde görülür."
+ne_yapmali = ["Kodu öğretmenine göster."]

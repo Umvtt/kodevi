@@ -1,0 +1,9 @@
+id = "genel/IsADirectoryError"
+kind = "runtime"
+severity = "hata"
+generic = true
+exception = "IsADirectoryError"
+title = "Bu bir klasör, dosya değil"
+ne_oldu = "Dosya gibi açmak istediğin şey aslında bir klasör."
+neden = "`open()` yalnızca dosyaları açabilir."
+ne_yapmali = ["Klasörün içindeki dosyanın adını da yaz, örneğin `klasor/dosya.txt`."]

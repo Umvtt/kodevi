@@ -1,0 +1,9 @@
+id = "genel/UnicodeError"
+kind = "runtime"
+severity = "hata"
+generic = true
+exception = "UnicodeError"
+title = "Kodlama hatası"
+ne_oldu = "Metin bir kodlamadan diğerine çevrilirken sorun çıktı."
+neden = "Türkçe harfler bazı kodlamalarda bulunmaz."
+ne_yapmali = ["Dosyaları `encoding=\"utf-8\"` ile aç."]

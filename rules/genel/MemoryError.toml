@@ -1,0 +1,9 @@
+id = "genel/MemoryError"
+kind = "runtime"
+severity = "hata"
+generic = true
+exception = "MemoryError"
+title = "Bellek yetmedi"
+ne_oldu = "Program bilgisayarın verebileceğinden fazla bellek istedi."
+neden = "Çok büyük bir liste ya da durmadan büyüyen bir yapı olabilir."
+ne_yapmali = ["Döngülerde bir listeye durmadan eleman eklenip eklenmediğine bak.", "Çok büyük sayılarla liste oluşturuyorsan sayıları küçült."]

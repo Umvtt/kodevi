@@ -1,0 +1,13 @@
+id = "calisma-zamani/anahtar-olamaz"
+kind = "runtime"
+severity = "hata"
+exception = "TypeError"
+message_regex = "unhashable type: '(?P<tur>[^']+)'"
+title = "Bir {tur} sözlük anahtarı ya da küme öğesi olamaz"
+ne_oldu = "{satir}. satırda `{tur}` türünde bir değeri sözlük anahtarı ya da küme (`set`) öğesi olarak kullandın."
+neden = "Sözlük anahtarları ve küme öğeleri değiştirilemeyen değerler olmalıdır. Liste, sözlük ve küme değiştirilebilir."
+ne_yapmali = [
+    "Listeyi demete çevir: `tuple(liste)`.",
+    "Ya da anahtar olarak bir metin ya da sayı kullan.",
+]
+ornek = "konumlar = {}\nkonumlar[[1, 2]] = 'ev'\n"

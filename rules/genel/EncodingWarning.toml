@@ -1,0 +1,9 @@
+id = "genel/EncodingWarning"
+kind = "runtime"
+severity = "hata"
+generic = true
+exception = "EncodingWarning"
+title = "Dosya kodlaması belirtilmedi"
+ne_oldu = "Bir dosya açılırken `encoding` belirtilmedi."
+neden = "Kodlama yazılmazsa Türkçe harfler başka bilgisayarlarda bozulabilir."
+ne_yapmali = ["Dosyayı `open(ad, encoding=\"utf-8\")` ile aç."]

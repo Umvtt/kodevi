@@ -1,0 +1,14 @@
+id = "calisma-zamani/isim-diger-dil"
+kind = "runtime"
+severity = "hata"
+exception = "NameError"
+priority = 30
+message_regex = "name '(?P<ad>[^']+)' is not defined.*"
+detector = "diger_dil"
+title = "'{ad}' başka bir programlama dilinden"
+ne_oldu = "{satir}. satırda '{ad}' yazdın ama Python'da böyle bir ad yok."
+neden = "'{ad}' başka programlama dillerinde kullanılır. Python'da bunun karşılığı '{dogru}'."
+ne_yapmali = ["'{ad}' yerine '{dogru}' kullan."]
+yanlis = "x = null"
+dogru = "x = None"
+ornek = "x = null\n"

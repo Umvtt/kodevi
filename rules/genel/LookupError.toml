@@ -1,0 +1,9 @@
+id = "genel/LookupError"
+kind = "runtime"
+severity = "hata"
+generic = true
+exception = "LookupError"
+title = "Aranan şey bulunamadı"
+ne_oldu = "{satir}. satırda bir listede ya da sözlükte olmayan bir şey istendi."
+neden = "İstenen sıra ya da anahtar yok."
+ne_yapmali = ["Değişkenler sekmesinde değerlere bak."]

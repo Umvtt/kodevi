@@ -190,6 +190,69 @@ fn an_error_points_into_the_students_file_only() {
 }
 
 #[test]
+fn deep_recursion_sends_only_the_first_and_last_frames() {
+    let dir = folder("ozyineleme");
+    let code = "def say(n):\n    return say(n - 1)\n\nsay(5)\n";
+    let (_run, mut events) = start_in(&dir, "derin.py", code);
+    let events = collect(&mut events);
+    let found = error(&events);
+    assert_eq!(found.kind, "RecursionError");
+    assert_eq!(found.frames.len(), 40);
+    assert!(found.skipped_frames > 500, "{}", found.skipped_frames);
+    assert_eq!(found.frames[0].function, "<module>");
+    assert_eq!(found.frames.last().unwrap().function, "say");
+    // Python's own text folds the repeated lines.
+    assert!(found.text.contains("more time"), "{}", found.text);
+    assert!(found.text.len() < 5000, "{}", found.text.len());
+}
+
+#[test]
+fn an_error_carries_variables_columns_and_its_chain() {
+    let dir = folder("degiskenler");
+    let code = "class Ogrenci:\n    def __repr__(self):\n        print('repr çağrıldı')\n        return 'x'\n\nöğrenci = Ogrenci()\nnotlar = [85, 90, 70]\nad = 'Ayşe'\nsozluk = {'a': 1}\nuzun = list(range(100))\nsıra = 3\ntry:\n    {}['yok']\nexcept KeyError:\n    print(notlar[sıra])\n";
+    let (_run, mut events) = start_in(&dir, "liste.py", code);
+    let events = collect(&mut events);
+    let found = error(&events);
+    assert_eq!(found.kind, "IndexError");
+    assert_eq!(
+        found.classes,
+        ["IndexError", "LookupError", "Exception", "BaseException"]
+    );
+    assert!(found.builtin);
+    let frame = found.frames.last().unwrap();
+    assert_eq!(frame.line, 15);
+    // `notlar[sıra]` starts after "    print(", whatever its letters.
+    assert_eq!((frame.column, frame.end_column), (11, 23), "{frame:?}");
+    let value = |name: &str| {
+        frame
+            .variables
+            .iter()
+            .find(|v| v.name == name)
+            .unwrap_or_else(|| panic!("no {name}: {:?}", frame.variables))
+            .clone()
+    };
+    let notlar = value("notlar");
+    assert_eq!(
+        (notlar.kind.as_str(), notlar.value.as_str(), notlar.length),
+        ("list", "[85, 90, 70]", Some(3))
+    );
+    assert_eq!(value("ad").value, "'Ayşe'");
+    assert_eq!(value("sıra").value, "3");
+    assert_eq!(value("sozluk").value, "{'a': 1}");
+    assert!(value("uzun").value.ends_with(", …]"), "{:?}", value("uzun"));
+    assert_eq!(value("uzun").length, Some(100));
+    // The student's own object is never asked for its text.
+    assert_eq!(value("öğrenci").value, "<Ogrenci nesnesi>");
+    assert!(!output(&events).contains("repr çağrıldı"));
+    // Classes and functions are not variables.
+    assert!(frame.variables.iter().all(|v| v.name != "Ogrenci"));
+    // The KeyError it happened while handling.
+    assert_eq!(found.chain.len(), 1);
+    assert_eq!(found.chain[0].kind, "KeyError");
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
 fn stop_ends_an_endless_loop() {
     let dir = folder("dur");
     let (run, mut events) = start_in(&dir, "sonsuz.py", "while True:\n    print('x')\n");
