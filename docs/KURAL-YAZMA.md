@@ -128,7 +128,12 @@ Bu komut:
 - her `ornek` programının gerçekten çalıştırıldığında **senin kuralını**
   seçtirdiğini
 
-kontrol eder. Örnek başka bir kurala giderse hangisine gittiğini yazar; o
+kontrol eder. Python'un mesajları sürümden sürüme biraz değişebilir
+(örneğin 3.14 ile `unhashable type: 'list'` mesajının başına
+`cannot use 'list' as a dict key` eklendi). Kalıbını yazarken eski ve yeni
+hâlini birlikte düşün; CI testi Kodevi'nin kendi Python'uyla da çalıştırır.
+
+Örnek başka bir kurala giderse hangisine gittiğini yazar; o
 zaman ya örneği ya da `priority` değerini düzelt. Python'u
 `KODEVI_TEST_PYTHON` ortam değişkeniyle seçebilirsin; yoksa PATH'teki Python
 kullanılır.

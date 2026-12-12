@@ -1,0 +1,9 @@
+id = "genel/ImportCycleError"
+kind = "runtime"
+severity = "hata"
+generic = true
+exception = "ImportCycleError"
+title = "Dosyalar birbirini içe aktarıyor"
+ne_oldu = "{satir}. satırdaki `import`, içe aktarılırken kendini yeniden içe aktarmaya çalışan bir dosyaya ulaştı."
+neden = "İki dosya birbirini `import` ediyor (ya da dosyalar bir halka oluşturuyor). Python hangisini önce yükleyeceğini bilemiyor."
+ne_yapmali = ["Ortak kullanılan fonksiyonları üçüncü bir dosyaya taşı ve iki dosya da onu içe aktarsın.", "`import` satırını, onu kullanan fonksiyonun içine taşımayı dene."]
