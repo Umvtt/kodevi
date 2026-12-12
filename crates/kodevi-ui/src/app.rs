@@ -114,6 +114,8 @@ pub enum Confirm {
     OpenLarge,
     /// A file with unsaved changes was also changed by another program.
     DiskChanged,
+    /// Ayarlar → Kodevi'yi kaldır.
+    Uninstall,
 }
 
 /// How long Kodevi waits after starting before the automatic check, so the
@@ -239,7 +241,16 @@ pub struct Kodevi {
     risk_ok: HashSet<u64>,
     /// Settings: show [`RiskTip`]s at all.
     pub(crate) risk_tips: bool,
+    /// Installed with the installer (not portable): Ayarlar offers
+    /// Kodevi'yi kaldır.
+    pub(crate) can_uninstall: bool,
+    /// Tells apart Kodevis in one process (tests), so their run folders
+    /// never mix.
+    instance: u64,
 }
+
+/// See [`Kodevi::instance`].
+static NEXT_INSTANCE: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct RiskTip {
@@ -321,6 +332,8 @@ pub enum Message {
     SetAutoClose(bool),
     /// Settings: show an İpucu before running risky code.
     SetRiskTips(bool),
+    /// Settings: Kodevi'yi kaldır (asks first).
+    UninstallAsk,
     /// Answers to the [`RiskTip`].
     RiskRunAnyway,
     RiskCancel,
@@ -397,6 +410,7 @@ impl Kodevi {
                 .is_none_or(|clock| clock.is_due(SystemTime::now()));
             app.updater = Some(updater);
             app.update = UpdateState::Idle;
+            app.can_uninstall = kodevi_update::can_uninstall();
             if let Some(version) = pending {
                 app.update = UpdateState::Ready { version };
                 app.update_prompt = true;
@@ -520,6 +534,8 @@ impl Kodevi {
             risk_tip: None,
             risk_ok: HashSet::new(),
             risk_tips: true,
+            can_uninstall: false,
+            instance: NEXT_INSTANCE.fetch_add(1, std::sync::atomic::Ordering::Relaxed),
         }
     }
 
@@ -779,6 +795,7 @@ impl Kodevi {
             Message::ConfirmDiscard => match self.confirm.take() {
                 Some(Confirm::CloseTab(id)) => self.close_document(id),
                 Some(Confirm::Quit) => return self.quit(),
+                Some(Confirm::Uninstall) => return self.uninstall(),
                 Some(Confirm::Recover | Confirm::OpenLarge | Confirm::DiskChanged) | None => {}
             },
             // For the recovery question this means "later": the copies stay
@@ -913,6 +930,11 @@ impl Kodevi {
                 self.apply_editor_config();
             }
             Message::SetRiskTips(on) => self.risk_tips = on,
+            Message::UninstallAsk => {
+                if self.confirm.is_none() {
+                    self.confirm = Some(Confirm::Uninstall);
+                }
+            }
             Message::RiskRunAnyway => {
                 if let Some(tip) = self.risk_tip.take() {
                     self.risk_ok.insert(tip.doc);
@@ -1421,12 +1443,33 @@ impl Kodevi {
         }
     }
 
+    /// Starts Velopack's uninstaller and closes Kodevi; it was asked first
+    /// ([`Confirm::Uninstall`]).
+    fn uninstall(&mut self) -> Task<Message> {
+        match kodevi_update::uninstall() {
+            Ok(()) => {
+                self.running = None;
+                iced::exit()
+            }
+            Err(error) => {
+                self.notice = Some(Notice::error(crate::uninstall::problem(&error)));
+                Task::none()
+            }
+        }
+    }
+
     /// Where the wrapper script and copies of unsaved files go.
+    /// Without a data folder (development, tests) each Kodevi gets its own
+    /// folder, so two of them never run each other's copies.
     fn run_folder(&self) -> PathBuf {
-        self.data_root
-            .clone()
-            .unwrap_or_else(|| std::env::temp_dir().join("kodevi"))
-            .join("calistir")
+        match &self.data_root {
+            Some(root) => root.join("calistir"),
+            None => std::env::temp_dir().join("kodevi").join(format!(
+                "calistir-{}-{}",
+                std::process::id(),
+                self.instance
+            )),
+        }
     }
 
     fn cannot_run(&mut self, problem: String) {
@@ -2715,7 +2758,12 @@ mod tests {
         sim.type_text("print('merhaba')");
         sim.key(Key::Named(key::Named::F5), Modifiers::empty(), None);
         assert!(sim.app.running.is_none(), "{:?}", sim.app.output.problem);
-        assert!(matches!(sim.app.output.status, Status::Finished(_)));
+        assert!(
+            matches!(sim.app.output.status, Status::Finished(_)),
+            "{:?} {:?}",
+            sim.app.output.status,
+            sim.app.output.all_lines().collect::<Vec<_>>()
+        );
         assert_eq!(sim.app.bottom_tab, BottomTab::Cikti);
         let printed: Vec<String> = sim
             .app
@@ -2823,6 +2871,25 @@ mod tests {
         let _ = sim.app.update(Message::Run);
         assert_eq!(sim.app.run_after_save, Some(id));
         let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn uninstalling_asks_first_and_explains_when_it_cannot() {
+        let mut app = Kodevi::new(ThemeKind::Gece);
+        assert!(!app.can_uninstall, "not installed in tests");
+        let _ = app.update(Message::UninstallAsk);
+        assert_eq!(app.confirm, Some(Confirm::Uninstall));
+        let _ = app.update(Message::ConfirmCancel);
+        assert_eq!(app.confirm, None);
+        // A test build has no Update.exe next to it, so nothing starts and
+        // the reason is shown.
+        let _ = app.update(Message::UninstallAsk);
+        let _ = app.update(Message::ConfirmDiscard);
+        assert_eq!(app.confirm, None);
+        assert_eq!(
+            app.notice.as_ref().map(|n| n.text.as_str()),
+            Some(t!("kaldir.kurulu-degil"))
+        );
     }
 
     #[test]

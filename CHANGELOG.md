@@ -18,6 +18,9 @@
   `shutil.rmtree`, `os.system`, `subprocess`…) çalışmadan önce, hangi
   satırda olduğunu gösteren bir İpucu çıkar. "Yine de çalıştır" ile
   çalıştırabilirsin; Ayarlar'dan kapatılabilir.
+- Kodevi'yi kaldırmak artık kolay: Başlat menüsünde "Kodevi'yi kaldır"
+  kısayolu ve Ayarlar'da "Kodevi'yi kaldır" düğmesi var. Kaydettiğin kod
+  dosyaları silinmez.
 - Kodevi kendi Python'unu (3.15) getiriyor: okul bilgisayarına Python
   kurmak gerekmez. `turtle` ve `tkinter` de çalışır.
 

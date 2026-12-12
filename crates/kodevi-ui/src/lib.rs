@@ -18,6 +18,7 @@ pub mod snapshot;
 mod state;
 pub mod style;
 mod tree;
+pub mod uninstall;
 mod view;
 
 use kodevi_i18n::t;

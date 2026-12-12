@@ -443,6 +443,19 @@ fn settings(app: &Kodevi) -> Element<'_, Message> {
             Space::new().height(m.space(3)),
             super::update::settings_group(app),
         ]
+        .extend(app.can_uninstall.then(|| {
+            column![
+                Space::new().height(m.space(3)),
+                group_title(t!("kaldir.baslik")),
+                muted(app, t!("kaldir.aciklama").to_string()),
+                button(text(t!("kaldir.dugme")).size(m.ui_font_size))
+                    .padding([m.space(2), m.space(3)])
+                    .style(style::button(app.theme, ButtonKind::Secondary))
+                    .on_press(Message::UninstallAsk),
+            ]
+            .spacing(m.space(3))
+            .into()
+        }))
         .spacing(m.space(3))
         .padding([0.0, m.space(4)]),
     )

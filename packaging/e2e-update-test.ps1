@@ -166,6 +166,15 @@ try {
     Assert ($result.Output -match "installed $([regex]::Escape($versionA))") "--surum reports the installed version"
     $shortcut = Join-Path ([Environment]::GetFolderPath('Programs')) 'Kodevi.lnk'
     Assert (Test-Path $shortcut) "Start menu shortcut exists"
+    # Written by Kodevi's install hook; the name is spelled with a char code
+    # so this file stays ASCII for any PowerShell.
+    $uninstaller = Join-Path ([Environment]::GetFolderPath('Programs')) "Kodevi'yi kald$([char]0x0131)r.lnk"
+    Assert (Test-Path -LiteralPath $uninstaller) "the uninstall entry exists in the Start menu"
+    $link = (New-Object -ComObject WScript.Shell).CreateShortcut($uninstaller)
+    $target = Join-Path $install 'current\kodevi.exe'
+    Assert ($link.TargetPath -eq $target) "the uninstall entry points at kodevi.exe (got '$($link.TargetPath)')"
+    Assert ($link.Arguments -eq '--kaldir') "the uninstall entry passes --kaldir (got '$($link.Arguments)')"
+    Assert ($link.WorkingDirectory -eq (Join-Path $install 'current')) "the uninstall entry starts in current (got '$($link.WorkingDirectory)')"
 
     # 2 ------------------------------------------------------------------
     Write-Step 'Failure paths'
@@ -236,6 +245,7 @@ try {
     Assert ($result.Output -match "installed $([regex]::Escape($versionB))") "--surum reports $versionB"
     $result = Invoke-Kodevi @('--guncelle') @{ KODEVI_GUNCELLEME_ADRESI = $releases }
     Assert ($result.Code -eq $UP_TO_DATE) "$versionB is up to date"
+    Assert (Test-Path -LiteralPath $uninstaller) "the uninstall entry is still there after the update"
 
     # 6 ------------------------------------------------------------------
     Write-Step 'Uninstall'
@@ -243,6 +253,7 @@ try {
     Assert ($uninstall.ExitCode -eq 0) "uninstall exits with 0 (got $($uninstall.ExitCode))"
     Wait-Until { -not (Test-Path $exe) } 60 'kodevi.exe is removed'
     Assert (-not (Test-Path $shortcut)) 'the Start menu shortcut is removed'
+    Assert (-not (Test-Path -LiteralPath $uninstaller)) 'the uninstall entry is removed'
 
     Write-Host ''
     Write-Host "End-to-end update test passed: $versionA -> $versionB" -ForegroundColor Green

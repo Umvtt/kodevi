@@ -629,3 +629,31 @@ icons meant. The new frame keeps the same places but changes how they read:
   click and is asked once per file until Kodevi restarts. "Bu ipucunu bir
   daha gösterme" turns it off; Ayarlar → Çalıştırma turns it back on. It is
   a hint for copied code, not a security boundary.
+
+## D-040 Kodevi'yi kaldır (2026-12-12)
+
+- The owner asked for an uninstaller students and teachers can find
+  (D-026). Velopack's `Update.exe uninstall` already does the work and is
+  what Windows' app list runs, so Kodevi adds two ways to reach it instead
+  of a second uninstaller: a "Kodevi'yi kaldır" Start menu entry and a
+  button in Ayarlar.
+- The entry is `kodevi.exe --kaldir` in `current`, whose name stays the
+  same across updates. It asks with a Windows message box (Evet/Hayır, so
+  Windows translates the buttons), then starts
+  `Update.exe --silent uninstall` and exits; Velopack stops what still runs
+  from the folder. The Ayarlar button asks in Kodevi's own box, which names
+  files with unsaved changes, then does the same.
+- Velopack makes only the Kodevi shortcut, so Kodevi writes the entry in
+  its install and update hooks (the update hook gives 0.1.x installs the
+  entry too) and removes it in its uninstall hook. The `.lnk` is written by
+  hand from the MS-SHLLINK format: a header, a LinkInfo with the local path
+  in ANSI and UTF-16 (Turkish letters in user names), and the strings. That
+  needs no COM calls (no `unsafe` code) and no dependency; `mslnk`, the
+  crate for this, has had no release since 2022. The Windows end-to-end
+  test checks that Windows reads the entry back (target, arguments,
+  working folder) and that it is gone after uninstalling.
+- A portable Kodevi gets no entry and no button: deleting its folder
+  removes it, and its update hook must not leave entries on every school PC
+  it was used on.
+- Uninstalling removes Kodevi's data folder (settings, recovery copies)
+  but never the student's own files.

@@ -17,9 +17,12 @@ pub enum Command {
     Update,
     /// Print the built and the installed version.
     Version,
+    /// Ask, then start the uninstaller (the Start menu's "Kodevi'yi kaldır").
+    Uninstall,
 }
 
 const USAGE: &str = "usage: kodevi [--yazilim-cizimi] | kodevi --guncelle | kodevi --surum \
+| kodevi --kaldir \
 | kodevi --snapshot <screen> [--tema gece|gunduz|yuksek-kontrast] [--boyut 1366x768] \
 [--olcek 1.5] [--cikti file.png]";
 
@@ -38,6 +41,9 @@ pub fn parse(args: &[String]) -> Result<Command, String> {
     }
     if args.iter().any(|a| a == "--surum") {
         return Ok(Command::Version);
+    }
+    if args.iter().any(|a| a == kodevi_update::shortcut::ARGUMENT) {
+        return Ok(Command::Uninstall);
     }
     if let Some(i) = args.iter().position(|a| a == "--yazilim-cizimi")
         && std::env::var_os("ICED_BACKEND").is_none()

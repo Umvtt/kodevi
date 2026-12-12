@@ -13,6 +13,8 @@ use std::path::{Path, PathBuf};
 use std::sync::mpsc::Sender;
 use std::time::{Duration, SystemTime};
 
+pub mod shortcut;
+
 use velopack::sources::{FileSource, HttpSource, UpdateSource};
 use velopack::{UpdateCheck, UpdateManager, VelopackApp, VelopackAsset, VelopackAssetFeed};
 
@@ -37,7 +39,65 @@ pub const CHECK_INTERVAL: Duration = Duration::from_secs(24 * 60 * 60);
 /// Downloaded updates are not applied automatically at startup: Kodevi asks
 /// the student first (see [`Updater::pending`]).
 pub fn startup() {
-    VelopackApp::build().set_auto_apply_on_startup(false).run();
+    let app = VelopackApp::build().set_auto_apply_on_startup(false);
+    // The hooks run from the installed `kodevi.exe`; the update hook also
+    // gives Kodevis installed before the entry existed their entry.
+    #[cfg(windows)]
+    let app = app
+        .on_after_install_fast_callback(|_| add_shortcut())
+        .on_after_update_fast_callback(|_| add_shortcut())
+        .on_before_uninstall_fast_callback(|_| shortcut::remove());
+    let mut app = app;
+    app.run();
+}
+
+#[cfg(windows)]
+fn add_shortcut() {
+    if let Some(root) = install_root() {
+        shortcut::add(&root);
+    }
+}
+
+/// The folder that holds `Update.exe` and `current`, for an installed or
+/// portable Kodevi.
+fn install_root() -> Option<PathBuf> {
+    let exe = std::env::current_exe().ok()?;
+    Some(exe.parent()?.parent()?.to_path_buf())
+}
+
+/// Starts Velopack's uninstaller for this Kodevi. Kodevi should exit right
+/// after: the uninstaller stops what still runs from its folder. Files the
+/// student saved elsewhere are never touched.
+pub fn uninstall() -> Result<(), UninstallError> {
+    let root = install_root().ok_or(UninstallError::NotInstalled)?;
+    let update = root.join("Update.exe");
+    if !update.is_file() {
+        return Err(UninstallError::NotInstalled);
+    }
+    if root.join(".portable").exists() {
+        return Err(UninstallError::Portable);
+    }
+    std::process::Command::new(update)
+        .args(["--silent", "uninstall"])
+        .spawn()
+        .map(drop)
+        .map_err(|e| UninstallError::Failed(e.to_string()))
+}
+
+/// Why [`uninstall`] did not start.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum UninstallError {
+    /// Not installed with the installer (for example `cargo run`).
+    NotInstalled,
+    /// The portable copy: deleting its folder removes it.
+    Portable,
+    Failed(String),
+}
+
+/// Whether [`uninstall`] can work for this Kodevi, for showing its button.
+pub fn can_uninstall() -> bool {
+    install_root()
+        .is_some_and(|root| root.join("Update.exe").is_file() && !root.join(".portable").exists())
 }
 
 /// Why an update step did not work.

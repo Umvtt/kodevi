@@ -69,6 +69,36 @@ pub fn confirm(app: &Kodevi) -> Option<Element<'_, Message>> {
                 ],
             )
         }
+        Confirm::Uninstall => {
+            let names: Vec<&str> = app
+                .documents
+                .iter()
+                .filter(|d| Document::is_modified(d))
+                .map(|d| d.name.as_str())
+                .collect();
+            let body = if names.is_empty() {
+                t!("kaldir.soru").to_string()
+            } else {
+                t!("kaldir.soru-kaydedilmemis", adlar = names.join(", "))
+            };
+            (
+                t!("kaldir.baslik").to_string(),
+                body,
+                row![
+                    action(
+                        t!("onay.iptal"),
+                        ButtonKind::Primary,
+                        Message::ConfirmCancel
+                    ),
+                    Space::new().width(Fill),
+                    action(
+                        t!("kaldir.evet"),
+                        ButtonKind::Secondary,
+                        Message::ConfirmDiscard
+                    ),
+                ],
+            )
+        }
         Confirm::OpenLarge => {
             let (name, megabytes) = app
                 .large_pending

@@ -10,6 +10,8 @@
 //! - `kodevi --guncelle`: checks for an update, downloads and applies it
 //!   without a window (for IT staff and the end-to-end update test).
 //! - `kodevi --surum`: prints the built and the installed version.
+//! - `kodevi --kaldir`: asks, then uninstalls Kodevi (the Start menu's
+//!   "Kodevi'yi kaldır" entry starts this).
 
 // No console window behind the editor on Windows.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
@@ -30,6 +32,13 @@ fn main() -> ExitCode {
         Ok(cli::Command::Snapshot(request, path)) => cli::snapshot(request, &path),
         Ok(cli::Command::Update) => cli::update(),
         Ok(cli::Command::Version) => cli::version(),
+        Ok(cli::Command::Uninstall) => {
+            if kodevi_ui::uninstall::ask_and_uninstall() {
+                ExitCode::SUCCESS
+            } else {
+                ExitCode::FAILURE
+            }
+        }
         Err(message) => {
             eprintln!("{message}");
             ExitCode::from(2)

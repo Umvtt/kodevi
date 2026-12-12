@@ -5,8 +5,12 @@
 - `Kodevi-win-Setup.exe` dosyasını çalıştır. Kodevi yalnızca o kullanıcı
   için, `%LocalAppData%\Kodevi` klasörüne kurulur; **yönetici izni
   gerekmez.**
-- Masaüstüne ve Başlat menüsüne kısayol eklenir. Kaldırmak için Windows
-  "Uygulamalar" listesinden Kodevi'yi kaldır.
+- Masaüstüne ve Başlat menüsüne kısayol eklenir. Kaldırmak için Başlat
+  menüsündeki **Kodevi'yi kaldır** kısayolunu, Kodevi'de **Ayarlar →
+  Kodevi'yi kaldır** düğmesini ya da Windows "Uygulamalar" listesini
+  kullanabilirsin. Kaldırma, öğrencinin kaydettiği kod dosyalarına dokunmaz;
+  ayarlar ve kurtarma kopyaları silinir. Taşınabilir sürümü kaldırmak için
+  klasörünü silmek yeter.
 - Kurulum yapılamayan bilgisayarlarda `Kodevi-win-Portable.zip` dosyasını bir
   klasöre (ya da USB belleğe) çıkarıp içindeki Kodevi programını
   çalıştırabilirsin. Taşınabilir sürüm de kendini günceller.

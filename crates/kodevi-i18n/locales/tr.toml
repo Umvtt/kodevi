@@ -257,6 +257,18 @@ cikis-baslik = "Kaydedilmemiş dosyalar var"
 cikis-metin = "Şu dosyalarda kaydedilmemiş değişiklikler var: {adlar}. Kaydetmek için İptal'e bas, sonra her dosyada Ctrl+S'ye bas."
 cikis = "Kaydetmeden kapat"
 
+[kaldir]
+baslik = "Kodevi'yi kaldır"
+dugme = "Kodevi'yi kaldır…"
+aciklama = "Kodevi bu bilgisayardan silinir. Kaydettiğin kod dosyalarına dokunulmaz."
+soru-menu = "Kodevi bu bilgisayardan kaldırılsın mı?\n\nKaydettiğin kod dosyaların silinmez. Kodevi açıksa kapanır ve kaydedilmemiş değişiklikler kaybolur."
+soru = "Kodevi kapanacak ve bu bilgisayardan kaldırılacak. Kaydettiğin kod dosyaların silinmez."
+soru-kaydedilmemis = "Kodevi kapanacak ve bu bilgisayardan kaldırılacak. Şu dosyalardaki kaydedilmemiş değişiklikler kaybolur: {adlar}."
+evet = "Kaldır"
+kurulu-degil = "Kodevi bu bilgisayara kurulum dosyasıyla kurulmamış, bu yüzden buradan kaldırılamaz."
+tasinabilir = "Bu, Kodevi'nin taşınabilir sürümü. Kaldırmak için Kodevi klasörünü silmen yeterli."
+baslamadi = "Kaldırma başlatılamadı: {hata}"
+
 [bildirim]
 kapat = "Kapat"
 
