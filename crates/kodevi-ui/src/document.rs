@@ -203,6 +203,22 @@ impl Document {
         self.scroll.x = self.scroll.x.clamp(0.0, max_x);
     }
 
+    /// Scrolls so `line` (from 0) sits in the upper part of the view, with
+    /// room below it for the error card. Does nothing when it is already
+    /// there.
+    pub fn show_line(&mut self, line: usize, metrics: CodeMetrics) {
+        if self.viewport.height <= 0.0 {
+            return;
+        }
+        let top = line as f32 * metrics.line_height;
+        let comfortable = self.scroll.y..self.scroll.y + self.viewport.height * 0.4;
+        if !comfortable.contains(&top) {
+            self.scroll.y = (top - self.viewport.height * 0.2).max(0.0);
+            self.scroll.x = 0.0;
+            self.clamp_scroll(metrics);
+        }
+    }
+
     /// Scrolls just enough to show the primary cursor.
     pub fn reveal_cursor(&mut self, metrics: CodeMetrics) {
         if self.viewport.height <= 0.0 {

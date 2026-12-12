@@ -73,6 +73,8 @@ pub enum Screen {
     Klasor,
     /// A finished run in the Çıktı panel: a question, the answer, an error.
     Cikti,
+    /// The same crash explained: the error card over the failing line.
+    Hata,
 }
 
 /// Where the automatic update stands. Shown in the status bar, in the
@@ -123,7 +125,7 @@ pub enum Confirm {
 const STARTUP_CHECK_DELAY: Duration = Duration::from_secs(3);
 
 impl Screen {
-    pub const ALL: [Screen; 12] = [
+    pub const ALL: [Screen; 13] = [
         Screen::Hosgeldin,
         Screen::Kod,
         Screen::Ara,
@@ -136,6 +138,7 @@ impl Screen {
         Screen::Komutlar,
         Screen::Klasor,
         Screen::Cikti,
+        Screen::Hata,
     ];
 
     /// The name used on the command line.
@@ -153,6 +156,7 @@ impl Screen {
             Screen::Komutlar => "komutlar",
             Screen::Klasor => "klasor",
             Screen::Cikti => "cikti",
+            Screen::Hata => "hata",
         }
     }
 
@@ -247,6 +251,31 @@ pub struct Kodevi {
     /// Tells apart Kodevis in one process (tests), so their run folders
     /// never mix.
     instance: u64,
+    /// The document and file of the last run.
+    run_target: Option<RunTarget>,
+    /// The last run's crash, explained by the Hata Yardımcısı.
+    pub(crate) crash: Option<Crash>,
+}
+
+#[derive(Debug, Clone)]
+struct RunTarget {
+    doc: u64,
+    file: PathBuf,
+    /// The document's revision when it started, to know whether the
+    /// crash's lines still match the text.
+    revision: u64,
+}
+
+/// A crash and its card.
+#[derive(Debug, Clone)]
+pub(crate) struct Crash {
+    pub card: kodevi_errors::Card,
+    /// The open document the failing line is in, with its revision then.
+    pub doc: Option<(u64, u64)>,
+    /// The floating card is on screen.
+    pub open: bool,
+    /// "Ham Python çıktısı" is unfolded.
+    pub raw: bool,
 }
 
 /// See [`Kodevi::instance`].
@@ -338,6 +367,14 @@ pub enum Message {
     RiskRunAnyway,
     RiskCancel,
     RiskNeverShow,
+    /// Close the error card (Esc does too).
+    CrashClose,
+    /// Open the error card and show its line (from the Hatalar tab).
+    CrashShow,
+    /// "Satıra git": put the cursor on the failing part.
+    CrashGoToLine,
+    CrashCopyReport,
+    CrashToggleRaw,
     /// The window came to the front: look for files changed on disk.
     WindowFocused,
     DiskChecked(Vec<(u64, DiskChange)>),
@@ -532,6 +569,8 @@ impl Kodevi {
             run_generation: 0,
             run_after_save: None,
             risk_tip: None,
+            run_target: None,
+            crash: None,
             risk_ok: HashSet::new(),
             risk_tips: true,
             can_uninstall: false,
@@ -650,6 +689,54 @@ impl Kodevi {
                     "Traceback (most recent call last):\n  File \"not-hesaplama.py\", line 4, in <module>\n    sinav2 = float(input(\"2. sınav notu: \"))\nValueError: could not convert string to float: 'doksan'\n",
                 );
                 app.output.status = crate::run::Status::Failed(Duration::from_millis(4_180));
+            }
+            Screen::Hata => {
+                use crate::run::Kind;
+                let _ = app.update(Message::OpenExample(1));
+                let id = app.documents[0].id;
+                app.output.start();
+                app.output.push(Kind::Out, "1. sınav notu: ");
+                app.output.typed("85");
+                app.output.push(Kind::Out, "2. sınav notu: ");
+                app.output.typed("doksan");
+                app.output.status = crate::run::Status::Failed(Duration::from_millis(4_180));
+                let file = "not-hesaplama.py";
+                let error = kodevi_runner::PythonError {
+                    kind: "ValueError".into(),
+                    classes: vec!["ValueError".into(), "Exception".into(), "BaseException".into()],
+                    builtin: true,
+                    message: "could not convert string to float: 'doksan'".into(),
+                    frames: vec![kodevi_runner::Frame {
+                        file: file.into(),
+                        line: 4,
+                        function: "<module>".into(),
+                        code: "sinav2 = float(input(\"2. sınav notu: \"))".into(),
+                        column: 10,
+                        end_line: 4,
+                        end_column: 41,
+                        variables: vec![kodevi_runner::Variable {
+                            name: "sinav1".into(),
+                            kind: "float".into(),
+                            value: "85.0".into(),
+                            length: None,
+                        }],
+                    }],
+                    skipped_frames: 0,
+                    text: "Traceback (most recent call last):\n  File \"not-hesaplama.py\", line 4, in <module>\n    sinav2 = float(input(\"2. sınav notu: \"))\nValueError: could not convert string to float: 'doksan'\n".into(),
+                    line: 0,
+                    column: 0,
+                    end_line: 0,
+                    end_column: 0,
+                    chain: Vec::new(),
+                };
+                app.output.push(Kind::Err, &error.text);
+                app.run_target = Some(RunTarget {
+                    doc: id,
+                    file: PathBuf::from(file),
+                    revision: app.documents[0].editor.revision(),
+                });
+                app.crashed(&error);
+                app.output.error = Some(error);
             }
             Screen::Ara => {
                 app.panel = Some(Panel::Ara);
@@ -942,6 +1029,30 @@ impl Kodevi {
                 }
             }
             Message::RiskCancel => self.risk_tip = None,
+            Message::CrashClose => {
+                if let Some(crash) = &mut self.crash {
+                    crash.open = false;
+                }
+            }
+            Message::CrashShow => {
+                if let Some(crash) = &mut self.crash {
+                    crash.open = true;
+                }
+                return self.crash_go_to_line(false);
+            }
+            Message::CrashGoToLine => return self.crash_go_to_line(true),
+            Message::CrashToggleRaw => {
+                if let Some(crash) = &mut self.crash {
+                    crash.raw = !crash.raw;
+                }
+            }
+            Message::CrashCopyReport => {
+                if let (Some(crash), Some(error)) = (&self.crash, &self.output.error) {
+                    let report = crate::view::error_card::report(&crash.card, error);
+                    self.notice = Some(Notice::info(t!("hata-karti.kopyalandi")));
+                    return iced::clipboard::write(report);
+                }
+            }
             Message::RiskNeverShow => {
                 self.risk_tip = None;
                 self.risk_tips = false;
@@ -967,6 +1078,12 @@ impl Kodevi {
             Message::DismissNotice => self.notice = None,
             Message::Escape => {
                 if self.confirm.take().is_some() {
+                    return Task::none();
+                }
+                if let Some(crash) = &mut self.crash
+                    && crash.open
+                {
+                    crash.open = false;
                     return Task::none();
                 }
                 if self.palette.is_some() {
@@ -1377,7 +1494,7 @@ impl Kodevi {
                 let mut tasks = Vec::new();
                 if self.run_after_save == Some(id) {
                     self.run_after_save = None;
-                    tasks.push(self.start_run(saved.path.clone()));
+                    tasks.push(self.start_run(id, saved.path.clone()));
                 }
                 // A new file saved into the open folder shows up in it.
                 if let (Some(tree), Some(parent)) = (&self.tree, saved.path.parent())
@@ -1424,7 +1541,7 @@ impl Kodevi {
                 self.run_after_save = Some(id);
                 return self.save(id, false);
             }
-            return self.start_run(path);
+            return self.start_run(id, path);
         }
         let name = if doc.name.ends_with(".py") {
             doc.name.clone()
@@ -1435,11 +1552,102 @@ impl Kodevi {
         let folder = self.run_folder().join("kopya");
         let path = folder.join(name);
         match std::fs::create_dir_all(&folder).and_then(|()| std::fs::write(&path, text)) {
-            Ok(()) => self.start_run(path),
+            Ok(()) => self.start_run(id, path),
             Err(e) => {
                 self.cannot_run(t!("calistir.baslamadi", hata = e).to_string());
                 Task::none()
             }
+        }
+    }
+
+    /// Explains a crash and opens its card over the failing line.
+    fn crashed(&mut self, error: &kodevi_runner::PythonError) {
+        let Some(target) = self.run_target.clone() else {
+            return;
+        };
+        // The student's files: the open folder when the program is in it,
+        // else the program's own folder.
+        let folder = match &self.tree {
+            Some(tree) if target.file.starts_with(&tree.root) => Some(tree.root.clone()),
+            _ => target.file.parent().map(PathBuf::from),
+        };
+        let source = std::fs::read_to_string(&target.file).ok();
+        let card = kodevi_errors::explain(error, folder.as_deref(), source.as_deref());
+        let failing = PathBuf::from(&card.file_path);
+        let doc = if card.file_path.is_empty() || failing == target.file {
+            self.document(target.doc).map(|d| (d.id, target.revision))
+        } else {
+            self.documents
+                .iter()
+                .find(|d| d.path.as_deref() == Some(failing.as_path()))
+                .map(|d| (d.id, d.editor.revision()))
+        };
+        self.crash = Some(Crash {
+            card,
+            doc,
+            open: doc.is_some(),
+            raw: false,
+        });
+        let _ = self.crash_go_to_line(false);
+    }
+
+    /// The crash's document and failing range (character positions), while
+    /// the text is still as it was when the program ran.
+    pub(crate) fn crash_range(&self, doc: &Document) -> Option<std::ops::Range<usize>> {
+        let crash = self.crash.as_ref()?;
+        let (id, revision) = crash.doc?;
+        if id != doc.id || doc.editor.revision() != revision || crash.card.line == 0 {
+            return None;
+        }
+        let editor = &doc.editor;
+        let line = usize::try_from(crash.card.line).ok()?.checked_sub(1)?;
+        if line >= editor.len_lines() {
+            return None;
+        }
+        let (start, end) = (editor.line_start(line), editor.line_end(line));
+        let column = |c: u32| {
+            usize::try_from(c)
+                .ok()
+                .and_then(|c| c.checked_sub(1))
+                .map(|c| (start + c).min(end))
+        };
+        match (column(crash.card.column), column(crash.card.end_column)) {
+            (Some(a), Some(b)) if a < b => Some(a..b),
+            _ => {
+                // The whole line, without its indentation.
+                let text = editor.line_string(line);
+                let indent = text.chars().take_while(|c| c.is_whitespace()).count();
+                (start + indent < end).then_some(start + indent..end)
+            }
+        }
+    }
+
+    /// Shows the crash's line in its document; `cursor` also moves the
+    /// cursor there and focuses the editor.
+    fn crash_go_to_line(&mut self, cursor: bool) -> Task<Message> {
+        let Some((id, _)) = self.crash.as_ref().and_then(|c| c.doc) else {
+            return Task::none();
+        };
+        let Some(index) = self.tabs.iter().position(|t| *t == Tab::Document(id)) else {
+            return Task::none();
+        };
+        self.active_tab = index;
+        let range = self.document(id).and_then(|doc| self.crash_range(doc));
+        let line: usize = self.crash.as_ref().map_or(0, |c| c.card.line as usize);
+        let size = self.code_size;
+        let Some(doc) = self.document_mut(id) else {
+            return Task::none();
+        };
+        match range {
+            Some(range) if cursor => doc.editor.set_cursor(range.start),
+            _ if cursor => doc.editor.go_to_line(line.saturating_sub(1)),
+            _ => {}
+        }
+        doc.show_line(line.saturating_sub(1), CodeMetrics::new(size));
+        if cursor {
+            crate::code_view::focus_editor()
+        } else {
+            Task::none()
         }
     }
 
@@ -1480,8 +1688,14 @@ impl Kodevi {
     }
 
     /// Starts `file`, stopping a run that is still going.
-    fn start_run(&mut self, file: PathBuf) -> Task<Message> {
+    fn start_run(&mut self, doc: u64, file: PathBuf) -> Task<Message> {
         self.running = None;
+        self.crash = None;
+        self.run_target = Some(RunTarget {
+            doc,
+            file: file.clone(),
+            revision: self.document(doc).map_or(0, |d| d.editor.revision()),
+        });
         self.run_generation += 1;
         let generation = self.run_generation;
         let app_folder = std::env::current_exe()
@@ -1538,6 +1752,7 @@ impl Kodevi {
                     self.output.push(Kind::Err, "\n");
                 }
                 self.output.push(Kind::Err, &error.text);
+                self.crashed(&error);
                 self.output.error = Some(error);
             }
             Event::LongRunning => self.output.long_running = !self.output.waiting,
@@ -2871,6 +3086,66 @@ mod tests {
         let _ = sim.app.update(Message::Run);
         assert_eq!(sim.app.run_after_save, Some(id));
         let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn a_crash_opens_the_error_card_on_its_line() {
+        use crate::snapshot::simulator::Simulator;
+        use iced::keyboard::{Key, Modifiers, key};
+
+        let mut sim = Simulator::new(Kodevi::new(ThemeKind::Gece));
+        sim.ctrl("n");
+        sim.type_text("notlar = [80, 95, 70]\nsira = 3\nprint(notlar[sira])");
+        sim.key(Key::Named(key::Named::F5), Modifiers::empty(), None);
+        let crash = sim.app.crash.clone().expect("the crash was explained");
+        assert_eq!(crash.card.rule, "calisma-zamani/liste-sinir");
+        assert_eq!(crash.card.line, 3);
+        assert!(crash.open);
+        assert!(crash.card.neden.contains("0 ile 2"), "{}", crash.card.neden);
+        let doc = sim.app.active_document().unwrap();
+        let text = doc.editor.rope().to_string();
+        let range = sim
+            .app
+            .crash_range(doc)
+            .expect("the failing part is marked");
+        let marked: String = text.chars().skip(range.start).take(range.len()).collect();
+        assert_eq!(marked, "notlar[sira]");
+        // The card is drawn over the code, and the tabs keep the facts.
+        let _ = sim.app.view();
+        let _ = sim.app.update(Message::SelectBottomTab(BottomTab::Hatalar));
+        let _ = sim.app.view();
+        let _ = sim
+            .app
+            .update(Message::SelectBottomTab(BottomTab::Degiskenler));
+        let _ = sim.app.view();
+
+        // Esc closes the card; the Hatalar tab opens it again.
+        sim.key(Key::Named(key::Named::Escape), Modifiers::empty(), None);
+        assert!(!sim.app.crash.as_ref().unwrap().open);
+        let _ = sim.app.update(Message::CrashShow);
+        assert!(sim.app.crash.as_ref().unwrap().open);
+        // Satıra git puts the cursor on the failing part.
+        let _ = sim.app.update(Message::CrashGoToLine);
+        let doc = sim.app.active_document().unwrap();
+        assert_eq!(doc.editor.selections().primary().head, range.start);
+        // The report holds the card and Python's text.
+        let report = crate::view::error_card::report(
+            &sim.app.crash.as_ref().unwrap().card,
+            sim.app.output.error.as_ref().unwrap(),
+        );
+        assert!(report.contains("Ne yapmalısın?") && report.contains("IndexError"));
+
+        // Once the text changes the lines may not match: no mark, no card.
+        sim.type_text("#");
+        let doc = sim.app.active_document().unwrap();
+        assert_eq!(sim.app.crash_range(doc), None);
+        assert!(crate::view::error_card::floating(&sim.app, doc, 0.0).is_none());
+
+        // A run that works clears the crash.
+        sim.ctrl("a");
+        sim.type_text("print('tamam')");
+        sim.key(Key::Named(key::Named::F5), Modifiers::empty(), None);
+        assert!(sim.app.crash.is_none());
     }
 
     #[test]

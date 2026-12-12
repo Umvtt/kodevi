@@ -88,6 +88,8 @@ pub struct CodeView<'a, Message> {
     enabled: bool,
     /// Find matches to highlight, and the one that is selected.
     matches: &'a [std::ops::Range<usize>],
+    /// The part of a line a crash came from, underlined.
+    error: Option<std::ops::Range<usize>>,
     on_action: Box<dyn Fn(Action) -> Message + 'a>,
 }
 
@@ -104,8 +106,14 @@ impl<'a, Message> CodeView<'a, Message> {
             font_size,
             enabled: true,
             matches: &[],
+            error: None,
             on_action: Box::new(on_action),
         }
+    }
+
+    pub fn error(mut self, error: Option<std::ops::Range<usize>>) -> Self {
+        self.error = error;
+        self
     }
 
     pub fn matches(mut self, matches: &'a [std::ops::Range<usize>]) -> Self {
@@ -540,6 +548,38 @@ where
                         ..color(p.warning)
                     },
                 );
+            }
+
+            // The crash's part of the line: a tinted box and a thick line
+            // under it (a wavy line is hard to see on a weak projector).
+            if let Some(error) = &self.error {
+                let line = editor.line_of(error.start);
+                if (first..last).contains(&line) {
+                    let end = error.end.min(editor.line_end(line));
+                    let x = x_of(error.start);
+                    let width = (x_of(end) - x).max(m.advance);
+                    let tint = color(p.error);
+                    fill(
+                        r,
+                        Rectangle {
+                            x,
+                            y: line_top(line),
+                            width,
+                            height: m.line_height,
+                        },
+                        Color { a: 0.18, ..tint },
+                    );
+                    fill(
+                        r,
+                        Rectangle {
+                            x,
+                            y: line_top(line) + m.line_height - 2.0,
+                            width,
+                            height: 2.0,
+                        },
+                        tint,
+                    );
+                }
             }
 
             // Matching brackets.

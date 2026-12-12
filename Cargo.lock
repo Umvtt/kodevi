@@ -1689,6 +1689,7 @@ dependencies = [
  "iced_renderer",
  "iced_runtime",
  "kodevi-editor",
+ "kodevi-errors",
  "kodevi-i18n",
  "kodevi-python",
  "kodevi-runner",

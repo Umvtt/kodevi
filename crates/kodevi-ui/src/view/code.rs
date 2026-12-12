@@ -1,6 +1,6 @@
 //! The editor area for an open file: a breadcrumb line and the code view.
 
-use iced::widget::{Space, column, container, row, text};
+use iced::widget::{Space, column, container, row, stack, text};
 use iced::{Alignment, Element, Fill};
 use kodevi_i18n::t;
 
@@ -54,14 +54,23 @@ pub fn view<'a>(app: &'a Kodevi, doc: &'a Document) -> Element<'a, Message> {
         Message::Editor(id, action)
     })
     .enabled(app.confirm.is_none() && app.palette.is_none())
-    .matches(matches);
+    .matches(matches)
+    .error(app.crash_range(doc));
     let mut parts = column![breadcrumb];
-    if let Some(bar) = crate::find::view(app) {
+    let bar = crate::find::view(app);
+    let has_bar = bar.is_some();
+    if let Some(bar) = bar {
         parts = parts.push(bar);
     }
-    container(parts.push(editor))
+    let code = container(parts.push(editor))
         .width(Fill)
         .height(Fill)
-        .style(style::surface(color(p.editor), None, 0.0))
-        .into()
+        .style(style::surface(color(p.editor), None, 0.0));
+    // The error card floats over the code, next to its line. With the find
+    // bar open the line positions shift; the card waits until it closes.
+    let above = (m.ui_font_size * m.ui_line_height).round() + m.space(2) * 2.0;
+    match super::error_card::floating(app, doc, above).filter(|_| !has_bar) {
+        Some(card) => stack![code, card].into(),
+        None => code.into(),
+    }
 }

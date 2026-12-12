@@ -16,6 +16,7 @@
 mod chrome;
 mod code;
 mod dialogs;
+pub(crate) mod error_card;
 mod output;
 mod panels;
 mod update;

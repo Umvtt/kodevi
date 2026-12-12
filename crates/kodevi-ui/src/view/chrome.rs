@@ -317,8 +317,13 @@ pub fn bottom_panel(app: &Kodevi) -> Element<'_, Message> {
     .padding([m.space(1), m.space(2)]);
 
     let mut panel = column![header];
-    let printed = (app.bottom_open && app.bottom_tab == BottomTab::Cikti)
-        .then(|| super::output::view(app))
+    let printed = app
+        .bottom_open
+        .then(|| match app.bottom_tab {
+            BottomTab::Cikti => super::output::view(app),
+            BottomTab::Hatalar => super::error_card::errors_tab(app),
+            BottomTab::Degiskenler => super::error_card::variables_tab(app),
+        })
         .flatten();
     if let Some(printed) = printed {
         panel = panel.push(horizontal_line(color(p.border)));

@@ -32,13 +32,15 @@ pub fn view(app: &Kodevi, panel: Panel) -> Element<'_, Message> {
         ),
         Panel::Hatalar => (
             t!("etkinlik.hatalar"),
-            empty_state(
-                app,
-                Icon::CircleCheck,
-                t!("hatalar.bos-baslik"),
-                t!("hatalar.bos-aciklama"),
-                true,
-            ),
+            super::error_card::errors_tab(app).unwrap_or_else(|| {
+                empty_state(
+                    app,
+                    Icon::CircleCheck,
+                    t!("hatalar.bos-baslik"),
+                    t!("hatalar.bos-aciklama"),
+                    true,
+                )
+            }),
         ),
         Panel::Ayarlar => (t!("etkinlik.ayarlar"), settings(app)),
     };

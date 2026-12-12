@@ -49,6 +49,8 @@ pub struct Card {
     /// Where: the student's file name, line and the failing columns
     /// (characters from 1; 0 when unknown).
     pub file: String,
+    /// The same file's full path, to find it among the open files.
+    pub file_path: String,
     pub line: u32,
     pub column: u32,
     pub end_column: u32,
@@ -110,6 +112,7 @@ pub fn explain(error: &PythonError, folder: Option<&Path>, source: Option<&str>)
     });
     if let Some(frame) = frame {
         card.file = file_name(&frame.file);
+        card.file_path.clone_from(&frame.file);
         card.line = frame.line;
         card.column = frame.column;
         card.end_column = if frame.end_line == frame.line {
@@ -163,6 +166,7 @@ fn try_rule(compiled: &rule::Compiled, s: &mut Situation<'_>) -> Option<Card> {
         dogru: rule.dogru.clone(),
         generic: rule.generic || rule.id == UNKNOWN,
         file: String::new(),
+        file_path: String::new(),
         line: 0,
         column: 0,
         end_column: 0,
@@ -202,6 +206,7 @@ fn last_resort(error: &PythonError) -> Card {
         dogru: None,
         generic: true,
         file: String::new(),
+        file_path: String::new(),
         line: 0,
         column: 0,
         end_column: 0,

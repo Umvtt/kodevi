@@ -1,5 +1,23 @@
 # Değişiklikler
 
+## Yayımlanmadı
+
+- Hata Yardımcısı: programın bir hatayla durunca, hatalı satırın altında
+  Türkçe bir kart açılır. Kart ne olduğunu, neden olduğunu ve ne yapman
+  gerektiğini söyler; hatalı parçanın altını çizer ve o andaki
+  değişkenlerin değerlerini gösterir. "Satıra git" imleci hataya götürür,
+  "Raporu kopyala" kartı öğretmenine gönderebileceğin bir metin olarak
+  kopyalar, "Ham Python çıktısı" Python'un kendi mesajını gösterir. Esc
+  kartı kapatır.
+- Yaygın hataların çoğu için özel açıklamalar var: yanlış yazılmış adlar
+  ("Bunu mu demek istedin: `toplam`?"), Türkçe yazılan Python kelimeleri
+  (`yazdır`), metin ile sayıyı toplamak, `float("3,5")`, boş liste, listenin
+  dışına çıkmak, sıfıra bölmek, `.txt.txt` olan dosyalar, `random.py` gibi
+  Python'un modülünü gölgeleyen dosyalar ve daha fazlası. Özel bir
+  açıklaması olmayan hatalar için de hatanın türünü anlatan bir kart çıkar.
+- Hatalar sekmesi son hatayı, Değişkenler sekmesi hata anındaki bütün
+  değişkenleri gösterir.
+
 ## 0.1.3 (2026-12-12)
 
 - Yeni, Kodevi'ye özgü görünüm: soldaki menüde her simgenin altında adı
