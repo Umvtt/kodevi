@@ -351,7 +351,7 @@ fn a_quiet_busy_program_is_reported_as_long_running() {
         "print('basla')\nsayi = 0\nwhile True:\n    sayi += 1\n",
     );
     let before = wait_for(&mut events, |event| matches!(event, Event::LongRunning));
-    assert_eq!(output(&before), "basla\n");
+    assert_eq!(output(&before).replace("\r\n", "\n"), "basla\n");
     run.stop();
     let rest = collect(&mut events);
     assert!(exit(&rest).stopped);
@@ -365,7 +365,7 @@ fn a_sleeping_or_waiting_program_is_not_long_running() {
         "import time\nprint('a')\ntime.sleep(3)\nprint('b')\n",
     );
     let events = collect(&mut events);
-    assert_eq!(output(&events), "a\nb\n");
+    assert_eq!(output(&events).replace("\r\n", "\n"), "a\nb\n");
     assert!(
         !events
             .iter()
