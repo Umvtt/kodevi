@@ -27,6 +27,7 @@ pub struct Link {
     pub description: String,
 }
 
+const HAS_LINK_TARGET_ID_LIST: u32 = 0x01;
 const HAS_LINK_INFO: u32 = 0x02;
 const HAS_NAME: u32 = 0x04;
 const HAS_WORKING_DIR: u32 = 0x10;
@@ -59,7 +60,8 @@ impl Link {
         out.extend_from_slice(&LINK_CLSID);
         put_u32(
             &mut out,
-            HAS_LINK_INFO
+            HAS_LINK_TARGET_ID_LIST
+                | HAS_LINK_INFO
                 | HAS_NAME
                 | HAS_WORKING_DIR
                 | HAS_ARGUMENTS
@@ -76,6 +78,7 @@ impl Link {
         out.extend_from_slice(&[0; 10]); // reserved
         debug_assert_eq!(out.len(), 0x4C);
 
+        out.extend_from_slice(&id_list(&self.target));
         out.extend_from_slice(&link_info(&self.target));
 
         // StringData: counted UTF-16 strings, in the order of their flags.
@@ -110,6 +113,61 @@ impl Link {
         put_u32(&mut out, 0);
         out
     }
+}
+
+/// "This PC", the first item of a path's item list.
+const MY_COMPUTER: [u8; 20] = [
+    0x14, 0x00, 0x1F, 0x50, 0xE0, 0x4F, 0xD0, 0x20, 0xEA, 0x3A, 0x69, 0x10, 0xA2, 0xD8, 0x08, 0x00,
+    0x2B, 0x30, 0x30, 0x9D,
+];
+
+/// LinkTargetIDList: the shell's own form of the target, which is what
+/// Windows reads the target from. "This PC", the drive, then one entry per
+/// folder and the file. Entries carry only their name (in UTF-16 when it
+/// is not ASCII), as links from older Windows versions do; Windows fills
+/// in the rest when it reads them.
+fn id_list(target: &str) -> Vec<u8> {
+    let mut items: Vec<Vec<u8>> = vec![MY_COMPUTER.to_vec()];
+    let mut parts = target.split('\\').filter(|part| !part.is_empty());
+    let drive = parts.next().unwrap_or("C:");
+    // A drive item: "C:\" padded to 23 bytes.
+    let mut item = vec![0x19, 0x00, 0x2F];
+    item.extend(drive.bytes().take(2));
+    item.push(b'\\');
+    item.resize(25, 0);
+    items.push(item);
+    let names: Vec<&str> = parts.collect();
+    for (index, name) in names.iter().enumerate() {
+        let is_file = index + 1 == names.len();
+        let mut kind: u8 = if is_file { 0x32 } else { 0x31 };
+        let mut item = vec![0, 0, 0, 0];
+        item.extend_from_slice(&[0; 8]); // size and modification time
+        put_u16(&mut item, if is_file { 0x20 } else { 0x10 });
+        if name.is_ascii() {
+            item.extend_from_slice(name.as_bytes());
+            item.push(0);
+            if item.len() % 2 == 1 {
+                item.push(0);
+            }
+        } else {
+            kind |= 0x04; // the name is UTF-16
+            for unit in name.encode_utf16().chain([0]) {
+                put_u16(&mut item, unit);
+            }
+        }
+        item[2] = kind;
+        let size = u16::try_from(item.len()).unwrap_or(u16::MAX).to_le_bytes();
+        item[..2].copy_from_slice(&size);
+        items.push(item);
+    }
+    let mut list = Vec::new();
+    let total: usize = items.iter().map(Vec::len).sum::<usize>() + 2;
+    put_u16(&mut list, u16::try_from(total).unwrap_or(u16::MAX));
+    for item in items {
+        list.extend_from_slice(&item);
+    }
+    put_u16(&mut list, 0); // the end of the list
+    list
 }
 
 /// LinkInfo with a VolumeID (a fixed drive) and the local base path.
@@ -240,16 +298,58 @@ mod tests {
 
     #[test]
     fn a_link_has_the_header_paths_and_arguments() {
-        let link = link_for(Path::new(r"C:\Users\Ayşe\AppData\Local\Kodevi"));
+        let mut link = link_for(Path::new(r"C:\Users\Ayşe\AppData\Local\Kodevi"));
         assert!(link.target.contains("Ayşe") && link.target.ends_with("kodevi.exe"));
+        // Other systems join paths with '/'; write the Windows form.
+        link.target = r"C:\Users\Ayşe\AppData\Local\Kodevi\current\kodevi.exe".to_string();
+        link.working_dir = r"C:\Users\Ayşe\AppData\Local\Kodevi\current".to_string();
         let bytes = link.to_bytes();
 
         assert_eq!(u32_at(&bytes, 0), 0x4C);
         assert_eq!(&bytes[4..20], &LINK_CLSID);
-        assert_eq!(u32_at(&bytes, 20), 0x2F6);
+        assert_eq!(u32_at(&bytes, 20), 0x2F7);
 
-        // LinkInfo follows the header and points at its parts.
-        let info = &bytes[0x4C..];
+        // The item list follows the header.
+        let list_size = usize::from(u16::from_le_bytes([bytes[0x4C], bytes[0x4D]]));
+        let list = &bytes[0x4E..0x4E + list_size];
+        assert_eq!(&list[..20], &MY_COMPUTER);
+        assert_eq!(&list[20..25], &[0x19, 0, 0x2F, b'C', b':']);
+        let mut at = 45;
+        let mut names = Vec::new();
+        while u16::from_le_bytes([list[at], list[at + 1]]) != 0 {
+            let size = usize::from(u16::from_le_bytes([list[at], list[at + 1]]));
+            let item = &list[at..at + size];
+            let name = if item[2] & 0x04 != 0 {
+                let end = item[14..]
+                    .as_chunks::<2>()
+                    .0
+                    .iter()
+                    .position(|pair| *pair == [0, 0])
+                    .unwrap();
+                utf16(&item[14..14 + end * 2])
+            } else {
+                let end = item[14..].iter().position(|b| *b == 0).unwrap();
+                String::from_utf8(item[14..14 + end].to_vec()).unwrap()
+            };
+            names.push((item[2], name));
+            at += size;
+        }
+        assert_eq!(at + 2, list_size, "the list ends with an empty item");
+        assert_eq!(
+            names,
+            [
+                (0x31, "Users".to_string()),
+                (0x35, "Ayşe".to_string()),
+                (0x31, "AppData".to_string()),
+                (0x31, "Local".to_string()),
+                (0x31, "Kodevi".to_string()),
+                (0x31, "current".to_string()),
+                (0x32, "kodevi.exe".to_string()),
+            ]
+        );
+
+        // LinkInfo follows and points at its parts.
+        let info = &bytes[0x4E + list_size..];
         let size = u32_at(info, 0) as usize;
         assert_eq!(u32_at(info, 4), 0x24);
         let volume = u32_at(info, 12) as usize;
@@ -270,7 +370,7 @@ mod tests {
         assert_eq!(unicode_suffix_at + 2, size);
 
         // Then the counted strings, and the terminal block.
-        let mut at = 0x4C + size;
+        let mut at = 0x4E + list_size + size;
         let mut strings = Vec::new();
         for _ in 0..4 {
             let count = usize::from(u16::from_le_bytes([bytes[at], bytes[at + 1]]));

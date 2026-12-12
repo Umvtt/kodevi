@@ -171,6 +171,7 @@ try {
     $uninstaller = Join-Path ([Environment]::GetFolderPath('Programs')) "Kodevi'yi kald$([char]0x0131)r.lnk"
     Assert (Test-Path -LiteralPath $uninstaller) "the uninstall entry exists in the Start menu"
     $link = (New-Object -ComObject WScript.Shell).CreateShortcut($uninstaller)
+    Write-Host "uninstall entry: target '$($link.TargetPath)', arguments '$($link.Arguments)', folder '$($link.WorkingDirectory)', description '$($link.Description)'"
     $target = Join-Path $install 'current\kodevi.exe'
     Assert ($link.TargetPath -eq $target) "the uninstall entry points at kodevi.exe (got '$($link.TargetPath)')"
     Assert ($link.Arguments -eq '--kaldir') "the uninstall entry passes --kaldir (got '$($link.Arguments)')"

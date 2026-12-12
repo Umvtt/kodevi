@@ -646,11 +646,13 @@ icons meant. The new frame keeps the same places but changes how they read:
 - Velopack makes only the Kodevi shortcut, so Kodevi writes the entry in
   its install and update hooks (the update hook gives 0.1.x installs the
   entry too) and removes it in its uninstall hook. The `.lnk` is written by
-  hand from the MS-SHLLINK format: a header, a LinkInfo with the local path
-  in ANSI and UTF-16 (Turkish letters in user names), the strings, and an
-  EnvironmentVariableDataBlock with the path again. Windows reads a link
-  with a LinkInfo alone back as an empty target (the first CI run showed
-  this); with no item list it builds the target from that block. That
+  hand from the MS-SHLLINK format: a header; the item list (This PC, the
+  drive, then one entry per folder and the file, each with only its name,
+  in UTF-16 when it is not ASCII, as older Windows versions wrote them); a
+  LinkInfo with the local path in ANSI and UTF-16; the strings; and an
+  EnvironmentVariableDataBlock with the path again. CI showed that Windows
+  reads a link without an item list back as an empty target, even with
+  the other two. LnkParse3 reads the written file back item by item. That
   needs no COM calls (no `unsafe` code) and no dependency; `mslnk`, the
   crate for this, has had no release since 2022. The Windows end-to-end
   test checks that Windows reads the entry back (target, arguments,
