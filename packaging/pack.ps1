@@ -22,7 +22,9 @@ param(
     [Parameter(Mandatory)][string]$Version,
     [Parameter(Mandatory)][string]$Exe,
     [Parameter(Mandatory)][string]$OutDir,
-    [string]$ReleaseNotes
+    [string]$ReleaseNotes,
+    # The trimmed Python from runtime/fetch-python.ps1; shipped as `python`.
+    [string]$Python
 )
 
 $ErrorActionPreference = 'Stop'
@@ -34,8 +36,12 @@ Remove-Item $stage -Recurse -Force -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Path $stage | Out-Null
 New-Item -ItemType Directory -Path $OutDir -Force | Out-Null
 
-# Only the program and its licenses: Kodevi needs no other files.
+# The program, its licenses and the Python that runs students' code.
 Copy-Item $Exe (Join-Path $stage 'kodevi.exe')
+if ($Python) {
+    if (-not (Test-Path (Join-Path $Python 'python.exe'))) { throw "No python.exe in $Python" }
+    Copy-Item $Python (Join-Path $stage 'python') -Recurse
+}
 Copy-Item (Join-Path $root 'LICENSE') (Join-Path $stage 'LICENSE.txt')
 Copy-Item (Join-Path $root 'THIRD_PARTY_NOTICES.md') $stage
 

@@ -37,6 +37,17 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - name: Tests
         run: cargo test --workspace
+      - name: Bundled Python (pinned, SHA-256 checked)
+        shell: pwsh
+        run: ./runtime/fetch-python.ps1 -OutDir python-paketi
+      - name: Students' programs with the bundled Python, tkinter and turtle included
+        shell: pwsh
+        run: |
+          $env:KODEVI_TEST_PYTHON = (Resolve-Path python-paketi/python.exe).Path
+          cargo test -p kodevi-runner
+          if ($LASTEXITCODE -ne 0) { throw "runner tests failed with the bundled Python" }
+          & $env:KODEVI_TEST_PYTHON -I -c "import tkinter, turtle; root = tkinter.Tk(); print('Tk', root.tk.call('info', 'patchlevel')); root.destroy()"
+          if ($LASTEXITCODE -ne 0) { throw "tkinter does not work in the bundled Python" }
       - name: Release build
         run: cargo build --release -p kodevi-app
       - name: Snapshot smoke test (software renderer, no window)

@@ -10,6 +10,11 @@
 - Kurulum yapılamayan bilgisayarlarda `Kodevi-win-Portable.zip` dosyasını bir
   klasöre (ya da USB belleğe) çıkarıp içindeki Kodevi programını
   çalıştırabilirsin. Taşınabilir sürüm de kendini günceller.
+- Kodevi kendi Python'u ile gelir (Python 3.15, `tkinter` ve `turtle` dahil).
+  Bilgisayara ayrıca Python kurmak gerekmez; kurulu bir Python varsa ona
+  dokunulmaz. Öğrencinin programı yalnızca **Çalıştır**'a basınca, ayrı bir
+  işlem olarak çalışır; bir dosyayı ya da klasörü açmak hiçbir kodu
+  çalıştırmaz. `pip` ve internetten paket kurma yoktur.
 
 ## "Windows bilgisayarınızı korudu" uyarısı
 

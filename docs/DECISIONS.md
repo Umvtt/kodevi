@@ -551,10 +551,37 @@ icons meant. The new frame keeps the same places but changes how they read:
   `\r` and strips ANSI color codes. The answer typed for `input()` appears
   after the prompt in the accent color. Status: "Çalışıyor…", "Program bitti
   • 0,42 sn", "Hata ile bitti", "Durduruldu".
-- Not done yet, in this order: bundle a checked Python (D-037), run inside a
+- Not done yet, in this order: run inside a
   Windows Job Object with a memory limit so Durdur also ends programs the
   student's program started, the "uzun süredir çalışıyor" notice, the gentle
   İpucu before `os.remove` or `subprocess`, and the error card and variable
-  snapshot of the Hata Yardımcısı (M3). Until Python is bundled, Kodevi uses
-  a Python found on the `PATH` (not the Microsoft Store placeholder).
+  snapshot of the Hata Yardımcısı (M3). Python is bundled since D-037.
+
+## D-037 The bundled Python (2026-12-12)
+
+- Kodevi ships Python 3.15.3, the newest stable version; Python's own
+  documentation for 3.15 says it "supports Windows 10 and newer", which is
+  Kodevi's oldest target (D-001). 3.16 is still an alpha.
+- The build is python-build-standalone's `x86_64-pc-windows-msvc`
+  `install_only_stripped` (release 20261211), not python.org's embeddable
+  package, because it includes tkinter and Tcl/Tk 9.0, so `turtle` works.
+  `runtime/python.psd1` pins the file and its SHA-256 (checked against the
+  release's `SHA256SUMS`); `runtime/fetch-python.ps1` downloads it, refuses
+  a different file, trims it and adds the license texts. The release
+  workflow puts it in `python/` next to `kodevi.exe`; Windows CI runs the
+  runner tests with it and opens a Tk window.
+- Trimmed: pip, ensurepip, venv, IDLE, C headers and import libraries,
+  CPython's test extension modules and the Tk demos: 71 MB becomes about
+  46 MB, about 16 MB compressed, so the installer stays near 33 MB (target:
+  under 50 MB). The precompiled `.pyc` files stay (+2 MB compressed): with
+  `-B` nothing is written, so without them every run would compile the
+  standard library modules it imports again, which is slow on a weak PC.
+- The install-only archive's `LICENSE.txt` lacks the texts of most bundled
+  libraries, so they come from the same release's full archive and live in
+  `runtime/licenses` (only the libraries in the Windows build).
+- Kodevi looks for `python/python.exe` next to itself first, then for a
+  Python on the `PATH` (useful while developing). Choosing another Python in
+  Ayarlar comes later.
+- The download happens only when Kodevi is built, never in the app: Kodevi
+  still makes no network requests besides the update check.
 

@@ -10,6 +10,8 @@
   panelinin altındaki satıra yazarsın. Çıktı anında gelir; program bitince
   ne kadar sürdüğü ya da hatayla bittiği yazar. Kaydedilmemiş dosyalar ve
   örnekler de çalıştırılabilir.
+- Kodevi kendi Python'unu (3.15) getiriyor: okul bilgisayarına Python
+  kurmak gerekmez. `turtle` ve `tkinter` de çalışır.
 
 ## 0.1.2 (2026-12-12)
 

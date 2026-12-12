@@ -100,9 +100,12 @@ jobs:
           if (-not $match.Success) { throw "CHANGELOG.md has no section for $env:KODEVI_VERSION" }
           Set-Content surum-notlari.md $match.Groups[1].Value.Trim()
           Get-Content surum-notlari.md
+      - name: Bundled Python (pinned, SHA-256 checked)
+        shell: pwsh
+        run: ./runtime/fetch-python.ps1 -OutDir python-paketi
       - name: Pack
         shell: pwsh
-        run: ./packaging/pack.ps1 -Version $env:KODEVI_VERSION -Exe target/release/kodevi.exe -OutDir Releases -ReleaseNotes surum-notlari.md
+        run: ./packaging/pack.ps1 -Version $env:KODEVI_VERSION -Exe target/release/kodevi.exe -OutDir Releases -ReleaseNotes surum-notlari.md -Python python-paketi
       - name: Upload as a draft release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -13,7 +13,15 @@ fn folder(name: &str) -> PathBuf {
     dir
 }
 
+/// The Python to test with: `KODEVI_TEST_PYTHON` (CI points it at the
+/// bundled copy) or one on the `PATH`.
 fn python() -> Python {
+    if let Some(path) = std::env::var_os("KODEVI_TEST_PYTHON") {
+        return Python {
+            path: path.into(),
+            bundled: true,
+        };
+    }
     find_python(None).expect("these tests need Python on the PATH")
 }
 
@@ -272,4 +280,24 @@ fn a_character_cut_between_reads_stays_whole() {
         |text| got.push(text),
     );
     assert_eq!(got, ["a", "ğ"]);
+}
+
+#[test]
+fn the_python_next_to_kodevi_comes_first() {
+    let dir = folder("paket");
+    let exe = if cfg!(windows) {
+        dir.join("python").join("python.exe")
+    } else {
+        dir.join("python").join("bin").join("python3")
+    };
+    std::fs::create_dir_all(exe.parent().unwrap()).unwrap();
+    std::fs::write(&exe, "").unwrap();
+    assert_eq!(
+        find_python(Some(&dir)),
+        Some(Python {
+            path: exe,
+            bundled: true
+        })
+    );
+    let _ = std::fs::remove_dir_all(dir);
 }
