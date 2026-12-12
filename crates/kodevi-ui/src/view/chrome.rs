@@ -236,13 +236,23 @@ pub fn tab_bar(app: &Kodevi) -> Element<'_, Message> {
             ButtonKind::Secondary,
             Message::Save,
         ),
-        action(
-            Icon::Play,
-            t!("ust.calistir"),
-            t!("ust.calistir-ipucu"),
-            ButtonKind::Primary,
-            Message::Run,
-        ),
+        if app.running.is_some() {
+            action(
+                Icon::Square,
+                t!("ust.durdur"),
+                t!("ust.durdur-ipucu"),
+                ButtonKind::Primary,
+                Message::Stop,
+            )
+        } else {
+            action(
+                Icon::Play,
+                t!("ust.calistir"),
+                t!("ust.calistir-ipucu"),
+                ButtonKind::Primary,
+                Message::Run,
+            )
+        },
     ]
     .spacing(m.space(2))
     .align_y(Alignment::Center)
@@ -290,23 +300,30 @@ pub fn bottom_panel(app: &Kodevi) -> Element<'_, Message> {
         tab(BottomTab::Hatalar, t!("alt-panel.hatalar")),
         tab(BottomTab::Degiskenler, t!("alt-panel.degiskenler")),
         Space::new().width(Fill),
-        tooltip(
-            button(icon(toggle_icon, m.icon_small, color(p.muted_text)))
-                .padding(m.space(1))
-                .style(style::icon_button(app.theme))
-                .on_press(Message::ToggleBottomPanel),
-            container(text(t!("alt-panel.gizle")).size(m.ui_font_size))
-                .padding([m.space(1), m.space(2)])
-                .style(style::floating(app.theme)),
-            tooltip::Position::Left,
-        ),
     ]
+    .extend(super::output::status(app))
+    .push(tooltip(
+        button(icon(toggle_icon, m.icon_small, color(p.muted_text)))
+            .padding(m.space(1))
+            .style(style::icon_button(app.theme))
+            .on_press(Message::ToggleBottomPanel),
+        container(text(t!("alt-panel.gizle")).size(m.ui_font_size))
+            .padding([m.space(1), m.space(2)])
+            .style(style::floating(app.theme)),
+        tooltip::Position::Left,
+    ))
     .spacing(m.space(1))
     .align_y(Alignment::Center)
     .padding([m.space(1), m.space(2)]);
 
     let mut panel = column![header];
-    if app.bottom_open {
+    let printed = (app.bottom_open && app.bottom_tab == BottomTab::Cikti)
+        .then(|| super::output::view(app))
+        .flatten();
+    if let Some(printed) = printed {
+        panel = panel.push(horizontal_line(color(p.border)));
+        panel = panel.push(container(printed).height(Length::Fixed(m.row_height * 7.0)));
+    } else if app.bottom_open {
         let (glyph, message) = match app.bottom_tab {
             BottomTab::Cikti => (Icon::Terminal, t!("alt-panel.cikti-bos")),
             BottomTab::Hatalar => (Icon::CircleCheck, t!("alt-panel.hatalar-bos")),

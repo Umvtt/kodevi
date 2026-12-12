@@ -16,6 +16,7 @@
 mod chrome;
 mod code;
 mod dialogs;
+mod output;
 mod panels;
 mod update;
 mod welcome;
@@ -25,6 +26,8 @@ use iced::{Color, Element, Fill, Length};
 
 use crate::app::{Kodevi, Message, Tab};
 use crate::style::{self, color, metrics};
+
+pub(crate) use output::input_id as output_input_id;
 
 /// The whole window.
 pub fn workbench(app: &Kodevi) -> Element<'_, Message> {

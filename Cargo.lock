@@ -1651,6 +1651,15 @@ name = "kodevi-python"
 version = "0.1.2"
 
 [[package]]
+name = "kodevi-runner"
+version = "0.1.2"
+dependencies = [
+ "futures-channel",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "kodevi-theme"
 version = "0.1.2"
 dependencies = [
@@ -1668,6 +1677,7 @@ dependencies = [
  "kodevi-editor",
  "kodevi-i18n",
  "kodevi-python",
+ "kodevi-runner",
  "kodevi-theme",
  "kodevi-update",
  "png 0.18.1",

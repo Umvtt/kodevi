@@ -1,0 +1,225 @@
+//! What a run printed, for the Çıktı panel, and how the run ended.
+
+use std::collections::VecDeque;
+use std::time::Duration;
+
+use kodevi_runner::PythonError;
+
+/// Lines kept from one run. Older lines are dropped so an endless
+/// `print` loop cannot fill the memory of a weak PC.
+pub const MAX_LINES: usize = 1000;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Kind {
+    /// What the program printed.
+    Out,
+    /// What the program wrote to stderr, and Python's error text.
+    Err,
+    /// What the student typed for `input()`.
+    Typed,
+}
+
+/// One line of output, made of pieces of different kinds (a prompt and
+/// the answer typed after it).
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Line {
+    pub pieces: Vec<(Kind, String)>,
+}
+
+impl Line {
+    fn push(&mut self, kind: Kind, text: &str) {
+        match self.pieces.last_mut() {
+            Some((last, piece)) if *last == kind => piece.push_str(text),
+            _ => self.pieces.push((kind, text.to_string())),
+        }
+    }
+
+    fn is_empty(&self) -> bool {
+        self.pieces.iter().all(|(_, text)| text.is_empty())
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Status {
+    /// Nothing has run yet.
+    Idle,
+    Running,
+    Finished(Duration),
+    Failed(Duration),
+    Stopped,
+}
+
+#[derive(Debug, Clone)]
+pub struct Output {
+    pub lines: VecDeque<Line>,
+    /// The line being written, until its newline arrives.
+    pub current: Line,
+    /// Some lines at the start were dropped ([`MAX_LINES`]).
+    pub dropped: bool,
+    pub status: Status,
+    /// The program called `input()` and waits.
+    pub waiting: bool,
+    /// The text in the input field.
+    pub input: String,
+    /// The unhandled error the run ended with, for the error helper (M3).
+    pub error: Option<PythonError>,
+    /// Shown instead of output when the run could not start.
+    pub problem: Option<String>,
+}
+
+impl Default for Output {
+    fn default() -> Self {
+        Self {
+            lines: VecDeque::new(),
+            current: Line::default(),
+            dropped: false,
+            status: Status::Idle,
+            waiting: false,
+            input: String::new(),
+            error: None,
+            problem: None,
+        }
+    }
+}
+
+impl Output {
+    /// Clears everything for a new run.
+    pub fn start(&mut self) {
+        *self = Self {
+            status: Status::Running,
+            ..Self::default()
+        };
+    }
+
+    /// Adds text as it arrived. `\n` ends a line; a lone `\r` starts the
+    /// line again (progress counters); `\r\n` is a newline.
+    pub fn push(&mut self, kind: Kind, text: &str) {
+        let text = strip_ansi(text);
+        let mut rest = text.as_str();
+        while let Some(at) = rest.find(['\n', '\r']) {
+            self.current.push(kind, &rest[..at]);
+            let tail = &rest[at..];
+            if tail.starts_with("\r\n") || tail.starts_with('\n') {
+                self.end_line();
+                rest = &tail[if tail.starts_with("\r\n") { 2 } else { 1 }..];
+            } else {
+                self.current = Line::default();
+                rest = &tail[1..];
+            }
+        }
+        self.current.push(kind, rest);
+    }
+
+    /// The student's answer to `input()`: shown after the prompt, then the
+    /// line ends, as in a console.
+    pub fn typed(&mut self, text: &str) {
+        self.current.push(Kind::Typed, text);
+        self.end_line();
+    }
+
+    fn end_line(&mut self) {
+        let line = std::mem::take(&mut self.current);
+        self.lines.push_back(line);
+        while self.lines.len() > MAX_LINES {
+            self.lines.pop_front();
+            self.dropped = true;
+        }
+    }
+
+    /// All lines including the unfinished one.
+    pub fn all_lines(&self) -> impl Iterator<Item = &Line> {
+        self.lines
+            .iter()
+            .chain((!self.current.is_empty()).then_some(&self.current))
+    }
+}
+
+/// Removes ANSI color and cursor codes (`ESC [ ... letter`), which some
+/// programs print; they would show as garbage.
+fn strip_ansi(text: &str) -> String {
+    if !text.contains('\u{1b}') {
+        return text.to_string();
+    }
+    let mut out = String::with_capacity(text.len());
+    let mut chars = text.chars().peekable();
+    while let Some(c) = chars.next() {
+        if c != '\u{1b}' {
+            out.push(c);
+            continue;
+        }
+        if chars.peek() == Some(&'[') {
+            chars.next();
+            for c in chars.by_ref() {
+                if c.is_ascii_alphabetic() || c == '~' {
+                    break;
+                }
+            }
+        }
+    }
+    out
+}
+
+/// Seconds with a decimal comma, as Turkish writes them: "0,42".
+pub fn seconds(duration: Duration) -> String {
+    format!("{:.2}", duration.as_secs_f64()).replace('.', ",")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn text(output: &Output) -> Vec<String> {
+        output
+            .all_lines()
+            .map(|line| line.pieces.iter().map(|(_, t)| t.as_str()).collect())
+            .collect()
+    }
+
+    #[test]
+    fn lines_carriage_returns_colors_and_input() {
+        let mut output = Output::default();
+        output.start();
+        output.push(Kind::Out, "bir\r\niki\nyüz");
+        output.push(Kind::Out, "de 10\ryüzde 20\n");
+        output.push(Kind::Out, "\u{1b}[31mkırmızı\u{1b}[0m\n");
+        output.push(Kind::Out, "Adın ne? ");
+        output.typed("Ayşe");
+        output.push(Kind::Err, "uyarı");
+        assert_eq!(
+            text(&output),
+            [
+                "bir",
+                "iki",
+                "yüzde 20",
+                "kırmızı",
+                "Adın ne? Ayşe",
+                "uyarı"
+            ]
+        );
+        let prompt = &output.lines[4];
+        assert_eq!(
+            prompt.pieces,
+            [
+                (Kind::Out, "Adın ne? ".to_string()),
+                (Kind::Typed, "Ayşe".to_string())
+            ]
+        );
+    }
+
+    #[test]
+    fn old_lines_are_dropped() {
+        let mut output = Output::default();
+        for i in 0..MAX_LINES + 10 {
+            output.push(Kind::Out, &format!("{i}\n"));
+        }
+        assert_eq!(output.lines.len(), MAX_LINES);
+        assert!(output.dropped);
+        assert_eq!(text(&output)[0], "10");
+    }
+
+    #[test]
+    fn seconds_use_a_decimal_comma() {
+        assert_eq!(seconds(Duration::from_millis(420)), "0,42");
+        assert_eq!(seconds(Duration::from_millis(12_345)), "12,35");
+    }
+}

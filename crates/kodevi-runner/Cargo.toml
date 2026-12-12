@@ -1,0 +1,18 @@
+[package]
+name = "kodevi-runner"
+description = "Runs a student's Python program in a separate process: output, input, errors, stop"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+serde = { workspace = true }
+serde_json = "1"
+# Already in the tree through iced: the events are a stream the UI can run.
+futures-channel = "0.3.34"
+
+[lints]
+workspace = true

@@ -1,0 +1,437 @@
+//! Runs a student's Python program in a separate process.
+//!
+//! Kodevi never starts the student's file directly: it starts Python on
+//! `kodevi_runner.py`, which runs the file (see that script). The program's
+//! output streams back as [`Event`]s; messages from the wrapper (input
+//! wanted, an unhandled error) arrive on stderr behind a per-run nonce, so
+//! nothing the program prints can be taken for one.
+//!
+//! Nothing here runs unless the student pressed Çalıştır.
+
+use std::collections::hash_map::RandomState;
+use std::hash::{BuildHasher, Hasher};
+use std::io::{self, Read, Write};
+use std::path::{Path, PathBuf};
+use std::process::{Child, ChildStdin, Command, Stdio};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex, mpsc};
+use std::thread;
+use std::time::{Duration, Instant};
+
+use futures_channel::mpsc::{UnboundedReceiver, UnboundedSender, unbounded};
+use serde::Deserialize;
+
+/// The wrapper script, shipped inside Kodevi and written next to the data
+/// folder before a run.
+pub const WRAPPER: &str = include_str!("kodevi_runner.py");
+const WRAPPER_NAME: &str = "kodevi_runner.py";
+
+/// Start of every wrapper message on stderr, before the nonce.
+const RECORD: char = '\u{1e}';
+
+/// How long to wait for the last output after the process ended, in case a
+/// program it started still holds the pipes open.
+const DRAIN: Duration = Duration::from_millis(500);
+
+/// A Python that can run programs.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Python {
+    pub path: PathBuf,
+    /// The copy that ships with Kodevi (not one found on the system).
+    pub bundled: bool,
+}
+
+/// Finds Python: the copy next to Kodevi first, then one on the `PATH`.
+pub fn find_python(app_folder: Option<&Path>) -> Option<Python> {
+    if let Some(folder) = app_folder {
+        let bundled = if cfg!(windows) {
+            folder.join("python").join("python.exe")
+        } else {
+            folder.join("python").join("bin").join("python3")
+        };
+        if bundled.is_file() {
+            return Some(Python {
+                path: bundled,
+                bundled: true,
+            });
+        }
+    }
+    let names: &[&str] = if cfg!(windows) {
+        &["python.exe", "python3.exe"]
+    } else {
+        &["python3", "python"]
+    };
+    let path = std::env::var_os("PATH")?;
+    std::env::split_paths(&path)
+        // Windows' "python.exe" in WindowsApps only opens the Microsoft
+        // Store; it cannot run programs.
+        .filter(|dir| !dir.to_string_lossy().contains("WindowsApps"))
+        .flat_map(|dir| names.iter().map(move |name| dir.join(name)))
+        .find(|candidate| candidate.is_file())
+        .map(|path| Python {
+            path,
+            bundled: false,
+        })
+}
+
+/// Writes the wrapper into `folder` (when missing or different) and returns
+/// its path.
+pub fn write_wrapper(folder: &Path) -> io::Result<PathBuf> {
+    std::fs::create_dir_all(folder)?;
+    let path = folder.join(WRAPPER_NAME);
+    if std::fs::read_to_string(&path).ok().as_deref() != Some(WRAPPER) {
+        std::fs::write(&path, WRAPPER)?;
+    }
+    Ok(path)
+}
+
+/// Something that happened in a run, in order.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Event {
+    /// Text the program printed (stdout). Not split into lines.
+    Output(String),
+    /// Text written to stderr that is not a wrapper message.
+    Stderr(String),
+    /// The program called `input()` and waits for a line.
+    WaitingForInput,
+    /// The program stopped on an unhandled error.
+    Error(PythonError),
+    /// The last event of every run.
+    Exited(Exit),
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Exit {
+    pub code: Option<i32>,
+    pub elapsed: Duration,
+    /// Ended by [`Run::stop`].
+    pub stopped: bool,
+}
+
+/// An unhandled error, as the wrapper reported it.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct PythonError {
+    /// The exception's class name, such as `ZeroDivisionError`.
+    #[serde(rename = "type")]
+    pub kind: String,
+    pub message: String,
+    /// Innermost last, without the wrapper's own frames.
+    #[serde(default)]
+    pub frames: Vec<Frame>,
+    /// Python's usual traceback text.
+    pub text: String,
+    /// For a syntax error: where Python stopped reading.
+    #[serde(default)]
+    pub line: u32,
+    #[serde(default)]
+    pub column: u32,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct Frame {
+    pub file: String,
+    pub line: u32,
+    pub function: String,
+    #[serde(default)]
+    pub code: String,
+}
+
+/// What to run.
+#[derive(Debug, Clone)]
+pub struct Spec {
+    pub python: PathBuf,
+    /// From [`write_wrapper`].
+    pub wrapper: PathBuf,
+    /// The student's file; it also decides the working folder.
+    pub file: PathBuf,
+}
+
+/// A running program. Dropping it stops the program.
+#[derive(Debug)]
+pub struct Run {
+    child: Arc<Mutex<Child>>,
+    stdin: Option<ChildStdin>,
+    stopped: Arc<AtomicBool>,
+}
+
+impl Run {
+    /// Starts the program. Events arrive on the returned stream until
+    /// [`Event::Exited`], after which it ends.
+    pub fn start(spec: &Spec) -> io::Result<(Run, UnboundedReceiver<Event>)> {
+        let nonce = nonce();
+        let mut command = Command::new(&spec.python);
+        // -I: ignore PYTHON* variables and the user's site folder; -X utf8
+        // and -u: UTF-8, unbuffered; -B: no __pycache__ in the student's
+        // folder. Paths are separate arguments, never one command string.
+        command
+            .args(["-I", "-X", "utf8", "-u", "-B"])
+            .arg(&spec.wrapper)
+            .arg(&nonce)
+            .arg(&spec.file)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped());
+        if let Some(folder) = spec.file.parent() {
+            command.current_dir(folder);
+        }
+        clean_environment(&mut command);
+        #[cfg(windows)]
+        {
+            use std::os::windows::process::CommandExt;
+            const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+            const BELOW_NORMAL_PRIORITY_CLASS: u32 = 0x0000_4000;
+            // No console window, and a little less CPU than the editor, so
+            // an endless loop never makes typing slow.
+            command.creation_flags(CREATE_NO_WINDOW | BELOW_NORMAL_PRIORITY_CLASS);
+        }
+
+        let started = Instant::now();
+        let mut child = command.spawn()?;
+        let stdin = child.stdin.take();
+        let stdout = child.stdout.take();
+        let stderr = child.stderr.take();
+        let child = Arc::new(Mutex::new(child));
+        let stopped = Arc::new(AtomicBool::new(false));
+        let (events, receiver) = unbounded();
+
+        let (done, readers_done) = mpsc::channel();
+        if let Some(stdout) = stdout {
+            let events = events.clone();
+            let done = done.clone();
+            thread::spawn(move || {
+                read_stream(stdout, |text| {
+                    let _ = events.unbounded_send(Event::Output(text));
+                });
+                let _ = done.send(());
+            });
+        }
+        if let Some(stderr) = stderr {
+            let events = events.clone();
+            let done = done.clone();
+            thread::spawn(move || {
+                let mut parser = StderrParser::new(nonce);
+                read_stream(stderr, |text| parser.push(&text, &events));
+                parser.finish(&events);
+                let _ = done.send(());
+            });
+        }
+        drop(done);
+
+        let waiter_child = Arc::clone(&child);
+        let waiter_stopped = Arc::clone(&stopped);
+        thread::spawn(move || {
+            let code = wait(&waiter_child);
+            let elapsed = started.elapsed();
+            let deadline = Instant::now() + DRAIN;
+            for _ in 0..2 {
+                let left = deadline.saturating_duration_since(Instant::now());
+                if readers_done.recv_timeout(left).is_err() {
+                    break;
+                }
+            }
+            let _ = events.unbounded_send(Event::Exited(Exit {
+                code,
+                elapsed,
+                stopped: waiter_stopped.load(Ordering::SeqCst),
+            }));
+        });
+
+        Ok((
+            Run {
+                child,
+                stdin,
+                stopped,
+            },
+            receiver,
+        ))
+    }
+
+    /// Sends one line to the program's `input()`.
+    pub fn send_line(&mut self, line: &str) -> io::Result<()> {
+        let stdin = self
+            .stdin
+            .as_mut()
+            .ok_or_else(|| io::Error::from(io::ErrorKind::BrokenPipe))?;
+        stdin.write_all(line.as_bytes())?;
+        stdin.write_all(b"\n")?;
+        stdin.flush()
+    }
+
+    /// Ends the input: the next `input()` raises `EOFError`.
+    pub fn end_input(&mut self) {
+        self.stdin = None;
+    }
+
+    /// Stops the program (Durdur).
+    pub fn stop(&self) {
+        self.stopped.store(true, Ordering::SeqCst);
+        if let Ok(mut child) = self.child.lock() {
+            let _ = child.kill();
+        }
+    }
+}
+
+impl Drop for Run {
+    fn drop(&mut self) {
+        if let Ok(mut child) = self.child.lock()
+            && matches!(child.try_wait(), Ok(None))
+        {
+            self.stopped.store(true, Ordering::SeqCst);
+            let _ = child.kill();
+        }
+    }
+}
+
+/// Waits for the process without holding the lock, so [`Run::stop`] can
+/// always take it.
+fn wait(child: &Mutex<Child>) -> Option<i32> {
+    loop {
+        match child.lock().map(|mut c| c.try_wait()) {
+            Ok(Ok(Some(status))) => return status.code(),
+            Ok(Ok(None)) => {}
+            _ => return None,
+        }
+        thread::sleep(Duration::from_millis(15));
+    }
+}
+
+/// Only what Python and a GUI window need; nothing else from Kodevi's
+/// environment reaches the student's program.
+fn clean_environment(command: &mut Command) {
+    const KEEP: &[&str] = &[
+        "SYSTEMROOT",
+        "SYSTEMDRIVE",
+        "WINDIR",
+        "TEMP",
+        "TMP",
+        "USERPROFILE",
+        "HOMEDRIVE",
+        "HOMEPATH",
+        "APPDATA",
+        "LOCALAPPDATA",
+        "PATH",
+        "PATHEXT",
+        "COMSPEC",
+        "NUMBER_OF_PROCESSORS",
+        "PROCESSOR_ARCHITECTURE",
+        "HOME",
+        "LANG",
+        "DISPLAY",
+        "WAYLAND_DISPLAY",
+        "XDG_RUNTIME_DIR",
+    ];
+    command.env_clear();
+    for (name, value) in std::env::vars_os() {
+        let upper = name.to_string_lossy().to_ascii_uppercase();
+        if KEEP.contains(&upper.as_str()) {
+            command.env(name, value);
+        }
+    }
+}
+
+/// A random hex string, new for every run.
+fn nonce() -> String {
+    let part = || {
+        let mut hasher = RandomState::new().build_hasher();
+        hasher.write_u128(
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map(|d| d.as_nanos())
+                .unwrap_or_default(),
+        );
+        hasher.finish()
+    };
+    format!("{:016x}{:016x}", part(), part())
+}
+
+/// Reads until the end, handing over text as it arrives. A UTF-8 character
+/// split across reads waits for its other bytes.
+fn read_stream(mut stream: impl Read, mut emit: impl FnMut(String)) {
+    let mut buffer = [0u8; 8192];
+    let mut pending = Vec::new();
+    loop {
+        let read = match stream.read(&mut buffer) {
+            Ok(0) | Err(_) => break,
+            Ok(n) => n,
+        };
+        pending.extend_from_slice(&buffer[..read]);
+        let valid = match std::str::from_utf8(&pending) {
+            Ok(_) => pending.len(),
+            Err(e) if e.error_len().is_none() => e.valid_up_to(),
+            // Invalid bytes (not a cut character): show them replaced.
+            Err(_) => pending.len(),
+        };
+        if valid > 0 {
+            let text = String::from_utf8_lossy(&pending[..valid]).into_owned();
+            pending.drain(..valid);
+            emit(text);
+        }
+    }
+    if !pending.is_empty() {
+        emit(String::from_utf8_lossy(&pending).into_owned());
+    }
+}
+
+/// Splits stderr into the program's own text and the wrapper's messages.
+struct StderrParser {
+    marker: String,
+    partial: String,
+}
+
+impl StderrParser {
+    fn new(nonce: String) -> Self {
+        Self {
+            marker: format!("{RECORD}{nonce}"),
+            partial: String::new(),
+        }
+    }
+
+    fn push(&mut self, text: &str, events: &UnboundedSender<Event>) {
+        self.partial.push_str(text);
+        while let Some(end) = self.partial.find('\n') {
+            let line: String = self.partial.drain(..=end).collect();
+            self.line(&line, events);
+        }
+        // Text without a message start can be shown before its line ends.
+        if !self.partial.is_empty() && !self.partial.contains(RECORD) {
+            let text = std::mem::take(&mut self.partial);
+            let _ = events.unbounded_send(Event::Stderr(text));
+        }
+    }
+
+    fn line(&self, line: &str, events: &UnboundedSender<Event>) {
+        let Some(at) = line.find(&self.marker) else {
+            let _ = events.unbounded_send(Event::Stderr(line.to_string()));
+            return;
+        };
+        if at > 0 {
+            let _ = events.unbounded_send(Event::Stderr(line[..at].to_string()));
+        }
+        let json = line[at + self.marker.len()..].trim_end();
+        if let Some(event) = message(json) {
+            let _ = events.unbounded_send(event);
+        }
+    }
+
+    fn finish(mut self, events: &UnboundedSender<Event>) {
+        if !self.partial.is_empty() {
+            let rest = std::mem::take(&mut self.partial);
+            self.line(&rest, events);
+        }
+    }
+}
+
+fn message(json: &str) -> Option<Event> {
+    #[derive(Deserialize)]
+    struct Kind {
+        t: String,
+    }
+    match serde_json::from_str::<Kind>(json).ok()?.t.as_str() {
+        "input" => Some(Event::WaitingForInput),
+        "error" => serde_json::from_str(json).ok().map(Event::Error),
+        _ => None,
+    }
+}
+
+#[cfg(test)]
+mod tests;

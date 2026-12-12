@@ -16,11 +16,12 @@ kodevi-app ──> kodevi-ui ──> kodevi-theme   (renkler, ölçüler, kontra
 | `kodevi-editor` | Metin motoru: rope tampon, çoklu imleç, geri al/yinele, Python'a uygun yazma, satır komutları, bul/değiştir, kodlamalar (UTF-8, UTF-16, Windows-1254), güvenli kayıt | Hayır |
 | `kodevi-python` | Python renklendirme | Hayır |
 | `kodevi-update` | Güncelleme denetimi ve uygulama (Velopack) | Hayır |
+| `kodevi-runner` | Öğrencinin programını ayrı bir süreçte çalıştırma: `kodevi_runner.py`, çıktı, girdi, hata bilgisi, durdurma | Hayır |
 | `kodevi-ui` | iced ile arayüz: tema, ekranlar, ekran görüntüsü alma, kurtarma kopyaları | Evet |
 | `kodevi-app` | `kodevi.exe`: pencere, komut satırı, Windows simgesi ve manifest | Evet |
 
 Sonraki aşamalarda gelecekler: `kodevi-hata` (Hata Yardımcısı), `kodevi-akis`
-(akış diyagramı), `kodevi-runner` (Python'u çalıştırma).
+(akış diyagramı).
 
 Geliştirici araçları `xtask` içindedir:
 

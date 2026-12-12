@@ -5,7 +5,11 @@
 - Yeni, Kodevi'ye özgü görünüm: soldaki menüde her simgenin altında adı
   yazıyor; üstte açık dosyalar ve her zaman aynı yerde duran "Kaydet" ile
   "Çalıştır" düğmeleri var; kod ve çıktı yuvarlak köşeli kartlarda.
-- F5 ile Çalıştır (kodu çalıştırma bir sonraki sürümde geliyor).
+- Kod çalıştırma: Çalıştır (F5) programı çalıştırır, Durdur (Shift+F5)
+  durdurur. Program `input()` ile bir şey sorduğunda cevabını Çıktı
+  panelinin altındaki satıra yazarsın. Çıktı anında gelir; program bitince
+  ne kadar sürdüğü ya da hatayla bittiği yazar. Kaydedilmemiş dosyalar ve
+  örnekler de çalıştırılabilir.
 
 ## 0.1.2 (2026-12-12)
 

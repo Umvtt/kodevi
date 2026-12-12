@@ -526,3 +526,35 @@ icons meant. The new frame keeps the same places but changes how they read:
   titles are in normal case.
 - Many open files scroll sideways in the top row, so the buttons never move.
 
+## D-036 Running a student's program (2026-12-12)
+
+- Çalıştır (F5) runs the file in front; Durdur (Shift+F5, the same button
+  while running) stops it. A file with unsaved changes is saved first. A
+  file that was never saved (a new file, an example) runs from a copy in
+  the data folder (`calistir/kopya/`), so trying an example never asks for
+  a file name.
+- Kodevi starts Python on `kodevi_runner.py` (shipped inside Kodevi, written
+  to `calistir/` before a run) with `-I -X utf8 -u -B`: no `PYTHON*`
+  variables, UTF-8, unbuffered, no `__pycache__` in the student's folder.
+  The wrapper runs the file as `__main__` in its own folder, replaces
+  `input()`, and reports an unhandled error as structured data (type,
+  message, the frames in the student's files only, Python's text).
+- The side channel is stderr: a wrapper message is one line starting with
+  the ASCII record separator and a random 128-bit nonce made for each run.
+  The program's `print` goes to stdout and cannot reach this channel; text
+  it writes to stderr cannot guess the nonce, so it stays text. This avoids
+  extra handles or files and works the same on every system.
+- The child gets a clean environment (only what Windows, Python and a
+  GUI window need), no console window, and below-normal priority, so an
+  endless loop never makes typing slow. Paths are separate arguments.
+- The Çıktı panel streams output, keeps the last 1,000 lines, understands
+  `\r` and strips ANSI color codes. The answer typed for `input()` appears
+  after the prompt in the accent color. Status: "Çalışıyor…", "Program bitti
+  • 0,42 sn", "Hata ile bitti", "Durduruldu".
+- Not done yet, in this order: bundle a checked Python (D-037), run inside a
+  Windows Job Object with a memory limit so Durdur also ends programs the
+  student's program started, the "uzun süredir çalışıyor" notice, the gentle
+  İpucu before `os.remove` or `subprocess`, and the error card and variable
+  snapshot of the Hata Yardımcısı (M3). Until Python is bundled, Kodevi uses
+  a Python found on the `PATH` (not the Microsoft Store placeholder).
+

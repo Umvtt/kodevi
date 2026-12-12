@@ -13,6 +13,7 @@ pub mod fonts;
 pub mod icons;
 mod palette;
 mod recovery;
+mod run;
 pub mod snapshot;
 mod state;
 pub mod style;

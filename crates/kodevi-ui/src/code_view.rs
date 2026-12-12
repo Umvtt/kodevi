@@ -652,7 +652,13 @@ where
                         line_top(line) + m.line_height / 2.0,
                     ),
                     number_color,
-                    gutter_area,
+                    // Its own cell, so a half-visible number is clipped
+                    // (see `draw_line`).
+                    Rectangle {
+                        y: line_top(line),
+                        height: m.line_height,
+                        ..gutter_area
+                    },
                 );
             }
         });
@@ -685,7 +691,7 @@ fn draw_line<Message, Renderer>(
     line: usize,
     y: f32,
     x0: f32,
-    clip: Rectangle,
+    area: Rectangle,
 ) where
     Renderer: core_text::Renderer<Font = Font>,
 {
@@ -730,8 +736,18 @@ fn draw_line<Message, Renderer>(
                 piece.to_string()
             };
             let x = x0 + column as f32 * m.advance;
+            let start_column = column;
             column = visual_width(content[..end].chars(), tab);
-            if shown.trim().is_empty() || x > clip.x + clip.width {
+            // The piece's own box. The software renderer clips text only
+            // where this box leaves the layer, so it must be tight: a box
+            // as big as the whole area would let glyphs spill out of it.
+            let clip = Rectangle {
+                x,
+                y,
+                width: (column - start_column) as f32 * m.advance,
+                height: m.line_height,
+            };
+            if shown.trim().is_empty() || x > area.x + area.width || clip.x + clip.width < area.x {
                 continue;
             }
             let token_color = match kind {

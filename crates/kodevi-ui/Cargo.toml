@@ -14,6 +14,7 @@ kodevi-theme.workspace = true
 kodevi-python.workspace = true
 kodevi-update.workspace = true
 kodevi-editor.workspace = true
+kodevi-runner.workspace = true
 iced = { workspace = true }
 iced_runtime = { workspace = true }
 iced_renderer = { workspace = true }

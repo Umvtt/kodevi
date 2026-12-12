@@ -71,6 +71,8 @@ pub enum Screen {
     Komutlar,
     /// An open folder in the file panel, a file from it in the editor.
     Klasor,
+    /// A finished run in the Çıktı panel: a question, the answer, an error.
+    Cikti,
 }
 
 /// Where the automatic update stands. Shown in the status bar, in the
@@ -119,7 +121,7 @@ pub enum Confirm {
 const STARTUP_CHECK_DELAY: Duration = Duration::from_secs(3);
 
 impl Screen {
-    pub const ALL: [Screen; 11] = [
+    pub const ALL: [Screen; 12] = [
         Screen::Hosgeldin,
         Screen::Kod,
         Screen::Ara,
@@ -131,6 +133,7 @@ impl Screen {
         Screen::Kurtar,
         Screen::Komutlar,
         Screen::Klasor,
+        Screen::Cikti,
     ];
 
     /// The name used on the command line.
@@ -147,6 +150,7 @@ impl Screen {
             Screen::Kurtar => "kurtar",
             Screen::Komutlar => "komutlar",
             Screen::Klasor => "klasor",
+            Screen::Cikti => "cikti",
         }
     }
 
@@ -219,6 +223,20 @@ pub struct Kodevi {
     pub(crate) disk_pending: Vec<(u64, Loaded)>,
     /// The folder open in the file panel.
     pub(crate) tree: Option<Tree>,
+    /// What the last run printed, and how it ended.
+    pub(crate) output: crate::run::Output,
+    /// The program running now, if any.
+    pub(crate) running: Option<ActiveRun>,
+    /// Bumped by every run, so events from an older run are ignored.
+    run_generation: u64,
+    /// Run this document once its save succeeds (Çalıştır saves first).
+    run_after_save: Option<u64>,
+}
+
+/// A program started with Çalıştır. Dropping it stops the program.
+#[derive(Debug)]
+pub(crate) struct ActiveRun {
+    run: kodevi_runner::Run,
 }
 
 #[derive(Debug, Clone)]
@@ -264,8 +282,17 @@ pub enum Message {
     OpenRecent(PathBuf),
     /// "Aç" in the large-file question.
     OpenLargeAnyway,
-    /// F5 or the Çalıştır button. Running arrives in milestone M2.
+    /// F5 or the Çalıştır button: saves, then runs the file in front.
     Run,
+    /// Shift+F5 or the Durdur button.
+    Stop,
+    /// Something happened in the run with this number.
+    RunEvent(u64, kodevi_runner::Event),
+    /// The input line under the output.
+    RunInput(String),
+    RunInputSubmit,
+    /// "Girişi bitir": the next `input()` gets end of input.
+    RunInputEnd,
     /// Ctrl+Shift+P or F1.
     PaletteOpen,
     PaletteQuery(String),
@@ -463,6 +490,10 @@ impl Kodevi {
             large_pending: None,
             disk_pending: Vec::new(),
             tree: None,
+            output: crate::run::Output::default(),
+            running: None,
+            run_generation: 0,
+            run_after_save: None,
         }
     }
 
@@ -563,6 +594,20 @@ impl Kodevi {
                     doc.path = Some(path);
                     doc.example = None;
                 }
+            }
+            Screen::Cikti => {
+                use crate::run::Kind;
+                let _ = app.update(Message::OpenExample(1));
+                app.output.start();
+                app.output.push(Kind::Out, "1. sınav notu: ");
+                app.output.typed("85");
+                app.output.push(Kind::Out, "2. sınav notu: ");
+                app.output.typed("doksan");
+                app.output.push(
+                    Kind::Err,
+                    "Traceback (most recent call last):\n  File \"not-hesaplama.py\", line 4, in <module>\n    sinav2 = float(input(\"2. sınav notu: \"))\nValueError: could not convert string to float: 'doksan'\n",
+                );
+                app.output.status = crate::run::Status::Failed(Duration::from_millis(4_180));
             }
             Screen::Ara => {
                 app.panel = Some(Panel::Ara);
@@ -743,9 +788,27 @@ impl Kodevi {
                 }
             }
             Message::OpenRecent(path) => return self.open_path(path),
-            Message::Run => {
-                if self.active_document().is_some() {
-                    self.notice = Some(Notice::info(t!("ust.calistir-yakinda")));
+            Message::Run => return self.run_active(),
+            Message::Stop => {
+                if let Some(active) = &self.running {
+                    active.run.stop();
+                }
+            }
+            Message::RunEvent(generation, event) => return self.run_event(generation, event),
+            Message::RunInput(text) => self.output.input = text,
+            Message::RunInputSubmit => {
+                if let Some(active) = &mut self.running {
+                    let line = std::mem::take(&mut self.output.input);
+                    if active.run.send_line(&line).is_ok() {
+                        self.output.typed(&line);
+                        self.output.waiting = false;
+                    }
+                }
+            }
+            Message::RunInputEnd => {
+                if let Some(active) = &mut self.running {
+                    active.run.end_input();
+                    self.output.waiting = false;
                 }
             }
             Message::WindowFocused => {
@@ -1240,21 +1303,149 @@ impl Kodevi {
                     self.close_after_save = None;
                     self.close_document(id);
                 }
+                let mut tasks = Vec::new();
+                if self.run_after_save == Some(id) {
+                    self.run_after_save = None;
+                    tasks.push(self.start_run(saved.path.clone()));
+                }
                 // A new file saved into the open folder shows up in it.
                 if let (Some(tree), Some(parent)) = (&self.tree, saved.path.parent())
                     && tree.expanded.contains(parent)
                 {
-                    return list_dirs(vec![parent.to_path_buf()]);
+                    tasks.push(list_dirs(vec![parent.to_path_buf()]));
                 }
+                return Task::batch(tasks);
             }
             Err(message) => {
                 let name = doc.name.clone();
                 self.close_after_save = None;
+                self.run_after_save = None;
                 self.notice = Some(Notice::error(t!(
                     "dosya.kaydedilemedi",
                     ad = name,
                     hata = message
                 )));
+            }
+        }
+        Task::none()
+    }
+
+    /// Çalıştır: runs the file in front. A file with unsaved changes is
+    /// saved first; a file that was never saved (a new file, an example)
+    /// runs from a copy in Kodevi's data folder.
+    fn run_active(&mut self) -> Task<Message> {
+        let Some(doc) = self.active_document() else {
+            return Task::none();
+        };
+        let id = doc.id;
+        if let Some(path) = doc.path.clone() {
+            if doc.is_modified() {
+                self.run_after_save = Some(id);
+                return self.save(id, false);
+            }
+            return self.start_run(path);
+        }
+        let name = if doc.name.ends_with(".py") {
+            doc.name.clone()
+        } else {
+            format!("{}.py", doc.name)
+        };
+        let text = doc.editor.rope().to_string();
+        let folder = self.run_folder().join("kopya");
+        let path = folder.join(name);
+        match std::fs::create_dir_all(&folder).and_then(|()| std::fs::write(&path, text)) {
+            Ok(()) => self.start_run(path),
+            Err(e) => {
+                self.cannot_run(t!("calistir.baslamadi", hata = e).to_string());
+                Task::none()
+            }
+        }
+    }
+
+    /// Where the wrapper script and copies of unsaved files go.
+    fn run_folder(&self) -> PathBuf {
+        self.data_root
+            .clone()
+            .unwrap_or_else(|| std::env::temp_dir().join("kodevi"))
+            .join("calistir")
+    }
+
+    fn cannot_run(&mut self, problem: String) {
+        self.output = crate::run::Output::default();
+        self.output.problem = Some(problem);
+        self.bottom_open = true;
+        self.bottom_tab = BottomTab::Cikti;
+    }
+
+    /// Starts `file`, stopping a run that is still going.
+    fn start_run(&mut self, file: PathBuf) -> Task<Message> {
+        self.running = None;
+        self.run_generation += 1;
+        let generation = self.run_generation;
+        let app_folder = std::env::current_exe()
+            .ok()
+            .and_then(|exe| exe.parent().map(PathBuf::from));
+        let Some(python) = kodevi_runner::find_python(app_folder.as_deref()) else {
+            self.cannot_run(t!("calistir.python-yok").to_string());
+            return Task::none();
+        };
+        let wrapper = match kodevi_runner::write_wrapper(&self.run_folder()) {
+            Ok(wrapper) => wrapper,
+            Err(e) => {
+                self.cannot_run(t!("calistir.baslamadi", hata = e).to_string());
+                return Task::none();
+            }
+        };
+        let spec = kodevi_runner::Spec {
+            python: python.path,
+            wrapper,
+            file,
+        };
+        match kodevi_runner::Run::start(&spec) {
+            Ok((run, events)) => {
+                self.output.start();
+                self.bottom_open = true;
+                self.bottom_tab = BottomTab::Cikti;
+                self.running = Some(ActiveRun { run });
+                Task::run(events, move |event| Message::RunEvent(generation, event))
+            }
+            Err(e) => {
+                self.cannot_run(t!("calistir.baslamadi", hata = e).to_string());
+                Task::none()
+            }
+        }
+    }
+
+    fn run_event(&mut self, generation: u64, event: kodevi_runner::Event) -> Task<Message> {
+        use crate::run::{Kind, Status};
+        use kodevi_runner::Event;
+        if generation != self.run_generation {
+            return Task::none();
+        }
+        match event {
+            Event::Output(text) => self.output.push(Kind::Out, &text),
+            Event::Stderr(text) => self.output.push(Kind::Err, &text),
+            Event::WaitingForInput => {
+                self.output.waiting = true;
+                return iced::widget::operation::focus(crate::view::output_input_id());
+            }
+            Event::Error(error) => {
+                if !self.output.current.pieces.is_empty() {
+                    self.output.push(Kind::Err, "\n");
+                }
+                self.output.push(Kind::Err, &error.text);
+                self.output.error = Some(error);
+            }
+            Event::Exited(exit) => {
+                self.running = None;
+                self.output.waiting = false;
+                self.output.status = if exit.stopped {
+                    Status::Stopped
+                } else if exit.code == Some(0) && self.output.error.is_none() {
+                    Status::Finished(exit.elapsed)
+                } else {
+                    Status::Failed(exit.elapsed)
+                };
             }
         }
         Task::none()
@@ -1817,7 +2008,11 @@ pub(crate) fn shortcut(event: keyboard::Event) -> Option<Message> {
         return Some(Message::PaletteOpen);
     }
     if key == Key::Named(key::Named::F5) {
-        return Some(Message::Run);
+        return Some(if modifiers.shift() {
+            Message::Stop
+        } else {
+            Message::Run
+        });
     }
     if key == Key::Named(key::Named::F3) {
         return Some(if modifiers.shift() {
@@ -2433,6 +2628,112 @@ mod tests {
     }
 
     /// The command palette, driven by real key events.
+    #[test]
+    fn f5_runs_the_file_and_the_output_panel_follows_the_run() {
+        use crate::run::Status;
+        use crate::snapshot::simulator::Simulator;
+        use iced::keyboard::{Key, Modifiers, key};
+        use kodevi_runner::{Event, Exit};
+
+        let mut sim = Simulator::new(Kodevi::new(ThemeKind::Gece));
+        // Nothing to run without a file.
+        sim.key(Key::Named(key::Named::F5), Modifiers::empty(), None);
+        assert!(sim.app.running.is_none());
+
+        // A real run: the simulator runs the task until the program ends.
+        sim.ctrl("n");
+        sim.type_text("print('merhaba')");
+        sim.key(Key::Named(key::Named::F5), Modifiers::empty(), None);
+        assert!(sim.app.running.is_none(), "{:?}", sim.app.output.problem);
+        assert!(matches!(sim.app.output.status, Status::Finished(_)));
+        assert_eq!(sim.app.bottom_tab, BottomTab::Cikti);
+        let printed: Vec<String> = sim
+            .app
+            .output
+            .all_lines()
+            .map(|l| l.pieces.iter().map(|(_, t)| t.as_str()).collect())
+            .collect();
+        assert_eq!(printed, ["merhaba"]);
+        // A file that was never saved runs from a copy.
+        let name = sim.app.active_document().unwrap().name.clone();
+        let copy = sim.app.run_folder().join("kopya").join(&name);
+        assert_eq!(std::fs::read_to_string(&copy).unwrap(), "print('merhaba')");
+
+        // An unhandled error.
+        sim.ctrl("n");
+        sim.type_text("print(1 / 0)");
+        sim.key(Key::Named(key::Named::F5), Modifiers::empty(), None);
+        assert!(matches!(sim.app.output.status, Status::Failed(_)));
+        assert_eq!(
+            sim.app.output.error.as_ref().unwrap().kind,
+            "ZeroDivisionError"
+        );
+
+        // A program that waits for input: its events are fed by hand here,
+        // because the simulator would wait for the end of the run.
+        sim.ctrl("n");
+        sim.type_text("ad = input('Adın? ')");
+        let _ = sim.app.update(Message::Run);
+        assert!(sim.app.running.is_some());
+        assert_eq!(sim.app.output.status, Status::Running);
+        let generation = sim.app.run_generation;
+        let event = |e| Message::RunEvent(generation, e);
+        let _ = sim.app.update(event(Event::Output("Adın? ".into())));
+        let _ = sim.app.update(event(Event::WaitingForInput));
+        assert!(sim.app.output.waiting);
+        let _ = sim.app.update(Message::RunInput("Ayşe".into()));
+        let _ = sim.app.update(Message::RunInputSubmit);
+        assert!(!sim.app.output.waiting);
+        assert_eq!(sim.app.output.lines.len(), 1, "the answer ends the line");
+        let _ = sim.app.update(event(Event::Exited(Exit {
+            code: Some(0),
+            elapsed: Duration::from_millis(420),
+            stopped: false,
+        })));
+        assert!(sim.app.running.is_none());
+        assert_eq!(
+            sim.app.output.status,
+            Status::Finished(Duration::from_millis(420))
+        );
+
+        // Running again clears the output; Shift+F5 stops.
+        let _ = sim.app.update(Message::Run);
+        assert!(sim.app.output.lines.is_empty());
+        let generation = sim.app.run_generation;
+        // An event from the older run is ignored.
+        let _ = sim.app.update(Message::RunEvent(
+            generation - 1,
+            Event::Output("eski".into()),
+        ));
+        assert!(sim.app.output.current.pieces.is_empty());
+        sim.key(Key::Named(key::Named::F5), Modifiers::SHIFT, None);
+        assert!(
+            sim.app.running.is_some(),
+            "stopping waits for the exit event"
+        );
+        let _ = sim.app.update(Message::RunEvent(
+            generation,
+            Event::Exited(Exit {
+                code: None,
+                elapsed: Duration::from_millis(10),
+                stopped: true,
+            }),
+        ));
+        assert_eq!(sim.app.output.status, Status::Stopped);
+
+        // A saved file with changes is saved before it runs.
+        let dir = crate::recovery::tests::temp_root("calistir");
+        let path = dir.join("program.py");
+        std::fs::write(&path, "print(1)\n").unwrap();
+        let loaded = iced::futures::executor::block_on(files::load(path.clone()));
+        let _ = sim.app.update(Message::FileLoaded(path, loaded));
+        sim.type_text("#");
+        let id = sim.app.active_document().unwrap().id;
+        let _ = sim.app.update(Message::Run);
+        assert_eq!(sim.app.run_after_save, Some(id));
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
     #[test]
     fn the_command_palette_finds_and_runs_commands() {
         use crate::snapshot::simulator::Simulator;

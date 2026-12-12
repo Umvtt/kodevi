@@ -1,0 +1,123 @@
+//! The Çıktı tab: what the program printed, a line to answer `input()`,
+//! and how the run went.
+
+use iced::widget::{
+    Id, Space, button, column, container, rich_text, row, scrollable, span, text, text_input,
+};
+use iced::{Alignment, Element, Fill, Length};
+use kodevi_i18n::t;
+
+use crate::app::{Kodevi, Message};
+use crate::fonts;
+use crate::run::{Kind, Status, seconds};
+use crate::style::{self, ButtonKind, color, metrics};
+
+pub fn input_id() -> Id {
+    Id::new("kodevi-cikti-girdi")
+}
+
+/// "Çalışıyor…", "Program bitti • 0,42 sn" and so on, for the panel header.
+pub fn status(app: &Kodevi) -> Option<Element<'static, Message>> {
+    let m = metrics();
+    let p = style::palette(app.theme);
+    let (label, tint) = match app.output.status {
+        Status::Idle => return None,
+        Status::Running if app.output.waiting => {
+            (t!("calistir.girdi-bekliyor").to_string(), p.accent_text)
+        }
+        Status::Running => (t!("calistir.calisiyor").to_string(), p.muted_text),
+        Status::Finished(time) => (t!("calistir.bitti", sure = seconds(time)), p.success),
+        Status::Failed(time) => (t!("calistir.hata", sure = seconds(time)), p.error),
+        Status::Stopped => (t!("calistir.durduruldu").to_string(), p.muted_text),
+    };
+    Some(
+        text(label)
+            .size(m.ui_font_size)
+            .font(fonts::UI_MEDIUM)
+            .style(style::text_color(color(tint)))
+            .into(),
+    )
+}
+
+/// The tab's content, or `None` while nothing has run yet.
+pub fn view(app: &Kodevi) -> Option<Element<'_, Message>> {
+    let m = metrics();
+    let p = style::palette(app.theme);
+    let output = &app.output;
+    if let Some(problem) = &output.problem {
+        return Some(
+            container(
+                text(problem.as_str())
+                    .size(m.ui_font_size)
+                    .style(style::text_color(color(p.error))),
+            )
+            .padding([m.space(3), m.space(4)])
+            .into(),
+        );
+    }
+    if output.status == Status::Idle {
+        return None;
+    }
+
+    let size = m.ui_font_size + 1.0;
+    let mut spans: Vec<iced::advanced::text::Span<'_, (), iced::Font>> = Vec::new();
+    if output.dropped {
+        spans.push(
+            span(format!("{}\n", t!("calistir.eski-silindi")))
+                .color(color(p.muted_text))
+                .font(fonts::UI),
+        );
+    }
+    let mut first = true;
+    for line in output.all_lines() {
+        if !first {
+            spans.push(span("\n"));
+        }
+        first = false;
+        for (kind, piece) in &line.pieces {
+            let (tint, font) = match kind {
+                Kind::Out => (p.text, fonts::CODE),
+                Kind::Err => (p.error, fonts::CODE),
+                Kind::Typed => (p.accent_text, fonts::CODE_BOLD),
+            };
+            spans.push(span(piece.as_str()).color(color(tint)).font(font));
+        }
+    }
+    let printed = scrollable(
+        container(rich_text(spans).size(size).font(fonts::CODE))
+            .padding([m.space(2), m.space(4)])
+            .width(Fill),
+    )
+    .anchor_bottom()
+    .height(Fill);
+
+    let mut content = column![printed];
+    if app.running.is_some() {
+        let placeholder = if output.waiting {
+            t!("calistir.girdi-yer-tutucu-bekliyor")
+        } else {
+            t!("calistir.girdi-yer-tutucu")
+        };
+        let field = text_input(placeholder, &output.input)
+            .id(input_id())
+            .on_input(Message::RunInput)
+            .on_submit(Message::RunInputSubmit)
+            .font(fonts::CODE)
+            .size(size)
+            .padding([m.space(1) + 2.0, m.space(2)])
+            .style(style::search_field(app.theme));
+        let end = button(text(t!("calistir.girisi-bitir")).size(m.ui_font_size))
+            .padding([m.space(1) + 2.0, m.space(3)])
+            .style(style::button(app.theme, ButtonKind::Ghost))
+            .on_press(Message::RunInputEnd);
+        content = content.push(
+            row![field, end]
+                .spacing(m.space(2))
+                .align_y(Alignment::Center)
+                .padding([m.space(2), m.space(3)]),
+        );
+    } else {
+        content = content.push(Space::new().height(Length::Fixed(m.space(1))));
+    }
+    Some(content.into())
+}
