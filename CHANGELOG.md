@@ -1,6 +1,6 @@
 # Değişiklikler
 
-## Yayımlanmadı
+## 0.1.3 (2026-12-12)
 
 - Yeni, Kodevi'ye özgü görünüm: soldaki menüde her simgenin altında adı
   yazıyor; üstte açık dosyalar ve her zaman aynı yerde duran "Kaydet" ile

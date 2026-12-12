@@ -13,9 +13,10 @@ açıklar, kodunu akış diyagramına dönüştürür.
 ![Kodevi hoş geldin ekranı](docs/ekran-goruntuleri/hosgeldin-gece-1366x768-100.png)
 ![Kodevi kod görünümü](docs/ekran-goruntuleri/kod-gunduz-1366x768-100.png)
 
-> **Durum:** Kodevi yapım aşamasında (sürüm 0.1.2). Kod editörü hazır: yazma,
-> açma, kaydetme, bul ve değiştir, klasör açma, kurtarma kopyaları. Kodu
-> çalıştırma, Hata Yardımcısı ve akış diyagramı sırayla geliyor. Kodevi kendini güncellediği
+> **Durum:** Kodevi yapım aşamasında (sürüm 0.1.3). Kod editörü hazır: yazma,
+> açma, kaydetme, bul ve değiştir, klasör açma, kurtarma kopyaları. Kod
+> çalıştırma da hazır: Kodevi kendi Python'u ile gelir. Hata Yardımcısı ve
+> akış diyagramı sırayla geliyor. Kodevi kendini güncellediği
 > için yeni özellikler kurulu sürüme kendiliğinden gelecek.
 
 ## Neler olacak?
@@ -72,9 +73,10 @@ Kodevi ("code house") is a free, open-source, fully Turkish code editor for
 Windows, written in Rust, for students on very weak school PCs. It will explain
 Python errors in friendly Turkish, and turn code into flowcharts and back.
 
-**Status:** early development (0.1.2). The interface, themes, example
-programs, installer, auto-update and the code editor are in place; running
-code, the error helper and the flowchart tool come next. Build with `cargo run --release -p kodevi-app`.
+**Status:** early development (0.1.3). The interface, themes, example
+programs, installer, auto-update, the code editor and running code (with a
+bundled Python) are in place; the error helper and the flowchart tool come
+next. Build with `cargo run --release -p kodevi-app`.
 Code, comments and commit messages are in English; everything the student sees
 is in Turkish. Design and architecture decisions are in
 [docs/DECISIONS.md](docs/DECISIONS.md). License: MIT.
