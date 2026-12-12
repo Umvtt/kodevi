@@ -650,13 +650,19 @@ icons meant. The new frame keeps the same places but changes how they read:
   drive, then one entry per folder and the file, each with only its name,
   in UTF-16 when it is not ASCII, as older Windows versions wrote them); a
   LinkInfo with the local path in ANSI and UTF-16; the strings; and an
-  EnvironmentVariableDataBlock with the path again. CI showed that Windows
-  reads a link without an item list back as an empty target, even with
-  the other two. LnkParse3 reads the written file back item by item. That
+  EnvironmentVariableDataBlock with the path again. The item list is the
+  form the shell itself writes; the other two are fallbacks. LnkParse3
+  reads the written file back item by item.
+- Testing it: `WScript.Shell` cannot open a path with "ı" in it and returns
+  an empty shortcut without an error, which first looked like a broken
+  file. The end-to-end test reads the fields from a copy with an ASCII
+  name, then opens the real entry the way a click does and checks that
+  `kodevi.exe --kaldir` starts. That
   needs no COM calls (no `unsafe` code) and no dependency; `mslnk`, the
   crate for this, has had no release since 2022. The Windows end-to-end
-  test checks that Windows reads the entry back (target, arguments,
-  working folder) and that it is gone after uninstalling.
+  test checks the entry's target, arguments and working folder, that
+  opening it starts the question, that an update keeps it, and that it is
+  gone after uninstalling.
 - A portable Kodevi gets no entry and no button: deleting its folder
   removes it, and its update hook must not leave entries on every school PC
   it was used on.

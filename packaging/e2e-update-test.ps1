@@ -170,31 +170,23 @@ try {
     # so this file stays ASCII for any PowerShell.
     $uninstaller = Join-Path ([Environment]::GetFolderPath('Programs')) "Kodevi'yi kald$([char]0x0131)r.lnk"
     Assert (Test-Path -LiteralPath $uninstaller) "the uninstall entry exists in the Start menu"
-    $link = (New-Object -ComObject WScript.Shell).CreateShortcut($uninstaller)
-    Write-Host "uninstall entry: target '$($link.TargetPath)', arguments '$($link.Arguments)', folder '$($link.WorkingDirectory)', description '$($link.Description)'"
-    # Diagnostics while the entry is new: the same reader on Velopack's own
-    # shortcut, a copy under an ASCII name, a second reader, and the bytes.
-    $known = (New-Object -ComObject WScript.Shell).CreateShortcut($shortcut)
-    Write-Host "Kodevi.lnk read back: target '$($known.TargetPath)'"
+    # WScript cannot open a path with a non-ASCII letter (it returns an
+    # empty shortcut), so the fields are read from a copy with an ASCII name.
     $copy = Join-Path $artifacts 'kaldir-girisi.lnk'
     Copy-Item -LiteralPath $uninstaller $copy
-    $copied = (New-Object -ComObject WScript.Shell).CreateShortcut($copy)
-    Write-Host "ASCII-named copy read back: target '$($copied.TargetPath)', arguments '$($copied.Arguments)'"
-    try {
-        $folder = (New-Object -ComObject Shell.Application).Namespace($artifacts)
-        $item = $folder.ParseName('kaldir-girisi.lnk')
-        Write-Host "Shell.Application: is link $($item.IsLink), path '$($item.GetLink.Path)'"
-    } catch {
-        Write-Host "Shell.Application could not read it: $_"
-    }
-    $bytes = [IO.File]::ReadAllBytes($copy)
-    Write-Host "entry is $($bytes.Length) bytes; first 160:"
-    Write-Host (($bytes[0..159] | ForEach-Object { $_.ToString('x2') }) -join ' ')
-    Copy-Item -LiteralPath $shortcut (Join-Path $artifacts 'Kodevi.lnk')
+    $link = (New-Object -ComObject WScript.Shell).CreateShortcut($copy)
+    Write-Host "uninstall entry: target '$($link.TargetPath)', arguments '$($link.Arguments)', folder '$($link.WorkingDirectory)'"
     $target = Join-Path $install 'current\kodevi.exe'
     Assert ($link.TargetPath -eq $target) "the uninstall entry points at kodevi.exe (got '$($link.TargetPath)')"
     Assert ($link.Arguments -eq '--kaldir') "the uninstall entry passes --kaldir (got '$($link.Arguments)')"
     Assert ($link.WorkingDirectory -eq (Join-Path $install 'current')) "the uninstall entry starts in current (got '$($link.WorkingDirectory)')"
+    # Open the real entry the way a click does. Its Evet/Hayir box keeps
+    # kodevi.exe --kaldir running until it is closed here.
+    Start-Process -FilePath $uninstaller
+    $asking = { Get-CimInstance Win32_Process -Filter "Name = 'kodevi.exe'" | Where-Object { $_.CommandLine -like '*--kaldir*' } }
+    Wait-Until { $null -ne (& $asking) } 30 'opening the uninstall entry starts kodevi.exe --kaldir'
+    & $asking | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
+    Assert (Test-Path $exe) 'closing the question leaves Kodevi installed'
 
     # 2 ------------------------------------------------------------------
     Write-Step 'Failure paths'
