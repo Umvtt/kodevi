@@ -1,5 +1,12 @@
 # Değişiklikler
 
+## Yayımlanmadı
+
+- Yeni, Kodevi'ye özgü görünüm: soldaki menüde her simgenin altında adı
+  yazıyor; üstte açık dosyalar ve her zaman aynı yerde duran "Kaydet" ile
+  "Çalıştır" düğmeleri var; kod ve çıktı yuvarlak köşeli kartlarda.
+- F5 ile Çalıştır (kodu çalıştırma bir sonraki sürümde geliyor).
+
 ## 0.1.2 (2026-12-12)
 
 - Gerçek kod editörü: yazma, seçme, çoklu imleç (Alt+tık, Ctrl+D), geri al ve

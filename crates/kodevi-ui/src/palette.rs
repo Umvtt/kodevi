@@ -71,6 +71,7 @@ pub fn commands(app: &Kodevi) -> Vec<Entry> {
         let id = doc.id;
         let edit = |c: Command| Message::Editor(id, Action::Command(c));
         list.extend([
+            entry(t!("komut.calistir"), "F5", "baslat", Message::Run),
             entry(t!("komut.kaydet"), "Ctrl S", "", Message::Save),
             entry(
                 t!("komut.farkli-kaydet"),

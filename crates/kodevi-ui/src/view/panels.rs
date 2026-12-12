@@ -2,7 +2,7 @@
 
 use iced::widget::{Space, button, checkbox, column, container, row, scrollable, text, text_input};
 use iced::{Alignment, Element, Fill, Length};
-use kodevi_i18n::{fold_case, t, tr_upper};
+use kodevi_i18n::{fold_case, t};
 use kodevi_theme::ThemeKind;
 
 use crate::app::{Kodevi, Message, Panel, SizeChange};
@@ -43,10 +43,10 @@ pub fn view(app: &Kodevi, panel: Panel) -> Element<'_, Message> {
         Panel::Ayarlar => (t!("etkinlik.ayarlar"), settings(app)),
     };
     let header = container(
-        text(tr_upper(title))
-            .size(m.ui_font_size - 1.0)
+        text(title)
+            .size(m.ui_font_size + 2.0)
             .font(fonts::UI_SEMIBOLD)
-            .style(style::text_color(color(p.muted_text))),
+            .style(style::text_color(color(p.text))),
     )
     .height(Length::Fixed(m.title_bar_height))
     .align_y(Alignment::Center)
@@ -55,7 +55,6 @@ pub fn view(app: &Kodevi, panel: Panel) -> Element<'_, Message> {
     container(column![header, body])
         .width(Length::Fixed(WIDTH))
         .height(Fill)
-        .style(style::surface(color(p.panel), None, 0.0))
         .into()
 }
 

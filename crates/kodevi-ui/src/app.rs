@@ -264,6 +264,8 @@ pub enum Message {
     OpenRecent(PathBuf),
     /// "Aç" in the large-file question.
     OpenLargeAnyway,
+    /// F5 or the Çalıştır button. Running arrives in milestone M2.
+    Run,
     /// Ctrl+Shift+P or F1.
     PaletteOpen,
     PaletteQuery(String),
@@ -741,6 +743,11 @@ impl Kodevi {
                 }
             }
             Message::OpenRecent(path) => return self.open_path(path),
+            Message::Run => {
+                if self.active_document().is_some() {
+                    self.notice = Some(Notice::info(t!("ust.calistir-yakinda")));
+                }
+            }
             Message::WindowFocused => {
                 return Task::batch([self.check_disk(), self.relist_tree()]);
             }
@@ -1808,6 +1815,9 @@ pub(crate) fn shortcut(event: keyboard::Event) -> Option<Message> {
     };
     if key == Key::Named(key::Named::F1) {
         return Some(Message::PaletteOpen);
+    }
+    if key == Key::Named(key::Named::F5) {
+        return Some(Message::Run);
     }
     if key == Key::Named(key::Named::F3) {
         return Some(if modifiers.shift() {

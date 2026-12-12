@@ -28,6 +28,8 @@ pub enum Icon {
     ArrowDown,
     Folder,
     File,
+    Play,
+    Save,
 }
 
 impl Icon {
@@ -56,6 +58,8 @@ impl Icon {
             Icon::ArrowDown => include_bytes!("../../../assets/icons/arrow-down.svg"),
             Icon::Folder => include_bytes!("../../../assets/icons/folder.svg"),
             Icon::File => include_bytes!("../../../assets/icons/file.svg"),
+            Icon::Play => include_bytes!("../../../assets/icons/play.svg"),
+            Icon::Save => include_bytes!("../../../assets/icons/save.svg"),
         }
     }
 }

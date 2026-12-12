@@ -1,15 +1,17 @@
 //! Drawing the app: the workbench frame and its parts.
 //!
 //! ```text
-//! +--+-----------+-------------------------------+
-//! |A | side panel| tabs                          |
-//! |c |           | editor area                   |
-//! |t |           +-------------------------------+
-//! |  |           | bottom panel (code tabs only) |
-//! +--+-----------+-------------------------------+
-//! | status bar                                   |
-//! +----------------------------------------------+
+//! +----+-----------+------------------------------------+
+//! |rail| side panel| file pills          Kaydet Çalıştır|
+//! |    |           | ( editor card                    ) |
+//! |    |           | ( bottom card (code tabs only)   ) |
+//! +----+-----------+------------------------------------+
+//! | status line                                         |
+//! +-----------------------------------------------------+
 //! ```
+//!
+//! Everything sits on the window background without dividing lines; the
+//! code and its output are rounded cards on it (D-035).
 
 mod chrome;
 mod code;
@@ -35,21 +37,35 @@ pub fn workbench(app: &Kodevi) -> Element<'_, Message> {
             None => welcome::view(app),
         },
     };
+    let m = metrics();
     let show_bottom = app.active_document().is_some();
-    let mut main = column![
-        chrome::tab_bar(app),
-        container(editor_area).width(Fill).height(Fill)
-    ];
+    // The content paints square corners; this inset keeps them inside the
+    // card's rounded border (at 4 px down a radius-8 corner is ~1 px in).
+    let card = container(editor_area)
+        .width(Fill)
+        .height(Fill)
+        .padding([m.radius_panel / 2.0, m.border])
+        .clip(true)
+        .style(style::surface(
+            color(p.editor),
+            Some(color(p.border)),
+            m.radius_panel,
+        ));
+    let mut main = column![chrome::tab_bar(app), card].spacing(m.space(2));
     if show_bottom {
         main = main.push(chrome::bottom_panel(app));
     }
 
-    let mut body = row![chrome::activity_bar(app), vertical_line(color(p.border))];
+    let mut body = row![chrome::activity_bar(app)];
     if let Some(panel) = app.panel {
         body = body.push(panels::view(app, panel));
-        body = body.push(vertical_line(color(p.border)));
     }
-    body = body.push(container(main).width(Fill).height(Fill));
+    body = body.push(
+        container(main)
+            .width(Fill)
+            .height(Fill)
+            .padding(iced::Padding::ZERO.right(m.space(2))),
+    );
 
     let window = container(column![body.height(Fill), chrome::status_bar(app)])
         .width(Fill)
@@ -68,15 +84,6 @@ pub fn workbench(app: &Kodevi) -> Element<'_, Message> {
         layers = layers.push(layer);
     }
     layers.into()
-}
-
-/// A 1 px vertical hairline.
-pub(crate) fn vertical_line<'a>(c: Color) -> Element<'a, Message> {
-    container(Space::new())
-        .width(Length::Fixed(metrics().border))
-        .height(Fill)
-        .style(style::surface(c, None, 0.0))
-        .into()
 }
 
 /// A 1 px horizontal hairline.

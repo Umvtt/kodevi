@@ -15,6 +15,14 @@ akis = "Akış Diyagramı"
 hatalar = "Hatalar"
 ayarlar = "Ayarlar"
 ipucu = "{ad} ({kisayol})"
+akis-kisa = "Akış"
+
+[ust]
+kaydet = "Kaydet"
+kaydet-ipucu = "Kaydet (Ctrl+S)"
+calistir = "Çalıştır"
+calistir-ipucu = "Kodunu çalıştır (F5)"
+calistir-yakinda = "Kodu çalıştırma bir sonraki sürümde geliyor. Şimdilik kodunu yazıp kaydedebilirsin."
 
 [dosyalar]
 ornekler-klasoru = "Örnek programlar"
@@ -161,6 +169,7 @@ satira-git = "Satıra git"
 satir-ipucu = "1 ile {sayi} arası"
 
 [komut]
+calistir = "Çalıştır"
 klasor-ac = "Klasör aç"
 ipucu = "Ne yapmak istiyorsun? Yaz ya da listeden seç"
 yok = "Bu sözcüklerle bir komut bulunamadı."

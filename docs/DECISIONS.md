@@ -505,3 +505,24 @@ Our own engine, as the brief asks, so the window draws only visible lines.
 - Not yet: creating, renaming or deleting files from the tree. The student
   uses "Farklı kaydet" or Windows Explorer for now; this can come with the
   uninstaller and other M2 work if students ask for it.
+
+## D-035 Kodevi's own look: labelled rail, top actions, cards (2026-12-12)
+
+The first layout followed VS Code closely (icon-only activity bar, flat tab
+strip with an accent line, uppercase panel titles, hairlines everywhere),
+and students meeting an editor for the first time had to guess what the
+icons meant. The new frame keeps the same places but changes how they read:
+
+- The rail on the left is wider (72 px) and every item has its name under
+  the icon ("Dosyalar", "Ara", "Akış", "Hatalar", "Ayarlar"). The open
+  panel's item gets a soft accent fill instead of a side bar.
+- The top row holds the open files as rounded pills, and on the right a
+  "Kaydet" button and a big accent "Çalıştır" button (F5). These are the two
+  things a student does most, so they are always visible, in the same place,
+  with words. Until running code arrives (M2), Çalıştır explains that it is
+  coming in the next version instead of doing nothing.
+- The code and its output are rounded cards on the window background, with
+  no dividing lines between the rail, the panel and the status line. Panel
+  titles are in normal case.
+- Many open files scroll sideways in the top row, so the buttons never move.
+

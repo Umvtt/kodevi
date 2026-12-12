@@ -1,11 +1,11 @@
 //! The frame around the content: activity bar, tab bar, bottom panel and
 //! status bar.
 
-use iced::widget::{Space, button, column, container, row, svg, text, tooltip};
+use iced::widget::{Space, button, column, container, row, scrollable, svg, text, tooltip};
 use iced::{Alignment, Element, Fill, Length};
 use kodevi_i18n::t;
 
-use super::{horizontal_line, vertical_line};
+use super::horizontal_line;
 use crate::app::{BottomTab, Kodevi, Message, Panel, Tab};
 use crate::fonts;
 use crate::icons::{Icon, icon};
@@ -13,64 +13,62 @@ use crate::style::{self, ButtonKind, color, metrics};
 
 const LOGO_SVG: &[u8] = include_bytes!("../../../../assets/logo/kodevi.svg");
 
-/// The narrow rail on the left. The active item has an accent bar.
+/// The rail on the left: every item has an icon and its name under it, so
+/// a student never has to guess what an icon means. The open panel's item
+/// has a soft accent fill.
 pub fn activity_bar(app: &Kodevi) -> Element<'_, Message> {
     let m = metrics();
     let p = style::palette(app.theme);
-    let item_size = m.activity_bar_width - m.space(2);
+    let item_width = m.activity_bar_width - m.space(2);
 
     let item = |panel: Panel,
                 glyph: Icon,
                 name: &'static str,
+                short: &'static str,
                 keys: &'static str|
      -> Element<'_, Message> {
         let active = app.panel == Some(panel);
-        let tint = if active {
-            color(p.text)
-        } else {
-            color(p.muted_text)
-        };
-        let marker = container(Space::new())
-            .width(Length::Fixed(m.focus_ring))
-            .height(Length::Fixed(m.icon_large + m.space(2)))
-            .style(style::surface(
+        let content = column![
+            icon(
+                glyph,
+                m.icon_large,
                 if active {
-                    color(p.accent)
+                    color(p.accent_text)
                 } else {
-                    iced::Color::TRANSPARENT
-                },
-                None,
-                0.0,
-            ));
-        let icon_button = button(container(icon(glyph, m.icon_large, tint)).center(Fill))
-            .width(Length::Fixed(item_size))
-            .height(Length::Fixed(item_size))
+                    color(p.muted_text)
+                }
+            ),
+            text(short)
+                .size(m.ui_font_size - 2.0)
+                .font(if active { fonts::UI_MEDIUM } else { fonts::UI })
+                .style(style::text_color(if active {
+                    color(p.text)
+                } else {
+                    color(p.muted_text)
+                })),
+        ]
+        .spacing(m.space(1))
+        .align_x(Alignment::Center);
+        let item = button(container(content).center(Fill))
+            .width(Length::Fixed(item_width))
+            .height(Length::Fixed(m.row_height * 2.0))
             .padding(0)
-            .style(style::icon_button(app.theme))
+            .style(style::rail_button(app.theme, active))
             .on_press(Message::TogglePanel(panel));
         let tip =
             container(text(t!("etkinlik.ipucu", ad = name, kisayol = keys)).size(m.ui_font_size))
                 .padding([m.space(1), m.space(2)])
                 .style(style::floating(app.theme));
-        row![
-            marker,
-            Space::new().width(Length::Fixed(m.space(1) - m.focus_ring)),
-            tooltip(icon_button, tip, tooltip::Position::Right)
-        ]
-        .align_y(Alignment::Center)
-        .into()
+        tooltip(item, tip, tooltip::Position::Right).into()
     };
 
-    // The logo sits in the same box as the items, and the space above it
-    // equals the space below the settings item.
     let logo = container(
         svg(svg::Handle::from_memory(LOGO_SVG))
-            .width(m.icon_large + m.space(1))
-            .height(m.icon_large + m.space(1)),
+            .width(m.icon_large + m.space(2))
+            .height(m.icon_large + m.space(2)),
     )
     .center_x(Fill)
-    .height(Length::Fixed(item_size))
-    .align_y(Alignment::Center);
+    .padding([m.space(1), 0.0]);
 
     let column = column![
         logo,
@@ -78,18 +76,27 @@ pub fn activity_bar(app: &Kodevi) -> Element<'_, Message> {
             Panel::Dosyalar,
             Icon::Files,
             t!("etkinlik.dosyalar"),
+            t!("etkinlik.dosyalar"),
             "Ctrl+Shift+E"
         ),
-        item(Panel::Ara, Icon::Search, t!("etkinlik.ara"), "Ctrl+Shift+F"),
+        item(
+            Panel::Ara,
+            Icon::Search,
+            t!("etkinlik.ara"),
+            t!("etkinlik.ara"),
+            "Ctrl+Shift+F"
+        ),
         item(
             Panel::Akis,
             Icon::Workflow,
             t!("etkinlik.akis"),
+            t!("etkinlik.akis-kisa"),
             "Ctrl+Shift+A"
         ),
         item(
             Panel::Hatalar,
             Icon::CircleAlert,
+            t!("etkinlik.hatalar"),
             t!("etkinlik.hatalar"),
             "Ctrl+Shift+M"
         ),
@@ -98,21 +105,22 @@ pub fn activity_bar(app: &Kodevi) -> Element<'_, Message> {
             Panel::Ayarlar,
             Icon::Settings,
             t!("etkinlik.ayarlar"),
+            t!("etkinlik.ayarlar"),
             "Ctrl+,"
         ),
     ]
     .spacing(m.space(1))
-    .padding([m.space(1), 0.0]);
+    .align_x(Alignment::Center)
+    .padding([m.space(2), 0.0]);
 
     container(column)
         .width(Length::Fixed(m.activity_bar_width))
         .height(Fill)
-        .style(style::surface(color(p.background), None, 0.0))
         .into()
 }
 
-/// Flat tabs; the active one sits on the editor color with a 2 px accent
-/// line on top.
+/// The top row: the open files as pills, then Kaydet and the big Çalıştır
+/// button, always in the same place.
 pub fn tab_bar(app: &Kodevi) -> Element<'_, Message> {
     let m = metrics();
     let p = style::palette(app.theme);
@@ -135,7 +143,7 @@ pub fn tab_bar(app: &Kodevi) -> Element<'_, Message> {
             container(
                 text("●")
                     .size(m.ui_font_size - 2.0)
-                    .style(style::text_color(fg)),
+                    .style(style::text_color(color(p.accent_text))),
             )
             .width(m.icon_small - 2.0 + 4.0)
             .align_x(Alignment::Center)
@@ -167,51 +175,78 @@ pub fn tab_bar(app: &Kodevi) -> Element<'_, Message> {
             ),
             text(label)
                 .size(m.ui_font_size)
-                .style(style::text_color(fg)),
+                .font(if active { fonts::UI_MEDIUM } else { fonts::UI })
+                .style(style::text_color(fg))
+                .wrapping(text::Wrapping::None),
             close,
         ]
         .spacing(m.space(2))
         .align_y(Alignment::Center);
-
-        let top_line = container(Space::new())
-            .width(Fill)
-            .height(Length::Fixed(m.focus_ring))
-            .style(style::surface(
-                if active {
-                    color(p.accent)
-                } else {
-                    iced::Color::TRANSPARENT
-                },
-                None,
-                0.0,
-            ));
-        let body = button(container(label).height(Fill).align_y(Alignment::Center))
-            .padding([0.0, m.space(3)])
-            .height(Length::Fixed(m.title_bar_height - m.focus_ring))
-            .style(move |_, _| button::Style {
-                background: Some(
-                    if active {
-                        color(p.editor)
-                    } else {
-                        color(p.panel)
-                    }
-                    .into(),
-                ),
-                text_color: fg,
-                ..button::Style::default()
-            })
-            .on_press(Message::SelectTab(index));
-        let tab = column![top_line, body].width(Length::Shrink);
-        row![tab, vertical_line(color(p.border))].into()
+        button(container(label).height(Fill).align_y(Alignment::Center))
+            .padding([0.0, m.space(2) + 2.0])
+            .height(Length::Fixed(m.row_height + m.space(1)))
+            .style(style::tab_pill(app.theme, active))
+            .on_press(Message::SelectTab(index))
+            .into()
     });
+    // Many open files scroll sideways instead of pushing the buttons away.
+    let tabs = scrollable(row(tabs).spacing(m.space(1)).align_y(Alignment::Center))
+        .direction(scrollable::Direction::Horizontal(
+            scrollable::Scrollbar::hidden(),
+        ))
+        .width(Fill);
 
-    let bar = row(tabs).height(Length::Fixed(m.title_bar_height));
-    column![
-        container(bar)
-            .width(Fill)
-            .style(style::surface(color(p.panel), None, 0.0)),
-        horizontal_line(color(p.border)),
+    let has_file = app.active_document().is_some();
+    let action = |glyph: Icon,
+                  label: &'static str,
+                  hint: &'static str,
+                  kind: ButtonKind,
+                  message: Message|
+     -> Element<'_, Message> {
+        let tint = match kind {
+            ButtonKind::Primary => color(p.on_accent),
+            _ => color(p.text),
+        };
+        let content = row![
+            icon(glyph, m.icon_small, tint),
+            text(label).size(m.ui_font_size).font(fonts::UI_MEDIUM),
+        ]
+        .spacing(m.space(2))
+        .align_y(Alignment::Center);
+        tooltip(
+            button(container(content).height(Fill).align_y(Alignment::Center))
+                .padding([0.0, m.space(3)])
+                .height(Length::Fixed(m.row_height + m.space(1)))
+                .style(style::button(app.theme, kind))
+                .on_press_maybe(has_file.then_some(message)),
+            container(text(hint).size(m.ui_font_size))
+                .padding([m.space(1), m.space(2)])
+                .style(style::floating(app.theme)),
+            tooltip::Position::Bottom,
+        )
+        .into()
+    };
+
+    row![
+        tabs,
+        action(
+            Icon::Save,
+            t!("ust.kaydet"),
+            t!("ust.kaydet-ipucu"),
+            ButtonKind::Secondary,
+            Message::Save,
+        ),
+        action(
+            Icon::Play,
+            t!("ust.calistir"),
+            t!("ust.calistir-ipucu"),
+            ButtonKind::Primary,
+            Message::Run,
+        ),
     ]
+    .spacing(m.space(2))
+    .align_y(Alignment::Center)
+    .height(Length::Fixed(m.title_bar_height + m.space(2)))
     .into()
 }
 
@@ -228,34 +263,19 @@ pub fn bottom_panel(app: &Kodevi) -> Element<'_, Message> {
         } else {
             color(p.muted_text)
         };
-        let underline = container(Space::new())
-            .width(Fill)
-            .height(Length::Fixed(m.focus_ring))
-            .style(style::surface(
-                if active {
-                    color(p.accent)
-                } else {
-                    iced::Color::TRANSPARENT
-                },
-                None,
-                0.0,
-            ));
         button(
-            column![
-                container(
-                    text(label)
-                        .size(m.ui_font_size)
-                        .font(fonts::UI_MEDIUM)
-                        .style(style::text_color(fg))
-                )
-                .height(Length::Fixed(m.row_height + m.space(1)))
-                .align_y(Alignment::Center),
-                underline
-            ]
-            .width(Length::Shrink),
+            container(
+                text(label)
+                    .size(m.ui_font_size)
+                    .font(fonts::UI_MEDIUM)
+                    .style(style::text_color(fg)),
+            )
+            .height(Fill)
+            .align_y(Alignment::Center),
         )
-        .padding([0.0, m.space(1)])
-        .style(|_, _| button::Style::default())
+        .padding([0.0, m.space(3)])
+        .height(Length::Fixed(m.row_height))
+        .style(style::row_button(app.theme, active))
         .on_press(Message::SelectBottomTab(which))
         .into()
     };
@@ -281,11 +301,11 @@ pub fn bottom_panel(app: &Kodevi) -> Element<'_, Message> {
             tooltip::Position::Left,
         ),
     ]
-    .spacing(m.space(3))
-    .align_y(Alignment::End)
-    .padding([0.0, m.space(3)]);
+    .spacing(m.space(1))
+    .align_y(Alignment::Center)
+    .padding([m.space(1), m.space(2)]);
 
-    let mut panel = column![horizontal_line(color(p.border)), header];
+    let mut panel = column![header];
     if app.bottom_open {
         let (glyph, message) = match app.bottom_tab {
             BottomTab::Cikti => (Icon::Terminal, t!("alt-panel.cikti-bos")),
@@ -315,7 +335,11 @@ pub fn bottom_panel(app: &Kodevi) -> Element<'_, Message> {
     }
     container(panel)
         .width(Fill)
-        .style(style::surface(color(p.panel), None, 0.0))
+        .style(style::surface(
+            color(p.editor),
+            Some(color(p.border)),
+            m.radius_panel,
+        ))
         .into()
 }
 
@@ -378,21 +402,17 @@ pub fn status_bar(app: &Kodevi) -> Element<'_, Message> {
     );
     let version = item(t!("durum.surum", surum = env!("CARGO_PKG_VERSION")));
 
-    column![
-        horizontal_line(color(p.border)),
-        container(
-            row![left, Space::new().width(Fill)]
-                .push(super::update::status_item(app))
-                .push(theme_button)
-                .push(version)
-                .spacing(m.space(1))
-                .align_y(Alignment::Center),
-        )
-        .padding([0.0, m.space(2)])
-        .height(Length::Fixed(m.status_bar_height - m.border))
-        .width(Fill)
-        .align_y(Alignment::Center)
-        .style(style::surface(color(p.panel), None, 0.0)),
-    ]
+    container(
+        row![left, Space::new().width(Fill)]
+            .push(super::update::status_item(app))
+            .push(theme_button)
+            .push(version)
+            .spacing(m.space(1))
+            .align_y(Alignment::Center),
+    )
+    .padding([0.0, m.space(2)])
+    .height(Length::Fixed(m.status_bar_height))
+    .width(Fill)
+    .align_y(Alignment::Center)
     .into()
 }

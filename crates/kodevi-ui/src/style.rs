@@ -171,6 +171,72 @@ pub fn row_button(
     }
 }
 
+/// An item of the labelled rail: a soft accent fill when its panel is open.
+pub fn rail_button(
+    kind: ThemeKind,
+    active: bool,
+) -> impl Fn(&Theme, iced_button::Status) -> iced_button::Style {
+    let p = palette(kind);
+    move |_, status| {
+        let hovered = matches!(
+            status,
+            iced_button::Status::Hovered | iced_button::Status::Pressed
+        );
+        let background = if active {
+            Some(Color {
+                a: if kind.is_dark() { 0.22 } else { 0.14 },
+                ..color(p.accent)
+            })
+        } else if hovered {
+            Some(color(p.hover))
+        } else {
+            None
+        };
+        iced_button::Style {
+            background: background.map(Background::Color),
+            text_color: color(p.text),
+            border: Border {
+                radius: metrics().radius_panel.into(),
+                ..Border::default()
+            },
+            shadow: Shadow::default(),
+            snap: true,
+        }
+    }
+}
+
+/// An open file in the top row: a rounded pill, raised when in front.
+pub fn tab_pill(
+    kind: ThemeKind,
+    active: bool,
+) -> impl Fn(&Theme, iced_button::Status) -> iced_button::Style {
+    let p = palette(kind);
+    move |_, status| {
+        let hovered = matches!(
+            status,
+            iced_button::Status::Hovered | iced_button::Status::Pressed
+        );
+        let (background, border) = if active {
+            (Some(color(p.editor)), color(p.border))
+        } else if hovered {
+            (Some(color(p.hover)), Color::TRANSPARENT)
+        } else {
+            (None, Color::TRANSPARENT)
+        };
+        iced_button::Style {
+            background: background.map(Background::Color),
+            text_color: color(p.text),
+            border: Border {
+                color: border,
+                width: metrics().border,
+                radius: metrics().radius_panel.into(),
+            },
+            shadow: Shadow::default(),
+            snap: true,
+        }
+    }
+}
+
 /// A card that can be clicked (welcome screen actions, theme previews).
 pub fn card_button(
     kind: ThemeKind,
