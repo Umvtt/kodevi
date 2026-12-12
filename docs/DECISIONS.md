@@ -647,7 +647,10 @@ icons meant. The new frame keeps the same places but changes how they read:
   its install and update hooks (the update hook gives 0.1.x installs the
   entry too) and removes it in its uninstall hook. The `.lnk` is written by
   hand from the MS-SHLLINK format: a header, a LinkInfo with the local path
-  in ANSI and UTF-16 (Turkish letters in user names), and the strings. That
+  in ANSI and UTF-16 (Turkish letters in user names), the strings, and an
+  EnvironmentVariableDataBlock with the path again. Windows reads a link
+  with a LinkInfo alone back as an empty target (the first CI run showed
+  this); with no item list it builds the target from that block. That
   needs no COM calls (no `unsafe` code) and no dependency; `mslnk`, the
   crate for this, has had no release since 2022. The Windows end-to-end
   test checks that Windows reads the entry back (target, arguments,

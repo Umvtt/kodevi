@@ -33,6 +33,12 @@ const HAS_WORKING_DIR: u32 = 0x10;
 const HAS_ARGUMENTS: u32 = 0x20;
 const HAS_ICON_LOCATION: u32 = 0x40;
 const IS_UNICODE: u32 = 0x80;
+const HAS_EXP_STRING: u32 = 0x200;
+/// EnvironmentVariableDataBlock: its size and signature.
+const EXP_BLOCK_SIZE: u32 = 0x314;
+const EXP_BLOCK_SIGNATURE: u32 = 0xA000_0001;
+/// MAX_PATH: both copies of the path in that block are this long.
+const MAX_PATH: usize = 260;
 const FILE_ATTRIBUTE_NORMAL: u32 = 0x80;
 const SW_SHOWNORMAL: u32 = 1;
 const DRIVE_FIXED: u32 = 3;
@@ -58,7 +64,8 @@ impl Link {
                 | HAS_WORKING_DIR
                 | HAS_ARGUMENTS
                 | HAS_ICON_LOCATION
-                | IS_UNICODE,
+                | IS_UNICODE
+                | HAS_EXP_STRING,
         );
         put_u32(&mut out, FILE_ATTRIBUTE_NORMAL);
         out.extend_from_slice(&[0; 24]); // creation, access and write times
@@ -84,7 +91,22 @@ impl Link {
                 put_u16(&mut out, *unit);
             }
         }
-        // TerminalBlock: no extra data blocks.
+        // The target again as an "environment" path. With no item list in
+        // the link, this is what Windows builds the target from (a
+        // LinkInfo alone reads back as an empty target).
+        put_u32(&mut out, EXP_BLOCK_SIZE);
+        put_u32(&mut out, EXP_BLOCK_SIGNATURE);
+        let mut ansi = ansi_path(&self.target);
+        ansi.resize(MAX_PATH, 0);
+        ansi[MAX_PATH - 1] = 0;
+        out.extend_from_slice(&ansi);
+        let mut wide: Vec<u16> = self.target.encode_utf16().collect();
+        wide.resize(MAX_PATH, 0);
+        wide[MAX_PATH - 1] = 0;
+        for unit in wide {
+            put_u16(&mut out, unit);
+        }
+        // TerminalBlock: no more data blocks.
         put_u32(&mut out, 0);
         out
     }
@@ -100,11 +122,8 @@ fn link_info(target: &str) -> Vec<u8> {
     put_u32(&mut volume, 0x10); // the label follows
     volume.push(0); // empty label
 
-    let ansi: Vec<u8> = target
-        .chars()
-        .map(|c| if c.is_ascii() { c as u8 } else { b'?' })
-        .chain([0])
-        .collect();
+    let mut ansi = ansi_path(target);
+    ansi.push(0);
     let mut unicode = Vec::new();
     for unit in target.encode_utf16().chain([0]) {
         put_u16(&mut unicode, unit);
@@ -134,6 +153,14 @@ fn link_info(target: &str) -> Vec<u8> {
     out.extend_from_slice(&[0, 0]); // empty common path suffix, UTF-16
     debug_assert_eq!(len(&out), size);
     out
+}
+
+/// The ANSI copy of a path: what is not ASCII becomes `?`; Windows reads
+/// the UTF-16 copy.
+fn ansi_path(path: &str) -> Vec<u8> {
+    path.chars()
+        .map(|c| if c.is_ascii() { c as u8 } else { b'?' })
+        .collect()
 }
 
 fn len(bytes: &[u8]) -> u32 {
@@ -219,7 +246,7 @@ mod tests {
 
         assert_eq!(u32_at(&bytes, 0), 0x4C);
         assert_eq!(&bytes[4..20], &LINK_CLSID);
-        assert_eq!(u32_at(&bytes, 20), 0xF6);
+        assert_eq!(u32_at(&bytes, 20), 0x2F6);
 
         // LinkInfo follows the header and points at its parts.
         let info = &bytes[0x4C..];
@@ -259,6 +286,18 @@ mod tests {
                 link.target.clone()
             ]
         );
+        // The environment block holds the path in UTF-16 too.
+        assert_eq!(u32_at(&bytes, at), EXP_BLOCK_SIZE);
+        assert_eq!(u32_at(&bytes, at + 4), EXP_BLOCK_SIGNATURE);
+        let wide = &bytes[at + 8 + MAX_PATH..at + 8 + MAX_PATH * 3];
+        let end = wide
+            .as_chunks::<2>()
+            .0
+            .iter()
+            .position(|pair| *pair == [0, 0])
+            .unwrap();
+        assert_eq!(utf16(&wide[..end * 2]), link.target);
+        at += EXP_BLOCK_SIZE as usize;
         assert_eq!(&bytes[at..], &[0, 0, 0, 0]);
     }
 }
