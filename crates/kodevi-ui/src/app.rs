@@ -4842,7 +4842,7 @@ mod tests {
         assert_eq!(sim.app.flow.template, Some(3));
         assert_eq!(text(&sim), "");
         sim.apply(Message::Flow(F::TemplateAdd));
-        let toplam = crate::templates::all()[3].code;
+        let toplam = crate::templates::all()[3].code.clone();
         assert_eq!(text(&sim), format!("{toplam}\n"));
         assert_eq!(sim.app.flow.template, None);
         // Its first symbol is picked, and the diagram has every step.

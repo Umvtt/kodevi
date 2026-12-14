@@ -797,7 +797,7 @@ fn template_view(app: &Kodevi, index: usize) -> Element<'_, Message> {
         text(t!("kalip.adimlar"))
             .size(m.ui_font_size)
             .font(fonts::UI_MEDIUM),
-        code_box(app, &template_steps(template.code, app.words)),
+        code_box(app, &template_steps(&template.code, app.words)),
         row![
             button(text(t!("kalip.ekle")).size(m.ui_font_size))
                 .padding([m.space(1), m.space(3)])

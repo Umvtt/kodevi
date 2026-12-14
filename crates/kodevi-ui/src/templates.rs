@@ -9,8 +9,9 @@ use kodevi_i18n::t;
 pub struct Template {
     pub name: &'static str,
     pub about: &'static str,
-    /// Python, one statement per line.
-    pub code: &'static str,
+    /// Python, one statement per line, with `\n` line ends whatever the
+    /// checkout did to the catalog (git on Windows writes `\r\n`).
+    pub code: String,
 }
 
 /// All templates, from the simplest.
@@ -19,34 +20,38 @@ pub fn all() -> [Template; 6] {
         Template {
             name: t!("kalip.tek-cift"),
             about: t!("kalip.tek-cift-aciklama"),
-            code: t!("kalip.tek-cift-kod"),
+            code: lines(t!("kalip.tek-cift-kod")),
         },
         Template {
             name: t!("kalip.say"),
             about: t!("kalip.say-aciklama"),
-            code: t!("kalip.say-kod"),
+            code: lines(t!("kalip.say-kod")),
         },
         Template {
             name: t!("kalip.sayac"),
             about: t!("kalip.sayac-aciklama"),
-            code: t!("kalip.sayac-kod"),
+            code: lines(t!("kalip.sayac-kod")),
         },
         Template {
             name: t!("kalip.toplam"),
             about: t!("kalip.toplam-aciklama"),
-            code: t!("kalip.toplam-kod"),
+            code: lines(t!("kalip.toplam-kod")),
         },
         Template {
             name: t!("kalip.en-buyuk"),
             about: t!("kalip.en-buyuk-aciklama"),
-            code: t!("kalip.en-buyuk-kod"),
+            code: lines(t!("kalip.en-buyuk-kod")),
         },
         Template {
             name: t!("kalip.sor"),
             about: t!("kalip.sor-aciklama"),
-            code: t!("kalip.sor-kod"),
+            code: lines(t!("kalip.sor-kod")),
         },
     ]
+}
+
+fn lines(text: &str) -> String {
+    text.replace("\r\n", "\n")
 }
 
 impl Template {
@@ -65,7 +70,7 @@ mod tests {
     #[test]
     fn templates_are_tidy_programs() {
         for template in all() {
-            let chart = kodevi_akis::chart::chart(template.code);
+            let chart = kodevi_akis::chart::chart(&template.code);
             assert!(chart.problems.is_empty(), "{}", template.name);
             let functions = Default::default();
             for diagram in &chart.diagrams {
@@ -76,6 +81,7 @@ mod tests {
                     template.name
                 );
             }
+            assert!(!template.code.contains('\r'), "{}", template.name);
             assert!(
                 template.code.lines().all(|l| {
                     let body = l.trim_start_matches(' ');
