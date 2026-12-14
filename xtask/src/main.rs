@@ -154,7 +154,7 @@ fn ico(images: &[(u32, Vec<u8>)]) -> Vec<u8> {
 }
 
 /// Screens and themes known to `kodevi --snapshot`.
-const SCREENS: [&str; 15] = [
+const SCREENS: [&str; 16] = [
     "hosgeldin",
     "kod",
     "ara",
@@ -162,6 +162,7 @@ const SCREENS: [&str; 15] = [
     "akis",
     "akis-ekle",
     "akis-kaydet",
+    "akis-adim",
     "guncelleme",
     "kaydet",
     "bul",

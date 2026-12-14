@@ -337,7 +337,10 @@ fn card_variables<'a>(
 }
 
 /// `ad = değer   tür`, with the length for collections.
-fn variable_line<'a>(app: &Kodevi, v: &'a kodevi_runner::Variable) -> Element<'a, Message> {
+pub(crate) fn variable_line<'a>(
+    app: &Kodevi,
+    v: &'a kodevi_runner::Variable,
+) -> Element<'a, Message> {
     let m = metrics();
     let p = style::palette(app.theme);
     let kind = match v.length {
@@ -402,9 +405,48 @@ pub fn errors_tab(app: &Kodevi) -> Option<Element<'_, Message>> {
     )
 }
 
-/// The Değişkenler tab: every frame's variables at the crash, the failing
-/// frame first.
+/// The Değişkenler tab: while a program runs step by step, its variables
+/// now; else every frame's variables at the crash, the failing frame first.
 pub fn variables_tab(app: &Kodevi) -> Option<Element<'_, Message>> {
+    if let Some(step) = app.step.as_ref().filter(|s| !s.finished) {
+        let m = metrics();
+        let p = style::palette(app.theme);
+        let mut place = t!("adim.konum", adim = step.count, satir = step.line + 1);
+        if step.function != "<module>" {
+            place = format!(
+                "{place} · {}",
+                t!("adim.fonksiyonda", ad = step.function.as_str())
+            );
+        }
+        let mut list = column![
+            text(place)
+                .size(m.ui_font_size)
+                .font(fonts::UI_SEMIBOLD)
+                .style(style::text_color(color(p.muted_text)))
+        ]
+        .spacing(m.space(1));
+        if step.variables.is_empty() {
+            list = list.push(
+                text(t!("adim.degisken-yok"))
+                    .size(m.ui_font_size)
+                    .style(style::text_color(color(p.muted_text))),
+            );
+        }
+        for variable in &step.variables {
+            list = list.push(
+                container(variable_line(app, variable)).padding(Padding::ZERO.left(m.space(3))),
+            );
+        }
+        return Some(
+            scrollable(
+                container(list)
+                    .padding([m.space(2), m.space(4)])
+                    .width(Fill),
+            )
+            .height(Fill)
+            .into(),
+        );
+    }
     let error = app.output.error.as_ref()?;
     if error.frames.is_empty() {
         return None;

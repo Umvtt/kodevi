@@ -111,8 +111,23 @@ pub enum Event {
     /// printing anything: it may be in an endless loop. Sent again only
     /// after it prints something and goes quiet once more.
     LongRunning,
+    /// Adım adım çalıştır: the program is about to run `line` and waits
+    /// for [`Run::step`] or [`Run::run_free`].
+    Step(Step),
     /// The last event of every run.
     Exited(Exit),
+}
+
+/// Where a program stepped through stopped, and what its variables hold.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct Step {
+    /// The line about to run, from 1.
+    pub line: u32,
+    /// `<module>` for the main program, or the function's name.
+    pub function: String,
+    /// The variables of that function (of the program at the top level).
+    #[serde(default)]
+    pub variables: Vec<Variable>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -224,6 +239,9 @@ pub struct Spec {
     pub memory_limit: usize,
     /// Normally [`BUSY_AFTER`].
     pub busy_after: Duration,
+    /// Adım adım çalıştır: stop before every line of the file and send
+    /// [`Event::Step`].
+    pub step: bool,
 }
 
 /// A running program. Dropping it stops the program.
@@ -235,6 +253,9 @@ pub struct Run {
     job: Arc<Mutex<Option<limits::Job>>>,
     stdin: Option<ChildStdin>,
     stopped: Arc<AtomicBool>,
+    /// The start of the wrapper's commands: the record separator and this
+    /// run's nonce.
+    control: String,
 }
 
 impl Run {
@@ -254,6 +275,10 @@ impl Run {
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped());
+        if spec.step {
+            command.arg("adim");
+        }
+        let control = format!("{RECORD}{nonce}");
         if let Some(folder) = spec.file.parent() {
             command.current_dir(folder);
         }
@@ -349,6 +374,7 @@ impl Run {
                 job,
                 stdin,
                 stopped,
+                control,
             },
             receiver,
         ))
@@ -363,6 +389,19 @@ impl Run {
         stdin.write_all(line.as_bytes())?;
         stdin.write_all(b"\n")?;
         stdin.flush()
+    }
+
+    /// Adım adım çalıştır: runs the line the program stopped at, then stops
+    /// again before the next one.
+    pub fn step(&mut self) -> io::Result<()> {
+        let command = format!("{}adim", self.control);
+        self.send_line(&command)
+    }
+
+    /// Adım adım çalıştır: runs on to the end without stopping.
+    pub fn run_free(&mut self) -> io::Result<()> {
+        let command = format!("{}devam", self.control);
+        self.send_line(&command)
     }
 
     /// Ends the input: the next `input()` raises `EOFError`.
@@ -695,6 +734,7 @@ fn message(json: &str) -> Option<Event> {
     match serde_json::from_str::<Kind>(json).ok()?.t.as_str() {
         "input" => Some(Event::WaitingForInput),
         "error" => serde_json::from_str(json).ok().map(Event::Error),
+        "step" => serde_json::from_str(json).ok().map(Event::Step),
         _ => None,
     }
 }

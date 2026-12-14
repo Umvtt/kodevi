@@ -29,7 +29,7 @@ use kodevi_akis::layout::{Layout, Outline, SUBPROGRAM_BAR, Words, outline};
 use kodevi_i18n::t;
 use kodevi_theme::{Palette, ThemeKind};
 
-use crate::app::{Kodevi, Message};
+use crate::app::{Kodevi, Message, StepView};
 use crate::document::Document;
 use crate::export::Format;
 use crate::flow::{
@@ -64,6 +64,9 @@ pub fn view<'a>(app: &'a Kodevi, doc: &'a Document) -> Element<'a, Message> {
                 _ => None,
             };
             let (zoom, pan) = doc.flow.transform();
+            let stepping = app.step_here(doc);
+            let active = stepping.and_then(|step| step_node(doc, diagram, step));
+            let finished = stepping.is_some_and(|s| s.finished);
             let chart = ChartView {
                 layout,
                 diagram,
@@ -72,7 +75,8 @@ pub fn view<'a>(app: &'a Kodevi, doc: &'a Document) -> Element<'a, Message> {
                 picked_node,
                 picked_slot,
                 crash: app.crash_node(doc),
-                editable: !doc.flow.stale,
+                active,
+                editable: !doc.flow.stale && stepping.is_none(),
                 theme: app.theme,
                 key: {
                     let mut h = std::collections::hash_map::DefaultHasher::new();
@@ -91,6 +95,8 @@ pub fn view<'a>(app: &'a Kodevi, doc: &'a Document) -> Element<'a, Message> {
                         picked_slot,
                         app.crash_node(doc),
                         doc.flow.stale,
+                        active,
+                        finished,
                     )
                         .hash(&mut h);
                     app.theme.key().hash(&mut h);
@@ -201,8 +207,35 @@ fn toolbar<'a>(app: &'a Kodevi, doc: &'a Document) -> Element<'a, Message> {
         .width(Length::Fixed(44.0))
         .align_x(Alignment::Center)
         .style(style::text_color(color(p.muted_text)));
+    let stepping = app.step_here(doc).filter(|s| !s.finished);
+    let step_label = if stepping.is_some() {
+        t!("adim.sonraki")
+    } else {
+        t!("adim.adim-adim")
+    };
+    let can_step = match stepping {
+        Some(step) => step.waiting,
+        None => app.running.is_none(),
+    };
+    let step_button = tip(
+        app.theme,
+        button(
+            row![
+                icon(Icon::StepForward, m.icon_small, color(p.success)),
+                text(step_label).size(m.ui_font_size)
+            ]
+            .spacing(m.space(2))
+            .align_y(Alignment::Center),
+        )
+        .padding([m.space(1), m.space(3)])
+        .style(style::button(app.theme, ButtonKind::Secondary))
+        .on_press_maybe(can_step.then_some(Message::Step)),
+        t!("adim.ipucu"),
+    );
     row![
         tabs,
+        step_button,
+        Space::new().width(m.space(2)),
         words,
         Space::new().width(m.space(2)),
         tool(
@@ -296,6 +329,14 @@ fn tip<'a>(
 fn side<'a>(app: &'a Kodevi, doc: &'a Document) -> Element<'a, Message> {
     let m = metrics();
     let mut parts = column![].spacing(m.space(4));
+    if let Some(step) = app.step_here(doc) {
+        // While stepping the card is all there is: one thing to look at.
+        let card = step_card(app, doc, step);
+        return match &app.flow.export {
+            Some(form) => parts.push(export_view(app, form)).push(card).into(),
+            None => card,
+        };
+    }
     if let Some(node) = app.crash_node(doc)
         && let Some(crash) = &app.crash
     {
@@ -338,6 +379,146 @@ fn side<'a>(app: &'a Kodevi, doc: &'a Document) -> Element<'a, Message> {
         }
     };
     parts.push(body).into()
+}
+
+/// Adım adım çalıştır: where the program is, its variables, and the
+/// buttons to go on.
+fn step_card<'a>(app: &'a Kodevi, doc: &'a Document, step: &'a StepView) -> Element<'a, Message> {
+    let m = metrics();
+    let p = style::palette(app.theme);
+    let title = if step.finished {
+        t!("adim.bitti")
+    } else {
+        t!("adim.baslik")
+    };
+    let mut c = column![
+        row![
+            icon(Icon::StepForward, m.icon_small, color(p.success)),
+            text(title)
+                .size(m.ui_font_size + 2.0)
+                .font(fonts::UI_SEMIBOLD)
+                .width(Fill),
+        ]
+        .spacing(m.space(2))
+        .align_y(Alignment::Center),
+    ]
+    .spacing(m.space(2));
+    let button_with = |glyph: Icon, label: &'a str, kind: ButtonKind, message: Option<Message>| {
+        let tint = match kind {
+            ButtonKind::Primary => p.on_accent,
+            _ => p.text,
+        };
+        button(
+            row![
+                icon(glyph, m.icon_small, color(tint)),
+                text(label).size(m.ui_font_size)
+            ]
+            .spacing(m.space(1))
+            .align_y(Alignment::Center),
+        )
+        .padding([m.space(1), m.space(2)])
+        .style(style::button(app.theme, kind))
+        .on_press_maybe(message)
+    };
+    if step.finished {
+        c = c.push(muted(app, t!("adim.bitti-aciklama", sayi = step.count)).width(Fill));
+        c = c.push(
+            row![
+                button_with(
+                    Icon::StepForward,
+                    t!("adim.bastan"),
+                    ButtonKind::Primary,
+                    Some(Message::Step)
+                ),
+                button_with(
+                    Icon::Close,
+                    t!("adim.kapat"),
+                    ButtonKind::Secondary,
+                    Some(Message::StepClose)
+                ),
+            ]
+            .spacing(m.space(2)),
+        );
+        return c.into();
+    }
+    c = c.push(muted(
+        app,
+        t!("adim.konum", adim = step.count, satir = step.line + 1),
+    ));
+    if step.function != "<module>" {
+        c = c.push(muted(app, t!("adim.fonksiyonda", ad = step.function.as_str())).width(Fill));
+    }
+    // What runs next, in the words of the symbols.
+    let next = doc
+        .flow
+        .chart
+        .as_ref()
+        .and_then(|chart| chart.node_at_line(step.line))
+        .and_then(|(d, n)| doc.flow.chart.as_ref()?.diagrams.get(d)?.nodes.get(n))
+        .map(|node| match app.words {
+            Words::Turkish => node.turkish.clone(),
+            Words::Python => node.python.clone(),
+        });
+    if step.waiting {
+        if let Some(next) = next {
+            c = c.push(
+                text(t!("adim.siradaki"))
+                    .size(m.ui_font_size)
+                    .font(fonts::UI_MEDIUM),
+            );
+            c = c.push(code_box(app, &next));
+        }
+    } else if app.output.waiting {
+        c = c.push(muted(app, t!("adim.girdi-bekliyor")).width(Fill));
+    } else {
+        c = c.push(muted(app, t!("adim.calisiyor")).width(Fill));
+    }
+    c = c.push(
+        row![
+            button_with(
+                Icon::StepForward,
+                t!("adim.sonraki"),
+                ButtonKind::Primary,
+                step.waiting.then_some(Message::Step)
+            ),
+            button_with(
+                Icon::FastForward,
+                t!("adim.sonuna-kadar"),
+                ButtonKind::Secondary,
+                step.waiting.then_some(Message::StepContinue)
+            ),
+        ]
+        .spacing(m.space(2)),
+    );
+    c = c.push(
+        row![button_with(
+            Icon::Square,
+            t!("adim.durdur"),
+            ButtonKind::Secondary,
+            Some(Message::Stop)
+        )]
+        .spacing(m.space(2)),
+    );
+    c = c.push(
+        text(t!("adim.degiskenler"))
+            .size(m.ui_font_size)
+            .font(fonts::UI_MEDIUM),
+    );
+    if step.variables.is_empty() {
+        c = c.push(muted(app, t!("adim.degisken-yok")).width(Fill));
+    }
+    for variable in &step.variables {
+        c = c.push(super::error_card::variable_line(app, variable));
+    }
+    container(c)
+        .padding(m.space(3))
+        .width(Fill)
+        .style(style::surface(
+            color(p.editor),
+            Some(color(p.success)),
+            m.radius_panel,
+        ))
+        .into()
 }
 
 fn heading<'a>(app: &'a Kodevi, shape: Option<Shape>, title: String) -> Element<'a, Message> {
@@ -1247,6 +1428,9 @@ struct ChartView<'a> {
     picked_node: Option<usize>,
     picked_slot: Option<usize>,
     crash: Option<usize>,
+    /// Adım adım çalıştır: the symbol about to run, lit (Bitir once the
+    /// program ended).
+    active: Option<usize>,
     editable: bool,
     theme: ThemeKind,
     key: u64,
@@ -1371,14 +1555,49 @@ impl ChartView<'_> {
                         .with_width(7.0 * z.max(0.6)),
                 );
             }
+            let active = self.active == Some(b.node);
+            if active {
+                let glow = shape_path(node.shape, r.x, r.y, r.width, r.height, z);
+                frame.stroke(
+                    &glow,
+                    Stroke::default()
+                        .with_color(Color {
+                            a: 0.4,
+                            ..color(p.success)
+                        })
+                        .with_width(9.0 * z.max(0.6)),
+                );
+            }
             let outline = if crashed {
                 Some((color(p.error), 2.5 * z.max(0.6)))
+            } else if active {
+                Some((color(p.success), 3.0 * z.max(0.6)))
             } else if picked {
                 Some((color(p.accent), 2.5 * z.max(0.6)))
             } else {
                 None
             };
             paint_shape(frame, p, node.shape, r, z, outline);
+            if active {
+                let path = shape_path(node.shape, r.x, r.y, r.width, r.height, z);
+                frame.fill(
+                    &path,
+                    Color {
+                        a: 0.18,
+                        ..color(p.success)
+                    },
+                );
+                // A ▶ on the left: "the program is here".
+                let size = 9.0 * z.max(0.7);
+                let tip = Point::new(r.x - 6.0 * z, r.y + r.height / 2.0);
+                let marker = Path::new(|b| {
+                    b.move_to(tip);
+                    b.line_to(Point::new(tip.x - size * 1.3, tip.y - size));
+                    b.line_to(Point::new(tip.x - size * 1.3, tip.y + size));
+                    b.close();
+                });
+                frame.fill(&marker, color(p.success));
+            }
             if crashed {
                 let path = shape_path(node.shape, r.x, r.y, r.width, r.height, z);
                 frame.fill(
@@ -1674,6 +1893,20 @@ impl canvas::Program<Message> for ChartView<'_> {
     }
 }
 
+/// The symbol of `diagram` the stepped program is at: the line's symbol,
+/// or Bitir once the program ended.
+fn step_node(doc: &Document, diagram: &Diagram, step: &StepView) -> Option<usize> {
+    if step.finished {
+        return diagram
+            .function
+            .is_none()
+            .then(|| diagram.nodes.iter().position(|n| n.role == Role::End))
+            .flatten();
+    }
+    let (index, node) = doc.flow.chart.as_ref()?.node_at_line(step.line)?;
+    (index == doc.flow.diagram).then_some(node)
+}
+
 /// A diagram for export: no "+" points, nothing picked, at a fixed zoom,
 /// its top centered in `size`.
 pub(crate) fn printable<'a>(
@@ -1691,6 +1924,7 @@ pub(crate) fn printable<'a>(
         picked_node: None,
         picked_slot: None,
         crash: None,
+        active: None,
         editable: false,
         theme: crate::export::THEME,
         key: 0,

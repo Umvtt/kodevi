@@ -38,6 +38,8 @@ pub enum Icon {
     Trash,
     Maximize,
     Code,
+    StepForward,
+    FastForward,
 }
 
 impl Icon {
@@ -76,6 +78,8 @@ impl Icon {
             Icon::Trash => include_bytes!("../../../assets/icons/trash-2.svg"),
             Icon::Maximize => include_bytes!("../../../assets/icons/maximize.svg"),
             Icon::Code => include_bytes!("../../../assets/icons/code.svg"),
+            Icon::StepForward => include_bytes!("../../../assets/icons/step-forward.svg"),
+            Icon::FastForward => include_bytes!("../../../assets/icons/fast-forward.svg"),
         }
     }
 }

@@ -1,11 +1,16 @@
 """Kodevi runs a student's program through this file.
 
-Usage: python -I -X utf8 -u -B kodevi_runner.py <nonce> <program.py>
+Usage: python -I -X utf8 -u -B kodevi_runner.py <nonce> <program.py> [adim]
 
 The program's own output goes to stdout and stderr as usual. Messages for
 Kodevi go to stderr as single lines that start with the ASCII record
 separator and the nonce, a random value Kodevi makes for every run, so text
 the program prints can never be taken for a message.
+
+With "adim" (Adım adım çalıştır), the program stops before each line of the
+student's file: a "step" message says which line and the variables, then
+the wrapper waits for Kodevi on stdin: the record separator, the nonce and
+"adim" (go to the next line) or "devam" (run on without stopping).
 """
 
 import builtins
@@ -112,6 +117,8 @@ def char_column(filename, lineno, byte_column):
 def main():
     nonce = sys.argv[1]
     path = os.path.abspath(sys.argv[2])
+    stepping = {"on": len(sys.argv) > 3 and sys.argv[3] == "adim"}
+    control = "\x1e" + nonce
 
     def send(kind, **data):
         data["t"] = kind
@@ -217,6 +224,46 @@ def main():
             data["end_column"] = getattr(exc, "end_offset", None) or data["column"]
         send("error", **data)
 
+    def wait_for_kodevi():
+        while True:
+            line = sys.stdin.readline()
+            if not line:
+                # Kodevi closed the input: run on.
+                stepping["on"] = False
+                break
+            line = line.rstrip("\r\n")
+            if line == control + "adim":
+                return
+            if line == control + "devam":
+                stepping["on"] = False
+                break
+        sys.settrace(None)
+
+    def trace_lines(frame, event, arg):
+        if not stepping["on"]:
+            return None
+        if event == "line":
+            send(
+                "step",
+                line=frame.f_lineno,
+                function=frame.f_code.co_name,
+                variables=snapshot(frame.f_locals),
+            )
+            wait_for_kodevi()
+            if not stepping["on"]:
+                return None
+        return trace_lines
+
+    def trace_calls(frame, event, arg):
+        # Only the student's file; not generator expressions or lambdas,
+        # whose steps would repeat the line they are on.
+        code = frame.f_code
+        if not stepping["on"] or code.co_filename != path:
+            return None
+        if code.co_name.startswith("<") and code.co_name != "<module>":
+            return None
+        return trace_lines
+
     folder = os.path.dirname(path)
     os.chdir(folder)
     sys.path.insert(0, folder)
@@ -230,7 +277,12 @@ def main():
     try:
         with tokenize.open(path) as source:
             code = compile(source.read(), path, "exec", dont_inherit=True)
-        exec(code, module.__dict__)
+        if stepping["on"]:
+            sys.settrace(trace_calls)
+        try:
+            exec(code, module.__dict__)
+        finally:
+            sys.settrace(None)
     except SystemExit as exc:
         if exc.code is None:
             return 0

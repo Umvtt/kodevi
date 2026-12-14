@@ -66,6 +66,9 @@ pub enum Screen {
     AkisEkle,
     /// The Dışa aktar card, PDF chosen, the header half filled in.
     AkisKaydet,
+    /// Adım adım çalıştır stopped inside a function: its symbol lit, the
+    /// step card with the variables.
+    AkisAdim,
     /// A downloaded update: the prompt card and the settings panel.
     Guncelleme,
     /// An edited example being closed: the "save changes?" question.
@@ -132,7 +135,7 @@ pub enum Confirm {
 const STARTUP_CHECK_DELAY: Duration = Duration::from_secs(3);
 
 impl Screen {
-    pub const ALL: [Screen; 15] = [
+    pub const ALL: [Screen; 16] = [
         Screen::Hosgeldin,
         Screen::Kod,
         Screen::Ara,
@@ -140,6 +143,7 @@ impl Screen {
         Screen::Akis,
         Screen::AkisEkle,
         Screen::AkisKaydet,
+        Screen::AkisAdim,
         Screen::Guncelleme,
         Screen::Kaydet,
         Screen::Bul,
@@ -160,6 +164,7 @@ impl Screen {
             Screen::Akis => "akis",
             Screen::AkisEkle => "akis-ekle",
             Screen::AkisKaydet => "akis-kaydet",
+            Screen::AkisAdim => "akis-adim",
             Screen::Guncelleme => "guncelleme",
             Screen::Kaydet => "kaydet",
             Screen::Bul => "bul",
@@ -274,6 +279,27 @@ pub struct Kodevi {
     pub(crate) flow: FlowUi,
     /// The choices of the last flowchart export.
     pub(crate) export_prefs: ExportPrefs,
+    /// The run being started (or going) stops before every line.
+    pub(crate) stepping: bool,
+    /// Adım adım çalıştır: where the program is.
+    pub(crate) step: Option<StepView>,
+}
+
+/// Where a program run step by step is, for the lit symbol and the card.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct StepView {
+    pub doc: u64,
+    /// The line about to run, from 0.
+    pub line: usize,
+    /// `<module>` or the function's name.
+    pub function: String,
+    pub variables: Vec<kodevi_runner::Variable>,
+    /// How many steps so far.
+    pub count: u32,
+    /// Stopped at `line`, waiting for F10.
+    pub waiting: bool,
+    /// The program ended normally: Bitir is lit.
+    pub finished: bool,
 }
 
 #[derive(Debug, Clone)]
@@ -359,6 +385,13 @@ pub enum Message {
     Run,
     /// Shift+F5 or the Durdur button.
     Stop,
+    /// F10 or Adım adım: starts a run that stops before every line, or
+    /// runs the line it stopped at.
+    Step,
+    /// Sonuna kadar (F5 while stepping): runs on without stopping.
+    StepContinue,
+    /// Closes the Adım adım card after the program ended.
+    StepClose,
     /// Something happened in the run with this number.
     RunEvent(u64, kodevi_runner::Event),
     /// The input line under the output.
@@ -628,6 +661,8 @@ impl Kodevi {
             words: Words::default(),
             flow: FlowUi::default(),
             export_prefs: ExportPrefs::default(),
+            stepping: false,
+            step: None,
             risk_ok: HashSet::new(),
             risk_tips: true,
             can_uninstall: false,
@@ -640,7 +675,10 @@ impl Kodevi {
         let mut app = Self::new(theme);
         // The screens about code features show the code; the flowchart has
         // its own screens.
-        if !matches!(screen, Screen::Akis | Screen::AkisEkle | Screen::AkisKaydet) {
+        if !matches!(
+            screen,
+            Screen::Akis | Screen::AkisEkle | Screen::AkisKaydet | Screen::AkisAdim
+        ) {
             app.mode = Mode::Kod;
         }
         match screen {
@@ -861,6 +899,50 @@ impl Kodevi {
                     "14.12.2026".into(),
                 )));
             }
+            Screen::AkisAdim => {
+                use crate::run::Kind;
+                use kodevi_runner::{Step, Variable};
+                app.panel = None;
+                let _ = app.update(Message::OpenExample(5));
+                let _ = app.update(Message::Flow(FlowMessage::Resized(iced::Size::new(
+                    962.0, 488.0,
+                ))));
+                let id = app.documents[0].id;
+                app.run_target = Some(RunTarget {
+                    doc: id,
+                    file: PathBuf::from("faktoriyel.py"),
+                    revision: app.documents[0].editor.revision(),
+                });
+                app.stepping = true;
+                let variable = |name: &str, value: &str| Variable {
+                    name: name.into(),
+                    kind: "int".into(),
+                    value: value.into(),
+                    length: None,
+                };
+                // The fourth turn of the loop in faktoriyel_dongu(5).
+                app.step = Some(StepView {
+                    doc: id,
+                    line: 0,
+                    function: String::new(),
+                    variables: Vec::new(),
+                    count: 11,
+                    waiting: true,
+                    finished: false,
+                });
+                let _ = app.stepped(Step {
+                    line: 6,
+                    function: "faktoriyel_dongu".into(),
+                    variables: vec![
+                        variable("n", "5"),
+                        variable("sonuc", "6"),
+                        variable("i", "4"),
+                    ],
+                });
+                app.output.start();
+                app.output.push(Kind::Out, "Faktöriyeli alınacak sayı: ");
+                app.output.typed("5");
+            }
             Screen::Guncelleme => {
                 app.panel = Some(Panel::Ayarlar);
                 app.update = UpdateState::Ready {
@@ -1048,7 +1130,12 @@ impl Kodevi {
                 }
             }
             Message::OpenRecent(path) => return self.open_path(path),
+            Message::Run if self.step_waiting() => {
+                return self.update_inner(Message::StepContinue);
+            }
             Message::Run => {
+                self.stepping = false;
+                self.step = None;
                 // F5 again while the İpucu is shown means "run anyway".
                 let active = self.active_document().map(|doc| doc.id);
                 if self
@@ -1065,6 +1152,32 @@ impl Kodevi {
                     active.run.stop();
                 }
             }
+            Message::Step => {
+                if self.step_waiting() {
+                    if let Some(active) = &mut self.running
+                        && active.run.step().is_ok()
+                        && let Some(step) = &mut self.step
+                    {
+                        step.waiting = false;
+                    }
+                    return Task::none();
+                }
+                if self.running.is_some() {
+                    return Task::none();
+                }
+                self.stepping = true;
+                self.step = None;
+                return self.run_active();
+            }
+            Message::StepContinue => {
+                if self.step_waiting()
+                    && let Some(active) = &mut self.running
+                    && active.run.run_free().is_ok()
+                {
+                    self.step = None;
+                }
+            }
+            Message::StepClose => self.step = None,
             Message::RunEvent(generation, event) => return self.run_event(generation, event),
             Message::RunInput(text) => self.output.input = text,
             Message::RunInputSubmit => {
@@ -1858,6 +1971,7 @@ impl Kodevi {
             file,
             memory_limit: kodevi_runner::MEMORY_LIMIT,
             busy_after: kodevi_runner::BUSY_AFTER,
+            step: self.stepping,
         };
         match kodevi_runner::Run::start(&spec) {
             Ok((run, events)) => {
@@ -1874,6 +1988,75 @@ impl Kodevi {
         }
     }
 
+    /// A program run step by step is stopped at a line, waiting for F10.
+    pub(crate) fn step_waiting(&self) -> bool {
+        self.running.is_some() && self.step.as_ref().is_some_and(|s| s.waiting)
+    }
+
+    /// The program stopped before a line: light its symbol and show it.
+    fn stepped(&mut self, step: kodevi_runner::Step) -> Task<Message> {
+        let Some(target) = self.run_target.clone() else {
+            return Task::none();
+        };
+        let line = (step.line as usize).saturating_sub(1);
+        // A line with no symbol of its own (a `def`, `import`, `global`) is
+        // gone over: the student would see a step with nothing lit.
+        let symbol = self.document(target.doc).map(|doc| {
+            doc.flow
+                .chart
+                .as_ref()
+                .is_none_or(|chart| chart.node_at_line(line).is_some())
+        });
+        if symbol == Some(false)
+            && let Some(active) = &mut self.running
+            && active.run.step().is_ok()
+        {
+            return Task::none();
+        }
+        let count = self.step.as_ref().map_or(0, |s| s.count) + 1;
+        self.step = Some(StepView {
+            doc: target.doc,
+            line,
+            function: step.function,
+            variables: step.variables,
+            count,
+            waiting: true,
+            finished: false,
+        });
+        self.output.long_running = false;
+        if self.active_document().map(|d| d.id) != Some(target.doc) {
+            return Task::none();
+        }
+        match self.mode {
+            Mode::Akis => {
+                let found = self.document(target.doc).and_then(|doc| {
+                    let chart = doc.flow.chart.as_ref()?;
+                    chart.node_at_line(line)
+                });
+                if let Some((diagram, node)) = found
+                    && let Some(doc) = self.document_mut(target.doc)
+                {
+                    if doc.flow.diagram != diagram {
+                        doc.flow.diagram = diagram;
+                        doc.flow.view = None;
+                    }
+                    doc.flow.reveal(node);
+                }
+            }
+            Mode::Kod => {
+                // No side card in Kod: the variables go to their tab.
+                self.bottom_open = true;
+                self.bottom_tab = BottomTab::Degiskenler;
+                let size = self.code_size;
+                if let Some(doc) = self.document_mut(target.doc) {
+                    doc.editor.go_to_line(line);
+                    doc.reveal_cursor(CodeMetrics::new(size));
+                }
+            }
+        }
+        Task::none()
+    }
+
     fn run_event(&mut self, generation: u64, event: kodevi_runner::Event) -> Task<Message> {
         use crate::run::{Kind, Status};
         use kodevi_runner::Event;
@@ -1885,6 +2068,9 @@ impl Kodevi {
             Event::Stderr(text) => self.output.push(Kind::Err, &text),
             Event::WaitingForInput => {
                 self.output.waiting = true;
+                // The answer is typed under the output.
+                self.bottom_open = true;
+                self.bottom_tab = BottomTab::Cikti;
                 return iced::widget::operation::focus(crate::view::output_input_id());
             }
             Event::Error(error) => {
@@ -1896,8 +2082,24 @@ impl Kodevi {
                 self.output.error = Some(error);
             }
             Event::LongRunning => self.output.long_running = !self.output.waiting,
+            Event::Step(step) => return self.stepped(step),
             Event::Exited(exit) => {
                 self.running = None;
+                self.stepping = false;
+                // A program run step by step that ended normally lights
+                // Bitir; stopped or crashed, the card goes away.
+                let finished = exit.code == Some(0)
+                    && !exit.stopped
+                    && !exit.memory_limit
+                    && self.output.error.is_none();
+                match &mut self.step {
+                    Some(step) if finished => {
+                        step.finished = true;
+                        step.waiting = false;
+                        step.variables.clear();
+                    }
+                    _ => self.step = None,
+                }
                 self.output.waiting = false;
                 self.output.long_running = false;
                 self.output.status = if exit.memory_limit {
@@ -2483,6 +2685,9 @@ pub(crate) fn shortcut(event: keyboard::Event) -> Option<Message> {
     };
     if key == Key::Named(key::Named::F1) {
         return Some(Message::PaletteOpen);
+    }
+    if key == Key::Named(key::Named::F10) && modifiers.is_empty() {
+        return Some(Message::Step);
     }
     if key == Key::Named(key::Named::F5) {
         return Some(if modifiers.shift() {
@@ -3179,6 +3384,11 @@ impl Kodevi {
         let chart = doc.flow.chart.as_ref()?;
         let (diagram, node) = chart.node_at_line(line)?;
         (diagram == doc.flow.diagram).then_some(node)
+    }
+
+    /// Adım adım çalıştır on this document.
+    pub(crate) fn step_here(&self, doc: &Document) -> Option<&StepView> {
+        self.step.as_ref().filter(|s| s.doc == doc.id)
     }
 }
 
@@ -4323,6 +4533,167 @@ mod tests {
             "the print symbol is picked: {:?}",
             sim.app.flow.pick
         );
+    }
+
+    #[test]
+    fn stepping_lights_each_symbol_and_ends_on_bitir() {
+        use crate::run::Status;
+        use crate::snapshot::simulator::Simulator;
+        use kodevi_runner::{Event, Exit, Step, Variable};
+
+        let mut sim = Simulator::new(Kodevi::new(ThemeKind::Gece));
+        sim.apply(Message::OpenExample(5));
+        assert_eq!(sim.app.mode, crate::flow::Mode::Akis);
+        let doc = sim.app.documents[0].id;
+        let at = |app: &Kodevi, line: usize| {
+            let doc = app.document(doc).unwrap();
+            doc.flow.chart.as_ref().unwrap().node_at_line(line).unwrap()
+        };
+        let exited = |code| {
+            Event::Exited(Exit {
+                code: Some(code),
+                elapsed: Duration::from_millis(30),
+                stopped: false,
+                memory_limit: false,
+            })
+        };
+        let step = |line, function: &str, variables| {
+            Event::Step(Step {
+                line,
+                function: function.into(),
+                variables,
+            })
+        };
+
+        // F10 starts a run that stops before each line. The events are fed by
+        // hand: the real program waits for F10 and the simulator would wait
+        // for its end.
+        let _ = sim.app.update(Message::Step);
+        assert!(sim.app.running.is_some() && sim.app.stepping);
+        let generation = sim.app.run_generation;
+        let event = |e| Message::RunEvent(generation, e);
+        let _ = sim.app.update(event(step(14, "<module>", vec![])));
+        let view = sim.app.step.clone().expect("stopped at the first line");
+        assert_eq!((view.line, view.count), (13, 1));
+        assert!(view.waiting && sim.app.step_waiting());
+        let (diagram, _) = at(&sim.app, 13);
+        assert_eq!(sim.app.document(doc).unwrap().flow.diagram, diagram);
+
+        // F10 again lets it go one line; the card waits for the next stop.
+        let _ = sim.app.update(Message::Step);
+        assert!(!sim.app.step.as_ref().unwrap().waiting);
+
+        // A stop inside a function opens that function's diagram.
+        let n = Variable {
+            name: "n".into(),
+            kind: "int".into(),
+            value: "5".into(),
+            length: None,
+        };
+        let _ = sim
+            .app
+            .update(event(step(4, "faktoriyel_dongu", vec![n.clone()])));
+        let view = sim.app.step.clone().unwrap();
+        assert_eq!((view.line, view.count), (3, 2));
+        assert_eq!(view.function, "faktoriyel_dongu");
+        assert_eq!(view.variables, [n]);
+        let (diagram, _) = at(&sim.app, 3);
+        assert_ne!(diagram, 0, "the function has its own diagram");
+        assert_eq!(sim.app.document(doc).unwrap().flow.diagram, diagram);
+
+        // F5 while stopped runs on to the end without stopping.
+        let _ = sim.app.update(Message::Run);
+        assert!(sim.app.step.is_none());
+        assert!(sim.app.running.is_some(), "the same run goes on");
+        let _ = sim.app.update(event(exited(0)));
+        assert!(sim.app.running.is_none() && !sim.app.stepping);
+        assert!(matches!(sim.app.output.status, Status::Finished(_)));
+
+        // Stepped to the end, the card stays with Bitir lit.
+        let _ = sim.app.update(Message::Step);
+        let generation = sim.app.run_generation;
+        let event = |e| Message::RunEvent(generation, e);
+        let _ = sim.app.update(event(step(14, "<module>", vec![])));
+        let _ = sim.app.update(event(exited(0)));
+        let view = sim.app.step.clone().expect("the finished card");
+        assert!(view.finished && !view.waiting && view.variables.is_empty());
+        assert!(!sim.app.step_waiting());
+        let _ = sim.app.update(Message::StepClose);
+        assert!(sim.app.step.is_none());
+
+        // A crash takes the card away: the error card explains it.
+        let _ = sim.app.update(Message::Step);
+        let generation = sim.app.run_generation;
+        let event = |e| Message::RunEvent(generation, e);
+        let _ = sim.app.update(event(step(14, "<module>", vec![])));
+        let _ = sim.app.update(event(exited(1)));
+        assert!(sim.app.step.is_none());
+
+        // In Kod mode the cursor goes to the line and the variables to
+        // their tab.
+        sim.kod_modu();
+        let _ = sim.app.update(Message::Step);
+        let generation = sim.app.run_generation;
+        let _ = sim
+            .app
+            .update(Message::RunEvent(generation, step(10, "f", vec![])));
+        assert_eq!(sim.app.bottom_tab, BottomTab::Degiskenler);
+        let editor = &sim.app.document(doc).unwrap().editor;
+        assert_eq!(editor.line_of(editor.selections().primary().head), 9);
+        let _ = sim.app.update(Message::Stop);
+    }
+
+    #[test]
+    fn a_real_program_runs_one_line_per_f10() {
+        use crate::run::Status;
+        use iced::futures::StreamExt;
+        use iced_runtime::Action;
+
+        let mut app = Kodevi::new(ThemeKind::Gece);
+        let code = "def kare(a):\n    return a * a\n\nx = 2\ny = kare(x) + 2\nprint(y)\n";
+        let doc = app.add_document("adim.py".into(), code);
+        app.show_document(doc);
+        let task = app.update(Message::Step);
+        let mut events = iced_runtime::task::into_stream(task).expect("a run");
+        let mut next = |app: &mut Kodevi| loop {
+            match iced::futures::executor::block_on(events.next()) {
+                Some(Action::Output(message)) => {
+                    let _ = app.update(message);
+                    return true;
+                }
+                Some(_) => {}
+                None => return false,
+            }
+        };
+        // Each F10 lets one line run. The `def` line has no symbol, so it is
+        // gone over; the call goes into the function.
+        let mut lines = Vec::new();
+        while next(&mut app) {
+            if app.running.is_none() {
+                break;
+            }
+            if app.step_waiting() {
+                let step = app.step.as_ref().unwrap();
+                lines.push(step.line);
+                if step.line == 1 {
+                    assert_eq!(step.function, "kare");
+                    let names: Vec<_> = step.variables.iter().map(|v| v.name.as_str()).collect();
+                    assert_eq!(names, ["a"]);
+                }
+                if step.line == 5 {
+                    let y = step.variables.iter().find(|v| v.name == "y");
+                    assert_eq!(y.map(|v| v.value.as_str()), Some("6"));
+                }
+                let _ = app.update(Message::Step);
+            }
+        }
+        assert_eq!(lines, [3, 4, 1, 5]);
+        assert!(
+            matches!(app.output.status, Status::Finished(_)),
+            "{:?}",
+            app.output.status
+        );
+        assert!(app.step.as_ref().is_some_and(|s| s.finished));
     }
 
     #[test]

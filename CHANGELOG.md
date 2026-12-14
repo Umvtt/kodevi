@@ -7,6 +7,11 @@
   (PDF) ya da her boyutta keskin bir çizim (SVG) olarak. İstersen üstüne
   başlık, adın, sınıfın, numaran ve tarih yazılır; boş bıraktıkların kâğıtta
   çizgi olarak çıkar. Adın hiçbir yere kaydedilmez.
+- **Adım adım çalıştır** (F10): programın her satırdan önce durur, akış
+  diyagramında sıradaki şekil yeşil yanar ve yanda o anki değişkenleri
+  görürsün. F10 bir adım daha, F5 sonuna kadar, Shift+F5 durdurur.
+  Fonksiyonun içine girince onun diyagramı açılır; program bitince Bitir
+  yanar.
 
 ## 0.1.4 (2026-12-14)
 

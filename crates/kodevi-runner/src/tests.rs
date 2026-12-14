@@ -37,6 +37,7 @@ fn start_in(dir: &Path, file: &str, code: &str) -> (Run, UnboundedReceiver<Event
         file: path,
         memory_limit: MEMORY_LIMIT,
         busy_after: BUSY_AFTER,
+        step: false,
     })
     .unwrap()
 }
@@ -382,6 +383,7 @@ fn a_program_using_too_much_memory_is_stopped() {
         file: path,
         memory_limit: 200 << 20,
         busy_after: BUSY_AFTER,
+        step: false,
     })
     .unwrap();
     let events = collect(&mut events);
@@ -402,6 +404,7 @@ fn start_quick_busy(name: &str, code: &str) -> (PathBuf, Run, UnboundedReceiver<
         file: path,
         memory_limit: MEMORY_LIMIT,
         busy_after: Duration::from_secs(1),
+        step: false,
     })
     .unwrap();
     (dir, run, events)
@@ -519,4 +522,100 @@ fn stop_and_the_end_of_a_run_also_end_what_the_program_started() {
     assert_eq!(exit(&events).code, Some(0), "{events:?}");
     gone_soon(pid_of(&events));
     let _ = std::fs::remove_dir_all(dir);
+}
+
+/// Starts `code` stepping (Adım adım çalıştır).
+fn start_stepping(name: &str, code: &str) -> (Run, UnboundedReceiver<Event>) {
+    let dir = folder(name);
+    let path = dir.join("adim.py");
+    std::fs::write(&path, code).unwrap();
+    let wrapper = write_wrapper(&dir.join(".kodevi")).unwrap();
+    Run::start(&Spec {
+        python: python().path,
+        wrapper,
+        file: path,
+        memory_limit: MEMORY_LIMIT,
+        busy_after: BUSY_AFTER,
+        step: true,
+    })
+    .unwrap()
+}
+
+/// The next event, waiting up to 30 s.
+fn next(receiver: &mut UnboundedReceiver<Event>) -> Event {
+    let deadline = Instant::now() + Duration::from_secs(30);
+    while Instant::now() < deadline {
+        match receiver.try_recv() {
+            Ok(event) => return event,
+            Err(TryRecvError::Closed) => panic!("the run ended"),
+            Err(TryRecvError::Empty) => thread::sleep(Duration::from_millis(5)),
+        }
+    }
+    panic!("timed out");
+}
+
+fn value<'a>(step: &'a Step, name: &str) -> Option<&'a str> {
+    step.variables
+        .iter()
+        .find(|v| v.name == name)
+        .map(|v| v.value.as_str())
+}
+
+#[test]
+fn stepping_stops_before_every_line_with_its_variables() {
+    let code = "def kare(x):\n    return x * x\n\ntoplam = 0\nfor i in range(2):\n    toplam += kare(i)\nad = input('Ad? ')\nprint(ad, toplam)\n";
+    let (mut run, mut events) = start_stepping("adim", code);
+    let mut steps: Vec<Step> = Vec::new();
+    let mut printed = String::new();
+    loop {
+        match next(&mut events) {
+            Event::Step(step) => {
+                let line = step.line;
+                steps.push(step);
+                if line == 8 {
+                    break;
+                }
+                run.step().unwrap();
+            }
+            Event::WaitingForInput => run.send_line("Deniz").unwrap(),
+            Event::Output(text) => printed.push_str(&text),
+            other => panic!("unexpected {other:?}"),
+        }
+    }
+    // Python 3.11 to 3.13 give exactly 1 4 5 6 2 5 6 2 5 7 8; newer ones
+    // may differ in when the `for` line repeats, so check what matters.
+    let lines: Vec<u32> = steps.iter().map(|s| s.line).collect();
+    assert_eq!(lines[..5], [1, 4, 5, 6, 2], "{lines:?}");
+    assert_eq!(lines.iter().filter(|&&l| l == 2).count(), 2, "{lines:?}");
+    assert_eq!(lines[lines.len() - 2..], [7, 8], "{lines:?}");
+    // Inside the function: its own variables.
+    assert_eq!(steps[4].function, "kare");
+    assert_eq!(value(&steps[4], "x"), Some("0"));
+    assert_eq!(steps[0].function, "<module>");
+    // Before line 8 runs, the answer and the sum are there.
+    let last = steps.last().unwrap();
+    assert_eq!(value(last, "ad"), Some("'Deniz'"));
+    assert_eq!(value(last, "toplam"), Some("1"));
+    assert_eq!(printed, "Ad? ");
+    // Devam: the rest runs without stopping.
+    run.run_free().unwrap();
+    let rest = collect(&mut events);
+    assert!(
+        !rest.iter().any(|e| matches!(e, Event::Step(_))),
+        "{rest:?}"
+    );
+    assert_eq!(output(&rest), "Deniz 1\n");
+    assert_eq!(exit(&rest).code, Some(0));
+}
+
+#[test]
+fn stepping_can_be_stopped_while_it_waits() {
+    let (run, mut events) = start_stepping("adim-durdur", "while True:\n    pass\n");
+    assert!(matches!(
+        next(&mut events),
+        Event::Step(Step { line: 1, .. })
+    ));
+    run.stop();
+    let rest = collect(&mut events);
+    assert!(exit(&rest).stopped);
 }

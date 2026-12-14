@@ -798,3 +798,42 @@ Students hand in flowcharts as homework, so the diagram must leave Kodevi
   format and the header choice are saved in `ayarlar.toml`.
 - Not done yet: splitting a very tall diagram over several pages with
   Bağlantı numbers, copying the picture to the clipboard.
+
+## D-045 Adım adım çalıştır: the student's program stops before every line (2026-12-14)
+
+Section 9 of the master prompt asks for running a flowchart step by step,
+with the symbol that runs next lit.
+
+- **The real program, really stopped.** The wrapper sets `sys.settrace`
+  for frames of the student's own file only (no library code, no
+  generator expressions or lambdas, whose steps would repeat their line).
+  Before each line it sends a `step` message with the line, the function
+  and that function's variables (copied with the same safe `snapshot` as
+  the error card), then blocks reading stdin until Kodevi answers
+  `\x1e<nonce>adim` (one more line) or `\x1e<nonce>devam` (run on, tracing
+  off). The nonce is the run's own, so text a student types can never be
+  read as a command; Kodevi sends a command only while the program is
+  stopped, and a typed answer only while it waits in `input()`, so the two
+  never mix. No interpreter of our own, no second copy of Python's rules.
+- **One step is one symbol.** A line with no symbol in the diagram (a
+  `def`, an `import`) is gone over at once without counting, so every stop
+  lights something. While stepping the side card is the only thing beside
+  the diagram.
+- **Started by the student, never by itself**: the "Adım adım" button in
+  the flowchart's toolbar or F10. F10 again goes one line, F5 (Sonuna kadar)
+  runs on without stopping, Shift+F5 (Durdur) stops. The same limits apply
+  as for a normal run (separate process, memory limit). A program waiting
+  for F10 uses no processor time, so the "uzun süredir çalışıyor" notice
+  does not appear while the student thinks.
+- **What the student sees.** In Akış mode the symbol of the line about to
+  run is lit green with a ▶ mark; a stop inside a function opens that
+  function's diagram. The side card says which step and line it is, the
+  function, "Şimdi çalışacak" with the symbol's text, and the variables at
+  that moment. Diagram editing is off while stepping, because the program
+  that runs is the text it started with. At a normal end Bitir is lit and
+  the card offers Baştan başla; a crash closes the card and the usual error
+  card explains it. In Kod mode the cursor goes to the line and the
+  variables appear in the Değişkenler tab.
+- Not tested on Windows by hand yet. The wrapper's stepping is tested with
+  Python 3.11–3.13 on Linux; CI runs the same tests on Windows with the
+  bundled Python.
