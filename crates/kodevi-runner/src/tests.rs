@@ -604,7 +604,7 @@ fn stepping_stops_before_every_line_with_its_variables() {
         !rest.iter().any(|e| matches!(e, Event::Step(_))),
         "{rest:?}"
     );
-    assert_eq!(output(&rest), "Deniz 1\n");
+    assert_eq!(output(&rest).replace("\r\n", "\n"), "Deniz 1\n");
     assert_eq!(exit(&rest).code, Some(0));
 }
 
