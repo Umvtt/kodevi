@@ -1,6 +1,6 @@
 # Değişiklikler
 
-## Yayımlanmadı
+## 0.1.4 (2026-12-14)
 
 - **Akış diyagramı artık Kodevi'nin ana ekranı.** Her dosyanın iki görünümü
   var: Akış diyagramı (açılışta bu) ve Kod. Üstteki düğmeyle ya da
