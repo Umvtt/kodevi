@@ -131,8 +131,10 @@ impl Picture {
             encoder.set_color(png::ColorType::Rgb);
             let rgb: Vec<u8> = self
                 .rgba
-                .chunks_exact(4)
-                .flat_map(|px| [px[0], px[1], px[2]])
+                .as_chunks::<4>()
+                .0
+                .iter()
+                .flat_map(|&[r, g, b, _]| [r, g, b])
                 .collect();
             writer = encoder.write_header().map_err(|e| e.to_string())?;
             writer.write_image_data(&rgb).map_err(|e| e.to_string())?;
