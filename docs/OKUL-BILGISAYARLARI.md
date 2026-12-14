@@ -60,6 +60,9 @@ adımlarla (`.github/workflows/release.yml`) üretilir.
 - Aynı klasörde `ayarlar.toml` (tema, kod boyutu) ve `oturum.toml` (açık
   dosyalar, açık klasör ve son açılanların yolları) da tutulur. Bunlar da yalnızca o
   bilgisayarda kalır; silinirlerse Kodevi varsayılan ayarlarla açılır.
+- Akış diyagramını kaydederken yazılan ad, sınıf ve numara diske
+  yazılmaz; Kodevi kapanınca unutulur. Böylece ortak kullanılan
+  bilgisayarlarda bir sonraki öğrenci başkasının adını görmez.
 - Her yeniden başlatmada diski sıfırlayan programlar (ör. Deep Freeze)
   kullanılıyorsa kurtarma kopyaları da silinir; bu bilgisayarlarda
   öğrencilerin çalışmalarını kalıcı bir klasöre ya da USB belleğe

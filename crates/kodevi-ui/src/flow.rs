@@ -5,12 +5,16 @@
 //! it, and every change made in the flowchart is a text edit on the same
 //! document, so switching to Kod shows it at once and Ctrl+Z takes it back.
 
+use std::path::PathBuf;
+
 use iced::{Point, Size, Vector};
 use kodevi_akis::chart::{Chart, Diagram, Node, Role};
 use kodevi_akis::edit::{self, Field, Invalid, Step};
 use kodevi_akis::label::NumberKind;
 use kodevi_akis::layout::{Layout, Metrics, Words, layout};
 use kodevi_akis::parse::Kind;
+
+use crate::export::{Format, Header};
 
 /// The two ways to look at a program.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -482,6 +486,81 @@ pub enum FlowMessage {
     Move(isize),
     Undo,
     Redo,
+    /// The Dışa aktar button: the card for saving the picture.
+    ExportOpen,
+    ExportFormat(Format),
+    ExportHeader(bool),
+    ExportEdit(ExportField, String),
+    /// "Kaydet…": asks where.
+    ExportSave,
+    /// The answer of the save dialog.
+    ExportPath(Option<PathBuf>),
+    /// The file was written, or why not.
+    Exported(Result<PathBuf, String>),
+}
+
+/// The Dışa aktar card.
+#[derive(Debug, Clone, Default)]
+pub struct ExportForm {
+    pub format: Format,
+    pub with_header: bool,
+    pub header: Header,
+    /// Waiting for the save dialog or the file.
+    pub busy: bool,
+}
+
+/// A text field of the Dışa aktar card.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ExportField {
+    Title,
+    Name,
+    Class,
+    Number,
+    Date,
+}
+
+impl ExportForm {
+    pub fn field_mut(&mut self, field: ExportField) -> &mut String {
+        match field {
+            ExportField::Title => &mut self.header.title,
+            ExportField::Name => &mut self.header.name,
+            ExportField::Class => &mut self.header.class,
+            ExportField::Number => &mut self.header.number,
+            ExportField::Date => &mut self.header.date,
+        }
+    }
+}
+
+/// What the last export used, so the next one is ready. The format and
+/// the header choice are saved in the settings; the name, class and number
+/// only live while Kodevi is open, because school computers are shared.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ExportPrefs {
+    pub format: Format,
+    pub with_header: bool,
+    pub name: String,
+    pub class: String,
+    pub number: String,
+}
+
+impl Default for ExportPrefs {
+    fn default() -> Self {
+        Self {
+            format: Format::Png,
+            with_header: true,
+            name: String::new(),
+            class: String::new(),
+            number: String::new(),
+        }
+    }
+}
+
+pub fn format_key(format: Format) -> &'static str {
+    format.extension()
+}
+
+pub fn format_from_key(key: &str) -> Option<Format> {
+    Format::ALL.into_iter().find(|f| f.extension() == key)
 }
 
 /// What the flowchart side card shows, shared by all documents.
@@ -493,6 +572,8 @@ pub struct FlowUi {
     pub ask_delete: bool,
     /// The document and text revision the pick belongs to.
     pub seen: Option<(u64, u64)>,
+    /// The Dışa aktar card is open.
+    pub export: Option<ExportForm>,
 }
 
 /// A symbol's role in words for the side card ("Girdi", "Karar"...).

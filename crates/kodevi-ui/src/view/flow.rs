@@ -15,7 +15,9 @@ use std::hash::{Hash, Hasher};
 use std::time::{Duration, Instant};
 
 use iced::widget::canvas::{self, Cache, Canvas, Frame, Geometry, Path, Stroke, Text};
-use iced::widget::{Space, button, column, container, row, scrollable, text, text_input, tooltip};
+use iced::widget::{
+    Space, button, checkbox, column, container, row, scrollable, text, text_input, tooltip,
+};
 use iced::{
     Alignment, Color, Element, Fill, Length, Pixels, Point, Rectangle, Renderer, Size, Theme,
     Vector, alignment, mouse,
@@ -23,13 +25,16 @@ use iced::{
 use kodevi_akis::chart::{Diagram, Node, Role, Shape};
 use kodevi_akis::edit::{Field, Invalid};
 use kodevi_akis::label::NumberKind;
-use kodevi_akis::layout::{Layout, SKEW, Words};
+use kodevi_akis::layout::{Layout, Outline, SUBPROGRAM_BAR, Words, outline};
 use kodevi_i18n::t;
 use kodevi_theme::{Palette, ThemeKind};
 
 use crate::app::{Kodevi, Message};
 use crate::document::Document;
-use crate::flow::{FlowMessage, Form, FormKind, LoopKind, Mode, Pick, ZOOM_MAX, ZOOM_MIN};
+use crate::export::Format;
+use crate::flow::{
+    ExportField, ExportForm, FlowMessage, Form, FormKind, LoopKind, Mode, Pick, ZOOM_MAX, ZOOM_MIN,
+};
 use crate::fonts;
 use crate::icons::{Icon, icon};
 use crate::style::{self, ButtonKind, color, metrics};
@@ -37,7 +42,7 @@ use crate::style::{self, ButtonKind, color, metrics};
 /// Width of the side card.
 const SIDE_WIDTH: f32 = 320.0;
 /// Size of the text in symbols at 100 %, matching the layout's metrics.
-const TEXT_SIZE: f32 = 13.0;
+pub(crate) const TEXT_SIZE: f32 = 13.0;
 /// Radius of a "+" button, in diagram units.
 const SLOT_RADIUS: f32 = 10.0;
 
@@ -232,6 +237,17 @@ fn toolbar<'a>(app: &'a Kodevi, doc: &'a Document) -> Element<'a, Message> {
             t!("akis.sigdir"),
             Some(msg(FlowMessage::Fit))
         ),
+        Space::new().width(m.space(2)),
+        tip(
+            app.theme,
+            secondary(
+                app,
+                Icon::Download,
+                t!("akis.disa-aktar"),
+                msg(FlowMessage::ExportOpen)
+            ),
+            t!("akis.disa-aktar-ipucu"),
+        ),
     ]
     .spacing(m.space(1))
     .align_y(Alignment::Center)
@@ -305,7 +321,9 @@ fn side<'a>(app: &'a Kodevi, doc: &'a Document) -> Element<'a, Message> {
             msg(FlowMessage::ShowLine(line)),
         ));
     }
-    let body: Element<'a, Message> = if app.flow.ask_delete {
+    let body: Element<'a, Message> = if let Some(form) = &app.flow.export {
+        export_view(app, form)
+    } else if app.flow.ask_delete {
         ask_delete(app)
     } else if let Some(form) = &app.flow.form {
         form_view(app, form)
@@ -654,6 +672,118 @@ fn ask_delete(app: &Kodevi) -> Element<'_, Message> {
     .into()
 }
 
+/// The Dışa aktar card: format, the optional header, and Kaydet.
+fn export_view<'a>(app: &'a Kodevi, form: &'a ExportForm) -> Element<'a, Message> {
+    let m = metrics();
+    let about = match form.format {
+        Format::Png => t!("disa-aktar.png-aciklama"),
+        Format::Pdf => t!("disa-aktar.pdf-aciklama"),
+        Format::Svg => t!("disa-aktar.svg-aciklama"),
+    };
+    let mut c = column![
+        heading(app, None, t!("disa-aktar.baslik").to_string()),
+        muted(app, t!("disa-aktar.aciklama")).width(Fill),
+        choices(
+            app,
+            vec![
+                (t!("disa-aktar.png"), Format::Png),
+                (t!("disa-aktar.pdf"), Format::Pdf),
+                (t!("disa-aktar.svg"), Format::Svg),
+            ],
+            form.format,
+            |f| msg(FlowMessage::ExportFormat(f)),
+        ),
+        muted(app, about).size(m.ui_font_size - 1.0).width(Fill),
+        checkbox(form.with_header)
+            .label(t!("disa-aktar.ust-bilgi"))
+            .size(m.ui_font_size + 2.0)
+            .text_size(m.ui_font_size)
+            .on_toggle(|on| msg(FlowMessage::ExportHeader(on))),
+    ]
+    .spacing(m.space(2) + 2.0);
+    if form.with_header {
+        let h = &form.header;
+        c = c.push(export_field(
+            app,
+            t!("disa-aktar.alan-baslik"),
+            ExportField::Title,
+            &h.title,
+        ));
+        c = c.push(export_field(
+            app,
+            t!("disa-aktar.alan-ad"),
+            ExportField::Name,
+            &h.name,
+        ));
+        c = c.push(
+            row![
+                export_field(
+                    app,
+                    t!("disa-aktar.alan-sinif"),
+                    ExportField::Class,
+                    &h.class
+                ),
+                export_field(
+                    app,
+                    t!("disa-aktar.alan-no"),
+                    ExportField::Number,
+                    &h.number
+                ),
+                export_field(app, t!("disa-aktar.alan-tarih"), ExportField::Date, &h.date),
+            ]
+            .spacing(m.space(2)),
+        );
+        c = c.push(
+            muted(app, t!("disa-aktar.gizlilik"))
+                .size(m.ui_font_size - 1.0)
+                .width(Fill),
+        );
+    }
+    let save = button(
+        text(if form.busy {
+            t!("disa-aktar.kaydediliyor")
+        } else {
+            t!("disa-aktar.kaydet")
+        })
+        .size(m.ui_font_size),
+    )
+    .padding([m.space(1), m.space(4)])
+    .style(style::button(app.theme, ButtonKind::Primary))
+    .on_press_maybe((!form.busy).then(|| msg(FlowMessage::ExportSave)));
+    c.push(
+        row![
+            save,
+            button(text(t!("akis.vazgec")).size(m.ui_font_size))
+                .padding([m.space(1), m.space(4)])
+                .style(style::button(app.theme, ButtonKind::Secondary))
+                .on_press(msg(FlowMessage::Cancel)),
+        ]
+        .spacing(m.space(2)),
+    )
+    .into()
+}
+
+/// A labelled text field of the Dışa aktar card.
+fn export_field<'a>(
+    app: &'a Kodevi,
+    label: &'static str,
+    which: ExportField,
+    value: &'a str,
+) -> Element<'a, Message> {
+    let m = metrics();
+    column![
+        text(label).size(m.ui_font_size).font(fonts::UI_MEDIUM),
+        text_input("", value)
+            .on_input(move |v| msg(FlowMessage::ExportEdit(which, v)))
+            .on_submit(msg(FlowMessage::ExportSave))
+            .size(m.ui_font_size + 1.0)
+            .padding([m.space(1) + 2.0, m.space(2)])
+            .style(style::search_field(app.theme)),
+    ]
+    .spacing(m.space(1))
+    .into()
+}
+
 /// A labelled text field.
 fn field<'a>(
     app: &'a Kodevi,
@@ -991,7 +1121,7 @@ fn invalid_words(invalid: Invalid) -> String {
 // ---- The canvas ------------------------------------------------------------
 
 /// Colors of a symbol: its line and its soft fill.
-fn shape_tint(p: &Palette, shape: Shape) -> Color {
+pub(crate) fn shape_tint(p: &Palette, shape: Shape) -> Color {
     color(match shape {
         Shape::Terminal => p.success,
         Shape::Io => p.info,
@@ -1004,44 +1134,17 @@ fn shape_tint(p: &Palette, shape: Shape) -> Color {
 
 /// The outline of a symbol in a rectangle.
 fn shape_path(shape: Shape, x: f32, y: f32, w: f32, h: f32, scale: f32) -> Path {
-    let (cx, cy) = (x + w / 2.0, y + h / 2.0);
-    match shape {
-        Shape::Terminal => {
-            Path::rounded_rectangle(Point::new(x, y), Size::new(w, h), (h / 2.0).into())
+    match outline(shape, x, y, w, h, scale) {
+        Outline::Rounded { radius } => {
+            Path::rounded_rectangle(Point::new(x, y), Size::new(w, h), radius.into())
         }
-        Shape::Process | Shape::Subprogram => {
-            Path::rounded_rectangle(Point::new(x, y), Size::new(w, h), (3.0 * scale).into())
-        }
-        Shape::Jump => Path::rounded_rectangle(Point::new(x, y), Size::new(w, h), (h / 3.0).into()),
-        Shape::Io => {
-            let skew = (SKEW * scale).min(w / 4.0);
-            Path::new(|b| {
-                b.move_to(Point::new(x + skew, y));
-                b.line_to(Point::new(x + w, y));
-                b.line_to(Point::new(x + w - skew, y + h));
-                b.line_to(Point::new(x, y + h));
-                b.close();
-            })
-        }
-        Shape::Decision => Path::new(|b| {
-            b.move_to(Point::new(cx, y));
-            b.line_to(Point::new(x + w, cy));
-            b.line_to(Point::new(cx, y + h));
-            b.line_to(Point::new(x, cy));
+        Outline::Polygon(points) => Path::new(|b| {
+            b.move_to(Point::new(points[0].0, points[0].1));
+            for &(px, py) in &points[1..] {
+                b.line_to(Point::new(px, py));
+            }
             b.close();
         }),
-        Shape::Loop => {
-            let inset = (h / 2.0).min(w / 4.0);
-            Path::new(|b| {
-                b.move_to(Point::new(x + inset, y));
-                b.line_to(Point::new(x + w - inset, y));
-                b.line_to(Point::new(x + w, cy));
-                b.line_to(Point::new(x + w - inset, y + h));
-                b.line_to(Point::new(x + inset, y + h));
-                b.line_to(Point::new(x, cy));
-                b.close();
-            })
-        }
     }
 }
 
@@ -1061,7 +1164,7 @@ fn paint_shape(
     let (line, width) = outline.unwrap_or((tint, (1.5 * scale).max(1.0)));
     frame.stroke(&path, Stroke::default().with_color(line).with_width(width));
     if shape == Shape::Subprogram {
-        let inset = 8.0 * scale;
+        let inset = SUBPROGRAM_BAR * scale;
         for bx in [r.x + inset, r.x + r.width - inset] {
             let bar = Path::line(Point::new(bx, r.y), Point::new(bx, r.y + r.height));
             frame.stroke(
@@ -1569,6 +1672,32 @@ impl canvas::Program<Message> for ChartView<'_> {
             None => mouse::Interaction::default(),
         }
     }
+}
+
+/// A diagram for export: no "+" points, nothing picked, at a fixed zoom,
+/// its top centered in `size`.
+pub(crate) fn printable<'a>(
+    diagram: &'a Diagram,
+    layout: &'a Layout,
+    zoom: f32,
+    size: Size,
+) -> Element<'a, Message> {
+    let pan = Vector::new(((size.width - layout.width * zoom) / 2.0).max(0.0), 0.0);
+    Canvas::new(ChartView {
+        layout,
+        diagram,
+        zoom,
+        pan,
+        picked_node: None,
+        picked_slot: None,
+        crash: None,
+        editable: false,
+        theme: crate::export::THEME,
+        key: 0,
+    })
+    .width(Length::Fixed(size.width))
+    .height(Length::Fixed(size.height))
+    .into()
 }
 
 /// The Akış diyagramı | Kod switch above the program.

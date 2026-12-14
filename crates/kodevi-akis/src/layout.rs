@@ -86,6 +86,52 @@ pub struct SlotPoint {
     pub y: f32,
 }
 
+/// The outline of a symbol, shared by the screen and the exports.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Outline {
+    /// A rectangle with rounded corners.
+    Rounded { radius: f32 },
+    /// A closed polygon, its corners in order.
+    Polygon(Vec<(f32, f32)>),
+}
+
+/// The outline of `shape` drawn in the rectangle `x, y, w, h`. `scale` is
+/// the zoom, for the corner radius and the slant of a parallelogram.
+pub fn outline(shape: Shape, x: f32, y: f32, w: f32, h: f32, scale: f32) -> Outline {
+    let (cx, cy) = (x + w / 2.0, y + h / 2.0);
+    match shape {
+        Shape::Terminal => Outline::Rounded { radius: h / 2.0 },
+        Shape::Process | Shape::Subprogram => Outline::Rounded {
+            radius: 3.0 * scale,
+        },
+        Shape::Jump => Outline::Rounded { radius: h / 3.0 },
+        Shape::Io => {
+            let skew = (SKEW * scale).min(w / 4.0);
+            Outline::Polygon(vec![
+                (x + skew, y),
+                (x + w, y),
+                (x + w - skew, y + h),
+                (x, y + h),
+            ])
+        }
+        Shape::Decision => Outline::Polygon(vec![(cx, y), (x + w, cy), (cx, y + h), (x, cy)]),
+        Shape::Loop => {
+            let inset = (h / 2.0).min(w / 4.0);
+            Outline::Polygon(vec![
+                (x + inset, y),
+                (x + w - inset, y),
+                (x + w, cy),
+                (x + w - inset, y + h),
+                (x + inset, y + h),
+                (x, cy),
+            ])
+        }
+    }
+}
+
+/// The inset of a subprogram's two side bars.
+pub const SUBPROGRAM_BAR: f32 = 8.0;
+
 /// A laid-out diagram. Coordinates start at (0, 0), top left.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct Layout {

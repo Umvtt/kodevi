@@ -768,3 +768,33 @@ but still comprehensive".
   instead of only the Hoş geldin tab. The logo opens Hoş geldin again.
 - Not done yet: step-by-step run with the active symbol lit, export as PNG
   or PDF.
+
+## D-044 Flowchart export: PNG, an A4 PDF and SVG, with no new dependency (2026-12-14)
+
+Students hand in flowcharts as homework, so the diagram must leave Kodevi
+(master prompt, section 9, "Export").
+
+- **The same drawing as the screen.** PNG and PDF are drawn by the
+  flowchart's own canvas code with the software renderer that already makes
+  the screenshots, in the light theme on white, without the "+" points or
+  the selection. PNG is 2× the screen size, sharp when printed.
+- **PDF is one A4 page holding that picture at 180 dpi**, upright or on its
+  side, whichever shows the diagram larger, never larger than 100 %. The
+  file is written by hand: a PNG's IDAT data is a zlib stream of filtered
+  rows, which PDF readers decode with `/FlateDecode` and `/Predictor 15`,
+  so the PNG bytes go in unchanged. No PDF crate, no font embedding. The
+  cost: the text in the PDF cannot be selected. The file has no author or
+  title metadata, only `Producer (Kodevi)`.
+- **SVG is a real drawing**, made from the same layout and the same shape
+  outlines (`kodevi_akis::layout::outline`), with JetBrains Mono and IBM
+  Plex Sans Medium embedded as base64 (OFL allows it; about 470 KB), so
+  Turkish letters show everywhere.
+- **The header for homework** (title, Ad Soyad, Sınıf, No, Tarih) is
+  optional; empty fields print as lines to write on by hand. The date is
+  today in Türkiye (UTC+3 all year since 2016) and can be edited.
+- **The name, class and number are never written to disk.** They are kept
+  only while Kodevi is open: school computers are shared, and the next
+  student must not find someone else's name filled in. Only the chosen
+  format and the header choice are saved in `ayarlar.toml`.
+- Not done yet: splitting a very tall diagram over several pages with
+  Bağlantı numbers, copying the picture to the clipboard.

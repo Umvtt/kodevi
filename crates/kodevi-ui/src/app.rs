@@ -16,7 +16,9 @@ use crate::code_view::{Action, Command};
 use crate::document::{CodeMetrics, Document};
 use crate::files::{self, DiskChange, Loaded, OpenError, Saved};
 use crate::find::{Bar, FindOption};
-use crate::flow::{FlowMessage, FlowUi, Form, FormKind, Mode, NodeRef, Pick};
+use crate::flow::{
+    ExportField, ExportForm, ExportPrefs, FlowMessage, FlowUi, Form, FormKind, Mode, NodeRef, Pick,
+};
 use crate::recovery::{self, Found, Recovery};
 use crate::state::{self, Session, Settings};
 use crate::style;
@@ -62,6 +64,8 @@ pub enum Screen {
     Akis,
     /// The flowchart's "+" clicked: the form for a new Karar.
     AkisEkle,
+    /// The Dışa aktar card, PDF chosen, the header half filled in.
+    AkisKaydet,
     /// A downloaded update: the prompt card and the settings panel.
     Guncelleme,
     /// An edited example being closed: the "save changes?" question.
@@ -128,13 +132,14 @@ pub enum Confirm {
 const STARTUP_CHECK_DELAY: Duration = Duration::from_secs(3);
 
 impl Screen {
-    pub const ALL: [Screen; 14] = [
+    pub const ALL: [Screen; 15] = [
         Screen::Hosgeldin,
         Screen::Kod,
         Screen::Ara,
         Screen::Ayarlar,
         Screen::Akis,
         Screen::AkisEkle,
+        Screen::AkisKaydet,
         Screen::Guncelleme,
         Screen::Kaydet,
         Screen::Bul,
@@ -154,6 +159,7 @@ impl Screen {
             Screen::Ayarlar => "ayarlar",
             Screen::Akis => "akis",
             Screen::AkisEkle => "akis-ekle",
+            Screen::AkisKaydet => "akis-kaydet",
             Screen::Guncelleme => "guncelleme",
             Screen::Kaydet => "kaydet",
             Screen::Bul => "bul",
@@ -266,6 +272,8 @@ pub struct Kodevi {
     pub(crate) words: Words,
     /// What is picked in the flowchart, and its form.
     pub(crate) flow: FlowUi,
+    /// The choices of the last flowchart export.
+    pub(crate) export_prefs: ExportPrefs,
 }
 
 #[derive(Debug, Clone)]
@@ -530,6 +538,17 @@ impl Kodevi {
         {
             self.words = words;
         }
+        let prefs = &mut self.export_prefs;
+        if let Some(format) = settings
+            .disa_aktar
+            .as_deref()
+            .and_then(crate::flow::format_from_key)
+        {
+            prefs.format = format;
+        }
+        if let Some(on) = settings.disa_aktar_baslik {
+            prefs.with_header = on;
+        }
         self.settings_written = settings;
         let session: Session = state::load(&state::session_path(root));
         self.recent = session.son.clone();
@@ -608,6 +627,7 @@ impl Kodevi {
             mode: Mode::default(),
             words: Words::default(),
             flow: FlowUi::default(),
+            export_prefs: ExportPrefs::default(),
             risk_ok: HashSet::new(),
             risk_tips: true,
             can_uninstall: false,
@@ -620,7 +640,7 @@ impl Kodevi {
         let mut app = Self::new(theme);
         // The screens about code features show the code; the flowchart has
         // its own screens.
-        if !matches!(screen, Screen::Akis | Screen::AkisEkle) {
+        if !matches!(screen, Screen::Akis | Screen::AkisEkle | Screen::AkisKaydet) {
             app.mode = Mode::Kod;
         }
         match screen {
@@ -819,6 +839,26 @@ impl Kodevi {
                 let _ = app.update(Message::Flow(FlowMessage::Edit(
                     kodevi_akis::edit::Field::Cond,
                     "n > 0".into(),
+                )));
+            }
+            Screen::AkisKaydet => {
+                app.panel = None;
+                let _ = app.update(Message::OpenExample(0));
+                let _ = app.update(Message::Flow(FlowMessage::Resized(iced::Size::new(
+                    962.0, 488.0,
+                ))));
+                let _ = app.update(Message::Flow(FlowMessage::ExportOpen));
+                let _ = app.update(Message::Flow(FlowMessage::ExportFormat(
+                    crate::export::Format::Pdf,
+                )));
+                let _ = app.update(Message::Flow(FlowMessage::ExportEdit(
+                    ExportField::Class,
+                    "9-A".into(),
+                )));
+                // A fixed date, so the picture does not change every day.
+                let _ = app.update(Message::Flow(FlowMessage::ExportEdit(
+                    ExportField::Date,
+                    "14.12.2026".into(),
                 )));
             }
             Screen::Guncelleme => {
@@ -2027,6 +2067,8 @@ impl Kodevi {
     fn settings(&self) -> Settings {
         let default = kodevi_editor::Config::default();
         let config = self.editor_config;
+        let prefs = &self.export_prefs;
+        let defaults = ExportPrefs::default();
         Settings {
             tema: self.theme_chosen.then(|| self.theme.key().to_string()),
             kod_boyutu: (self.code_size != style::metrics().code_font_size)
@@ -2040,6 +2082,10 @@ impl Kodevi {
             gorunum: (self.mode != Mode::default()).then(|| self.mode.key().to_string()),
             akis_yazi: (self.words != Words::default())
                 .then(|| crate::flow::words_key(self.words).to_string()),
+            disa_aktar: (prefs.format != defaults.format)
+                .then(|| crate::flow::format_key(prefs.format).to_string()),
+            disa_aktar_baslik: (prefs.with_header != defaults.with_header)
+                .then_some(prefs.with_header),
         }
     }
 
@@ -2640,6 +2686,7 @@ impl Kodevi {
             }
             FlowMessage::Click(node, slot) => {
                 self.flow.ask_delete = false;
+                self.flow.export = None;
                 let editable = self.active_document().is_some_and(|d| !d.flow.stale);
                 match (node, slot) {
                     (_, Some(slot)) if editable => {
@@ -2749,6 +2796,9 @@ impl Kodevi {
             FlowMessage::DeleteConfirmed => self.flow_delete(),
             FlowMessage::Cancel => {
                 self.flow.ask_delete = false;
+                if self.flow.export.take().is_some() {
+                    return Task::none();
+                }
                 if matches!(self.flow.pick, Pick::Slot(_)) {
                     self.flow.pick = Pick::None;
                     self.flow.form = None;
@@ -2806,6 +2856,130 @@ impl Kodevi {
                     doc.refresh();
                 }
             }
+            FlowMessage::ExportOpen => {
+                let title = self.active_document().and_then(|doc| {
+                    let (diagram, _) = doc.flow.current()?;
+                    Some(match diagram.function {
+                        None => doc.name.clone(),
+                        Some(_) => format!("{} · {}", doc.name, diagram.title),
+                    })
+                });
+                let Some(title) = title else {
+                    return Task::none();
+                };
+                let prefs = &self.export_prefs;
+                self.flow.pick = Pick::None;
+                self.flow.form = None;
+                self.flow.ask_delete = false;
+                self.flow.export = Some(ExportForm {
+                    format: prefs.format,
+                    with_header: prefs.with_header,
+                    header: crate::export::Header {
+                        title,
+                        name: prefs.name.clone(),
+                        class: prefs.class.clone(),
+                        number: prefs.number.clone(),
+                        date: crate::export::today(),
+                    },
+                    busy: false,
+                });
+            }
+            FlowMessage::ExportFormat(format) => {
+                if let Some(form) = &mut self.flow.export {
+                    form.format = format;
+                    self.export_prefs.format = format;
+                }
+            }
+            FlowMessage::ExportHeader(on) => {
+                if let Some(form) = &mut self.flow.export {
+                    form.with_header = on;
+                    self.export_prefs.with_header = on;
+                }
+            }
+            FlowMessage::ExportEdit(field, value) => {
+                if let Some(form) = &mut self.flow.export {
+                    *form.field_mut(field) = value.clone();
+                    let prefs = &mut self.export_prefs;
+                    match field {
+                        ExportField::Name => prefs.name = value,
+                        ExportField::Class => prefs.class = value,
+                        ExportField::Number => prefs.number = value,
+                        ExportField::Title | ExportField::Date => {}
+                    }
+                }
+            }
+            FlowMessage::ExportSave => {
+                let Some(format) = self
+                    .flow
+                    .export
+                    .as_ref()
+                    .filter(|f| !f.busy)
+                    .map(|f| f.format)
+                else {
+                    return Task::none();
+                };
+                let Some((name, folder)) = self.active_document().and_then(|doc| {
+                    let (diagram, _) = doc.flow.current()?;
+                    let name = export_name(&doc.name, diagram.function.as_deref(), format);
+                    let folder = doc
+                        .path
+                        .as_ref()
+                        .and_then(|p| p.parent().map(std::path::Path::to_path_buf));
+                    Some((name, folder))
+                }) else {
+                    return Task::none();
+                };
+                if !files::HAS_DIALOGS {
+                    self.notice = Some(Notice::error(t!("dosya.pencere-yok")));
+                    return Task::none();
+                }
+                if let Some(form) = &mut self.flow.export {
+                    form.busy = true;
+                }
+                let folder = folder.or_else(|| self.last_folder.clone());
+                let (kind, extension) = match format {
+                    crate::export::Format::Png => (t!("disa-aktar.png-dosyasi"), "png"),
+                    crate::export::Format::Pdf => (t!("disa-aktar.pdf-dosyasi"), "pdf"),
+                    crate::export::Format::Svg => (t!("disa-aktar.svg-dosyasi"), "svg"),
+                };
+                return Task::perform(
+                    files::pick_export_path(name, folder, kind, extension),
+                    |path| Message::Flow(FlowMessage::ExportPath(path)),
+                );
+            }
+            FlowMessage::ExportPath(None) => {
+                if let Some(form) = &mut self.flow.export {
+                    form.busy = false;
+                }
+            }
+            FlowMessage::ExportPath(Some(path)) => {
+                let Some(form) = self.flow.export.clone() else {
+                    return Task::none();
+                };
+                let Some((diagram, layout)) = self
+                    .active_document()
+                    .and_then(|doc| doc.flow.current())
+                    .map(|(d, l)| (d.clone(), l.clone()))
+                else {
+                    return Task::none();
+                };
+                return export_in_background(form, diagram, layout, path);
+            }
+            FlowMessage::Exported(result) => match result {
+                Ok(path) => {
+                    self.flow.export = None;
+                    self.notice = Some(Notice::info(t!(
+                        "disa-aktar.kaydedildi",
+                        ad = files::display_name(&path)
+                    )));
+                }
+                Err(reason) => {
+                    if let Some(form) = &mut self.flow.export {
+                        form.busy = false;
+                    }
+                    self.notice = Some(Notice::error(t!("disa-aktar.olmadi", neden = reason)));
+                }
+            },
         }
         Task::none()
     }
@@ -3006,6 +3180,48 @@ impl Kodevi {
         let (diagram, node) = chart.node_at_line(line)?;
         (diagram == doc.flow.diagram).then_some(node)
     }
+}
+
+/// The file name an export suggests: `toplam-akis.png`, or with the
+/// function's name for its diagram: `toplam-faktoriyel-akis.pdf`.
+fn export_name(document: &str, function: Option<&str>, format: crate::export::Format) -> String {
+    let stem = document.rsplit_once('.').map_or(document, |(stem, _)| stem);
+    match function {
+        Some(function) => format!("{stem}-{function}-akis.{}", format.extension()),
+        None => format!("{stem}-akis.{}", format.extension()),
+    }
+}
+
+/// Draws and writes the export on a worker thread: the PDF of a big
+/// diagram can take a moment on a weak computer.
+fn export_in_background(
+    form: ExportForm,
+    diagram: kodevi_akis::chart::Diagram,
+    layout: kodevi_akis::layout::Layout,
+    path: PathBuf,
+) -> Task<Message> {
+    let (sender, receiver) = iced::futures::channel::oneshot::channel();
+    let spawned = std::thread::Builder::new()
+        .name("kodevi-disa-aktar".to_string())
+        .spawn(move || {
+            let header = form.with_header.then_some(&form.header);
+            let result = crate::export::export(form.format, &diagram, &layout, header)
+                .and_then(|bytes| {
+                    kodevi_editor::file::save(&path, &bytes).map_err(|e| e.to_string())
+                })
+                .map(|_| path);
+            let _ = sender.send(result);
+        });
+    if spawned.is_err() {
+        return Task::done(Message::Flow(FlowMessage::Exported(Err(
+            "no worker thread".to_string(),
+        ))));
+    }
+    Task::perform(receiver, |result| {
+        Message::Flow(FlowMessage::Exported(
+            result.unwrap_or_else(|_| Err("the export stopped".to_string())),
+        ))
+    })
 }
 
 #[cfg(test)]
@@ -4107,5 +4323,76 @@ mod tests {
             "the print symbol is picked: {:?}",
             sim.app.flow.pick
         );
+    }
+
+    #[test]
+    fn a_flowchart_is_saved_as_a_pdf_with_the_students_details() {
+        use crate::export::Format;
+        use crate::flow::FlowMessage as F;
+        use crate::snapshot::simulator::Simulator;
+
+        let mut sim = Simulator::new(Kodevi::new(ThemeKind::Gece));
+        sim.apply(Message::OpenExample(0));
+        sim.apply(Message::Flow(F::ExportOpen));
+        let form = sim.app.flow.export.clone().expect("the card opens");
+        assert_eq!(form.header.title, sim.app.documents[0].name);
+        assert_eq!(form.header.date.len(), "14.12.2026".len());
+        sim.apply(Message::Flow(F::ExportFormat(Format::Pdf)));
+        sim.apply(Message::Flow(F::ExportEdit(
+            ExportField::Name,
+            "Deniz Yılmaz".into(),
+        )));
+        sim.apply(Message::Flow(F::ExportEdit(
+            ExportField::Class,
+            "9-B".into(),
+        )));
+
+        // The save dialog's answer: the file is drawn and written off the
+        // UI thread, then the card closes with a notice.
+        let dir = crate::recovery::tests::temp_root("disa-aktar");
+        let path = dir.join("toplam-akis.pdf");
+        sim.apply(Message::Flow(F::ExportPath(Some(path.clone()))));
+        assert!(
+            sim.app.flow.export.is_none(),
+            "{:?}",
+            sim.app.notice.as_ref().map(|n| &n.text)
+        );
+        assert!(std::fs::read(&path).unwrap().starts_with(b"%PDF-1.4"));
+        let notice = sim.app.notice.clone().expect("a notice");
+        assert!(
+            !notice.error && notice.text.contains("toplam-akis.pdf"),
+            "{}",
+            notice.text
+        );
+
+        // The format is saved for next time. The name is kept only while
+        // Kodevi is open: the next student on a shared computer must not
+        // see it.
+        let settings = sim.app.settings();
+        assert_eq!(settings.disa_aktar.as_deref(), Some("pdf"));
+        let written = String::from_utf8(crate::state::to_bytes(&settings)).unwrap();
+        assert!(!written.contains("Deniz") && !written.contains("9-B"), "{written}");
+        sim.apply(Message::Flow(F::ExportOpen));
+        let again = sim.app.flow.export.clone().unwrap();
+        assert_eq!(again.format, Format::Pdf);
+        assert_eq!(again.header.name, "Deniz Yılmaz");
+        // Vazgeç closes it.
+        sim.apply(Message::Flow(F::Cancel));
+        assert!(sim.app.flow.export.is_none());
+
+        // A function's diagram gets its name in the file name.
+        assert_eq!(
+            export_name("toplam.py", None, Format::Png),
+            "toplam-akis.png"
+        );
+        assert_eq!(
+            export_name("ödev 3.py", Some("faktoriyel"), Format::Svg),
+            "ödev 3-faktoriyel-akis.svg"
+        );
+        assert_eq!(
+            export_name("Adsız 1", None, Format::Pdf),
+            "Adsız 1-akis.pdf"
+        );
+        let _ = std::fs::remove_dir_all(dir);
     }
 }

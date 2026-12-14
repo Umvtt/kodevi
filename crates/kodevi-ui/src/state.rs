@@ -33,6 +33,13 @@ pub struct Settings {
     pub gorunum: Option<String>,
     /// What flowchart symbols say: "turkce" (the default) or "python".
     pub akis_yazi: Option<String>,
+    /// The format of the last flowchart export: "png" (the default), "pdf"
+    /// or "svg".
+    pub disa_aktar: Option<String>,
+    /// Whether exports get the title and name lines (the default: yes).
+    /// The name, class and number themselves are never saved: school
+    /// computers are shared (D-044).
+    pub disa_aktar_baslik: Option<bool>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -91,6 +98,8 @@ mod tests {
             riskli_kod_ipucu: Some(false),
             gorunum: Some("kod".into()),
             akis_yazi: Some("python".into()),
+            disa_aktar: Some("pdf".into()),
+            disa_aktar_baslik: Some(false),
         };
         let mut session = Session {
             acik: vec![PathBuf::from("/ödev/bir.py"), PathBuf::from("/iki.py")],

@@ -1,5 +1,13 @@
 # Değişiklikler
 
+## Yayımlanmadı
+
+- Akış diyagramını ödevin için kaydedebilirsin: araç çubuğundaki
+  **Dışa aktar** düğmesiyle resim (PNG), yazdırmaya hazır tek sayfa A4
+  (PDF) ya da her boyutta keskin bir çizim (SVG) olarak. İstersen üstüne
+  başlık, adın, sınıfın, numaran ve tarih yazılır; boş bıraktıkların kâğıtta
+  çizgi olarak çıkar. Adın hiçbir yere kaydedilmez.
+
 ## 0.1.4 (2026-12-14)
 
 - **Akış diyagramı artık Kodevi'nin ana ekranı.** Her dosyanın iki görünümü

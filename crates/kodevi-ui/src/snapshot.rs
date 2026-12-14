@@ -59,12 +59,25 @@ fn software_renderer() -> Result<iced::Renderer, String> {
 
 /// Renders a screen with the software renderer.
 pub fn render(request: SnapshotRequest) -> Result<Picture, String> {
-    let mut renderer = software_renderer()?;
-
     let app = Kodevi::for_screen(request.theme, request.screen);
     let theme = app.theme();
     let size = Size::new(request.width as f32, request.height as f32);
-    let mut ui = UserInterface::build(app.view(), size, Cache::default(), &mut renderer);
+    let background = theme.palette().background;
+    draw(app.view(), &theme, size, request.scale, background)
+}
+
+/// Draws any element with the software renderer: a screen for a snapshot,
+/// or a flowchart for export. `size` is logical; the picture is `scale`
+/// times larger.
+pub(crate) fn draw(
+    element: iced::Element<'_, crate::app::Message>,
+    theme: &iced::Theme,
+    size: Size,
+    scale: f32,
+    background: iced::Color,
+) -> Result<Picture, String> {
+    let mut renderer = software_renderer()?;
+    let mut ui = UserInterface::build(element, size, Cache::default(), &mut renderer);
     let mut messages = Vec::new();
     let _ = ui.update(
         &[Event::Window(iced::window::Event::RedrawRequested(
@@ -77,20 +90,16 @@ pub fn render(request: SnapshotRequest) -> Result<Picture, String> {
     );
     ui.draw(
         &mut renderer,
-        &theme,
+        theme,
         &Style {
             text_color: theme.palette().text,
         },
         mouse::Cursor::Unavailable,
     );
 
-    let width = (size.width * request.scale).round() as u32;
-    let height = (size.height * request.scale).round() as u32;
-    let rgba = renderer.screenshot(
-        Size::new(width, height),
-        request.scale,
-        theme.palette().background,
-    );
+    let width = (size.width * scale).round() as u32;
+    let height = (size.height * scale).round() as u32;
+    let rgba = renderer.screenshot(Size::new(width, height), scale, background);
     Ok(Picture {
         width,
         height,
@@ -101,15 +110,35 @@ pub fn render(request: SnapshotRequest) -> Result<Picture, String> {
 impl Picture {
     /// Saves the picture as a PNG file.
     pub fn save_png(&self, path: &Path) -> Result<(), String> {
-        let file = std::fs::File::create(path).map_err(|e| format!("{}: {e}", path.display()))?;
-        let mut encoder = png::Encoder::new(std::io::BufWriter::new(file), self.width, self.height);
-        encoder.set_color(png::ColorType::Rgba);
+        let bytes = self.png(true)?;
+        std::fs::write(path, bytes).map_err(|e| format!("{}: {e}", path.display()))
+    }
+
+    /// The picture as PNG bytes, with or without its alpha channel. Pictures
+    /// drawn on an opaque background lose nothing without it.
+    pub fn png(&self, alpha: bool) -> Result<Vec<u8>, String> {
+        let mut bytes = Vec::new();
+        let mut encoder = png::Encoder::new(&mut bytes, self.width, self.height);
         encoder.set_depth(png::BitDepth::Eight);
-        let mut writer = encoder.write_header().map_err(|e| e.to_string())?;
-        writer
-            .write_image_data(&self.rgba)
-            .map_err(|e| e.to_string())?;
-        writer.finish().map_err(|e| e.to_string())
+        let mut writer;
+        if alpha {
+            encoder.set_color(png::ColorType::Rgba);
+            writer = encoder.write_header().map_err(|e| e.to_string())?;
+            writer
+                .write_image_data(&self.rgba)
+                .map_err(|e| e.to_string())?;
+        } else {
+            encoder.set_color(png::ColorType::Rgb);
+            let rgb: Vec<u8> = self
+                .rgba
+                .chunks_exact(4)
+                .flat_map(|px| [px[0], px[1], px[2]])
+                .collect();
+            writer = encoder.write_header().map_err(|e| e.to_string())?;
+            writer.write_image_data(&rgb).map_err(|e| e.to_string())?;
+        }
+        writer.finish().map_err(|e| e.to_string())?;
+        Ok(bytes)
     }
 }
 
