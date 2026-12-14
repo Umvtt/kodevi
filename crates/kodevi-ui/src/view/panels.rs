@@ -40,7 +40,8 @@ pub fn view(app: &Kodevi, panel: Panel) -> Element<'_, Message> {
             .font(fonts::UI_SEMIBOLD)
             .style(style::text_color(color(p.text))),
     )
-    .height(Length::Fixed(m.title_bar_height))
+    // As tall as the tab row beside it, so the title lines up with the tabs.
+    .height(Length::Fixed(m.title_bar_height + m.space(2)))
     .align_y(Alignment::Center)
     .padding([0.0, m.space(4)]);
 
@@ -350,7 +351,6 @@ fn search(app: &Kodevi) -> Element<'_, Message> {
 
 fn settings(app: &Kodevi) -> Element<'_, Message> {
     let m = metrics();
-    let p = style::palette(app.theme);
     let group_title = |label: &str| {
         text(label.to_string())
             .size(m.ui_font_size + 1.0)
@@ -449,14 +449,16 @@ fn settings(app: &Kodevi) -> Element<'_, Message> {
             .into()
         }))
         .spacing(m.space(3))
-        .padding([0.0, m.space(4)]),
+        // A little room under the panel title and after the last group.
+        .padding(
+            iced::Padding::ZERO
+                .horizontal(m.space(4))
+                .top(m.space(1))
+                .bottom(m.space(4)),
+        ),
     )
+    // Same background as the other side panels and the panel title above.
     .height(Fill)
-    .style(move |theme, status| {
-        let mut s = scrollable::default(theme, status);
-        s.container.background = Some(color(p.panel).into());
-        s
-    })
     .into()
 }
 

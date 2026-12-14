@@ -22,6 +22,10 @@
   birden geri alır.
 - Dışa aktar kartında **Kopyala** düğmesi: akış diyagramının resmi panoya
   kopyalanır, Word'de ya da Docs'ta Ctrl+V ile yapıştırabilirsin.
+- Ekran düzeni toparlandı: üstteki Akış diyagramı | Kod düğmesinin yazıları
+  artık ortada ve sekmelerle aynı boyda; yan panel başlıkları sekmelerle
+  aynı hizada; Ayarlar paneli diğer panellerle aynı renkte ve tema
+  resimlerinin çerçevesi koyu temada da görünüyor.
 
 ## 0.1.4 (2026-12-14)
 

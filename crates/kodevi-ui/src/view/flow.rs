@@ -2099,34 +2099,35 @@ pub fn mode_switch(app: &Kodevi) -> Element<'_, Message> {
     let p = style::palette(app.theme);
     let item = |mode: Mode, glyph: Icon, label: &'static str| {
         let active = app.mode == mode;
-        button(
-            row![
-                icon(
-                    glyph,
-                    m.icon_small,
-                    color(if active { p.accent_text } else { p.muted_text })
-                ),
-                text(label)
-                    .size(m.ui_font_size)
-                    .font(if active {
-                        fonts::UI_SEMIBOLD
-                    } else {
-                        fonts::UI
-                    })
-                    .style(style::text_color(color(if active {
-                        p.text
-                    } else {
-                        p.muted_text
-                    })))
-                    .wrapping(text::Wrapping::None),
-            ]
-            .spacing(m.space(2))
-            .align_y(Alignment::Center),
-        )
-        .padding([0.0, m.space(3)])
-        .height(Length::Fixed(m.row_height))
-        .style(style::tab_pill(app.theme, active))
-        .on_press(msg(FlowMessage::SetMode(mode)))
+        let content = row![
+            icon(
+                glyph,
+                m.icon_small,
+                color(if active { p.accent_text } else { p.muted_text })
+            ),
+            text(label)
+                .size(m.ui_font_size)
+                .font(if active {
+                    fonts::UI_SEMIBOLD
+                } else {
+                    fonts::UI
+                })
+                .style(style::text_color(color(if active {
+                    p.text
+                } else {
+                    p.muted_text
+                })))
+                .wrapping(text::Wrapping::None),
+        ]
+        .spacing(m.space(2))
+        .align_y(Alignment::Center);
+        // Same outer height as a file tab (the 2 px frame is on each side),
+        // with the label centred like the tabs' labels.
+        button(container(content).height(Fill).align_y(Alignment::Center))
+            .padding([0.0, m.space(3)])
+            .height(Length::Fixed(m.row_height + m.space(1) - 4.0))
+            .style(style::tab_pill(app.theme, active))
+            .on_press(msg(FlowMessage::SetMode(mode)))
     };
     let switch = container(
         row![

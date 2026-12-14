@@ -466,7 +466,7 @@ fn themes_card(app: &Kodevi, height: Length) -> Element<'_, Message> {
     let rows = ThemeKind::ALL.into_iter().map(|kind| {
         let selected = app.theme == kind;
         let mut line = row![
-            theme_picture(kind, 56.0, 34.0),
+            theme_picture(kind, color(p.strong_border), 56.0, 34.0),
             text(crate::theme_name(kind))
                 .size(m.ui_font_size)
                 .font(if selected {
@@ -499,7 +499,14 @@ fn themes_card(app: &Kodevi, height: Length) -> Element<'_, Message> {
 
 /// A tiny picture of a theme: its panel, editor and four lines of colored
 /// code, `width` × `height` pixels.
-fn theme_picture<'a>(kind: ThemeKind, width: f32, height: f32) -> Element<'a, Message> {
+/// `frame` is the current theme's border colour, so the picture stands out
+/// from its card even when it shows a theme as dark as the card itself.
+fn theme_picture<'a>(
+    kind: ThemeKind,
+    frame: iced::Color,
+    width: f32,
+    height: f32,
+) -> Element<'a, Message> {
     let m = metrics();
     let tp = style::palette(kind);
     // Bar lengths are fractions of the editor part, so the picture scales.
@@ -543,12 +550,14 @@ fn theme_picture<'a>(kind: ThemeKind, width: f32, height: f32) -> Element<'a, Me
             .height(Fill)
             .style(style::surface(color(tp.editor), None, 0.0)),
     ];
+    // The padding keeps the frame visible around the two filled parts.
     container(picture)
         .width(Length::Fixed(width))
         .height(Length::Fixed(height))
+        .padding(m.border)
         .style(style::surface(
             color(tp.background),
-            Some(color(tp.border)),
+            Some(frame),
             m.radius_small,
         ))
         .clip(true)
@@ -559,10 +568,11 @@ fn theme_picture<'a>(kind: ThemeKind, width: f32, height: f32) -> Element<'a, Me
 /// it switches the theme instantly.
 pub(crate) fn theme_preview(app: &Kodevi, kind: ThemeKind) -> Element<'_, Message> {
     let m = metrics();
+    let p = style::palette(app.theme);
     let selected = app.theme == kind;
     button(
         row![
-            theme_picture(kind, 72.0, 44.0),
+            theme_picture(kind, color(p.strong_border), 72.0, 44.0),
             text(crate::theme_name(kind))
                 .size(m.ui_font_size)
                 .font(if selected {
