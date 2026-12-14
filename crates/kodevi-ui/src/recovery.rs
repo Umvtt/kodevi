@@ -515,6 +515,24 @@ pub(crate) mod tests {
     use super::*;
 
     /// A fresh folder for one test.
+    /// [`find`] after a session was dropped, as the next start sees it.
+    ///
+    /// Tests run in one process, next to tests that start Python. A child
+    /// that is being started shares the open files of the whole process
+    /// until it runs Python, the session lock included, so for a moment a
+    /// crashed session can still look open. A real Kodevi looks for copies
+    /// when it starts, before it runs anything, so only the tests wait.
+    pub(crate) fn find_after_crash(root: &Path) -> Found {
+        let start = std::time::Instant::now();
+        loop {
+            let found = find(root);
+            if !found.is_empty() || start.elapsed() > Duration::from_secs(2) {
+                return found;
+            }
+            std::thread::sleep(Duration::from_millis(20));
+        }
+    }
+
     pub(crate) fn temp_root(name: &str) -> PathBuf {
         let dir =
             std::env::temp_dir().join(format!("kodevi-kurtarma-{name}-{}", std::process::id()));
@@ -565,7 +583,7 @@ pub(crate) mod tests {
         // Dropped without `finish`: a crash.
         drop(session);
 
-        let found = find(&root);
+        let found = find_after_crash(&root);
         assert_eq!(found.folders.len(), 1);
         assert_eq!(found.files.len(), 1);
         assert_eq!(found.files[0].text, "a = 10\n");
@@ -623,7 +641,7 @@ pub(crate) mod tests {
         let old = Recovery::start(&root).unwrap();
         old.write(1, Rope::from_str("eski"), meta("e.py"));
         drop(old);
-        let found = find(&root);
+        let found = find_after_crash(&root);
         assert_eq!(found.files.len(), 1);
 
         // A long delay: on a busy machine the normal 2 s could pass before

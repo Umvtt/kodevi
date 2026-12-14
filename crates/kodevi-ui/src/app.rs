@@ -3145,7 +3145,7 @@ mod tests {
         drop(app);
 
         let mut app = Kodevi::new(ThemeKind::Gece);
-        let found = recovery::find(&root);
+        let found = crate::recovery::tests::find_after_crash(&root);
         app.recovery = Some(Recovery::start(&root).unwrap());
         app.offer_recovery(found);
         assert_eq!(app.confirm, Some(Confirm::Recover));
@@ -3155,7 +3155,7 @@ mod tests {
         drop(app);
 
         let mut app = Kodevi::new(ThemeKind::Gece);
-        let found = recovery::find(&root);
+        let found = crate::recovery::tests::find_after_crash(&root);
         let old_folders = found.folders.clone();
         // Only the crashed window's folder: the "later" window had nothing
         // unsaved, so its empty folder was cleaned up.
@@ -3813,7 +3813,7 @@ mod tests {
         drop(app);
 
         let mut app = Kodevi::new(ThemeKind::Gece);
-        app.offer_recovery(recovery::find(&root));
+        app.offer_recovery(crate::recovery::tests::find_after_crash(&root));
         let _ = app.update(Message::RecoverDiscard);
         assert!(app.confirm.is_none());
         assert!(app.documents.is_empty());
