@@ -372,6 +372,8 @@ fn side<'a>(app: &'a Kodevi, doc: &'a Document) -> Element<'a, Message> {
         ask_delete(app)
     } else if let Some(form) = &app.flow.form {
         form_view(app, form)
+    } else if let (Some(index), Pick::Slot(_)) = (app.flow.template, app.flow.pick) {
+        template_view(app, index)
     } else {
         match app.flow.pick {
             Pick::Slot(_) => chooser(app),
@@ -745,9 +747,35 @@ fn chooser(app: &Kodevi) -> Element<'_, Message> {
             .on_press(msg(FlowMessage::Choose(kind))),
         );
     }
+    // Hazır kalıplar: whole little programs, after the single steps.
+    let mut templates = column![
+        text(t!("kalip.baslik"))
+            .size(m.ui_font_size + 1.0)
+            .font(fonts::UI_SEMIBOLD),
+        muted(app, t!("kalip.aciklama")),
+    ]
+    .spacing(m.space(2));
+    for (index, template) in crate::templates::all().into_iter().enumerate() {
+        templates = templates.push(
+            button(
+                column![
+                    text(template.name)
+                        .size(m.ui_font_size)
+                        .font(fonts::UI_MEDIUM),
+                    muted(app, template.about),
+                ]
+                .spacing(2),
+            )
+            .width(Fill)
+            .padding([m.space(2), m.space(3)])
+            .style(style::card_button(app.theme, false))
+            .on_press(msg(FlowMessage::Template(index))),
+        );
+    }
     column![
         heading(app, None, t!("akis.ne-eklensin").to_string()),
         list,
+        templates,
         button(text(t!("akis.vazgec")).size(m.ui_font_size))
             .padding([m.space(1), m.space(3)])
             .style(style::button(app.theme, ButtonKind::Secondary))
@@ -755,6 +783,57 @@ fn chooser(app: &Kodevi) -> Element<'_, Message> {
     ]
     .spacing(m.space(4))
     .into()
+}
+
+/// A Hazır kalıp before it is added: what it does and its code.
+fn template_view(app: &Kodevi, index: usize) -> Element<'_, Message> {
+    let m = metrics();
+    let Some(template) = crate::templates::all().into_iter().nth(index) else {
+        return Space::new().into();
+    };
+    column![
+        heading(app, None, template.name.to_string()),
+        muted(app, template.about),
+        text(t!("kalip.adimlar"))
+            .size(m.ui_font_size)
+            .font(fonts::UI_MEDIUM),
+        code_box(app, &template_steps(template.code, app.words)),
+        row![
+            button(text(t!("kalip.ekle")).size(m.ui_font_size))
+                .padding([m.space(1), m.space(3)])
+                .style(style::button(app.theme, ButtonKind::Primary))
+                .on_press(msg(FlowMessage::TemplateAdd)),
+            button(text(t!("akis.vazgec")).size(m.ui_font_size))
+                .padding([m.space(1), m.space(3)])
+                .style(style::button(app.theme, ButtonKind::Secondary))
+                .on_press(msg(FlowMessage::Cancel)),
+        ]
+        .spacing(m.space(2)),
+    ]
+    .spacing(m.space(3))
+    .into()
+}
+
+/// A template's steps as the diagram will say them, one per line,
+/// indented as they nest.
+fn template_steps(code: &str, words: Words) -> String {
+    let chart = kodevi_akis::chart::chart(code);
+    let Some(diagram) = chart.diagrams.first() else {
+        return code.to_string();
+    };
+    diagram
+        .nodes
+        .iter()
+        .filter_map(|node| {
+            let target = node.target.as_ref()?;
+            let label = match words {
+                Words::Turkish => &node.turkish,
+                Words::Python => &node.python,
+            };
+            Some(format!("{}{label}", "  ".repeat(target.indent.len() / 4)))
+        })
+        .collect::<Vec<_>>()
+        .join("\n")
 }
 
 fn kind_words(kind: FormKind) -> (Shape, &'static str, &'static str) {

@@ -60,6 +60,9 @@ pub enum Step {
     Each { var: String, items: String },
     /// Any line of Python.
     Code { line: String },
+    /// Several lines at once (a ready-made template), each level of
+    /// indentation written as four spaces.
+    Lines { lines: Vec<String> },
 }
 
 /// What is wrong with a form.
@@ -134,6 +137,7 @@ impl Step {
                 .and(expr(to, Field::To)),
             Step::Each { var, items } => name(var, Field::Var).and(expr(items, Field::Items)),
             Step::Code { line } => expr(line, Field::Line),
+            Step::Lines { .. } => Ok(()),
         }
     }
 
@@ -185,6 +189,7 @@ impl Step {
             }
             Step::Each { var, items } => format!("for {} in {}", var.trim(), items.trim()),
             Step::Code { line } => line.trim().to_string(),
+            Step::Lines { lines } => lines.join("\n"),
         }
     }
 
@@ -307,6 +312,17 @@ impl Step {
     /// The lines a new step writes, without the base indentation: a block
     /// gets `pass` in its body, to be replaced by its first step.
     fn lines(&self, unit: &str) -> Vec<String> {
+        if let Step::Lines { lines } = self {
+            // Four spaces per level, written in the file's own unit.
+            return lines
+                .iter()
+                .map(|line| {
+                    let body = line.trim_start_matches(' ');
+                    let level = (line.len() - body.len()) / 4;
+                    format!("{}{body}", unit.repeat(level))
+                })
+                .collect();
+        }
         if self.is_block() {
             vec![format!("{}:", self.code()), format!("{unit}pass")]
         } else {
@@ -345,16 +361,21 @@ pub fn insert(source: &str, slot: &Slot, step: &Step, unit: &str) -> TextEdit {
             line,
         };
     }
-    let start = if slot.line < starts.len() {
-        starts[slot.line]
+    // The `else:` written first, if any, comes before the step.
+    let else_line = line - slot.line;
+    let (start, mut first) = if slot.line < starts.len() {
+        (starts[slot.line], slot.line)
     } else {
-        total
+        // After the end (an empty file's slot is on line 1): the new code
+        // goes on the last line, which is empty.
+        (total, starts.len() - 1)
     };
     if start == total && !source.is_empty() && !source.ends_with('\n') {
         text.insert(0, '\n');
         // The new code starts on the line after the last.
-        line = line.max(starts.len());
+        first = starts.len();
     }
+    line = first + else_line;
     TextEdit {
         start,
         end: start,
@@ -549,6 +570,52 @@ mod tests {
             .find(|n| n.role == role)
             .and_then(|n| n.target.clone())
             .expect("node")
+    }
+
+    #[test]
+    fn the_first_step_of_an_empty_file_is_on_its_first_line() {
+        let chart = chart("");
+        let step = Step::Code {
+            line: "x = 1".into(),
+        };
+        let edit = insert("", &slots(&chart)[0], &step, "    ");
+        assert_eq!((edit.apply(""), edit.line), ("x = 1\n".to_string(), 0));
+        // After code without a final newline: on the next line.
+        let chart = chart_of("a = 0");
+        let edit = insert("a = 0", slots(&chart).last().unwrap(), &step, "    ");
+        assert_eq!(
+            (edit.apply("a = 0"), edit.line),
+            ("a = 0\nx = 1\n".to_string(), 1)
+        );
+    }
+
+    fn chart_of(source: &str) -> Chart {
+        chart(source)
+    }
+
+    #[test]
+    fn a_template_goes_in_with_the_files_own_indentation() {
+        let source = "if x:\n\tpass\n";
+        let chart = chart(source);
+        // The `pass` in the body: the template replaces it.
+        let slot = slots(&chart)
+            .iter()
+            .find(|s| s.replace)
+            .expect("the body's slot");
+        let template = Step::Lines {
+            lines: vec![
+                "i = 1".into(),
+                "while i <= 3:".into(),
+                "    print(i)".into(),
+                "    i = i + 1".into(),
+            ],
+        };
+        let edit = insert(source, slot, &template, &chart.indent_unit);
+        assert_eq!(
+            edit.apply(source),
+            "if x:\n\ti = 1\n\twhile i <= 3:\n\t\tprint(i)\n\t\ti = i + 1\n"
+        );
+        assert_eq!(edit.line, 1);
     }
 
     #[test]

@@ -395,6 +395,11 @@ impl Form {
                 line,
                 ..Form::new(FormKind::Kod)
             },
+            // `read` never gives several lines.
+            Step::Lines { lines } => Form {
+                line: lines.join(" "),
+                ..Form::new(FormKind::Kod)
+            },
         };
         form.editing = true;
         Some(form)
@@ -490,6 +495,10 @@ pub enum FlowMessage {
     SetWords(Words),
     /// The chooser: the kind of step to add.
     Choose(FormKind),
+    /// The chooser: look at a Hazır kalıp.
+    Template(usize),
+    /// Add the Hazır kalıp looked at.
+    TemplateAdd,
     SetLoop(LoopKind),
     SetNumber(Option<NumberKind>),
     Edit(Field, String),
@@ -598,6 +607,8 @@ pub struct FlowUi {
     pub seen: Option<(u64, u64)>,
     /// The Dışa aktar card is open.
     pub export: Option<ExportForm>,
+    /// A Hazır kalıp looked at in the chooser, before it is added.
+    pub template: Option<usize>,
 }
 
 /// A symbol's role in words for the side card ("Girdi", "Karar"...).

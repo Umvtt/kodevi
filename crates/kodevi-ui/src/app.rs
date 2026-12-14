@@ -72,6 +72,8 @@ pub enum Screen {
     /// Kontroller: a loop whose counter never grows, its note in the side
     /// card.
     AkisKontrol,
+    /// The "+" chooser's Hazır kalıplar: one looked at before it is added.
+    AkisKalip,
     /// A downloaded update: the prompt card and the settings panel.
     Guncelleme,
     /// An edited example being closed: the "save changes?" question.
@@ -138,7 +140,7 @@ pub enum Confirm {
 const STARTUP_CHECK_DELAY: Duration = Duration::from_secs(3);
 
 impl Screen {
-    pub const ALL: [Screen; 17] = [
+    pub const ALL: [Screen; 18] = [
         Screen::Hosgeldin,
         Screen::Kod,
         Screen::Ara,
@@ -148,6 +150,7 @@ impl Screen {
         Screen::AkisKaydet,
         Screen::AkisAdim,
         Screen::AkisKontrol,
+        Screen::AkisKalip,
         Screen::Guncelleme,
         Screen::Kaydet,
         Screen::Bul,
@@ -170,6 +173,7 @@ impl Screen {
             Screen::AkisKaydet => "akis-kaydet",
             Screen::AkisAdim => "akis-adim",
             Screen::AkisKontrol => "akis-kontrol",
+            Screen::AkisKalip => "akis-kalip",
             Screen::Guncelleme => "guncelleme",
             Screen::Kaydet => "kaydet",
             Screen::Bul => "bul",
@@ -690,6 +694,7 @@ impl Kodevi {
                 | Screen::AkisKaydet
                 | Screen::AkisAdim
                 | Screen::AkisKontrol
+                | Screen::AkisKalip
         ) {
             app.mode = Mode::Kod;
         }
@@ -962,6 +967,15 @@ impl Kodevi {
                 let _ = app.update(Message::Flow(FlowMessage::Resized(iced::Size::new(
                     962.0, 488.0,
                 ))));
+            }
+            Screen::AkisKalip => {
+                app.panel = None;
+                let _ = app.update(Message::NewFileIn(Mode::Akis));
+                let _ = app.update(Message::Flow(FlowMessage::Resized(iced::Size::new(
+                    962.0, 488.0,
+                ))));
+                let _ = app.update(Message::Flow(FlowMessage::Click(None, Some(0))));
+                let _ = app.update(Message::Flow(FlowMessage::Template(3)));
             }
             Screen::Guncelleme => {
                 app.panel = Some(Panel::Ayarlar);
@@ -2912,6 +2926,7 @@ impl Kodevi {
             FlowMessage::Click(node, slot) => {
                 self.flow.ask_delete = false;
                 self.flow.export = None;
+                self.flow.template = None;
                 let editable = self.active_document().is_some_and(|d| !d.flow.stale);
                 match (node, slot) {
                     (_, Some(slot)) if editable => {
@@ -3002,6 +3017,12 @@ impl Kodevi {
                 }
             }
             FlowMessage::Apply => self.flow_apply(),
+            FlowMessage::Template(index) => {
+                if matches!(self.flow.pick, Pick::Slot(_)) {
+                    self.flow.template = Some(index);
+                }
+            }
+            FlowMessage::TemplateAdd => self.template_add(),
             FlowMessage::Delete => {
                 if self.mode != Mode::Akis {
                     return Task::none();
@@ -3021,7 +3042,7 @@ impl Kodevi {
             FlowMessage::DeleteConfirmed => self.flow_delete(),
             FlowMessage::Cancel => {
                 self.flow.ask_delete = false;
-                if self.flow.export.take().is_some() {
+                if self.flow.export.take().is_some() || self.flow.template.take().is_some() {
                     return Task::none();
                 }
                 if matches!(self.flow.pick, Pick::Slot(_)) {
@@ -3327,6 +3348,51 @@ impl Kodevi {
                     doc.flow.reveal(node);
                 }
             }
+        }
+    }
+
+    /// Adds the Hazır kalıp looked at on the picked arrow, as one edit (one
+    /// Geri al), and picks its first symbol.
+    fn template_add(&mut self) {
+        let (Some(index), Pick::Slot(slot)) = (self.flow.template, self.flow.pick) else {
+            return;
+        };
+        let Some(template) = crate::templates::all().into_iter().nth(index) else {
+            return;
+        };
+        let Some(doc) = self.active_document_mut() else {
+            return;
+        };
+        if doc.flow.stale {
+            return;
+        }
+        let Some(chart) = doc.flow.chart.as_ref() else {
+            return;
+        };
+        let Some(slot) = chart
+            .diagrams
+            .get(doc.flow.diagram)
+            .and_then(|d| d.slots.get(slot))
+        else {
+            return;
+        };
+        let source = doc.editor.rope().to_string();
+        let edit = kodevi_akis::edit::insert(&source, slot, &template.step(), &chart.indent_unit);
+        doc.editor
+            .replace_text(edit.start..edit.end, &edit.text, edit.start);
+        doc.editor.go_to_line(edit.line);
+        doc.refresh();
+        self.flow.template = None;
+        self.flow.form = None;
+        self.flow.pick = Pick::Node(NodeRef::Line(edit.line));
+        self.refresh_flow();
+        self.flow.form = self.picked_form();
+        if let Some(node) = self.active_document().and_then(|doc| {
+            let (diagram, _) = doc.flow.current()?;
+            NodeRef::Line(edit.line).find(diagram)
+        }) && let Some(doc) = self.active_document_mut()
+        {
+            doc.flow.reveal(node);
         }
     }
 
@@ -4754,6 +4820,81 @@ mod tests {
         let text = sim.app.document(doc).unwrap().editor.rope().to_string();
         assert!(text.contains("    print(i)\n    i += 1\n"), "{text}");
         assert_eq!(sim.app.document(doc).unwrap().flow.findings(), []);
+    }
+
+    #[test]
+    fn a_template_is_added_in_one_step_and_undone_in_one() {
+        use crate::flow::FlowMessage as F;
+        use crate::snapshot::simulator::Simulator;
+
+        let mut sim = Simulator::new(Kodevi::new(ThemeKind::Gece));
+        sim.key(
+            iced::keyboard::Key::Character("a".into()),
+            iced::keyboard::Modifiers::CTRL | iced::keyboard::Modifiers::SHIFT,
+            None,
+        );
+        let id = sim.app.documents[0].id;
+        let text = |sim: &Simulator| sim.app.document(id).unwrap().editor.rope().to_string();
+
+        // A template is looked at first: nothing changes yet.
+        sim.apply(Message::Flow(F::Click(None, Some(0))));
+        sim.apply(Message::Flow(F::Template(3)));
+        assert_eq!(sim.app.flow.template, Some(3));
+        assert_eq!(text(&sim), "");
+        sim.apply(Message::Flow(F::TemplateAdd));
+        let toplam = crate::templates::all()[3].code;
+        assert_eq!(text(&sim), format!("{toplam}\n"));
+        assert_eq!(sim.app.flow.template, None);
+        // Its first symbol is picked, and the diagram has every step.
+        assert!(
+            sim.app
+                .picked_node()
+                .is_some_and(|n| n.python.starts_with("n = int(input(")),
+            "{:?} {:?}",
+            sim.app.flow.pick,
+            sim.app.picked_node().map(|n| &n.python)
+        );
+        let nodes = sim
+            .app
+            .document(id)
+            .unwrap()
+            .flow
+            .current()
+            .unwrap()
+            .0
+            .nodes
+            .len();
+        assert_eq!(nodes, 2 + 5, "Başla, Bitir and five steps");
+
+        // Inside the loop, with the loop's indentation; Geri al takes it all
+        // back at once.
+        let body_slot = {
+            let (diagram, _) = sim.app.document(id).unwrap().flow.current().unwrap();
+            diagram
+                .slots
+                .iter()
+                .position(|s| s.indent == "    " && s.line == 4)
+                .expect("the slot after the loop body")
+        };
+        sim.apply(Message::Flow(F::Click(None, Some(body_slot))));
+        sim.apply(Message::Flow(F::Template(1)));
+        sim.apply(Message::Flow(F::TemplateAdd));
+        assert!(
+            text(&sim).contains(
+                "    toplam = toplam + i\n    for i in range(1, 11):\n        print(i)\n"
+            ),
+            "{}",
+            text(&sim)
+        );
+        sim.apply(Message::Flow(F::Undo));
+        assert_eq!(text(&sim), format!("{toplam}\n"));
+
+        // Vazgeç closes the look without adding.
+        sim.apply(Message::Flow(F::Click(None, Some(0))));
+        sim.apply(Message::Flow(F::Template(0)));
+        sim.apply(Message::Flow(F::Cancel));
+        assert_eq!(sim.app.flow.template, None);
+        assert_eq!(text(&sim), format!("{toplam}\n"));
     }
 
     #[test]

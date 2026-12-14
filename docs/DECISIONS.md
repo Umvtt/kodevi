@@ -871,3 +871,25 @@ red "!"), and in the side card: the picked symbol's note with "Kodda
 göster", or else the diagram's first note with "Şekli göster". The words
 are Hata Yardımcısı's: what happens, why, and what to do. Notes are not
 printed in exports.
+
+## D-047 Hazır kalıplar: whole little programs from the "+" chooser (2026-12-14)
+
+Section 9 asks for ready templates (if-else, while, for, sum of 1 to n...).
+
+- **Where:** under the six step kinds in the "+" chooser, so a template
+  goes exactly where the student clicked, like any step. Six templates,
+  from the simplest: Tek mi, çift mi? (Karar), 1'den 10'a kadar yaz (for),
+  Sayaçla tekrarla (while), 1'den n'e kadar topla, En büyüğünü bul, Doğru
+  cevap gelene kadar sor (while True with break).
+- **Look first, then add.** A click shows what will be added as the
+  diagram will say it (in Türkçe or Python words, whichever is on), with
+  Ekle and Vazgeç. Ekle writes all of it as one text edit, so one Geri al
+  takes it back, and picks its first symbol.
+- **The file's own indentation.** Templates are written with four spaces
+  per level and go in with the file's unit (tabs included), at the
+  arrow's depth (`edit::Step::Lines`).
+- **Text in the catalog.** Names, descriptions and the code (its prompts
+  are Turkish) live in `tr.toml` like every other visible string. A test
+  checks each template is correct Python with no Kontroller note.
+- Fixed on the way: the first step added to an empty file was not picked
+  afterwards (the empty file's slot is on line 1, the code goes on line 0).

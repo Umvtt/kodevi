@@ -16,6 +16,10 @@
   bitmeyecek bir döngü (örneğin `i ← i + 1` unutulduysa) ya da hiç
   gelinmeyen bir adım varsa şeklin köşesinde sarı bir **?** çıkar; yandaki
   kart ne olduğunu ve nasıl düzelteceğini anlatır.
+- **Hazır kalıplar:** oklardaki "+" işaretinde artık küçük hazır programlar
+  da var (tek mi çift mi, 1'den n'e toplam, en büyüğü bul...). Önce hangi
+  adımların ekleneceğini görürsün, sonra tek tıkla eklenir; Geri al hepsini
+  birden geri alır.
 
 ## 0.1.4 (2026-12-14)
 
