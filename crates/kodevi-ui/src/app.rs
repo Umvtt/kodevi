@@ -3211,6 +3211,31 @@ impl Kodevi {
                 };
                 return export_in_background(form, diagram, layout, path);
             }
+            FlowMessage::ExportCopy => {
+                let Some(form) = self.flow.export.clone().filter(|f| !f.busy) else {
+                    return Task::none();
+                };
+                let Some((diagram, layout)) = self
+                    .active_document()
+                    .and_then(|doc| doc.flow.current())
+                    .map(|(d, l)| (d.clone(), l.clone()))
+                else {
+                    return Task::none();
+                };
+                if let Some(form) = &mut self.flow.export {
+                    form.busy = true;
+                }
+                return copy_in_background(form, diagram, layout);
+            }
+            FlowMessage::Copied(result) => {
+                if let Some(form) = &mut self.flow.export {
+                    form.busy = false;
+                }
+                self.notice = Some(match result {
+                    Ok(()) => Notice::info(t!("disa-aktar.kopyalandi").to_string()),
+                    Err(reason) => Notice::error(t!("disa-aktar.kopyalanamadi", neden = reason)),
+                });
+            }
             FlowMessage::Exported(result) => match result {
                 Ok(path) => {
                     self.flow.export = None;
@@ -3516,6 +3541,35 @@ fn export_in_background(
     Task::perform(receiver, |result| {
         Message::Flow(FlowMessage::Exported(
             result.unwrap_or_else(|_| Err("the export stopped".to_string())),
+        ))
+    })
+}
+
+/// Draws the picture and puts it on the clipboard off the UI thread.
+fn copy_in_background(
+    form: ExportForm,
+    diagram: kodevi_akis::chart::Diagram,
+    layout: kodevi_akis::layout::Layout,
+) -> Task<Message> {
+    let (sender, receiver) = iced::futures::channel::oneshot::channel();
+    let spawned = std::thread::Builder::new()
+        .name("kodevi-kopyala".to_string())
+        .spawn(move || {
+            let header = form.with_header.then_some(&form.header);
+            let result = crate::export::picture(&diagram, &layout, header).and_then(|picture| {
+                let png = picture.png(false)?;
+                crate::clipboard::copy(&picture, &png)
+            });
+            let _ = sender.send(result);
+        });
+    if spawned.is_err() {
+        return Task::done(Message::Flow(FlowMessage::Copied(Err(
+            "no worker thread".to_string()
+        ))));
+    }
+    Task::perform(receiver, |result| {
+        Message::Flow(FlowMessage::Copied(
+            result.unwrap_or_else(|_| Err("the copy stopped".to_string())),
         ))
     })
 }
@@ -4895,6 +4949,33 @@ mod tests {
         sim.apply(Message::Flow(F::Cancel));
         assert_eq!(sim.app.flow.template, None);
         assert_eq!(text(&sim), format!("{toplam}\n"));
+    }
+
+    #[test]
+    fn kopyala_draws_the_picture_and_puts_it_on_the_clipboard() {
+        use crate::flow::FlowMessage as F;
+        use crate::snapshot::simulator::Simulator;
+
+        let mut sim = Simulator::new(Kodevi::new(ThemeKind::Gece));
+        sim.apply(Message::OpenExample(0));
+        sim.apply(Message::Flow(F::ExportOpen));
+        // The simulator runs the background task to its end.
+        sim.apply(Message::Flow(F::ExportCopy));
+        let form = sim.app.flow.export.clone().expect("the card stays open");
+        assert!(!form.busy);
+        let notice = sim.app.notice.clone().expect("a notice");
+        if cfg!(windows) {
+            assert!(!notice.error, "{}", notice.text);
+            assert!(notice.text.contains("Ctrl+V"), "{}", notice.text);
+        } else {
+            // No picture clipboard off Windows: said plainly.
+            assert!(notice.error);
+            assert!(
+                notice.text.contains(t!("disa-aktar.pano-yok")),
+                "{}",
+                notice.text
+            );
+        }
     }
 
     #[test]

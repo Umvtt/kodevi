@@ -106,17 +106,25 @@ fn picture_size(layout: &Layout, header: Option<&Header>) -> Size {
 }
 
 fn png(diagram: &Diagram, layout: &Layout, header: Option<&Header>) -> Result<Vec<u8>, String> {
+    picture(diagram, layout, header)?.png(false)
+}
+
+/// The PNG's pixels: the diagram at 2× on white, with the header if any.
+pub fn picture(
+    diagram: &Diagram,
+    layout: &Layout,
+    header: Option<&Header>,
+) -> Result<crate::snapshot::Picture, String> {
     let size = picture_size(layout, header);
     let chart = Size::new(size.width - 2.0 * MARGIN, layout.height);
     let sheet = sheet(diagram, layout, header, size, MARGIN, chart, 1.0, false);
-    let picture = crate::snapshot::draw(
+    crate::snapshot::draw(
         sheet,
         &style::iced_theme(THEME),
         size,
         PNG_SCALE,
         iced::Color::WHITE,
-    )?;
-    picture.png(false)
+    )
 }
 
 /// The zoom that fits the diagram in `area`, at most 100 %.

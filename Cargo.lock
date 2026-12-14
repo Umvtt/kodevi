@@ -1692,6 +1692,7 @@ dependencies = [
 name = "kodevi-ui"
 version = "0.1.4"
 dependencies = [
+ "clipboard-win",
  "iced",
  "iced_renderer",
  "iced_runtime",

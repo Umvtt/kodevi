@@ -893,3 +893,22 @@ Section 9 asks for ready templates (if-else, while, for, sum of 1 to n...).
   checks each template is correct Python with no Kontroller note.
 - Fixed on the way: the first step added to an empty file was not picked
   afterwards (the empty file's slot is on line 1, the code goes on line 0).
+
+## D-048 Kopyala: the flowchart picture to the clipboard (2026-12-14)
+
+Section 9 asks to copy the diagram as an image, to paste into Word or Docs.
+
+- **Where:** a Kopyala button in the Dışa aktar card, next to Kaydet. It
+  copies the same picture as Resim (PNG): 2×, on white, with the header if
+  it is ticked. Drawing happens off the UI thread, like a save.
+- **Two forms at once:** `CF_DIB` (32-bit, every Windows program reads it:
+  Word, PowerPoint, Paint) and the registered "PNG" format (browsers and
+  Google Docs prefer it, and it stays sharp).
+- **Dependency:** `clipboard-win` 5.5 (BSL-1.0, allowed in `deny.toml`). It
+  is already in the build through iced's own clipboard on Windows, same
+  version and features, so nothing new is downloaded or compiled; it keeps
+  the workspace's `unsafe_code = "forbid"` intact. Windows only; elsewhere
+  Kopyala says the picture clipboard is not available.
+- Tested: the DIB layout by a unit test everywhere; on Windows a test puts
+  a picture on the real clipboard and reads both forms back (CI). Not
+  tested by hand: pasting into Word or Docs.

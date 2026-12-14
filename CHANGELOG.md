@@ -20,6 +20,8 @@
   da var (tek mi çift mi, 1'den n'e toplam, en büyüğü bul...). Önce hangi
   adımların ekleneceğini görürsün, sonra tek tıkla eklenir; Geri al hepsini
   birden geri alır.
+- Dışa aktar kartında **Kopyala** düğmesi: akış diyagramının resmi panoya
+  kopyalanır, Word'de ya da Docs'ta Ctrl+V ile yapıştırabilirsin.
 
 ## 0.1.4 (2026-12-14)
 

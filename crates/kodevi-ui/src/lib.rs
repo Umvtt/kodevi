@@ -4,6 +4,7 @@
 //! could be swapped (see docs/DECISIONS.md).
 
 pub mod app;
+mod clipboard;
 mod code_view;
 mod document;
 pub mod examples;

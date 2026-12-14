@@ -526,6 +526,9 @@ pub enum FlowMessage {
     ExportEdit(ExportField, String),
     /// "Kaydet…": asks where.
     ExportSave,
+    /// Dışa aktar card: the picture to the clipboard.
+    ExportCopy,
+    Copied(Result<(), String>),
     /// The answer of the save dialog.
     ExportPath(Option<PathBuf>),
     /// The file was written, or why not.

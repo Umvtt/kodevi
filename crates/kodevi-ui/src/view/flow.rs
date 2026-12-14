@@ -1060,9 +1060,21 @@ fn export_view<'a>(app: &'a Kodevi, form: &'a ExportForm) -> Element<'a, Message
     .padding([m.space(1), m.space(4)])
     .style(style::button(app.theme, ButtonKind::Primary))
     .on_press_maybe((!form.busy).then(|| msg(FlowMessage::ExportSave)));
+    let copy = button(text(t!("disa-aktar.kopyala")).size(m.ui_font_size))
+        .padding([m.space(1), m.space(3)])
+        .style(style::button(app.theme, ButtonKind::Secondary))
+        .on_press_maybe((!form.busy).then(|| msg(FlowMessage::ExportCopy)));
     c.push(
         row![
             save,
+            tooltip(
+                copy,
+                container(text(t!("disa-aktar.kopyala-ipucu")).size(m.ui_font_size))
+                    .padding([m.space(1), m.space(2)])
+                    .max_width(260)
+                    .style(style::floating(app.theme)),
+                tooltip::Position::Top,
+            ),
             button(text(t!("akis.vazgec")).size(m.ui_font_size))
                 .padding([m.space(1), m.space(4)])
                 .style(style::button(app.theme, ButtonKind::Secondary))
