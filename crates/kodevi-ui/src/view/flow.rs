@@ -75,6 +75,7 @@ pub fn view<'a>(app: &'a Kodevi, doc: &'a Document) -> Element<'a, Message> {
                 picked_node,
                 picked_slot,
                 crash: app.crash_node(doc),
+                marks: doc.flow.findings(),
                 active,
                 editable: !doc.flow.stale && stepping.is_none(),
                 theme: app.theme,
@@ -351,6 +352,9 @@ fn side<'a>(app: &'a Kodevi, doc: &'a Document) -> Element<'a, Message> {
             msg(FlowMessage::ShowCrash),
         ));
     }
+    if let Some(note) = check_note(app, doc) {
+        parts = parts.push(note);
+    }
     if let Some(line) = doc.flow.broken {
         parts = parts.push(notice_box(
             app,
@@ -579,6 +583,52 @@ fn notice_box<'a>(
         m.radius_panel,
     ))
     .into()
+}
+
+/// Kontroller: the note on the picked symbol, or else the first note of the
+/// diagram with a button to show its symbol.
+fn check_note<'a>(app: &'a Kodevi, doc: &'a Document) -> Option<Element<'a, Message>> {
+    if doc.flow.stale {
+        return None;
+    }
+    let findings = doc.flow.findings();
+    let (diagram, _) = doc.flow.current()?;
+    let picked = match app.flow.pick {
+        Pick::Node(r) => r.find(diagram),
+        _ => None,
+    };
+    let (finding, message, action) = match picked {
+        Some(node) => {
+            let finding = findings.iter().find(|f| f.node == node)?;
+            let line = diagram.nodes[node].target.as_ref()?.first;
+            (
+                finding,
+                FlowMessage::ShowLine(line),
+                t!("kontrol.kodda-goster"),
+            )
+        }
+        None => {
+            let finding = findings.first()?;
+            (
+                finding,
+                FlowMessage::Click(Some(finding.node), None),
+                t!("kontrol.goster"),
+            )
+        }
+    };
+    let mut body = finding.explain();
+    if picked.is_none() && findings.len() > 1 {
+        body = format!("{body}\n{}", t!("kontrol.daha", sayi = findings.len() - 1));
+    }
+    Some(notice_box(
+        app,
+        Icon::CircleAlert,
+        style::palette(app.theme).warning,
+        finding.title(),
+        body,
+        action,
+        msg(message),
+    ))
 }
 
 /// Nothing picked: what to do here, and what the shapes mean.
@@ -1428,6 +1478,8 @@ struct ChartView<'a> {
     picked_node: Option<usize>,
     picked_slot: Option<usize>,
     crash: Option<usize>,
+    /// Kontroller: symbols with a note get a quiet badge.
+    marks: &'a [kodevi_akis::check::Finding],
     /// Adım adım çalıştır: the symbol about to run, lit (Bitir once the
     /// program ended).
     active: Option<usize>,
@@ -1597,6 +1649,21 @@ impl ChartView<'_> {
                     b.close();
                 });
                 frame.fill(&marker, color(p.success));
+            }
+            if !crashed && self.marks.iter().any(|f| f.node == b.node) {
+                // A note, not an error: an amber "?" on the corner.
+                let badge = Point::new(r.x + r.width - 2.0 * z, r.y + 2.0 * z);
+                frame.fill(&Path::circle(badge, 9.0 * z), color(p.warning));
+                frame.fill_text(Text {
+                    content: "?".into(),
+                    position: badge,
+                    color: color(p.background),
+                    size: Pixels(13.0 * z),
+                    font: fonts::UI_SEMIBOLD,
+                    align_x: text::Alignment::Center,
+                    align_y: alignment::Vertical::Center,
+                    ..Text::default()
+                });
             }
             if crashed {
                 let path = shape_path(node.shape, r.x, r.y, r.width, r.height, z);
@@ -1924,6 +1991,7 @@ pub(crate) fn printable<'a>(
         picked_node: None,
         picked_slot: None,
         crash: None,
+        marks: &[],
         active: None,
         editable: false,
         theme: crate::export::THEME,

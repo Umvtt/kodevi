@@ -4,11 +4,13 @@
 //! - [`chart`] turns it into flowcharts: the main program and each function.
 //! - [`layout`] places the symbols and lines.
 //! - [`edit`] changes the code from the flowchart (add, change, delete).
+//! - [`check`] notes a step never reached or a loop that never ends.
 //!
 //! The Python text is always the truth: the flowchart is drawn from it, and
 //! a change made in the flowchart is a change to the text.
 
 pub mod chart;
+pub mod check;
 pub mod edit;
 pub mod label;
 pub mod layout;

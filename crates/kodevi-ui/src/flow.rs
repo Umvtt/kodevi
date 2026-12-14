@@ -9,6 +9,7 @@ use std::path::PathBuf;
 
 use iced::{Point, Size, Vector};
 use kodevi_akis::chart::{Chart, Diagram, Node, Role};
+use kodevi_akis::check::Finding;
 use kodevi_akis::edit::{self, Field, Invalid, Step};
 use kodevi_akis::label::NumberKind;
 use kodevi_akis::layout::{Layout, Metrics, Words, layout};
@@ -72,6 +73,8 @@ pub struct FlowDoc {
     /// What is on screen. When the code has a syntax problem this is the
     /// last chart of good code (if there was one).
     pub chart: Option<Chart>,
+    /// Kontroller: the notes on each diagram of `chart` (D-046).
+    pub checks: Vec<Vec<Finding>>,
     pub layouts: Vec<Layout>,
     layout_words: Option<Words>,
     /// The first line with a syntax problem, while there is one.
@@ -86,6 +89,20 @@ pub struct FlowDoc {
     pub view: Option<(f32, Vector)>,
     /// The canvas size, as last reported.
     pub size: Size,
+}
+
+/// The notes on every diagram of a chart.
+fn checks(chart: &Chart) -> Vec<Vec<Finding>> {
+    let functions: std::collections::HashSet<&str> = chart
+        .diagrams
+        .iter()
+        .filter_map(|d| d.function.as_deref())
+        .collect();
+    chart
+        .diagrams
+        .iter()
+        .map(|d| kodevi_akis::check::check(d, &functions))
+        .collect()
 }
 
 impl FlowDoc {
@@ -117,6 +134,8 @@ impl FlowDoc {
         }
         if self.layout_words != Some(words) {
             self.layout_words = Some(words);
+            // Made with the layouts: whenever the chart changes.
+            self.checks = self.chart.as_ref().map_or_else(Vec::new, checks);
             self.layouts = self
                 .chart
                 .iter()
@@ -128,6 +147,11 @@ impl FlowDoc {
         if self.diagram >= count {
             self.diagram = 0;
         }
+    }
+
+    /// The notes on the diagram shown.
+    pub fn findings(&self) -> &[Finding] {
+        self.checks.get(self.diagram).map_or(&[], Vec::as_slice)
     }
 
     pub fn current(&self) -> Option<(&Diagram, &Layout)> {

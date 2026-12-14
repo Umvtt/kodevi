@@ -12,6 +12,10 @@
   görürsün. F10 bir adım daha, F5 sonuna kadar, Shift+F5 durdurur.
   Fonksiyonun içine girince onun diyagramı açılır; program bitince Bitir
   yanar.
+- Akış diyagramı artık bazı hataları sen çalıştırmadan fark eder: hiç
+  bitmeyecek bir döngü (örneğin `i ← i + 1` unutulduysa) ya da hiç
+  gelinmeyen bir adım varsa şeklin köşesinde sarı bir **?** çıkar; yandaki
+  kart ne olduğunu ve nasıl düzelteceğini anlatır.
 
 ## 0.1.4 (2026-12-14)
 

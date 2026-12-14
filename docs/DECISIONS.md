@@ -837,3 +837,37 @@ with the symbol that runs next lit.
 - Not tested on Windows by hand yet. The wrapper's stepping is tested with
   Python 3.11–3.13 on Linux; CI runs the same tests on Windows with the
   bundled Python.
+
+## D-046 Kontroller: gentle notes on the flowchart, only where they can be right (2026-12-14)
+
+Section 9 lists checks for a hand-drawn diagram: no Başla, no Bitir, a
+symbol with no exit, a Karar with one exit, an unreachable symbol, a loop
+that can never end, two arrows leaving an İşlem. Kodevi draws the diagram
+from the code (D-043), so the first four and the last can never happen.
+What is left are the two mistakes students really make:
+
+- **Buraya hiç gelinmiyor**: a step after `return`, `raise`, `break` or
+  `continue`, or after an `if` whose every way leaves. A `try` (an error
+  may jump to `except` from anywhere), a `with` (it may swallow an error)
+  and a loop's `else:` (which `break` jumps over) are handled so they are
+  never flagged wrongly.
+- **Bu döngü hiç bitmiyor**: `while True:` with no `break`, `return`,
+  `raise` or `exit()` inside. Not inside a `try` (an error may end it) and
+  not in a generator (`yield`).
+- **Bu döngü bitmeyebilir**: a `while` whose condition reads only plain
+  names, none of which changes in the loop: the classic forgotten
+  `i += 1`. Anything that may change a name counts as a change: an
+  assignment, `for`/`as`/`del`/`:=`, a method call on it, or passing it to a
+  call (a function can change a list). A condition that calls something
+  other than `len`, `abs`... or reads an attribute, and a body that calls
+  one of the file's own functions, are left alone.
+
+The rule is "when in doubt, say nothing": all checks together find nothing
+in the 340 modules of Python 3.11's and 3.12's standard library, which is
+working code, while the unit tests show each student mistake caught.
+
+The note is a small amber "?" on the symbol's corner (the crash badge is a
+red "!"), and in the side card: the picked symbol's note with "Kodda
+göster", or else the diagram's first note with "Şekli göster". The words
+are Hata Yardımcısı's: what happens, why, and what to do. Notes are not
+printed in exports.

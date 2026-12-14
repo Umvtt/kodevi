@@ -69,6 +69,9 @@ pub enum Screen {
     /// Adım adım çalıştır stopped inside a function: its symbol lit, the
     /// step card with the variables.
     AkisAdim,
+    /// Kontroller: a loop whose counter never grows, its note in the side
+    /// card.
+    AkisKontrol,
     /// A downloaded update: the prompt card and the settings panel.
     Guncelleme,
     /// An edited example being closed: the "save changes?" question.
@@ -135,7 +138,7 @@ pub enum Confirm {
 const STARTUP_CHECK_DELAY: Duration = Duration::from_secs(3);
 
 impl Screen {
-    pub const ALL: [Screen; 16] = [
+    pub const ALL: [Screen; 17] = [
         Screen::Hosgeldin,
         Screen::Kod,
         Screen::Ara,
@@ -144,6 +147,7 @@ impl Screen {
         Screen::AkisEkle,
         Screen::AkisKaydet,
         Screen::AkisAdim,
+        Screen::AkisKontrol,
         Screen::Guncelleme,
         Screen::Kaydet,
         Screen::Bul,
@@ -165,6 +169,7 @@ impl Screen {
             Screen::AkisEkle => "akis-ekle",
             Screen::AkisKaydet => "akis-kaydet",
             Screen::AkisAdim => "akis-adim",
+            Screen::AkisKontrol => "akis-kontrol",
             Screen::Guncelleme => "guncelleme",
             Screen::Kaydet => "kaydet",
             Screen::Bul => "bul",
@@ -180,6 +185,9 @@ impl Screen {
         Self::ALL.into_iter().find(|s| s.key() == key)
     }
 }
+
+/// A program with a classic mistake: the counter never grows.
+const SAYAC: &str = "sayi = int(input(\"Kaça kadar sayayım? \"))\ni = 1\nwhile i <= sayi:\n    print(i)\nprint(\"Bitti\")\n";
 
 /// The whole app state.
 #[derive(Debug)]
@@ -677,7 +685,11 @@ impl Kodevi {
         // its own screens.
         if !matches!(
             screen,
-            Screen::Akis | Screen::AkisEkle | Screen::AkisKaydet | Screen::AkisAdim
+            Screen::Akis
+                | Screen::AkisEkle
+                | Screen::AkisKaydet
+                | Screen::AkisAdim
+                | Screen::AkisKontrol
         ) {
             app.mode = Mode::Kod;
         }
@@ -942,6 +954,14 @@ impl Kodevi {
                 app.output.start();
                 app.output.push(Kind::Out, "Faktöriyeli alınacak sayı: ");
                 app.output.typed("5");
+            }
+            Screen::AkisKontrol => {
+                app.panel = None;
+                let id = app.add_document("sayac.py".into(), SAYAC);
+                app.show_document(id);
+                let _ = app.update(Message::Flow(FlowMessage::Resized(iced::Size::new(
+                    962.0, 488.0,
+                ))));
             }
             Screen::Guncelleme => {
                 app.panel = Some(Panel::Ayarlar);
@@ -4694,6 +4714,46 @@ mod tests {
             app.output.status
         );
         assert!(app.step.as_ref().is_some_and(|s| s.finished));
+    }
+
+    #[test]
+    fn a_counter_that_never_grows_gets_a_note_until_it_is_fixed() {
+        use crate::snapshot::simulator::Simulator;
+        use iced::keyboard::{Key, Modifiers, key};
+        use kodevi_akis::check::Check;
+
+        let mut sim = Simulator::new(Kodevi::for_screen(ThemeKind::Gece, Screen::AkisKontrol));
+        let doc = sim.app.active_document().unwrap().id;
+        let findings = sim.app.document(doc).unwrap().flow.findings().to_vec();
+        assert_eq!(findings.len(), 1, "{findings:?}");
+        assert_eq!(
+            findings[0].kind,
+            Check::Unchanged {
+                names: vec!["i".into(), "sayi".into()]
+            }
+        );
+        // "Şekli göster" picks the loop; "Kodda göster" goes to its line.
+        sim.apply(Message::Flow(FlowMessage::Click(
+            Some(findings[0].node),
+            None,
+        )));
+        assert!(
+            sim.app
+                .picked_node()
+                .is_some_and(|n| n.python == "while i <= sayi")
+        );
+        sim.apply(Message::Flow(FlowMessage::ShowLine(2)));
+        assert_eq!(sim.app.mode, Mode::Kod);
+
+        // The student adds the missing step: the note goes away.
+        if let Some(doc) = sim.app.document_mut(doc) {
+            doc.editor.go_to_line(3);
+        }
+        sim.key(Key::Named(key::Named::End), Modifiers::empty(), None);
+        sim.type_text("\ni += 1");
+        let text = sim.app.document(doc).unwrap().editor.rope().to_string();
+        assert!(text.contains("    print(i)\n    i += 1\n"), "{text}");
+        assert_eq!(sim.app.document(doc).unwrap().flow.findings(), []);
     }
 
     #[test]
