@@ -16,6 +16,7 @@ kodevi-update.workspace = true
 kodevi-editor.workspace = true
 kodevi-runner.workspace = true
 kodevi-errors.workspace = true
+kodevi-akis.workspace = true
 iced = { workspace = true }
 iced_runtime = { workspace = true }
 iced_renderer = { workspace = true }

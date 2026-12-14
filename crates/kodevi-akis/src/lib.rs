@@ -1,0 +1,18 @@
+//! Akış diyagramı for Kodevi, without any UI.
+//!
+//! - [`parse`] reads Python's statement structure, forgiving half-typed code.
+//! - [`chart`] turns it into flowcharts: the main program and each function.
+//! - [`layout`] places the symbols and lines.
+//! - [`edit`] changes the code from the flowchart (add, change, delete).
+//!
+//! The Python text is always the truth: the flowchart is drawn from it, and
+//! a change made in the flowchart is a change to the text.
+
+pub mod chart;
+pub mod edit;
+pub mod label;
+pub mod layout;
+pub mod parse;
+
+#[cfg(test)]
+mod tests;

@@ -31,6 +31,13 @@ pub enum Icon {
     Play,
     Save,
     Square,
+    Plus,
+    Minus,
+    Undo,
+    Redo,
+    Trash,
+    Maximize,
+    Code,
 }
 
 impl Icon {
@@ -62,6 +69,13 @@ impl Icon {
             Icon::Play => include_bytes!("../../../assets/icons/play.svg"),
             Icon::Save => include_bytes!("../../../assets/icons/save.svg"),
             Icon::Square => include_bytes!("../../../assets/icons/square.svg"),
+            Icon::Plus => include_bytes!("../../../assets/icons/plus.svg"),
+            Icon::Minus => include_bytes!("../../../assets/icons/minus.svg"),
+            Icon::Undo => include_bytes!("../../../assets/icons/undo-2.svg"),
+            Icon::Redo => include_bytes!("../../../assets/icons/redo-2.svg"),
+            Icon::Trash => include_bytes!("../../../assets/icons/trash-2.svg"),
+            Icon::Maximize => include_bytes!("../../../assets/icons/maximize.svg"),
+            Icon::Code => include_bytes!("../../../assets/icons/code.svg"),
         }
     }
 }

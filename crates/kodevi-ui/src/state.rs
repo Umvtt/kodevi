@@ -29,6 +29,10 @@ pub struct Settings {
     /// Show an İpucu before running code that deletes files or runs
     /// commands.
     pub riskli_kod_ipucu: Option<bool>,
+    /// How programs are shown: "akis" (the flowchart, the default) or "kod".
+    pub gorunum: Option<String>,
+    /// What flowchart symbols say: "turkce" (the default) or "python".
+    pub akis_yazi: Option<String>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -85,6 +89,8 @@ mod tests {
             girinti: Some("sekme".into()),
             otomatik_kapat: Some(false),
             riskli_kod_ipucu: Some(false),
+            gorunum: Some("kod".into()),
+            akis_yazi: Some("python".into()),
         };
         let mut session = Session {
             acik: vec![PathBuf::from("/ödev/bir.py"), PathBuf::from("/iki.py")],

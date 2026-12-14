@@ -292,5 +292,19 @@ pub(crate) mod simulator {
                 None,
             );
         }
+
+        /// Presses Ctrl+Shift+A, the Akış ⇄ Kod switch, until Kod mode is on.
+        /// The app starts in Akış mode, where there is no code editor to type
+        /// into.
+        pub fn kod_modu(&mut self) {
+            if self.app.mode != crate::flow::Mode::Kod {
+                self.key(
+                    Key::Character("a".into()),
+                    keyboard::Modifiers::CTRL | keyboard::Modifiers::SHIFT,
+                    None,
+                );
+            }
+            assert_eq!(self.app.mode, crate::flow::Mode::Kod, "Ctrl+Shift+A");
+        }
     }
 }

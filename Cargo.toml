@@ -19,6 +19,7 @@ kodevi-update = { path = "crates/kodevi-update" }
 kodevi-editor = { path = "crates/kodevi-editor" }
 kodevi-runner = { path = "crates/kodevi-runner" }
 kodevi-errors = { path = "crates/kodevi-errors" }
+kodevi-akis = { path = "crates/kodevi-akis" }
 serde = { version = "1", features = ["derive"] }
 toml = "0.9"
 thiserror = "2"

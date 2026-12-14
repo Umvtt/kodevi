@@ -17,11 +17,13 @@ kodevi-app ──> kodevi-ui ──> kodevi-theme   (renkler, ölçüler, kontra
 | `kodevi-python` | Python renklendirme | Hayır |
 | `kodevi-update` | Güncelleme denetimi ve uygulama (Velopack) | Hayır |
 | `kodevi-runner` | Öğrencinin programını ayrı bir süreçte çalıştırma: `kodevi_runner.py`, çıktı, girdi, hata bilgisi, durdurma | Hayır |
+| `kodevi-errors` | Hata Yardımcısı: Python hatalarını Türkçe açıklama kartlarına çevirir | Hayır |
+| `kodevi-akis` | Python kodundan akış diyagramı: hoşgörülü deyim ayrıştırıcı, Türkçe etiketler, yerleşim, diyagramdan gelen satır düzenlemeleri | Hayır |
 | `kodevi-ui` | iced ile arayüz: tema, ekranlar, ekran görüntüsü alma, kurtarma kopyaları | Evet |
 | `kodevi-app` | `kodevi.exe`: pencere, komut satırı, Windows simgesi ve manifest | Evet |
 
-Sonraki aşamalarda gelecekler: `kodevi-hata` (Hata Yardımcısı), `kodevi-akis`
-(akış diyagramı).
+Akış diyagramında Python kodu tek doğrudur: diyagram koddan çizilir,
+diyagramdaki her değişiklik aynı belgede tek bir metin düzenlemesidir (D-043).
 
 Geliştirici araçları `xtask` içindedir:
 

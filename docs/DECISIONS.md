@@ -726,3 +726,45 @@ UI verrryyyyy simple. and very navigatable."
   button, and always an obvious way back. This builds on D-026 ("UI simpler
   for students") and goes further: the redesign is done together with the
   flowchart screen, not as a separate pass.
+
+## D-043 The flowchart is the default mode; the Python code stays the truth (2026-12-14)
+
+The owner asked to start the M5 work from D-042: "u can switch through code
+editor and akış diyagramı mode. default is akış diyagramı. also make them
+work seamlessly", with flowcharts that are "very simple and understandable
+but still comprehensive".
+
+- **Two modes for every file: Akış diyagramı (default) and Kod.** A
+  segmented switch sits at the start of the tab bar; Ctrl+Shift+A flips it.
+  With no file open, Ctrl+Shift+A starts a new flowchart. The chosen mode is
+  saved in the settings (`gorunum`). The old Akış side panel in the left
+  rail is removed: the flowchart is not a side feature any more.
+- **The Python text is the only source of truth.** The flowchart is drawn
+  from the code every time it changes, by our own forgiving statement parser
+  in a new crate, `kodevi-akis` (no new third-party dependency). There is
+  no `.akis` file format: a student's file is always a normal `.py` file
+  that runs, and a teacher sees the same program either way.
+- **Every change made in the flowchart is one text edit on the same
+  document.** Adding a step through a "+" on an arrow, changing a symbol's
+  form or deleting it inserts, replaces or removes whole lines, so one
+  Ctrl+Z takes it back in either mode and the Kod mode shows it at once.
+  The forms only offer what students need first (Girdi, Çıktı, İşlem,
+  Karar, Döngü, plus "Python kodu" for anything else) and show the Python
+  line they will write before it is added.
+- **Seamless switching:** switching keeps the place. The picked symbol puts
+  the code's cursor on its line; the cursor's line picks its symbol when
+  coming back. While the code has a syntax problem, the flowchart keeps the
+  last good drawing, says which line is broken and offers "Koda git".
+  A crash marks the symbol where the program stopped.
+- **Textbook labels in Turkish by default** ("Oku: x (tam sayı)",
+  "Yaz: …", "x ← 5", "i = 1 … n", "Hep tekrarla", "a ≥ b ve c ?"), with a
+  Türkçe | Python switch for the exact Python text. Layout is structured,
+  not a general graph layout: Evet goes down, Hayır goes right, loops return
+  on the left, so the same code always gives the same picture.
+- Functions and class methods get their own diagrams (tabs above the
+  canvas); a call is drawn as an Alt program symbol that opens its diagram
+  on double click.
+- A fresh start with no saved session opens a new, empty file in Akış mode
+  instead of only the Hoş geldin tab. The logo opens Hoş geldin again.
+- Not done yet: step-by-step run with the active symbol lit, export as PNG
+  or PDF.

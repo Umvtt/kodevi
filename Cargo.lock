@@ -1618,6 +1618,13 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e2db585e1d738fc771bf08a151420d3ed193d9d895a36df7f6f8a9456b911ddc"
 
 [[package]]
+name = "kodevi-akis"
+version = "0.1.3"
+dependencies = [
+ "kodevi-i18n",
+]
+
+[[package]]
 name = "kodevi-app"
 version = "0.1.3"
 dependencies = [
@@ -1688,6 +1695,7 @@ dependencies = [
  "iced",
  "iced_renderer",
  "iced_runtime",
+ "kodevi-akis",
  "kodevi-editor",
  "kodevi-errors",
  "kodevi-i18n",

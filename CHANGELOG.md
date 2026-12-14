@@ -2,6 +2,20 @@
 
 ## Yayımlanmadı
 
+- **Akış diyagramı artık Kodevi'nin ana ekranı.** Her dosyanın iki görünümü
+  var: Akış diyagramı (açılışta bu) ve Kod. Üstteki düğmeyle ya da
+  Ctrl+Shift+A ile geçersin; nerede kaldıysan orada devam edersin.
+- Akış diyagramı kodundan kendiliğinden çizilir ve ders kitabındaki gibi
+  Türkçe yazılır: "Oku: sayi (tam sayı)", "Yaz: …", "toplam ← 0",
+  "i = 1 … n", "sayi > 0 ?". İstersen Python yazısıyla da gösterilir.
+- Diyagramdan program yazabilirsin: oklardaki "+" işaretine tıkla, Girdi,
+  Çıktı, İşlem, Karar ya da Döngü seç, kutuları doldur. Kodevi Python
+  kodunu senin yerine yazar ve önce sana gösterir. Bir şekle tıklayınca onu
+  değiştirebilir ya da silebilirsin; Ctrl+Z her adımı geri alır.
+- Fonksiyonların kendi diyagramları var; çağrıldıkları yerdeki Alt program
+  şekline çift tıklayınca açılır. Kodda bir yazım hatası varsa diyagram son
+  doğru hâlini gösterir ve hatalı satıra götüren bir düğme çıkar. Program
+  bir hatayla durursa durduğu şekil işaretlenir.
 - Hata Yardımcısı: programın bir hatayla durunca, hatalı satırın altında
   Türkçe bir kart açılır. Kart ne olduğunu, neden olduğunu ve ne yapman
   gerektiğini söyler; hatalı parçanın altını çizer ve o andaki

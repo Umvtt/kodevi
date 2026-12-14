@@ -7,6 +7,7 @@ use std::time::{Duration, SystemTime};
 
 use iced::keyboard::{self, Key, key};
 use iced::{Element, Subscription, Task, Theme, window};
+use kodevi_akis::layout::Words;
 use kodevi_i18n::t;
 use kodevi_theme::ThemeKind;
 use kodevi_update::{CheckOutcome, Updater};
@@ -15,6 +16,7 @@ use crate::code_view::{Action, Command};
 use crate::document::{CodeMetrics, Document};
 use crate::files::{self, DiskChange, Loaded, OpenError, Saved};
 use crate::find::{Bar, FindOption};
+use crate::flow::{FlowMessage, FlowUi, Form, FormKind, Mode, NodeRef, Pick};
 use crate::recovery::{self, Found, Recovery};
 use crate::state::{self, Session, Settings};
 use crate::style;
@@ -25,7 +27,6 @@ use crate::tree::{self, Listing, Tree};
 pub enum Panel {
     Dosyalar,
     Ara,
-    Akis,
     Hatalar,
     Ayarlar,
 }
@@ -57,8 +58,10 @@ pub enum Screen {
     Ara,
     /// The settings panel.
     Ayarlar,
-    /// The flowchart panel (empty state for now).
+    /// An example program as a flowchart, one symbol picked.
     Akis,
+    /// The flowchart's "+" clicked: the form for a new Karar.
+    AkisEkle,
     /// A downloaded update: the prompt card and the settings panel.
     Guncelleme,
     /// An edited example being closed: the "save changes?" question.
@@ -125,12 +128,13 @@ pub enum Confirm {
 const STARTUP_CHECK_DELAY: Duration = Duration::from_secs(3);
 
 impl Screen {
-    pub const ALL: [Screen; 13] = [
+    pub const ALL: [Screen; 14] = [
         Screen::Hosgeldin,
         Screen::Kod,
         Screen::Ara,
         Screen::Ayarlar,
         Screen::Akis,
+        Screen::AkisEkle,
         Screen::Guncelleme,
         Screen::Kaydet,
         Screen::Bul,
@@ -149,6 +153,7 @@ impl Screen {
             Screen::Ara => "ara",
             Screen::Ayarlar => "ayarlar",
             Screen::Akis => "akis",
+            Screen::AkisEkle => "akis-ekle",
             Screen::Guncelleme => "guncelleme",
             Screen::Kaydet => "kaydet",
             Screen::Bul => "bul",
@@ -255,6 +260,12 @@ pub struct Kodevi {
     run_target: Option<RunTarget>,
     /// The last run's crash, explained by the Hata Yardımcısı.
     pub(crate) crash: Option<Crash>,
+    /// Akış diyagramı or Kod, for every open program.
+    pub(crate) mode: Mode,
+    /// What the flowchart symbols say.
+    pub(crate) words: Words,
+    /// What is picked in the flowchart, and its form.
+    pub(crate) flow: FlowUi,
 }
 
 #[derive(Debug, Clone)]
@@ -422,6 +433,12 @@ pub enum Message {
     RestartToUpdate,
     /// The window's close button was pressed.
     CloseRequested(window::Id),
+    /// Something in the flowchart mode.
+    Flow(FlowMessage),
+    /// A new, empty program shown in this mode (the welcome screen).
+    NewFileIn(Mode),
+    /// The logo: the Hoş geldin tab, opened again if it was closed.
+    ShowWelcome,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -465,6 +482,13 @@ impl Kodevi {
             }
             app.offer_recovery(found);
         }
+        // Nothing to reopen: start straight on an empty program, shown as
+        // a flowchart (D-043). Hoş geldin is one click away on the logo.
+        if app.documents.is_empty() && !app.session_loading {
+            let _ = app.update(Message::NewFile);
+            app.tabs.retain(|t| *t != Tab::Welcome);
+            app.active_tab = app.tabs.len().saturating_sub(1);
+        }
         (app, Task::batch(tasks))
     }
 
@@ -495,6 +519,16 @@ impl Kodevi {
         }
         if let Some(on) = settings.riskli_kod_ipucu {
             self.risk_tips = on;
+        }
+        if let Some(mode) = settings.gorunum.as_deref().and_then(Mode::from_key) {
+            self.mode = mode;
+        }
+        if let Some(words) = settings
+            .akis_yazi
+            .as_deref()
+            .and_then(crate::flow::words_from_key)
+        {
+            self.words = words;
         }
         self.settings_written = settings;
         let session: Session = state::load(&state::session_path(root));
@@ -571,6 +605,9 @@ impl Kodevi {
             risk_tip: None,
             run_target: None,
             crash: None,
+            mode: Mode::default(),
+            words: Words::default(),
+            flow: FlowUi::default(),
             risk_ok: HashSet::new(),
             risk_tips: true,
             can_uninstall: false,
@@ -581,6 +618,11 @@ impl Kodevi {
     /// A fixed state for a screen, used for snapshots and tests.
     pub fn for_screen(theme: ThemeKind, screen: Screen) -> Self {
         let mut app = Self::new(theme);
+        // The screens about code features show the code; the flowchart has
+        // its own screens.
+        if !matches!(screen, Screen::Akis | Screen::AkisEkle) {
+            app.mode = Mode::Kod;
+        }
         match screen {
             Screen::Hosgeldin => {
                 app.recent = vec![
@@ -743,7 +785,42 @@ impl Kodevi {
                 app.search = "toplam".to_string();
             }
             Screen::Ayarlar => app.panel = Some(Panel::Ayarlar),
-            Screen::Akis => app.panel = Some(Panel::Akis),
+            Screen::Akis => {
+                app.panel = None;
+                let _ = app.update(Message::OpenExample(2));
+                // The canvas size at 1366×768 with the side panel closed.
+                let _ = app.update(Message::Flow(FlowMessage::Resized(iced::Size::new(
+                    962.0, 488.0,
+                ))));
+                // The decision in the loop picked, its form open.
+                let node = app.documents.last().and_then(|doc| {
+                    let (diagram, _) = doc.flow.current()?;
+                    diagram
+                        .nodes
+                        .iter()
+                        .position(|n| n.python.starts_with("if "))
+                });
+                if let Some(node) = node {
+                    let _ = app.update(Message::Flow(FlowMessage::Click(Some(node), None)));
+                    if let Some(doc) = app.documents.last_mut() {
+                        doc.flow.reveal(node);
+                    }
+                }
+            }
+            Screen::AkisEkle => {
+                app.panel = None;
+                let _ = app.update(Message::OpenExample(0));
+                // The canvas size at 1366×768 with the side panel closed.
+                let _ = app.update(Message::Flow(FlowMessage::Resized(iced::Size::new(
+                    962.0, 488.0,
+                ))));
+                let _ = app.update(Message::Flow(FlowMessage::Click(None, Some(1))));
+                let _ = app.update(Message::Flow(FlowMessage::Choose(FormKind::Karar)));
+                let _ = app.update(Message::Flow(FlowMessage::Edit(
+                    kodevi_akis::edit::Field::Cond,
+                    "n > 0".into(),
+                )));
+            }
             Screen::Guncelleme => {
                 app.panel = Some(Panel::Ayarlar);
                 app.update = UpdateState::Ready {
@@ -757,6 +834,7 @@ impl Kodevi {
 
     pub fn update(&mut self, message: Message) -> Task<Message> {
         let task = self.update_inner(message);
+        self.refresh_flow();
         self.refresh_find();
         self.sync_recovery();
         self.sync_state();
@@ -783,6 +861,18 @@ impl Kodevi {
                         doc.example = Some(index);
                     }
                 }
+            }
+            Message::Flow(message) => return self.flow_update(message),
+            Message::ShowWelcome => match self.tabs.iter().position(|t| *t == Tab::Welcome) {
+                Some(index) => self.active_tab = index,
+                None => {
+                    self.tabs.insert(0, Tab::Welcome);
+                    self.active_tab = 0;
+                }
+            },
+            Message::NewFileIn(mode) => {
+                self.mode = mode;
+                return self.update_inner(Message::NewFile);
             }
             Message::NewFile => {
                 let number = (1..)
@@ -1091,6 +1181,16 @@ impl Kodevi {
                 }
                 if self.bar.take().is_some() {
                     return crate::code_view::focus_editor();
+                }
+                if self.mode == Mode::Akis && self.active_document().is_some() {
+                    if self.flow.form.take().is_some() {
+                        self.flow.ask_delete = false;
+                        if matches!(self.flow.pick, Pick::Slot(_)) {
+                            self.flow.pick = Pick::None;
+                        }
+                    } else {
+                        self.flow.pick = Pick::None;
+                    }
                 }
             }
             Message::CloseBar => {
@@ -1937,6 +2037,9 @@ impl Kodevi {
             }),
             otomatik_kapat: (config.auto_close != default.auto_close).then_some(config.auto_close),
             riskli_kod_ipucu: (!self.risk_tips).then_some(false),
+            gorunum: (self.mode != Mode::default()).then(|| self.mode.key().to_string()),
+            akis_yazi: (self.words != Words::default())
+                .then(|| crate::flow::words_key(self.words).to_string()),
         }
     }
 
@@ -2349,6 +2452,16 @@ pub(crate) fn shortcut(event: keyboard::Event) -> Option<Message> {
             Message::FindNext
         });
     }
+    if modifiers.is_empty() {
+        // Only keys no widget used get here: in the flowchart they move
+        // between symbols and delete the picked one.
+        return match key {
+            Key::Named(key::Named::ArrowUp) => Some(Message::Flow(FlowMessage::Move(-1))),
+            Key::Named(key::Named::ArrowDown) => Some(Message::Flow(FlowMessage::Move(1))),
+            Key::Named(key::Named::Delete) => Some(Message::Flow(FlowMessage::Delete)),
+            _ => None,
+        };
+    }
     if !modifiers.command() || modifiers.alt() {
         return None;
     }
@@ -2369,11 +2482,16 @@ pub(crate) fn shortcut(event: keyboard::Event) -> Option<Message> {
     if modifiers.shift() && latin == Some('o') {
         return Some(Message::OpenFolder);
     }
+    if modifiers.shift() && latin == Some('a') {
+        return Some(Message::Flow(FlowMessage::ToggleMode));
+    }
+    if modifiers.shift() && latin == Some('z') {
+        return Some(Message::Flow(FlowMessage::Redo));
+    }
     if modifiers.shift() {
         let panel = match latin? {
             'e' => Panel::Dosyalar,
             'f' => Panel::Ara,
-            'a' => Panel::Akis,
             'm' => Panel::Hatalar,
             _ => return None,
         };
@@ -2391,6 +2509,8 @@ pub(crate) fn shortcut(event: keyboard::Event) -> Option<Message> {
         (Some('0'), _) => Some(Message::CodeSize(SizeChange::Reset)),
         (Some(','), _) => Some(Message::TogglePanel(Panel::Ayarlar)),
         (Some('j'), _) => Some(Message::ToggleBottomPanel),
+        (Some('z'), _) => Some(Message::Flow(FlowMessage::Undo)),
+        (Some('y'), _) => Some(Message::Flow(FlowMessage::Redo)),
         (Some('w'), _) => Some(Message::CloseActiveTab),
         _ => None,
     }
@@ -2492,6 +2612,402 @@ fn list_dirs(dirs: Vec<PathBuf>) -> Task<Message> {
     }))
 }
 
+/// The flowchart mode (see [`crate::flow`]).
+impl Kodevi {
+    fn flow_update(&mut self, message: FlowMessage) -> Task<Message> {
+        match message {
+            FlowMessage::SetMode(mode) => return self.set_mode(mode),
+            FlowMessage::ToggleMode => {
+                // With no file open there is nothing to switch: the shortcut
+                // starts a new flowchart, as the Hoş geldin card says.
+                if self.active_document().is_none() {
+                    return self.update_inner(Message::NewFileIn(Mode::Akis));
+                }
+                let mode = match self.mode {
+                    Mode::Akis => Mode::Kod,
+                    Mode::Kod => Mode::Akis,
+                };
+                return self.set_mode(mode);
+            }
+            FlowMessage::ShowDiagram(index) => {
+                if let Some(doc) = self.active_document_mut() {
+                    doc.flow.diagram = index;
+                    doc.flow.view = None;
+                }
+                self.flow.pick = Pick::None;
+                self.flow.form = None;
+                self.flow.ask_delete = false;
+            }
+            FlowMessage::Click(node, slot) => {
+                self.flow.ask_delete = false;
+                let editable = self.active_document().is_some_and(|d| !d.flow.stale);
+                match (node, slot) {
+                    (_, Some(slot)) if editable => {
+                        self.flow.pick = Pick::Slot(slot);
+                        self.flow.form = None;
+                    }
+                    (Some(node), _) => self.pick_node(node),
+                    _ => {
+                        self.flow.pick = Pick::None;
+                        self.flow.form = None;
+                    }
+                }
+            }
+            FlowMessage::Open(node) => {
+                let target = self.active_document().and_then(|doc| {
+                    let (diagram, _) = doc.flow.current()?;
+                    let name = diagram.nodes.get(node)?.calls.as_ref()?;
+                    doc.flow
+                        .chart
+                        .as_ref()?
+                        .diagrams
+                        .iter()
+                        .position(|d| d.function.as_ref() == Some(name))
+                });
+                match target {
+                    Some(index) => {
+                        return self.flow_update(FlowMessage::ShowDiagram(index));
+                    }
+                    None => self.pick_node(node),
+                }
+            }
+            FlowMessage::View(zoom, pan) => {
+                if let Some(doc) = self.active_document_mut() {
+                    doc.flow.view = Some((zoom, pan));
+                }
+            }
+            FlowMessage::Resized(size) => {
+                if let Some(doc) = self.active_document_mut() {
+                    doc.flow.size = size;
+                }
+            }
+            FlowMessage::ZoomIn | FlowMessage::ZoomOut => {
+                let factor = if matches!(message, FlowMessage::ZoomIn) {
+                    1.2
+                } else {
+                    1.0 / 1.2
+                };
+                if let Some(doc) = self.active_document_mut() {
+                    let center =
+                        iced::Point::new(doc.flow.size.width / 2.0, doc.flow.size.height / 2.0);
+                    doc.flow.zoom_at(factor, center);
+                }
+            }
+            FlowMessage::Fit => {
+                if let Some(doc) = self.active_document_mut() {
+                    doc.flow.view = None;
+                }
+            }
+            FlowMessage::SetWords(words) => self.words = words,
+            FlowMessage::Choose(kind) => {
+                let editing = self.flow.form.as_ref().is_some_and(|f| f.editing);
+                let mut form = Form::new(kind);
+                if editing {
+                    // "Python olarak düzenle": the symbol's code in one line.
+                    form.editing = true;
+                    form.line = self
+                        .picked_node()
+                        .map(|n| n.python.clone())
+                        .unwrap_or_default();
+                }
+                self.flow.form = Some(form);
+            }
+            FlowMessage::SetLoop(kind) => {
+                if let Some(form) = &mut self.flow.form {
+                    form.loop_kind = kind;
+                    form.error = None;
+                }
+            }
+            FlowMessage::SetNumber(number) => {
+                if let Some(form) = &mut self.flow.form {
+                    form.number = number;
+                }
+            }
+            FlowMessage::Edit(field, text) => {
+                if let Some(form) = &mut self.flow.form {
+                    *form.field_mut(field) = text;
+                    form.error = None;
+                }
+            }
+            FlowMessage::Apply => self.flow_apply(),
+            FlowMessage::Delete => {
+                if self.mode != Mode::Akis {
+                    return Task::none();
+                }
+                let Some(node) = self.picked_node() else {
+                    return Task::none();
+                };
+                let Some(target) = node.target.as_ref().filter(|t| !t.inline) else {
+                    return Task::none();
+                };
+                if target.kind.is_compound() {
+                    self.flow.ask_delete = true;
+                } else {
+                    self.flow_delete();
+                }
+            }
+            FlowMessage::DeleteConfirmed => self.flow_delete(),
+            FlowMessage::Cancel => {
+                self.flow.ask_delete = false;
+                if matches!(self.flow.pick, Pick::Slot(_)) {
+                    self.flow.pick = Pick::None;
+                    self.flow.form = None;
+                } else {
+                    // Back to the symbol as it is.
+                    self.flow.form = self.picked_form();
+                }
+            }
+            FlowMessage::ShowInCode => return self.set_mode(Mode::Kod),
+            FlowMessage::ShowLine(line) => {
+                if let Some(doc) = self.active_document_mut() {
+                    doc.editor.go_to_line(line);
+                }
+                return self.set_mode(Mode::Kod);
+            }
+            FlowMessage::ShowCrash => {
+                self.mode = Mode::Kod;
+                return self.update_inner(Message::CrashShow);
+            }
+            FlowMessage::Move(step) => {
+                if self.mode != Mode::Akis {
+                    return Task::none();
+                }
+                let next = self.active_document().and_then(|doc| {
+                    let (diagram, layout) = doc.flow.current()?;
+                    let mut order: Vec<_> = layout.boxes.iter().collect();
+                    order.sort_by(|a, b| a.y.total_cmp(&b.y).then(a.x.total_cmp(&b.x)));
+                    let current = match self.flow.pick {
+                        Pick::Node(r) => r.find(diagram),
+                        _ => None,
+                    };
+                    let at = current.and_then(|n| order.iter().position(|b| b.node == n));
+                    let index = match at {
+                        Some(i) => i.checked_add_signed(step)?,
+                        None if step > 0 => 0,
+                        None => order.len().checked_sub(1)?,
+                    };
+                    order.get(index).map(|b| b.node)
+                });
+                if let Some(node) = next {
+                    self.pick_node(node);
+                    if let Some(doc) = self.active_document_mut() {
+                        doc.flow.reveal(node);
+                    }
+                }
+            }
+            FlowMessage::Undo | FlowMessage::Redo => {
+                let undo = matches!(message, FlowMessage::Undo);
+                if let Some(doc) = self.active_document_mut() {
+                    if undo {
+                        doc.editor.undo();
+                    } else {
+                        doc.editor.redo();
+                    }
+                    doc.refresh();
+                }
+            }
+        }
+        Task::none()
+    }
+
+    /// Switches between the flowchart and the code, keeping the place: the
+    /// picked symbol's line in the code, the cursor's symbol in the chart.
+    fn set_mode(&mut self, mode: Mode) -> Task<Message> {
+        if self.mode == mode {
+            return Task::none();
+        }
+        self.mode = mode;
+        let size = self.code_size;
+        match mode {
+            Mode::Kod => {
+                if let Some(doc) = self.active_document_mut() {
+                    let line = doc.editor.line_of(doc.editor.selections().primary().head);
+                    doc.show_line(line, CodeMetrics::new(size));
+                }
+                crate::code_view::focus_editor()
+            }
+            Mode::Akis => {
+                self.bar = None;
+                self.refresh_flow();
+                let found = self.active_document().and_then(|doc| {
+                    let chart = doc.flow.chart.as_ref().filter(|_| !doc.flow.stale)?;
+                    let line = doc.editor.line_of(doc.editor.selections().primary().head);
+                    chart.node_at_line(line)
+                });
+                if let Some((diagram, node)) = found {
+                    if let Some(doc) = self.active_document_mut() {
+                        doc.flow.diagram = diagram;
+                    }
+                    self.pick_node(node);
+                    if let Some(doc) = self.active_document_mut() {
+                        doc.flow.reveal(node);
+                    }
+                }
+                Task::none()
+            }
+        }
+    }
+
+    /// Picks a symbol of the current diagram, opens its form and puts the
+    /// code's cursor on its line.
+    fn pick_node(&mut self, node: usize) {
+        let Some(doc) = self.active_document_mut() else {
+            return;
+        };
+        let Some((diagram, _)) = doc.flow.current() else {
+            return;
+        };
+        let reference = NodeRef::of(diagram, node);
+        let line = diagram.nodes[node].target.as_ref().map(|t| t.first);
+        if let Some(line) = line {
+            doc.editor.go_to_line(line);
+        }
+        self.flow.pick = Pick::Node(reference);
+        self.flow.ask_delete = false;
+        self.flow.form = self.picked_form();
+    }
+
+    /// The picked symbol of the active document's diagram.
+    pub(crate) fn picked_node(&self) -> Option<&kodevi_akis::chart::Node> {
+        let doc = self.active_document()?;
+        let (diagram, _) = doc.flow.current()?;
+        match self.flow.pick {
+            Pick::Node(r) => r.find(diagram).map(|n| &diagram.nodes[n]),
+            _ => None,
+        }
+    }
+
+    /// The form for the picked symbol, if it can be changed here.
+    fn picked_form(&self) -> Option<Form> {
+        let editable = self.active_document().is_some_and(|d| !d.flow.stale);
+        let node = self.picked_node()?;
+        if !editable || node.target.as_ref().is_none_or(|t| t.inline) {
+            return None;
+        }
+        Form::of(node)
+    }
+
+    /// Writes the form into the code: a new step at the picked "+", or the
+    /// picked symbol changed.
+    fn flow_apply(&mut self) {
+        let Some(form) = self.flow.form.clone() else {
+            return;
+        };
+        let pick = self.flow.pick;
+        let Some(doc) = self.active_document_mut() else {
+            return;
+        };
+        if doc.flow.stale {
+            return;
+        }
+        let Some(chart) = doc.flow.chart.as_ref() else {
+            return;
+        };
+        let source = doc.editor.rope().to_string();
+        match crate::flow::edit_for(chart, doc.flow.diagram, pick, &form, &source) {
+            Err(invalid) => {
+                if let Some(form) = &mut self.flow.form {
+                    form.error = Some(invalid);
+                }
+            }
+            Ok(None) => {}
+            Ok(Some(edit)) => {
+                doc.editor
+                    .replace_text(edit.start..edit.end, &edit.text, edit.start);
+                doc.editor.go_to_line(edit.line);
+                doc.refresh();
+                self.flow.pick = Pick::Node(NodeRef::Line(edit.line));
+                self.flow.form = None;
+                self.refresh_flow();
+                self.flow.form = self.picked_form();
+                if let Some(node) = self.active_document().and_then(|doc| {
+                    let (diagram, _) = doc.flow.current()?;
+                    NodeRef::Line(edit.line).find(diagram)
+                }) && let Some(doc) = self.active_document_mut()
+                {
+                    doc.flow.reveal(node);
+                }
+            }
+        }
+    }
+
+    fn flow_delete(&mut self) {
+        self.flow.ask_delete = false;
+        let target = self
+            .picked_node()
+            .and_then(|n| n.target.clone())
+            .filter(|t| !t.inline);
+        let Some(target) = target else { return };
+        let Some(doc) = self.active_document_mut() else {
+            return;
+        };
+        if doc.flow.stale {
+            return;
+        }
+        let source = doc.editor.rope().to_string();
+        let edit = kodevi_akis::edit::delete(&source, &target);
+        doc.editor
+            .replace_text(edit.start..edit.end, &edit.text, edit.start);
+        doc.refresh();
+        self.flow.pick = Pick::None;
+        self.flow.form = None;
+        self.notice = Some(Notice::info(t!("akis.silindi")));
+    }
+
+    /// Draws the active program's flowchart again when its text changed,
+    /// and keeps the pick on the same symbol where it can.
+    fn refresh_flow(&mut self) {
+        let words = self.words;
+        let Some(doc) = self.active_document_mut() else {
+            return;
+        };
+        let (id, revision) = (doc.id, doc.editor.revision());
+        let editor = &doc.editor;
+        doc.flow
+            .refresh(revision, words, || editor.rope().to_string());
+        if self.flow.seen == Some((id, revision)) {
+            return;
+        }
+        let same_doc = self.flow.seen.is_some_and(|(d, _)| d == id);
+        self.flow.seen = Some((id, revision));
+        self.flow.ask_delete = false;
+        if !same_doc {
+            self.flow.pick = Pick::None;
+            self.flow.form = None;
+            return;
+        }
+        match self.flow.pick {
+            Pick::Slot(_) => {
+                self.flow.pick = Pick::None;
+                self.flow.form = None;
+            }
+            Pick::Node(_) => {
+                if self.picked_node().is_none() {
+                    self.flow.pick = Pick::None;
+                    self.flow.form = None;
+                } else if self.flow.form.as_ref().is_none_or(|f| f.editing) {
+                    self.flow.form = self.picked_form();
+                }
+            }
+            Pick::None => {}
+        }
+    }
+
+    /// The symbol where the last run crashed, in the active document's
+    /// diagram on screen.
+    pub(crate) fn crash_node(&self, doc: &Document) -> Option<usize> {
+        let crash = self.crash.as_ref()?;
+        let (id, revision) = crash.doc?;
+        if id != doc.id || doc.editor.revision() != revision || doc.flow.stale {
+            return None;
+        }
+        let line = usize::try_from(crash.card.line).ok()?.checked_sub(1)?;
+        let chart = doc.flow.chart.as_ref()?;
+        let (diagram, node) = chart.node_at_line(line)?;
+        (diagram == doc.flow.diagram).then_some(node)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -2577,6 +3093,7 @@ mod tests {
 
         let mut sim = Simulator::new(Kodevi::new(ThemeKind::Gece));
         sim.ctrl("n");
+        sim.kod_modu();
         sim.type_text("isim = 'Ayşe'\nprint(İSİM)\nprint(isim)");
         let id = sim.app.documents[0].id;
         let text = |sim: &Simulator| sim.app.document(id).unwrap().editor.rope().to_string();
@@ -2970,6 +3487,7 @@ mod tests {
 
         // A real run: the simulator runs the task until the program ends.
         sim.ctrl("n");
+        sim.kod_modu();
         sim.type_text("print('merhaba')");
         sim.key(Key::Named(key::Named::F5), Modifiers::empty(), None);
         assert!(sim.app.running.is_none(), "{:?}", sim.app.output.problem);
@@ -3095,6 +3613,7 @@ mod tests {
 
         let mut sim = Simulator::new(Kodevi::new(ThemeKind::Gece));
         sim.ctrl("n");
+        sim.kod_modu();
         sim.type_text("notlar = [80, 95, 70]\nsira = 3\nprint(notlar[sira])");
         sim.key(Key::Named(key::Named::F5), Modifiers::empty(), None);
         let crash = sim.app.crash.clone().expect("the crash was explained");
@@ -3174,6 +3693,7 @@ mod tests {
 
         let mut sim = Simulator::new(Kodevi::new(ThemeKind::Gece));
         sim.ctrl("n");
+        sim.kod_modu();
         sim.type_text("import os; os.remove('yok.txt')");
         // Tasks are dropped here: nothing really runs.
         let _ = sim.app.update(Message::Run);
@@ -3227,6 +3747,7 @@ mod tests {
         assert!(sim.app.palette.is_none(), "Esc closes it");
 
         sim.ctrl("n");
+        sim.kod_modu();
         let id = sim.app.documents[0].id;
         sim.type_text("x = 1");
         sim.key(
@@ -3328,6 +3849,7 @@ mod tests {
 
         let mut sim = Simulator::new(Kodevi::new(ThemeKind::Gece));
         sim.ctrl("n");
+        sim.kod_modu();
         assert_eq!(sim.app.documents.len(), 1, "Ctrl+N opens a new file");
         let id = sim.app.documents[0].id;
         let text = |sim: &Simulator| sim.app.document(id).unwrap().editor.rope().to_string();
@@ -3470,5 +3992,120 @@ mod tests {
         let mut app = Kodevi::new(ThemeKind::Gece);
         let _ = app.update(Message::CheckUpdates);
         assert_eq!(app.update, UpdateState::Unavailable);
+    }
+
+    #[test]
+    fn a_flowchart_step_becomes_code_and_the_modes_stay_in_step() {
+        use crate::flow::{FlowMessage as F, FormKind};
+        use crate::snapshot::simulator::Simulator;
+        use kodevi_akis::edit::Field;
+        use kodevi_akis::label::NumberKind;
+
+        let mut sim = Simulator::new(Kodevi::new(ThemeKind::Gece));
+        // With nothing open, Ctrl+Shift+A starts a flowchart (the Hoş geldin
+        // card shows this shortcut).
+        sim.key(
+            iced::keyboard::Key::Character("a".into()),
+            iced::keyboard::Modifiers::CTRL | iced::keyboard::Modifiers::SHIFT,
+            None,
+        );
+        assert_eq!(sim.app.documents.len(), 1, "a new file");
+        assert_eq!(sim.app.mode, Mode::Akis, "a new file opens as a flowchart");
+        let id = sim.app.documents[0].id;
+        let text = |sim: &Simulator| sim.app.document(id).unwrap().editor.rope().to_string();
+
+        // Başla → + → Bitir: the "+" adds an input step.
+        sim.apply(Message::Flow(F::Click(None, Some(0))));
+        sim.apply(Message::Flow(F::Choose(FormKind::Girdi)));
+        sim.apply(Message::Flow(F::Edit(Field::Var, "yas".into())));
+        sim.apply(Message::Flow(F::Edit(
+            Field::Question,
+            "Kaç yaşındasın? ".into(),
+        )));
+        sim.apply(Message::Flow(F::SetNumber(Some(NumberKind::Int))));
+        sim.apply(Message::Flow(F::Apply));
+        assert_eq!(text(&sim), "yas = int(input(\"Kaç yaşındasın? \"))\n");
+
+        // A decision under it, and an output in its Evet branch.
+        let slots = sim
+            .app
+            .document(id)
+            .unwrap()
+            .flow
+            .current()
+            .unwrap()
+            .0
+            .slots
+            .len();
+        sim.apply(Message::Flow(F::Click(None, Some(slots - 1))));
+        sim.apply(Message::Flow(F::Choose(FormKind::Karar)));
+        sim.apply(Message::Flow(F::Edit(Field::Cond, "yas >= 18".into())));
+        sim.apply(Message::Flow(F::Apply));
+        assert_eq!(
+            text(&sim),
+            "yas = int(input(\"Kaç yaşındasın? \"))\nif yas >= 18:\n    pass\n"
+        );
+        // The empty Evet branch has a "+" that takes the place of `pass`.
+        let (diagram, _) = sim.app.document(id).unwrap().flow.current().unwrap();
+        let slot = diagram
+            .slots
+            .iter()
+            .position(|s| s.replace)
+            .expect("a pass slot");
+        sim.apply(Message::Flow(F::Click(None, Some(slot))));
+        sim.apply(Message::Flow(F::Choose(FormKind::Cikti)));
+        sim.apply(Message::Flow(F::Edit(
+            Field::Words,
+            "Oy verebilirsin".into(),
+        )));
+        sim.apply(Message::Flow(F::Apply));
+        let with_output = text(&sim);
+        assert_eq!(
+            with_output,
+            "yas = int(input(\"Kaç yaşındasın? \"))\nif yas >= 18:\n    print(\"Oy verebilirsin\")\n"
+        );
+
+        // Ctrl+Z in the flowchart takes back exactly one step, Ctrl+Y redoes it.
+        sim.ctrl("z");
+        assert!(text(&sim).ends_with("    pass\n"), "{:?}", text(&sim));
+        sim.ctrl("y");
+        assert_eq!(text(&sim), with_output);
+
+        // Pick the decision, switch to Kod: the cursor is on its line.
+        let node = sim
+            .app
+            .document(id)
+            .unwrap()
+            .flow
+            .chart
+            .as_ref()
+            .unwrap()
+            .node_at_line(1);
+        let (_, decision) = node.expect("line 2 is the decision");
+        sim.apply(Message::Flow(F::Click(Some(decision), None)));
+        sim.kod_modu();
+        let doc = sim.app.document(id).unwrap();
+        assert_eq!(
+            doc.editor.line_of(doc.editor.selections().primary().head),
+            1
+        );
+
+        // Move the cursor to the print line and come back: it is picked.
+        sim.key(
+            iced::keyboard::Key::Named(iced::keyboard::key::Named::ArrowDown),
+            iced::keyboard::Modifiers::empty(),
+            None,
+        );
+        sim.key(
+            iced::keyboard::Key::Character("a".into()),
+            iced::keyboard::Modifiers::CTRL | iced::keyboard::Modifiers::SHIFT,
+            None,
+        );
+        assert_eq!(sim.app.mode, Mode::Akis);
+        assert!(
+            matches!(sim.app.flow.pick, Pick::Node(NodeRef::Line(2))),
+            "the print symbol is picked: {:?}",
+            sim.app.flow.pick
+        );
     }
 }

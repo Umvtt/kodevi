@@ -62,13 +62,21 @@ pub fn activity_bar(app: &Kodevi) -> Element<'_, Message> {
         tooltip(item, tip, tooltip::Position::Right).into()
     };
 
-    let logo = container(
-        svg(svg::Handle::from_memory(LOGO_SVG))
-            .width(m.icon_large + m.space(2))
-            .height(m.icon_large + m.space(2)),
-    )
-    .center_x(Fill)
-    .padding([m.space(1), 0.0]);
+    // The logo is the way home: it opens the Hoş geldin tab.
+    let logo = tooltip(
+        button(
+            svg(svg::Handle::from_memory(LOGO_SVG))
+                .width(m.icon_large + m.space(2))
+                .height(m.icon_large + m.space(2)),
+        )
+        .padding(m.space(1))
+        .style(style::icon_button(app.theme))
+        .on_press(Message::ShowWelcome),
+        container(text(t!("etkinlik.ana-sayfa")).size(m.ui_font_size))
+            .padding([m.space(1), m.space(2)])
+            .style(style::floating(app.theme)),
+        tooltip::Position::Right,
+    );
 
     let column = column![
         logo,
@@ -85,13 +93,6 @@ pub fn activity_bar(app: &Kodevi) -> Element<'_, Message> {
             t!("etkinlik.ara"),
             t!("etkinlik.ara"),
             "Ctrl+Shift+F"
-        ),
-        item(
-            Panel::Akis,
-            Icon::Workflow,
-            t!("etkinlik.akis"),
-            t!("etkinlik.akis-kisa"),
-            "Ctrl+Shift+A"
         ),
         item(
             Panel::Hatalar,
@@ -227,16 +228,19 @@ pub fn tab_bar(app: &Kodevi) -> Element<'_, Message> {
         .into()
     };
 
-    row![
-        tabs,
-        action(
+    let mut top = row![];
+    if has_file {
+        top = top.push(super::flow::mode_switch(app));
+    }
+    top.push(tabs)
+        .push(action(
             Icon::Save,
             t!("ust.kaydet"),
             t!("ust.kaydet-ipucu"),
             ButtonKind::Secondary,
             Message::Save,
-        ),
-        if app.running.is_some() {
+        ))
+        .push(if app.running.is_some() {
             action(
                 Icon::Square,
                 t!("ust.durdur"),
@@ -252,12 +256,11 @@ pub fn tab_bar(app: &Kodevi) -> Element<'_, Message> {
                 ButtonKind::Primary,
                 Message::Run,
             )
-        },
-    ]
-    .spacing(m.space(2))
-    .align_y(Alignment::Center)
-    .height(Length::Fixed(m.title_bar_height + m.space(2)))
-    .into()
+        })
+        .spacing(m.space(2))
+        .align_y(Alignment::Center)
+        .height(Length::Fixed(m.title_bar_height + m.space(2)))
+        .into()
 }
 
 /// Output, problems and variables. Program running arrives in milestone M2,

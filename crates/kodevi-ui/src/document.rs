@@ -62,6 +62,8 @@ pub struct Document {
     states_revision: Option<u64>,
     /// Width of the longest line, in character cells.
     pub widest_line: usize,
+    /// The program as a flowchart.
+    pub flow: crate::flow::FlowDoc,
 }
 
 impl Document {
@@ -81,6 +83,7 @@ impl Document {
             line_widths: Vec::new(),
             states_revision: None,
             widest_line: 0,
+            flow: crate::flow::FlowDoc::default(),
         };
         doc.refresh();
         doc

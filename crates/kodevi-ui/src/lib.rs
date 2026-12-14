@@ -9,6 +9,7 @@ mod document;
 pub mod examples;
 mod files;
 mod find;
+pub mod flow;
 pub mod fonts;
 pub mod icons;
 mod palette;

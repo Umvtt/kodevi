@@ -20,16 +20,6 @@ pub fn view(app: &Kodevi, panel: Panel) -> Element<'_, Message> {
     let (title, body) = match panel {
         Panel::Dosyalar => (t!("etkinlik.dosyalar"), files(app)),
         Panel::Ara => (t!("etkinlik.ara"), search(app)),
-        Panel::Akis => (
-            t!("etkinlik.akis"),
-            empty_state(
-                app,
-                Icon::Workflow,
-                t!("akis.baslik"),
-                t!("akis.aciklama"),
-                false,
-            ),
-        ),
         Panel::Hatalar => (
             t!("etkinlik.hatalar"),
             super::error_card::errors_tab(app).unwrap_or_else(|| {

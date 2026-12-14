@@ -390,6 +390,25 @@ impl Editor {
         self.last_typed = None;
     }
 
+    /// Replaces the characters in `range` with `text` as one undo step and
+    /// puts a single cursor at `cursor` (a position in the new text). Used
+    /// for changes made outside the code view, such as from the flowchart.
+    pub fn replace_text(&mut self, range: std::ops::Range<usize>, text: &str, cursor: usize) {
+        let len = self.len_chars();
+        let change = Change {
+            start: range.start.min(len),
+            end: range.end.min(len),
+            text: normalize_newlines(text).into_owned(),
+        };
+        self.commit(
+            ChangeSet::new(vec![change]),
+            Selections::single(Selection::cursor(cursor)),
+            EditKind::Other,
+            false,
+        );
+        self.history.close();
+    }
+
     // ---- Applying edits ---------------------------------------------------
 
     /// Applies one edit per cursor. Edits must come in cursor order; an edit

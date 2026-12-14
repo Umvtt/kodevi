@@ -17,6 +17,7 @@ mod chrome;
 mod code;
 mod dialogs;
 pub(crate) mod error_card;
+pub(crate) mod flow;
 mod output;
 mod panels;
 mod update;
@@ -37,6 +38,7 @@ pub fn workbench(app: &Kodevi) -> Element<'_, Message> {
     let editor_area: Element<'_, Message> = match app.active() {
         Tab::Welcome => welcome::view(app),
         Tab::Document(id) => match app.document(id) {
+            Some(doc) if app.mode == crate::flow::Mode::Akis => flow::view(app, doc),
             Some(doc) => code::view(app, doc),
             None => welcome::view(app),
         },

@@ -11,12 +11,13 @@ Kodevi, okuldaki en yavaş bilgisayarlarda bile hızlı çalışan, tamamen Tür
 açıklar, kodunu akış diyagramına dönüştürür.
 
 ![Kodevi hoş geldin ekranı](docs/ekran-goruntuleri/hosgeldin-gece-1366x768-100.png)
-![Kodevi kod görünümü](docs/ekran-goruntuleri/kod-gunduz-1366x768-100.png)
+![Kodevi akış diyagramı görünümü](docs/ekran-goruntuleri/akis-gunduz-1366x768-100.png)
 
 > **Durum:** Kodevi yapım aşamasında (sürüm 0.1.3). Kod editörü hazır: yazma,
 > açma, kaydetme, bul ve değiştir, klasör açma, kurtarma kopyaları. Kod
-> çalıştırma da hazır: Kodevi kendi Python'u ile gelir. Hata Yardımcısı ve
-> akış diyagramı sırayla geliyor. Kodevi kendini güncellediği
+> çalıştırma da hazır: Kodevi kendi Python'u ile gelir. Akış diyagramı artık
+> ana ekran: kodun diyagramı kendiliğinden çizilir, diyagramdan da kod
+> yazılabilir. Hata Yardımcısı ilk hâliyle hazır. Kodevi kendini güncellediği
 > için yeni özellikler kurulu sürüme kendiliğinden gelecek.
 
 ## Neler olacak?

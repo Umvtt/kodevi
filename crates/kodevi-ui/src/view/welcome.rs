@@ -185,7 +185,7 @@ fn section_title(app: &Kodevi, label: &str) -> Element<'static, Message> {
 pub(crate) fn key_caps<'a>(app: &Kodevi, keys: &'a str) -> Element<'a, Message> {
     let m = metrics();
     let p = style::palette(app.theme);
-    row(keys.split(' ').map(|k| {
+    row(keys.split_whitespace().map(|k| {
         container(
             text(k)
                 .size(m.ui_font_size - 1.0)
@@ -270,8 +270,14 @@ fn actions(app: &Kodevi, columns: usize) -> Element<'_, Message> {
             action(
                 Icon::FilePlus,
                 t!("hosgeldin.yeni-dosya"),
-                "Ctrl N",
-                Some(Message::NewFile),
+                // Ctrl+N keeps the current mode, so it makes a code file
+                // only in Kod mode.
+                if app.mode == crate::flow::Mode::Kod {
+                    "Ctrl N"
+                } else {
+                    ""
+                },
+                Some(Message::NewFileIn(crate::flow::Mode::Kod)),
             ),
             action(
                 Icon::File,
@@ -289,7 +295,7 @@ fn actions(app: &Kodevi, columns: usize) -> Element<'_, Message> {
                 Icon::Workflow,
                 t!("hosgeldin.akis-ciz"),
                 "Ctrl Shift A",
-                None,
+                Some(Message::NewFileIn(crate::flow::Mode::Akis)),
             ),
         ],
         columns,

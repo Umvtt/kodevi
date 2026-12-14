@@ -65,9 +65,12 @@ fn scanner_reads_calls() {
             ad = isim, satir = f(1, 2),
         );
         // A `t!(` inside a string must not count: "t!(\"yok\")"
+        if c == '"' || c == '\'' { f::<'a>(); }
+        let c = t!("uc.anahtar");
     "#;
     let found = scan_source(source, "test.rs");
-    assert_eq!(found.len(), 2, "{found:?}");
+    assert_eq!(found.len(), 3, "{found:?}");
+    assert_eq!(found[2].key, "uc.anahtar");
     assert_eq!(found[0].key, "bir.anahtar");
     assert!(found[0].args.is_empty());
     assert_eq!(found[1].key, "iki.anahtar");
@@ -127,6 +130,7 @@ fn scan_source(source: &str, file: &str) -> Vec<Usage> {
     while i < bytes.len() {
         match bytes[i] {
             b'"' => i = skip_string(bytes, i),
+            b'\'' => i = skip_char(source, i),
             b'/' if bytes.get(i + 1) == Some(&b'/') => {
                 while i < bytes.len() && bytes[i] != b'\n' {
                     i += 1;
@@ -146,6 +150,21 @@ fn scan_source(source: &str, file: &str) -> Vec<Usage> {
 
 fn is_ident_byte(b: u8) -> bool {
     b.is_ascii_alphanumeric() || b == b'_'
+}
+
+/// Returns the index just after the char literal (`'"'`, `'\''`) that starts
+/// at `start`, or just after the quote when it starts a lifetime (`'a`).
+fn skip_char(source: &str, start: usize) -> usize {
+    let rest = &source[start + 1..];
+    let len = if let Some(escaped) = rest.strip_prefix('\\') {
+        escaped.find('\'').map(|end| end + 1)
+    } else {
+        rest.chars()
+            .next()
+            .filter(|c| rest[c.len_utf8()..].starts_with('\''))
+            .map(char::len_utf8)
+    };
+    len.map_or(start + 1, |len| start + 1 + len + 1)
 }
 
 /// Returns the index just after the string literal that starts at `start`.

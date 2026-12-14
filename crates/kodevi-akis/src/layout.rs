@@ -1,0 +1,603 @@
+//! Places a diagram's symbols and lines: top to bottom, the "Evet" branch
+//! straight down, "Hayır" to the right, loops with a tidy return line on
+//! the left and their exit on the right.
+//!
+//! The layout follows the code's structure instead of guessing it from a
+//! graph, so it is fast (a few microseconds per symbol) and stable: a
+//! small edit moves only what is below or beside it.
+
+use kodevi_i18n::t;
+
+use crate::chart::{Diagram, Exits, Flow, Node, Role, Shape};
+
+/// Text sizes, in pixels at 100 % zoom. Symbols use a monospaced font so
+/// that widths are exact.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Metrics {
+    pub char_width: f32,
+    pub line_height: f32,
+}
+
+impl Default for Metrics {
+    fn default() -> Self {
+        // JetBrains Mono at 13 px.
+        Self {
+            char_width: 7.8,
+            line_height: 18.0,
+        }
+    }
+}
+
+/// Which words the symbols show.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Words {
+    /// "Oku: ad", "toplam ← toplam + i".
+    #[default]
+    Turkish,
+    /// The code as written.
+    Python,
+}
+
+/// A placed symbol.
+#[derive(Debug, Clone, PartialEq)]
+pub struct NodeBox {
+    pub node: usize,
+    pub x: f32,
+    pub y: f32,
+    pub w: f32,
+    pub h: f32,
+    pub lines: Vec<String>,
+    /// Quieter lines under the text (the question of an `input`).
+    pub note: Vec<String>,
+}
+
+impl NodeBox {
+    pub fn contains(&self, x: f32, y: f32) -> bool {
+        x >= self.x && x <= self.x + self.w && y >= self.y && y <= self.y + self.h
+    }
+
+    pub fn center(&self) -> (f32, f32) {
+        (self.x + self.w / 2.0, self.y + self.h / 2.0)
+    }
+}
+
+/// A line made of straight pieces.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Wire {
+    pub points: Vec<(f32, f32)>,
+    /// Ends with an arrowhead.
+    pub arrow: bool,
+}
+
+/// "Evet", "Hayır" or "Bitti" next to a line.
+#[derive(Debug, Clone, PartialEq)]
+pub struct WireLabel {
+    pub text: &'static str,
+    /// Top-left corner.
+    pub x: f32,
+    pub y: f32,
+}
+
+/// Where a slot's "+" button is drawn (its center).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct SlotPoint {
+    pub slot: usize,
+    pub x: f32,
+    pub y: f32,
+}
+
+/// A laid-out diagram. Coordinates start at (0, 0), top left.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct Layout {
+    /// One per node, in node order.
+    pub boxes: Vec<NodeBox>,
+    pub wires: Vec<Wire>,
+    pub labels: Vec<WireLabel>,
+    pub slots: Vec<SlotPoint>,
+    /// Where lines join.
+    pub dots: Vec<(f32, f32)>,
+    pub width: f32,
+    pub height: f32,
+}
+
+impl Layout {
+    pub fn node_at(&self, x: f32, y: f32) -> Option<usize> {
+        self.boxes.iter().find(|b| b.contains(x, y)).map(|b| b.node)
+    }
+
+    /// The slot whose button is under (x, y), within `radius`.
+    pub fn slot_at(&self, x: f32, y: f32, radius: f32) -> Option<usize> {
+        self.slots
+            .iter()
+            .find(|s| (s.x - x).powi(2) + (s.y - y).powi(2) <= radius * radius)
+            .map(|s| s.slot)
+    }
+}
+
+/// Room for an arrow with a "+" button on it.
+pub const GAP: f32 = 34.0;
+/// Room between the Evet branch and the Hayır line.
+const BRANCH: f32 = 36.0;
+/// Distance of a loop's return and exit lines from its contents.
+const LANE: f32 = 22.0;
+/// Length of the short lines where branches join.
+const MERGE: f32 = 14.0;
+/// Room above a loop's head for the return line to come in.
+const LOOP_TOP: f32 = 22.0;
+/// Space around the whole diagram.
+const MARGIN: f32 = 24.0;
+/// The widest text in a symbol, in characters.
+const WIDTH_CHARS: usize = 26;
+const DECISION_CHARS: usize = 18;
+const MAX_LINES: usize = 4;
+/// How far a parallelogram leans.
+pub const SKEW: f32 = 12.0;
+
+pub fn layout(diagram: &Diagram, words: Words, metrics: Metrics) -> Layout {
+    let mut ctx = Ctx {
+        diagram,
+        words,
+        metrics,
+    };
+    let frag = ctx.flow(&diagram.flow);
+    let mut out = frag.out;
+    let dx = frag.left + MARGIN;
+    out.shift(dx, MARGIN);
+    let mut boxes = out.boxes;
+    boxes.sort_by_key(|b| b.node);
+    Layout {
+        boxes,
+        wires: out.wires,
+        labels: out.labels,
+        slots: out.slots,
+        dots: out.dots,
+        width: (frag.left + frag.right + 2.0 * MARGIN).ceil(),
+        height: (frag.height + 2.0 * MARGIN).ceil(),
+    }
+}
+
+#[derive(Default)]
+struct Out {
+    boxes: Vec<NodeBox>,
+    wires: Vec<Wire>,
+    labels: Vec<WireLabel>,
+    slots: Vec<SlotPoint>,
+    dots: Vec<(f32, f32)>,
+}
+
+impl Out {
+    fn shift(&mut self, dx: f32, dy: f32) {
+        for b in &mut self.boxes {
+            b.x += dx;
+            b.y += dy;
+        }
+        for w in &mut self.wires {
+            for p in &mut w.points {
+                p.0 += dx;
+                p.1 += dy;
+            }
+        }
+        for l in &mut self.labels {
+            l.x += dx;
+            l.y += dy;
+        }
+        for s in &mut self.slots {
+            s.x += dx;
+            s.y += dy;
+        }
+        for d in &mut self.dots {
+            d.0 += dx;
+            d.1 += dy;
+        }
+    }
+
+    fn append(&mut self, mut other: Out, dx: f32, dy: f32) {
+        other.shift(dx, dy);
+        self.boxes.extend(other.boxes);
+        self.wires.extend(other.wires);
+        self.labels.extend(other.labels);
+        self.slots.extend(other.slots);
+        self.dots.extend(other.dots);
+    }
+
+    fn wire(&mut self, points: Vec<(f32, f32)>, arrow: bool) {
+        self.wires.push(Wire { points, arrow });
+    }
+}
+
+/// A laid-out piece. Its entry is at (0, 0), its exit (if it has one) at
+/// (0, height).
+struct Frag {
+    out: Out,
+    left: f32,
+    right: f32,
+    height: f32,
+    exits: bool,
+    /// Where `break` and `continue` lines start, for the loop around them.
+    breaks: Vec<(f32, f32)>,
+    continues: Vec<(f32, f32)>,
+    /// Starts with a symbol, so the line into it ends in an arrowhead.
+    starts_with_node: bool,
+}
+
+impl Frag {
+    fn empty() -> Self {
+        Self {
+            out: Out::default(),
+            left: 0.0,
+            right: 0.0,
+            height: 0.0,
+            exits: true,
+            breaks: Vec::new(),
+            continues: Vec::new(),
+            starts_with_node: false,
+        }
+    }
+
+    fn take_jumps(&mut self, other: &mut Frag, dx: f32, dy: f32) {
+        self.breaks
+            .extend(other.breaks.drain(..).map(|(x, y)| (x + dx, y + dy)));
+        self.continues
+            .extend(other.continues.drain(..).map(|(x, y)| (x + dx, y + dy)));
+    }
+}
+
+struct Ctx<'a> {
+    diagram: &'a Diagram,
+    words: Words,
+    metrics: Metrics,
+}
+
+impl Ctx<'_> {
+    fn flow(&mut self, flow: &Flow) -> Frag {
+        match flow {
+            Flow::Node(n) => self.node(*n),
+            Flow::Seq {
+                items,
+                slots,
+                block,
+            } => self.seq(items, slots, *block),
+            Flow::If { cond, yes, no } => self.branch(*cond, yes, no),
+            Flow::Loop {
+                head,
+                body,
+                exits,
+                labels,
+            } => self.loop_(*head, body, *exits, *labels),
+        }
+    }
+
+    fn node_box(&self, n: usize) -> NodeBox {
+        let node: &Node = &self.diagram.nodes[n];
+        let m = self.metrics;
+        let width_chars = if node.shape == Shape::Decision {
+            DECISION_CHARS
+        } else {
+            WIDTH_CHARS
+        };
+        let text = match self.words {
+            Words::Turkish => &node.turkish,
+            Words::Python => &node.python,
+        };
+        let lines = crate::label::wrap(text, width_chars, MAX_LINES);
+        let note = match (&node.note, self.words) {
+            (Some(note), Words::Turkish) => crate::label::wrap(note, WIDTH_CHARS, 2),
+            _ => Vec::new(),
+        };
+        let chars = lines
+            .iter()
+            .chain(&note)
+            .map(|l| l.chars().count())
+            .max()
+            .unwrap_or(0) as f32;
+        let tw = chars * m.char_width;
+        let th = (lines.len() + note.len()) as f32 * m.line_height;
+        let (w, h) = match node.shape {
+            Shape::Process | Shape::Jump => ((tw + 28.0).max(120.0), (th + 18.0).max(38.0)),
+            Shape::Subprogram => ((tw + 44.0).max(136.0), (th + 18.0).max(38.0)),
+            Shape::Io => ((tw + 28.0).max(120.0) + 2.0 * SKEW, (th + 18.0).max(38.0)),
+            Shape::Terminal => ((tw + 40.0).max(100.0), (th + 16.0).max(36.0)),
+            Shape::Decision => ((tw * 1.5 + 36.0).max(120.0), (th + 38.0).max(60.0)),
+            Shape::Loop => ((tw + 52.0).max(140.0), (th + 20.0).max(40.0)),
+        };
+        // Even widths keep the center on a whole pixel.
+        let w = (w / 2.0).ceil() * 2.0;
+        let h = h.ceil();
+        NodeBox {
+            node: n,
+            x: -w / 2.0,
+            y: 0.0,
+            w,
+            h,
+            lines,
+            note,
+        }
+    }
+
+    fn node(&mut self, n: usize) -> Frag {
+        let b = self.node_box(n);
+        let (w, h) = (b.w, b.h);
+        let mut frag = Frag::empty();
+        frag.left = w / 2.0;
+        frag.right = w / 2.0;
+        frag.height = h;
+        frag.starts_with_node = true;
+        match self.diagram.nodes[n].role {
+            Role::Return | Role::Raise => frag.exits = false,
+            Role::Break => {
+                frag.exits = false;
+                frag.breaks.push((w / 2.0, h / 2.0));
+            }
+            Role::Continue => {
+                frag.exits = false;
+                frag.continues.push((-w / 2.0, h / 2.0));
+            }
+            _ => {}
+        }
+        frag.out.boxes.push(b);
+        frag
+    }
+
+    fn seq(&mut self, items: &[Flow], slots: &[Option<usize>], block: bool) -> Frag {
+        let mut frag = Frag::empty();
+        let mut y = 0.0;
+        let mut open = true;
+        let mut previous_is_seq = true;
+        for k in 0..=items.len() {
+            let next = items.get(k);
+            let next_is_seq = matches!(next, Some(Flow::Seq { .. }) | None);
+            let gap = block || (k > 0 && !previous_is_seq && !next_is_seq);
+            if gap {
+                if open {
+                    let next_frag_starts_with_node =
+                        matches!(next, Some(Flow::Node(_) | Flow::If { .. }));
+                    frag.out
+                        .wire(vec![(0.0, y), (0.0, y + GAP)], next_frag_starts_with_node);
+                    if let Some(Some(slot)) = slots.get(k) {
+                        frag.out.slots.push(SlotPoint {
+                            slot: *slot,
+                            x: 0.0,
+                            y: y + GAP / 2.0,
+                        });
+                    }
+                } else if k == 0 {
+                    // Not reachable; nothing to draw.
+                }
+                y += GAP;
+            }
+            let Some(item) = next else { break };
+            let mut sub = self.flow(item);
+            if k == 0 && !gap {
+                frag.starts_with_node = sub.starts_with_node;
+            }
+            if !open {
+                // Code after a `return` or `break` never runs; it is drawn
+                // without a line into it.
+            }
+            frag.left = frag.left.max(sub.left);
+            frag.right = frag.right.max(sub.right);
+            frag.take_jumps(&mut sub, 0.0, y);
+            frag.out.append(sub.out, 0.0, y);
+            y += sub.height;
+            open = sub.exits;
+            previous_is_seq = matches!(item, Flow::Seq { .. });
+        }
+        frag.height = y;
+        frag.exits = open;
+        if block && items.is_empty() {
+            frag.left = frag.left.max(12.0);
+            frag.right = frag.right.max(12.0);
+        }
+        frag
+    }
+
+    fn branch(&mut self, cond: usize, yes: &Flow, no: &Flow) -> Frag {
+        let d = self.node_box(cond);
+        let (wd, hd) = (d.w, d.h);
+        let mut frag = Frag::empty();
+        frag.starts_with_node = true;
+        frag.out.boxes.push(d);
+
+        let mut yes = self.flow(yes);
+        let mut no = self.flow(no);
+        let x_no = (yes.right.max(wd / 2.0) + BRANCH + no.left).max(wd / 2.0 + 48.0);
+
+        // Hayır: from the right corner, across and down.
+        frag.out.wire(
+            vec![(wd / 2.0, hd / 2.0), (x_no, hd / 2.0), (x_no, hd)],
+            no.starts_with_node,
+        );
+        frag.out.labels.push(WireLabel {
+            text: t!("diyagram.hayir"),
+            x: wd / 2.0 + 6.0,
+            y: hd / 2.0 - self.metrics.line_height,
+        });
+        frag.out.labels.push(WireLabel {
+            text: t!("diyagram.evet"),
+            x: 12.0,
+            y: hd + 1.0,
+        });
+
+        let bottom = hd + yes.height.max(no.height);
+        let merge = bottom + MERGE;
+        if yes.exits {
+            frag.out
+                .wire(vec![(0.0, hd + yes.height), (0.0, merge)], false);
+        }
+        if no.exits {
+            frag.out.wire(
+                vec![(x_no, hd + no.height), (x_no, merge), (0.0, merge)],
+                !yes.exits,
+            );
+        }
+        if yes.exits && no.exits {
+            frag.out.dots.push((0.0, merge));
+        }
+        frag.exits = yes.exits || no.exits;
+        frag.height = if frag.exits { merge } else { bottom };
+        frag.left = yes.left.max(wd / 2.0);
+        frag.right = (x_no + no.right.max(4.0)).max(wd / 2.0 + 60.0);
+        frag.take_jumps(&mut yes, 0.0, hd);
+        frag.take_jumps(&mut no, x_no, hd);
+        frag.out.append(yes.out, 0.0, hd);
+        frag.out.append(no.out, x_no, hd);
+        frag
+    }
+
+    fn loop_(&mut self, head: usize, body: &Flow, exits: bool, labels: Exits) -> Frag {
+        let mut h = self.node_box(head);
+        let (wh, hh) = (h.w, h.h);
+        h.y = LOOP_TOP;
+        let mut frag = Frag::empty();
+        frag.out.boxes.push(h);
+        frag.out.wire(vec![(0.0, 0.0), (0.0, LOOP_TOP)], true);
+        let join = LOOP_TOP / 2.0 - 2.0;
+
+        let mut inner = self.flow(body);
+        let top = LOOP_TOP + hh;
+        let body_bottom = top + inner.height;
+        let x_l = -(inner.left.max(wh / 2.0) + LANE);
+        let x_r = inner.right.max(wh / 2.0 + 48.0) + LANE;
+        let breaks: Vec<(f32, f32)> = inner.breaks.drain(..).map(|(x, y)| (x, y + top)).collect();
+        let continues: Vec<(f32, f32)> = inner
+            .continues
+            .drain(..)
+            .map(|(x, y)| (x, y + top))
+            .collect();
+
+        if labels == Exits::YesNo {
+            frag.out.labels.push(WireLabel {
+                text: t!("diyagram.evet"),
+                x: 12.0,
+                y: top + 1.0,
+            });
+        }
+
+        // The line back to the head, on the left.
+        let back_y = body_bottom + MERGE;
+        let lane_bottom = if inner.exits {
+            Some(back_y)
+        } else {
+            continues.iter().map(|c| c.1).reduce(f32::max)
+        };
+        if inner.exits {
+            frag.out.wire(
+                vec![(0.0, body_bottom), (0.0, back_y), (x_l, back_y)],
+                false,
+            );
+        }
+        if let Some(bottom) = lane_bottom {
+            frag.out
+                .wire(vec![(x_l, bottom), (x_l, join), (0.0, join)], true);
+            frag.out.dots.push((0.0, join));
+        }
+        for (x, y) in &continues {
+            frag.out.wire(vec![(*x, *y), (x_l, *y)], false);
+            frag.out.dots.push((x_l, *y));
+        }
+
+        // The way out, on the right.
+        let exit_y = if inner.exits || !continues.is_empty() {
+            back_y + MERGE
+        } else {
+            body_bottom + MERGE
+        };
+        let mid = LOOP_TOP + hh / 2.0;
+        let leaves = exits || !breaks.is_empty();
+        if exits {
+            frag.out.wire(
+                vec![(wh / 2.0, mid), (x_r, mid), (x_r, exit_y), (0.0, exit_y)],
+                false,
+            );
+            frag.out.labels.push(WireLabel {
+                text: match labels {
+                    Exits::YesNo => t!("diyagram.hayir"),
+                    Exits::Done => t!("diyagram.bitti"),
+                },
+                x: wh / 2.0 + 6.0,
+                y: mid - self.metrics.line_height,
+            });
+        } else if let Some(first) = breaks.iter().map(|b| b.1).reduce(f32::min) {
+            frag.out
+                .wire(vec![(x_r, first), (x_r, exit_y), (0.0, exit_y)], false);
+        }
+        for (x, y) in &breaks {
+            frag.out.wire(vec![(*x, *y), (x_r, *y)], false);
+            frag.out.dots.push((x_r, *y));
+        }
+
+        frag.exits = leaves;
+        frag.height = if leaves {
+            exit_y
+        } else {
+            lane_bottom.unwrap_or(body_bottom).max(body_bottom)
+        };
+        frag.left = -x_l + 4.0;
+        frag.right = x_r + 4.0;
+        frag.out.append(inner.out, 0.0, top);
+        frag
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::chart::chart;
+
+    fn laid(source: &str) -> Layout {
+        let chart = chart(source);
+        layout(&chart.diagrams[0], Words::Turkish, Metrics::default())
+    }
+
+    #[test]
+    fn a_straight_program_is_one_column() {
+        let l = laid("ad = input('Adın? ')\nprint('Merhaba', ad)\n");
+        assert_eq!(l.boxes.len(), 4);
+        let centers: Vec<f32> = l.boxes.iter().map(|b| b.center().0).collect();
+        assert!(
+            centers.windows(2).all(|w| (w[0] - w[1]).abs() < 0.5),
+            "{centers:?}"
+        );
+        let ys: Vec<f32> = l.boxes.iter().map(|b| b.y).collect();
+        assert!(ys.windows(2).all(|w| w[0] < w[1]), "{ys:?}");
+        assert_eq!(l.boxes[1].lines, ["Oku: ad"]);
+        assert_eq!(l.boxes[1].note, ["'Adın? '"]);
+        // A "+" before, between and after the two steps.
+        assert_eq!(l.slots.len(), 3);
+    }
+
+    #[test]
+    fn nothing_overlaps_in_branches_and_loops() {
+        let source = "n = int(input())\ntoplam = 0\nfor i in range(1, n + 1):\n    if i % 2 == 0:\n        toplam += i\n    else:\n        print('tek', i)\n        if i > 5:\n            break\nwhile toplam > 0:\n    toplam -= 1\n    if toplam == 3:\n        continue\nprint(toplam)\n";
+        let l = laid(source);
+        for (i, a) in l.boxes.iter().enumerate() {
+            for b in &l.boxes[i + 1..] {
+                let apart =
+                    a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y;
+                assert!(apart, "{:?} overlaps {:?}", a.lines, b.lines);
+            }
+        }
+        for b in &l.boxes {
+            assert!(b.x >= 0.0 && b.x + b.w <= l.width, "{:?}", b.lines);
+            assert!(b.y >= 0.0 && b.y + b.h <= l.height, "{:?}", b.lines);
+        }
+    }
+
+    #[test]
+    fn two_hundred_symbols_are_laid_out_quickly() {
+        let mut source = String::new();
+        for i in 0..50 {
+            source.push_str(&format!(
+                "x{i} = int(input())\nif x{i} > {i}:\n    print(x{i})\nelse:\n    x{i} += 1\n"
+            ));
+        }
+        let chart = chart(&source);
+        let start = std::time::Instant::now();
+        let l = layout(&chart.diagrams[0], Words::Turkish, Metrics::default());
+        let took = start.elapsed();
+        assert!(l.boxes.len() >= 200);
+        // The budget is 150 ms on a weak school PC; a debug build here must
+        // be far under it.
+        assert!(took.as_millis() < 150, "{took:?}");
+    }
+}
