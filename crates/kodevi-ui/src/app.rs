@@ -4371,7 +4371,10 @@ mod tests {
         let settings = sim.app.settings();
         assert_eq!(settings.disa_aktar.as_deref(), Some("pdf"));
         let written = String::from_utf8(crate::state::to_bytes(&settings)).unwrap();
-        assert!(!written.contains("Deniz") && !written.contains("9-B"), "{written}");
+        assert!(
+            !written.contains("Deniz") && !written.contains("9-B"),
+            "{written}"
+        );
         sim.apply(Message::Flow(F::ExportOpen));
         let again = sim.app.flow.export.clone().unwrap();
         assert_eq!(again.format, Format::Pdf);
