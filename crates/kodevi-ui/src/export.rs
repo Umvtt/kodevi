@@ -365,19 +365,23 @@ fn pdf_page(png: &[u8], width: u32, height: u32, page: Size) -> Result<Vec<u8>, 
 /// The joined IDAT data of a PNG file.
 fn idat(png: &[u8]) -> Result<Vec<u8>, String> {
     const SIGNATURE: &[u8] = b"\x89PNG\r\n\x1a\n";
-    let mut rest = png.strip_prefix(SIGNATURE).ok_or("not a PNG picture")?;
+    let mut rest = png
+        .strip_prefix(SIGNATURE)
+        .ok_or_else(crate::internal_problem)?;
     let mut data = Vec::new();
     while rest.len() >= 12 {
         let length = u32::from_be_bytes([rest[0], rest[1], rest[2], rest[3]]) as usize;
         let kind = &rest[4..8];
-        let body = rest.get(8..8 + length).ok_or("a broken PNG picture")?;
+        let body = rest
+            .get(8..8 + length)
+            .ok_or_else(crate::internal_problem)?;
         if kind == b"IDAT" {
             data.extend_from_slice(body);
         }
         rest = &rest[(12 + length).min(rest.len())..];
     }
     if data.is_empty() {
-        return Err("a PNG picture without data".to_string());
+        return Err(crate::internal_problem());
     }
     Ok(data)
 }

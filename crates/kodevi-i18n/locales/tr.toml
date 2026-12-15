@@ -5,6 +5,7 @@
 # Her anahtar kodda en az bir kez kullanılmalı; testler bunu denetler.
 
 [uygulama]
+ic-sorun = "Kodevi'nin içinde beklenmedik bir sorun oldu. Bir daha dene."
 ad = "Kodevi"
 slogan = "Kod yaz, hatanı anla, akışını gör."
 

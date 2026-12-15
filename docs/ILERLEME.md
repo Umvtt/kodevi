@@ -112,8 +112,18 @@ root `Cargo.toml` stays as it is.
       `licenses/`; this runs in CI's Windows update test, not by hand.
       The full license texts of the Rust libraries are not shipped: that
       needs a tool such as cargo-about (question 3 below) (D-057).
-- [ ] Automated check: no English text in the UI, installer, update screens
+- [x] Automated check: no English text in the UI, installer, update screens
       or exports.
+      New test `crates/kodevi-i18n/tests/turkish_only.rs`: no common
+      English word in any tr.toml text (all screens, update messages,
+      dialogs and export labels come from there; Python code, quoted text,
+      key and product names allowed), and no English sentence as an error
+      reason in kodevi-ui. It found 9 such reasons (for example "the copy
+      stopped" after "Panoya kopyalanamadı:"); they now say "Kodevi'nin
+      içinde beklenmedik bir sorun oldu." The installer has no text of its
+      own (Velopack shows only the splash picture); Velopack's own rare
+      error boxes and Windows system messages are outside Kodevi's control
+      and not checked.
 - [ ] turtle and tkinter work in the bundled Python; example and test.
 - [ ] Example gallery shows each example's flowchart; first-launch
       onboarding (3 short steps at most, skippable).

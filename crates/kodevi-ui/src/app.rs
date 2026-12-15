@@ -2002,7 +2002,7 @@ impl Kodevi {
         Task::perform(receiver, move |result| {
             Message::UpdateChecked(
                 generation,
-                result.unwrap_or_else(|_| Err("check thread stopped".to_string())),
+                result.unwrap_or_else(|_| Err(crate::internal_problem())),
             )
         })
     }
@@ -4126,10 +4126,10 @@ fn in_background<T: Send + 'static>(
             let _ = sender.send(work());
         });
     if spawned.is_err() {
-        return Task::done(done(Err("no worker thread".to_string())));
+        return Task::done(done(Err(crate::internal_problem())));
     }
     Task::perform(receiver, move |result| {
-        done(result.unwrap_or_else(|_| Err("the work stopped".to_string())))
+        done(result.unwrap_or_else(|_| Err(crate::internal_problem())))
     })
 }
 
@@ -4160,7 +4160,7 @@ fn export_in_background(
     }
     Task::perform(receiver, |result| {
         Message::Flow(FlowMessage::Exported(
-            result.unwrap_or_else(|_| Err("the export stopped".to_string())),
+            result.unwrap_or_else(|_| Err(crate::internal_problem())),
         ))
     })
 }
@@ -4189,7 +4189,7 @@ fn copy_in_background(
     }
     Task::perform(receiver, |result| {
         Message::Flow(FlowMessage::Copied(
-            result.unwrap_or_else(|_| Err("the copy stopped".to_string())),
+            result.unwrap_or_else(|_| Err(crate::internal_problem())),
         ))
     })
 }

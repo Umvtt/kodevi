@@ -54,7 +54,7 @@ fn software_renderer() -> Result<iced::Renderer, String> {
         iced::Pixels(crate::style::metrics().ui_font_size),
         Some("tiny-skia"),
     ))
-    .ok_or_else(|| "the software renderer could not start".to_string())
+    .ok_or_else(crate::internal_problem)
 }
 
 /// Renders a screen with the software renderer.
