@@ -41,10 +41,18 @@ root `Cargo.toml` stays as it is.
       again to check the error is gone. Also fixed: syntax-error cards showed
       no file name ("Hata · , 2. satır"). New snapshot screen `duzelt`.
       Not tested: by hand on Windows.
-- [ ] First card of a new kind of error: "İlk kez karşılaştın, normal."
+- [x] First card of a new kind of error: "İlk kez karşılaştın, normal."
       Kinds seen are remembered locally only.
-- [ ] Find out what "trace mode" meant in the spec; ask instead of guessing
+      The card's first line says "İlk kez karşılaştın, normal. Herkes bir gün
+      bu hatayı görür." the first time a kind of error (its rule) appears.
+      Repeats say nothing at all. The rule ids are kept in `ayarlar.toml` on
+      this computer only (D-051). Not tested: by hand on Windows.
+- [x] Find out what "trace mode" meant in the spec; ask instead of guessing
       if the variables/call view does not cover it.
+      The original spec is not in the repo, and no doc or commit says "trace
+      mode". Adım adım çalıştır (D-045) shows the current line and the
+      variables at each step, but not their history. Added a question below
+      instead of guessing.
 
 ### C. Extras
 - [ ] Son çalışan sürüme dön: last 20 versions of each file in the app data
@@ -87,7 +95,12 @@ root `Cargo.toml` stays as it is.
 
 ## Questions for the owner
 
-(none yet)
+1. **"Trace mode" (B4):** did the spec mean a trace table (iz tablosu: one
+   row per step, a column per variable, as in school exercises), or is
+   Adım adım çalıştır with its variables card enough?
+   Recommended: add an "İz tablosu" tab that fills in while stepping. It
+   reuses the step messages Kodevi already gets, so it needs no new
+   dependency.
 
 ## Not tested
 

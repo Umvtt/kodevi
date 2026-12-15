@@ -40,6 +40,11 @@ pub struct Settings {
     /// The name, class and number themselves are never saved: school
     /// computers are shared (D-044).
     pub disa_aktar_baslik: Option<bool>,
+    /// The kinds of error (rule ids) the student has already met, so the
+    /// first card of a new kind can say that meeting it is normal. Kept on
+    /// this computer only.
+    #[serde(skip_serializing_if = "std::collections::BTreeSet::is_empty")]
+    pub gorulen_hatalar: std::collections::BTreeSet<String>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -100,6 +105,7 @@ mod tests {
             akis_yazi: Some("python".into()),
             disa_aktar: Some("pdf".into()),
             disa_aktar_baslik: Some(false),
+            gorulen_hatalar: ["sozdizimi/iki-nokta-eksik".to_string()].into(),
         };
         let mut session = Session {
             acik: vec![PathBuf::from("/ödev/bir.py"), PathBuf::from("/iki.py")],

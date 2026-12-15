@@ -965,3 +965,17 @@ The work list asks for one-click fixes "where the fix is certain".
 - Fixed on the way: a syntax error's card had no file name, since it has no
   frame; it now takes the name of the file that ran.
 
+## D-051 "İlk kez karşılaştın, normal." (2026-12-15)
+
+The first card of a new kind of error tells the student that meeting it is
+normal.
+
+- **A kind is a rule id** (`calisma-zamani/sifira-bolme`), so "the same
+  error again" means the same explanation, not the same exception class.
+- **Kept on this computer only**, as `gorulen-hatalar` in `ayarlar.toml`,
+  and only the rule ids: no code, no file names, no times. Nothing is sent
+  anywhere (the update check stays the only network request). A shared
+  school computer shares the list, which costs at most a missing note.
+- **Repeats get nothing.** No counter, no "again?" text: a second card looks
+  like any other card.
+

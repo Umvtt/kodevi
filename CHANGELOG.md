@@ -2,6 +2,8 @@
 
 ## Yayımlanmadı
 
+- Bir hatayla ilk kez karşılaştığında kart bunun normal olduğunu söylüyor.
+  Hangi hataları gördüğün yalnızca bu bilgisayarda tutulur.
 - **Düzelt:** unutulan `:`, kapanmayan parantez ya da tırnak, koşulda tek
   `=`, yanlış girinti gibi kesin düzeltmesi olan hatalarda kartta bir
   **Düzelt** düğmesi var. Önce satırın şimdiki ve düzeltilmiş hâlini

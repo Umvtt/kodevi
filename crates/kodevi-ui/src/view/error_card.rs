@@ -100,6 +100,18 @@ fn card<'a>(app: &'a Kodevi, crash: &'a Crash, error: &'a PythonError) -> Elemen
     .align_y(Alignment::Start);
 
     let mut body = column![header].spacing(m.space(3));
+    if crash.first {
+        body = body.push(
+            row![
+                icon(Icon::Lightbulb, m.icon_small, color(p.info)),
+                text(t!("hata-karti.ilk-kez"))
+                    .size(m.ui_font_size)
+                    .style(style::text_color(color(p.muted_text))),
+            ]
+            .spacing(m.space(2))
+            .align_y(Alignment::Center),
+        );
+    }
     // Düzelt's preview replaces the explanation until it is applied or
     // dropped, so the change and its buttons fit without scrolling.
     if let Some(fix) = crash.fix.as_ref().filter(|_| crash.fix_open) {

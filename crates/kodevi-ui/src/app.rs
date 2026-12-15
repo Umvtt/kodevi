@@ -243,6 +243,8 @@ pub struct Kodevi {
     pub(crate) recovery_found: Option<Found>,
     /// Kodevi's data folder, where settings and the session are kept.
     data_root: Option<PathBuf>,
+    /// Kinds of error (rule ids) met before; see [`Crash::first`].
+    seen_errors: std::collections::BTreeSet<String>,
     /// Recently opened or saved files, newest first.
     pub(crate) recent: Vec<PathBuf>,
     /// What was last written to the settings and session files.
@@ -344,6 +346,8 @@ pub(crate) struct Crash {
     pub fix: Option<kodevi_errors::Fix>,
     /// The fix's before/after preview is open.
     pub fix_open: bool,
+    /// The first time the student meets this kind of error.
+    pub first: bool,
 }
 
 /// See [`Kodevi::instance`].
@@ -611,6 +615,7 @@ impl Kodevi {
         if let Some(on) = settings.disa_aktar_baslik {
             prefs.with_header = on;
         }
+        self.seen_errors.clone_from(&settings.gorulen_hatalar);
         self.settings_written = settings;
         let session: Session = state::load(&state::session_path(root));
         self.recent = session.son.clone();
@@ -669,6 +674,7 @@ impl Kodevi {
             recovery_sent: HashMap::new(),
             recovery_found: None,
             data_root: None,
+            seen_errors: std::collections::BTreeSet::new(),
             recent: Vec::new(),
             settings_written: Settings::default(),
             session_written: Session::default(),
@@ -1948,6 +1954,7 @@ impl Kodevi {
                 .then(|| kodevi_errors::fix(&card, &d.editor.rope().to_string()))
                 .flatten()
         });
+        let first = self.seen_errors.insert(card.rule.clone());
         self.crash = Some(Crash {
             card,
             doc,
@@ -1955,6 +1962,7 @@ impl Kodevi {
             raw: false,
             fix,
             fix_open: false,
+            first,
         });
         let _ = self.crash_go_to_line(false);
     }
@@ -2435,6 +2443,7 @@ impl Kodevi {
                 .then(|| crate::flow::format_key(prefs.format).to_string()),
             disa_aktar_baslik: (prefs.with_header != defaults.with_header)
                 .then_some(prefs.with_header),
+            gorulen_hatalar: self.seen_errors.clone(),
         }
     }
 
@@ -4388,6 +4397,33 @@ mod tests {
         sim.type_text("print(1 / 0)");
         sim.key(Key::Named(key::Named::F5), Modifiers::empty(), None);
         assert!(sim.app.crash.as_ref().unwrap().fix.is_none());
+    }
+
+    #[test]
+    fn the_first_card_of_a_kind_says_it_is_normal() {
+        use crate::snapshot::simulator::Simulator;
+        use iced::keyboard::{Key, Modifiers, key};
+
+        let mut sim = Simulator::new(Kodevi::new(ThemeKind::Gece));
+        sim.ctrl("n");
+        sim.kod_modu();
+        sim.type_text("print(1 / 0)");
+        sim.key(Key::Named(key::Named::F5), Modifiers::empty(), None);
+        let crash = sim.app.crash.clone().unwrap();
+        assert!(crash.first);
+        let _ = sim.app.view();
+        // The same kind again: no note, and nothing else is said about it.
+        sim.key(Key::Named(key::Named::F5), Modifiers::empty(), None);
+        assert!(!sim.app.crash.as_ref().unwrap().first);
+        // Only rule ids are remembered, in the settings file.
+        let settings = sim.app.settings();
+        assert_eq!(
+            settings.gorulen_hatalar.iter().collect::<Vec<_>>(),
+            [&crash.card.rule]
+        );
+        let text = String::from_utf8(state::to_bytes(&settings)).unwrap();
+        assert!(text.contains("gorulen-hatalar"), "{text}");
+        assert!(!state::to_bytes(&Settings::default()).starts_with(b"gorulen"));
     }
 
     #[test]
