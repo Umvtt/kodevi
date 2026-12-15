@@ -1,0 +1,37 @@
+# dogru-carpim-tablosu: placed flowchart, Türkçe words. Written by the golden test; see crates/kodevi-akis/src/golden.rs.
+== Ana program (374 x 702)
+box 0 Terminal at 130,24 size 100x36: Başla
+box 1 Loop at 110,116 size 140x40: i = 1 … 10
+box 2 Process at 120,190 size 120x38: satir ← ""
+box 3 Loop at 110,284 size 140x40: j = 1 … 10
+box 4 Process at 76,358 size 208x54: satir ← satir + str(i * ↵ j).rjust(4)
+box 5 Io at 108,508 size 144x38: Yaz: satir
+box 6 Terminal at 130,642 size 100x36: Bitir
+wire 180,60 180,94
+wire arrow 180,94 180,116
+wire 180,580 180,594 28,594
+wire arrow 28,594 28,103 180,103
+wire 250,136 346,136 346,608 180,608
+wire arrow 180,156 180,190
+wire 180,228 180,262
+wire arrow 180,262 180,284
+wire 180,446 180,460 54,460
+wire arrow 54,460 54,271 180,271
+wire 250,304 320,304 320,474 180,474
+wire arrow 180,324 180,358
+wire 180,412 180,446
+wire arrow 180,474 180,508
+wire 180,546 180,580
+wire 180,608 180,642
+label Bitti at 256,118
+label Bitti at 256,286
+slot 6 at 180,77
+slot 2 at 180,173
+slot 3 at 180,245
+slot 0 at 180,341
+slot 1 at 180,429
+slot 4 at 180,491
+slot 5 at 180,563
+slot 7 at 180,625
+dot 180,103
+dot 180,271

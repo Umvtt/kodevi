@@ -1,0 +1,64 @@
+# ornek-sayi-tahmin: placed flowchart, Türkçe words. Written by the golden test; see crates/kodevi-akis/src/golden.rs.
+== Ana program (900 x 1100)
+box 0 Terminal at 124,24 size 100x36: Başla
+box 1 Process at 109,94 size 130x38: import random
+box 2 Process at 74,166 size 200x54: tutulan ← ↵ random.randint(1, 100)
+box 3 Process at 114,254 size 120x38: deneme ← 0
+box 4 Decision at 85,348 size 178x60: Hep tekrarla
+box 5 Io at 62,442 size 224x54: Oku: tahmin (tam sayı) (note: "Tahminin: ")
+box 6 Process at 85,530 size 178x38: deneme ← deneme + 1
+box 7 Decision at 50,602 size 248x60: tahmin < tutulan ?
+box 8 Io at 50,696 size 248x54: Yaz: "Daha büyük bir sayı ↵ dene."
+box 9 Decision at 334,662 size 248x60: tahmin > tutulan ?
+box 10 Io at 334,756 size 248x54: Yaz: "Daha küçük bir sayı ↵ dene."
+box 11 Io at 618,756 size 232x54: Yaz: f"Bildin! {deneme} ↵ denemede buldun."
+box 12 Jump at 673,844 size 122x38: Döngüden çık
+box 13 Terminal at 124,1040 size 100x36: Bitir
+wire arrow 174,60 174,94
+wire arrow 174,132 174,166
+wire arrow 174,220 174,254
+wire 174,292 174,326
+wire arrow 174,326 174,348
+wire 174,978 174,992 28,992
+wire arrow 28,992 28,335 174,335
+wire 872,863 872,1006 174,1006
+wire 795,863 872,863
+wire arrow 174,408 174,442
+wire arrow 174,496 174,530
+wire arrow 174,568 174,602
+wire arrow 298,632 458,632 458,662
+wire 174,784 174,944
+wire 458,930 458,944 174,944
+wire arrow 174,662 174,696
+wire 174,750 174,784
+wire 582,692 734,692 734,722
+wire 458,844 458,930
+wire arrow 458,722 458,756
+wire 458,810 458,844
+wire arrow 734,722 734,756
+wire arrow 734,810 734,844
+wire 174,944 174,978
+wire 174,1006 174,1040
+label Evet at 186,409
+label Hayır at 304,614
+label Evet at 186,663
+label Hayır at 588,674
+label Evet at 470,723
+slot 11 at 174,77
+slot 12 at 174,149
+slot 13 at 174,237
+slot 14 at 174,309
+slot 7 at 174,425
+slot 8 at 174,513
+slot 9 at 174,585
+slot 0 at 174,679
+slot 1 at 174,767
+slot 2 at 458,739
+slot 3 at 458,827
+slot 4 at 734,739
+slot 5 at 734,827
+slot 10 at 174,961
+slot 15 at 174,1023
+dot 174,335
+dot 872,863
+dot 174,944

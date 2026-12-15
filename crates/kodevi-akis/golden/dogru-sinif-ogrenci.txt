@@ -1,0 +1,51 @@
+# dogru-sinif-ogrenci: placed flowchart, Türkçe words. Written by the golden test; see crates/kodevi-akis/src/golden.rs.
+== Ana program (396 x 490)
+box 0 Terminal at 124,24 size 100x36: Başla
+box 1 Process at 62,94 size 224x72: ogrenciler ← ↵ [Ogrenci("Ayşe", [90, ↵ 80]), Ogrenci("Can", [])]
+box 2 Loop at 50,222 size 248x40: ogrenciler içindeki her o
+box 3 Io at 58,296 size 232x38: Yaz: o.ad, o.ortalama()
+box 4 Terminal at 124,430 size 100x36: Bitir
+wire arrow 174,60 174,94
+wire 174,166 174,200
+wire arrow 174,200 174,222
+wire 174,368 174,382 28,382
+wire arrow 28,382 28,209 174,209
+wire 298,242 368,242 368,396 174,396
+wire arrow 174,262 174,296
+wire 174,334 174,368
+wire 174,396 174,430
+label Bitti at 304,224
+slot 2 at 174,77
+slot 3 at 174,183
+slot 0 at 174,279
+slot 1 at 174,351
+slot 4 at 174,413
+dot 174,209
+== Ogrenci.__init__(self, ad, notlar) (284 x 314)
+box 0 Terminal at 24,24 size 236x52: Başla: __init__(self, ad, ↵ notlar)
+box 1 Process at 81,110 size 122x38: self.ad ← ad
+box 2 Process at 50,182 size 184x38: self.notlar ← notlar
+box 3 Terminal at 92,254 size 100x36: Bitir
+wire arrow 142,76 142,110
+wire arrow 142,148 142,182
+wire 142,220 142,254
+slot 0 at 142,93
+slot 1 at 142,165
+slot 2 at 142,237
+== Ogrenci.ortalama(self) (348 x 430)
+box 0 Terminal at 44,24 size 204x36: Başla: ortalama(self)
+box 1 Decision at 28,94 size 236x74: değil self.notlar ↵ ?
+box 2 Terminal at 90,202 size 112x36: Döndür: 0
+box 3 Terminal at 24,320 size 244x52: Döndür: sum(self.notlar) / ↵ len(self.notlar)
+wire arrow 146,60 146,94
+wire 264,131 312,131 312,168
+wire arrow 312,202 312,286 146,286
+wire arrow 146,168 146,202
+wire 312,168 312,202
+wire arrow 146,286 146,320
+label Hayır at 270,113
+label Evet at 158,169
+slot 3 at 146,77
+slot 0 at 146,185
+slot 2 at 312,185
+slot 4 at 146,303

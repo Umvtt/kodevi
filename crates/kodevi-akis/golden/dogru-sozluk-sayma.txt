@@ -1,0 +1,40 @@
+# dogru-sozluk-sayma: placed flowchart, Türkçe words. Written by the golden test; see crates/kodevi-akis/src/golden.rs.
+== Ana program (404 x 822)
+box 0 Terminal at 128,24 size 100x36: Başla
+box 1 Process at 74,94 size 208x54: metin ← "bir iki bir üç ↵ iki bir"
+box 2 Process at 117,182 size 122x38: sayilar ← {}
+box 3 Loop at 50,276 size 256x56: metin.split() içindeki her ↵ kelime
+box 4 Process at 62,366 size 232x54: sayilar[kelime] ← ↵ sayilar.get(kelime, 0) + 1
+box 5 Loop at 54,538 size 248x56: sorted(sayilar.items()) ↵ içindeki her kelime, adet
+box 6 Io at 85,628 size 186x38: Yaz: kelime, adet
+box 7 Terminal at 128,762 size 100x36: Bitir
+wire arrow 178,60 178,94
+wire arrow 178,148 178,182
+wire 178,220 178,254
+wire arrow 178,254 178,276
+wire 178,454 178,468 28,468
+wire arrow 28,468 28,263 178,263
+wire 306,304 376,304 376,482 178,482
+wire arrow 178,332 178,366
+wire 178,420 178,454
+wire 178,482 178,516
+wire arrow 178,516 178,538
+wire 178,700 178,714 32,714
+wire arrow 32,714 32,525 178,525
+wire 302,566 372,566 372,728 178,728
+wire arrow 178,594 178,628
+wire 178,666 178,700
+wire 178,728 178,762
+label Bitti at 312,286
+label Bitti at 308,548
+slot 4 at 178,77
+slot 5 at 178,165
+slot 6 at 178,237
+slot 0 at 178,349
+slot 1 at 178,437
+slot 7 at 178,499
+slot 2 at 178,611
+slot 3 at 178,683
+slot 8 at 178,745
+dot 178,263
+dot 178,525

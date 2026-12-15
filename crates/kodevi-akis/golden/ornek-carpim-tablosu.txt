@@ -1,0 +1,34 @@
+# ornek-carpim-tablosu: placed flowchart, Türkçe words. Written by the golden test; see crates/kodevi-akis/src/golden.rs.
+== Ana program (409 x 630)
+box 0 Terminal at 154,24 size 100x36: Başla
+box 1 Loop at 123,116 size 162x40: satir = 1 … 10
+box 2 Loop at 123,212 size 162x40: sutun = 1 … 10
+box 3 Io at 76,286 size 256x54: Yaz: f"{satir * sutun:4}", ↵ end=""
+box 4 Io at 127,436 size 154x38: Boş satır yaz
+box 5 Terminal at 154,570 size 100x36: Bitir
+wire 204,60 204,94
+wire arrow 204,94 204,116
+wire 204,508 204,522 28,522
+wire arrow 28,522 28,103 204,103
+wire 285,136 381,136 381,536 204,536
+wire 204,156 204,190
+wire arrow 204,190 204,212
+wire 204,374 204,388 54,388
+wire arrow 54,388 54,199 204,199
+wire 285,232 355,232 355,402 204,402
+wire arrow 204,252 204,286
+wire 204,340 204,374
+wire arrow 204,402 204,436
+wire 204,474 204,508
+wire 204,536 204,570
+label Bitti at 291,118
+label Bitti at 291,214
+slot 5 at 204,77
+slot 2 at 204,173
+slot 0 at 204,269
+slot 1 at 204,357
+slot 3 at 204,419
+slot 4 at 204,491
+slot 6 at 204,553
+dot 204,103
+dot 204,199

@@ -17,4 +17,6 @@ pub mod layout;
 pub mod parse;
 
 #[cfg(test)]
+mod golden;
+#[cfg(test)]
 mod tests;

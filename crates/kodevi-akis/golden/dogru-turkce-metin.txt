@@ -1,0 +1,29 @@
+# dogru-turkce-metin: placed flowchart, Türkçe words. Written by the golden test; see crates/kodevi-akis/src/golden.rs.
+== Ana program (404 x 616)
+box 0 Terminal at 128,24 size 100x36: Başla
+box 1 Process at 74,94 size 208x38: sehir ← "ışık istanbul"
+box 2 Io at 77,166 size 202x54: Yaz: sehir.upper(), ↵ len(sehir)
+box 3 Loop at 50,276 size 256x40: "çğıöşü" içindeki her harf
+box 4 Io at 81,350 size 194x38: Yaz: harf, end=" "
+box 5 Io at 101,484 size 154x38: Boş satır yaz
+box 6 Terminal at 128,556 size 100x36: Bitir
+wire arrow 178,60 178,94
+wire arrow 178,132 178,166
+wire 178,220 178,254
+wire arrow 178,254 178,276
+wire 178,422 178,436 28,436
+wire arrow 28,436 28,263 178,263
+wire 306,296 376,296 376,450 178,450
+wire arrow 178,316 178,350
+wire 178,388 178,422
+wire arrow 178,450 178,484
+wire 178,522 178,556
+label Bitti at 312,278
+slot 2 at 178,77
+slot 3 at 178,149
+slot 4 at 178,237
+slot 0 at 178,333
+slot 1 at 178,405
+slot 5 at 178,467
+slot 6 at 178,539
+dot 178,263

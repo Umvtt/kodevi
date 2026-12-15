@@ -1,0 +1,40 @@
+# ek-match-case: placed flowchart, Türkçe words. Written by the golden test; see crates/kodevi-akis/src/golden.rs.
+== Ana program (750 x 560)
+box 0 Terminal at 92,24 size 100x36: Başla
+box 1 Io at 70,94 size 144x54: Oku: gun (note: "Gün: ")
+box 2 Io at 548,350 size 178x38: Yaz: "Okul günü"
+box 3 Io at 296,350 size 216x54: Yaz: "Neredeyse hafta ↵ sonu"
+box 4 Decision at 304,256 size 200x60: gun = "Cuma" ?
+box 5 Io at 49,290 size 186x38: Yaz: "Hafta sonu"
+box 6 Decision at 24,182 size 236x74: gun = "Cumartesi" ↵ | "Pazar" ?
+box 7 Terminal at 92,500 size 100x36: Bitir
+wire arrow 142,60 142,94
+wire arrow 142,148 142,182
+wire arrow 260,219 404,219 404,256
+wire 142,362 142,466
+wire 404,452 404,466 142,466
+wire arrow 142,256 142,290
+wire 142,328 142,362
+wire 504,286 637,286 637,316
+wire 404,438 404,452
+wire 637,422 637,452 404,452
+wire arrow 404,316 404,350
+wire 404,404 404,438
+wire arrow 637,316 637,350
+wire 637,388 637,422
+wire 142,466 142,500
+label Hayır at 266,201
+label Evet at 154,257
+label Hayır at 510,268
+label Evet at 416,317
+slot 6 at 142,77
+slot 7 at 142,165
+slot 4 at 142,273
+slot 5 at 142,345
+slot 2 at 404,333
+slot 3 at 404,421
+slot 0 at 637,333
+slot 1 at 637,405
+slot 8 at 142,483
+dot 142,466
+dot 404,452

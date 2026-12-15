@@ -1,0 +1,21 @@
+# dogru-liste-islemleri: placed flowchart, Türkçe words. Written by the golden test; see crates/kodevi-akis/src/golden.rs.
+== Ana program (296 x 546)
+box 0 Terminal at 98,24 size 100x36: Başla
+box 1 Process at 48,94 size 200x38: sayilar ← [5, 3, 8, 1]
+box 2 Process at 79,166 size 138x38: sayilar.sort()
+box 3 Io at 24,238 size 248x54: Yaz: sayilar[0], ↵ sayilar[-1], sayilar[1:3]
+box 4 Process at 32,326 size 232x54: cift ← [s for s in sayilar ↵ if s mod 2 = 0]
+box 5 Io at 44,414 size 208x38: Yaz: cift, len(cift)
+box 6 Terminal at 98,486 size 100x36: Bitir
+wire arrow 148,60 148,94
+wire arrow 148,132 148,166
+wire arrow 148,204 148,238
+wire arrow 148,292 148,326
+wire arrow 148,380 148,414
+wire 148,452 148,486
+slot 0 at 148,77
+slot 1 at 148,149
+slot 2 at 148,221
+slot 3 at 148,309
+slot 4 at 148,397
+slot 5 at 148,469

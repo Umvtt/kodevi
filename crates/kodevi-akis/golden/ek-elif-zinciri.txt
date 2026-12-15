@@ -1,0 +1,52 @@
+# ek-elif-zinciri: placed flowchart, Türkçe words. Written by the golden test; see crates/kodevi-akis/src/golden.rs.
+== Ana program (877 x 604)
+box 0 Terminal at 78,24 size 100x36: Başla
+box 1 Io at 24,94 size 208x54: Oku: puan (tam sayı) (note: "Puanın kaç? ")
+box 2 Decision at 45,182 size 166x60: puan ≥ 85 ?
+box 3 Io at 51,276 size 154x38: Yaz: "Pekiyi"
+box 4 Decision at 247,242 size 166x60: puan ≥ 70 ?
+box 5 Io at 258,336 size 144x38: Yaz: "İyi"
+box 6 Decision at 449,302 size 166x60: puan ≥ 50 ?
+box 7 Io at 460,396 size 144x38: Yaz: "Orta"
+box 8 Io at 651,396 size 202x38: Yaz: "Geliştirmeli"
+box 9 Terminal at 78,544 size 100x36: Bitir
+wire arrow 128,60 128,94
+wire arrow 128,148 128,182
+wire arrow 211,212 330,212 330,242
+wire 128,348 128,510
+wire 330,496 330,510 128,510
+wire arrow 128,242 128,276
+wire 128,314 128,348
+wire arrow 413,272 532,272 532,302
+wire 330,408 330,496
+wire 532,482 532,496 330,496
+wire arrow 330,302 330,336
+wire 330,374 330,408
+wire 615,332 752,332 752,362
+wire 532,468 532,482
+wire 752,468 752,482 532,482
+wire arrow 532,362 532,396
+wire 532,434 532,468
+wire arrow 752,362 752,396
+wire 752,434 752,468
+wire 128,510 128,544
+label Hayır at 217,194
+label Evet at 140,243
+label Hayır at 419,254
+label Evet at 342,303
+label Hayır at 621,314
+label Evet at 544,363
+slot 8 at 128,77
+slot 9 at 128,165
+slot 0 at 128,259
+slot 1 at 128,331
+slot 2 at 330,319
+slot 3 at 330,391
+slot 4 at 532,379
+slot 5 at 532,451
+slot 6 at 752,379
+slot 7 at 752,451
+slot 10 at 128,527
+dot 128,510
+dot 330,496
+dot 532,482

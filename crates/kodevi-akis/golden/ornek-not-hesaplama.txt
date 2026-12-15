@@ -1,0 +1,64 @@
+# ornek-not-hesaplama: placed flowchart, Türkçe words. Written by the golden test; see crates/kodevi-akis/src/golden.rs.
+== Ana program (1022 x 956)
+box 0 Terminal at 102,24 size 100x36: Başla
+box 1 Io at 24,94 size 256x54: Oku: sinav1 (ondalık sayı) (note: "1. sınav notu: ")
+box 2 Io at 24,182 size 256x54: Oku: sinav2 (ondalık sayı) (note: "2. sınav notu: ")
+box 3 Io at 28,270 size 248x54: Oku: proje (ondalık sayı) (note: "Proje notu: ")
+box 4 Process at 60,358 size 184x54: ortalama ← (sinav1 + ↵ sinav2 + proje) / 3
+box 5 Decision at 46,446 size 212x60: ortalama ≥ 85 ?
+box 6 Process at 79,540 size 146x38: harf ← "Pekiyi"
+box 7 Decision at 294,506 size 212x60: ortalama ≥ 70 ?
+box 8 Process at 339,600 size 122x38: harf ← "İyi"
+box 9 Decision at 542,566 size 212x60: ortalama ≥ 50 ?
+box 10 Process at 583,660 size 130x38: harf ← "Orta"
+box 11 Process at 790,660 size 208x38: harf ← "Geliştirilmeli"
+box 12 Io at 32,808 size 240x54: Yaz: f"Ortalaman: ↵ {ortalama:.2f} ({harf})"
+box 13 Terminal at 102,896 size 100x36: Bitir
+wire arrow 152,60 152,94
+wire arrow 152,148 152,182
+wire arrow 152,236 152,270
+wire arrow 152,324 152,358
+wire arrow 152,412 152,446
+wire arrow 258,476 400,476 400,506
+wire 152,612 152,774
+wire 400,760 400,774 152,774
+wire arrow 152,506 152,540
+wire 152,578 152,612
+wire arrow 506,536 648,536 648,566
+wire 400,672 400,760
+wire 648,746 648,760 400,760
+wire arrow 400,566 400,600
+wire 400,638 400,672
+wire 754,596 894,596 894,626
+wire 648,732 648,746
+wire 894,732 894,746 648,746
+wire arrow 648,626 648,660
+wire 648,698 648,732
+wire arrow 894,626 894,660
+wire 894,698 894,732
+wire arrow 152,774 152,808
+wire 152,862 152,896
+label Hayır at 264,458
+label Evet at 164,507
+label Hayır at 512,518
+label Evet at 412,567
+label Hayır at 760,578
+label Evet at 660,627
+slot 8 at 152,77
+slot 9 at 152,165
+slot 10 at 152,253
+slot 11 at 152,341
+slot 12 at 152,429
+slot 0 at 152,523
+slot 1 at 152,595
+slot 2 at 400,583
+slot 3 at 400,655
+slot 4 at 648,643
+slot 5 at 648,715
+slot 6 at 894,643
+slot 7 at 894,715
+slot 13 at 152,791
+slot 14 at 152,879
+dot 152,774
+dot 400,760
+dot 648,746

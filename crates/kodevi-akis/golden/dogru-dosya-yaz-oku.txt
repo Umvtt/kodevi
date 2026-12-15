@@ -1,0 +1,36 @@
+# dogru-dosya-yaz-oku: placed flowchart, Türkçe words. Written by the golden test; see crates/kodevi-akis/src/golden.rs.
+== Ana program (360 x 806)
+box 0 Terminal at 108,24 size 100x36: Başla
+box 1 Process at 46,94 size 224x72: with open("deneme.txt", ↵ "w", encoding="utf-8") as ↵ f
+box 2 Process at 54,200 size 208x54: f.write("Çağrı 95\nİpek ↵ 88\n")
+box 3 Process at 54,322 size 208x54: with open("deneme.txt", ↵ encoding="utf-8") as f
+box 4 Loop at 54,432 size 208x40: f içindeki her satir
+box 5 Process at 50,506 size 216x38: ad, puan ← satir.split()
+box 6 Io at 61,578 size 194x38: Yaz: ad, int(puan)
+box 7 Terminal at 108,746 size 100x36: Bitir
+wire 158,60 158,94
+wire arrow 158,166 158,200
+wire 158,254 158,288
+wire 158,288 158,322
+wire 158,376 158,410
+wire arrow 158,410 158,432
+wire 158,650 158,664 28,664
+wire arrow 28,664 28,419 158,419
+wire 262,452 332,452 332,678 158,678
+wire arrow 158,472 158,506
+wire arrow 158,544 158,578
+wire 158,616 158,650
+wire 158,678 158,712
+wire 158,712 158,746
+label Bitti at 268,434
+slot 7 at 158,77
+slot 0 at 158,183
+slot 1 at 158,271
+slot 8 at 158,305
+slot 5 at 158,393
+slot 2 at 158,489
+slot 3 at 158,561
+slot 4 at 158,633
+slot 6 at 158,695
+slot 9 at 158,729
+dot 158,419

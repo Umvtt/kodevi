@@ -1,0 +1,54 @@
+# ornek-faktoriyel: placed flowchart, Türkçe words. Written by the golden test; see crates/kodevi-akis/src/golden.rs.
+== Ana program (296 x 436)
+box 0 Terminal at 98,24 size 100x36: Başla
+box 1 Io at 40,94 size 216x72: Oku: sayi (tam sayı) (note: "Faktöriyeli alınacak ↵ sayı: ")
+box 2 Io at 36,200 size 224x54: Yaz: "Döngüyle:", ↵ faktoriyel_dongu(sayi)
+box 3 Io at 24,288 size 248x54: Yaz: "Özyinelemeyle:", ↵ faktoriyel_ozyineli(sayi)
+box 4 Terminal at 98,376 size 100x36: Bitir
+wire arrow 148,60 148,94
+wire arrow 148,166 148,200
+wire arrow 148,254 148,288
+wire 148,342 148,376
+slot 0 at 148,77
+slot 1 at 148,183
+slot 2 at 148,271
+slot 3 at 148,359
+== faktoriyel_dongu(n) (314 x 490)
+box 0 Terminal at 24,24 size 244x36: Başla: faktoriyel_dongu(n)
+box 1 Process at 86,94 size 120x38: sonuc ← 1
+box 2 Loop at 76,188 size 140x40: i = 2 … n
+box 3 Process at 65,262 size 162x38: sonuc ← sonuc * i
+box 4 Terminal at 75,396 size 142x36: Döndür: sonuc
+wire arrow 146,60 146,94
+wire 146,132 146,166
+wire arrow 146,166 146,188
+wire 146,334 146,348 43,348
+wire arrow 43,348 43,175 146,175
+wire 216,208 286,208 286,362 146,362
+wire arrow 146,228 146,262
+wire 146,300 146,334
+wire arrow 146,362 146,396
+label Bitti at 222,190
+slot 2 at 146,77
+slot 3 at 146,149
+slot 0 at 146,245
+slot 1 at 146,317
+slot 4 at 146,379
+dot 146,175
+== faktoriyel_ozyineli(n) (292 x 432)
+box 0 Terminal at 40,24 size 212x52: Başla: ↵ faktoriyel_ozyineli(n)
+box 1 Decision at 86,110 size 120x60: n ≤ 1 ?
+box 2 Terminal at 90,204 size 112x36: Döndür: 1
+box 3 Terminal at 24,322 size 244x52: Döndür: n * ↵ faktoriyel_ozyineli(n - 1)
+wire arrow 146,76 146,110
+wire 206,140 254,140 254,170
+wire arrow 254,204 254,288 146,288
+wire arrow 146,170 146,204
+wire 254,170 254,204
+wire arrow 146,288 146,322
+label Hayır at 212,122
+label Evet at 158,171
+slot 3 at 146,93
+slot 0 at 146,187
+slot 2 at 254,187
+slot 4 at 146,305

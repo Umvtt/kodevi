@@ -214,8 +214,21 @@ root `Cargo.toml` stays as it is.
       limit: the header text stays dark, so on a dark page it is hard to
       read. Tested with unit tests and by viewing the files; not tested by
       pasting into Word or on Windows.
-- [ ] Golden-picture layout tests for ~20 programs, and a 200-symbol layout
+- [x] Golden-picture layout tests for ~20 programs, and a 200-symbol layout
       speed test (under 150 ms, release build).
+      23 programs (the 8 examples, the 10 correct corpus programs and 5 new
+      small ones in `crates/kodevi-akis/golden/programlar`: elif chain,
+      while with break/continue, try/except/finally, match/case, nested
+      loops). Each placed diagram is written as text in
+      `crates/kodevi-akis/golden/*.txt` (every symbol, line, label and +
+      button with its position), so a layout change shows as a readable
+      diff; `KODEVI_GOLDEN=write cargo test -p kodevi-akis golden` writes
+      them again. I chose text over PNG pictures so the test doesn't depend
+      on fonts or the renderer and gives the same result on Linux and
+      Windows (checked: debug and release builds give the same files). The
+      test also checks, in both Türkçe and Python words, that symbols never
+      overlap and nothing leaves the picture; all 23 pass. The speed test
+      runs in release on every CI run: 0.29 ms for 205 symbols here.
 
 ### F. Needs the owner: proposals only (not built)
 - [ ] Proposals written below for: hand drawing, the `.akis` format, drawn

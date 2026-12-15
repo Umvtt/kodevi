@@ -1,0 +1,68 @@
+# ornek-asal-mi: placed flowchart, Türkçe words. Written by the golden test; see crates/kodevi-akis/src/golden.rs.
+== Ana program (536 x 472)
+box 0 Terminal at 80,24 size 100x36: Başla
+box 1 Io at 26,94 size 208x54: Oku: sayi (tam sayı) (note: "Bir sayı yaz: ")
+box 2 Decision at 24,182 size 212x60: asal_mi(sayi) ?
+box 3 Io at 26,276 size 208x54: Yaz: sayi, "asal bir ↵ sayı."
+box 4 Io at 272,276 size 240x38: Yaz: sayi, "asal değil."
+box 5 Terminal at 80,412 size 100x36: Bitir
+wire arrow 130,60 130,94
+wire arrow 130,148 130,182
+wire 236,212 392,212 392,242
+wire 130,364 130,378
+wire 392,348 392,378 130,378
+wire arrow 130,242 130,276
+wire 130,330 130,364
+wire arrow 392,242 392,276
+wire 392,314 392,348
+wire 130,378 130,412
+label Hayır at 242,194
+label Evet at 142,243
+slot 4 at 130,77
+slot 5 at 130,165
+slot 0 at 130,259
+slot 1 at 130,347
+slot 2 at 392,259
+slot 3 at 392,331
+slot 6 at 130,395
+dot 130,378
+== asal_mi(sayi) (408 x 800)
+box 0 Terminal at 76,24 size 196x36: Başla: asal_mi(sayi)
+box 1 Decision at 97,94 size 154x60: sayi < 2 ?
+box 2 Terminal at 99,188 size 150x36: Döndür: Yanlış
+box 3 Loop at 58,328 size 232x56: bolen = 2 … int(sayi ** ↵ 0.5)
+box 4 Decision at 50,418 size 248x74: sayi mod bolen = 0 ↵ ?
+box 5 Terminal at 99,526 size 150x36: Döndür: Yanlış
+box 6 Terminal at 103,706 size 142x36: Döndür: Doğru
+wire arrow 174,60 174,94
+wire 251,124 299,124 299,154
+wire arrow 299,188 299,272 174,272
+wire arrow 174,154 174,188
+wire 299,154 299,188
+wire 174,272 174,306
+wire arrow 174,306 174,328
+wire 174,644 174,658 28,658
+wire arrow 28,658 28,315 174,315
+wire 290,356 380,356 380,672 174,672
+wire arrow 174,384 174,418
+wire 298,455 346,455 346,492
+wire arrow 346,526 346,610 174,610
+wire arrow 174,492 174,526
+wire 346,492 346,526
+wire 174,610 174,644
+wire arrow 174,672 174,706
+label Hayır at 257,106
+label Evet at 186,155
+label Bitti at 296,338
+label Hayır at 304,437
+label Evet at 186,493
+slot 8 at 174,77
+slot 0 at 174,171
+slot 2 at 299,171
+slot 9 at 174,289
+slot 6 at 174,401
+slot 3 at 174,509
+slot 5 at 346,509
+slot 7 at 174,627
+slot 10 at 174,689
+dot 174,315

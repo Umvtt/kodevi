@@ -1,0 +1,43 @@
+# dogru-hata-yakalama: placed flowchart, Türkçe words. Written by the golden test; see crates/kodevi-akis/src/golden.rs.
+== Ana program (398 x 880)
+box 0 Terminal at 120,24 size 100x36: Başla
+box 1 Decision at 81,116 size 178x60: Hep tekrarla
+box 2 Process at 110,210 size 120x38: Dene
+box 3 Io at 66,282 size 208x54: Oku: sayi (tam sayı) (note: "Bir sayı: ")
+box 4 Jump at 109,370 size 122x38: Döngüden çık
+box 5 Decision at 52,442 size 236x74: ValueError hatası ↵ oldu mu?
+box 6 Io at 50,550 size 240x54: Yaz: "Bu bir sayı değil, ↵ tekrar dene."
+box 7 Io at 46,748 size 248x38: Yaz: "Teşekkürler:", sayi
+box 8 Terminal at 120,820 size 100x36: Bitir
+wire 170,60 170,94
+wire arrow 170,94 170,116
+wire 170,686 170,700 28,700
+wire arrow 28,700 28,103 170,103
+wire 370,389 370,714 170,714
+wire 231,389 370,389
+wire 170,176 170,210
+wire arrow 170,248 170,282
+wire arrow 170,336 170,370
+wire 288,479 336,479 336,516
+wire 170,638 170,652
+wire 336,516 336,652 170,652
+wire arrow 170,516 170,550
+wire 170,604 170,638
+wire 170,652 170,686
+wire arrow 170,714 170,748
+wire 170,786 170,820
+label Evet at 182,177
+label Hayır at 294,461
+label Evet at 182,517
+slot 7 at 170,77
+slot 5 at 170,193
+slot 0 at 170,265
+slot 1 at 170,353
+slot 3 at 170,533
+slot 4 at 170,621
+slot 6 at 170,669
+slot 8 at 170,731
+slot 9 at 170,803
+dot 170,103
+dot 370,389
+dot 170,652

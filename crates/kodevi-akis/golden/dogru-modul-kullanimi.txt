@@ -1,0 +1,18 @@
+# dogru-modul-kullanimi: placed flowchart, Türkçe words. Written by the golden test; see crates/kodevi-akis/src/golden.rs.
+== Ana program (304 x 476)
+box 0 Terminal at 102,24 size 100x36: Başla
+box 1 Process at 92,94 size 120x38: import math
+box 2 Process at 87,166 size 130x38: import random
+box 3 Process at 83,238 size 138x38: random.seed(1)
+box 4 Io at 24,310 size 256x72: Yaz: round(math.sqrt(16)), ↵ random.randint(1, 6) in ↵ range(1, 7)
+box 5 Terminal at 102,416 size 100x36: Bitir
+wire arrow 152,60 152,94
+wire arrow 152,132 152,166
+wire arrow 152,204 152,238
+wire arrow 152,276 152,310
+wire 152,382 152,416
+slot 0 at 152,77
+slot 1 at 152,149
+slot 2 at 152,221
+slot 3 at 152,293
+slot 4 at 152,399

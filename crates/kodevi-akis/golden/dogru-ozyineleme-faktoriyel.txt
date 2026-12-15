@@ -1,0 +1,26 @@
+# dogru-ozyineleme-faktoriyel: placed flowchart, Türkçe words. Written by the golden test; see crates/kodevi-akis/src/golden.rs.
+== Ana program (250 x 226)
+box 0 Terminal at 75,24 size 100x36: Başla
+box 1 Io at 24,94 size 202x38: Yaz: faktoriyel(10)
+box 2 Terminal at 75,166 size 100x36: Bitir
+wire arrow 125,60 125,94
+wire 125,132 125,166
+slot 0 at 125,77
+slot 1 at 125,149
+== faktoriyel(n) (292 x 416)
+box 0 Terminal at 48,24 size 196x36: Başla: faktoriyel(n)
+box 1 Decision at 86,94 size 120x60: n ≤ 1 ?
+box 2 Terminal at 90,188 size 112x36: Döndür: 1
+box 3 Terminal at 24,306 size 244x52: Döndür: n * faktoriyel(n - ↵ 1)
+wire arrow 146,60 146,94
+wire 206,124 254,124 254,154
+wire arrow 254,188 254,272 146,272
+wire arrow 146,154 146,188
+wire 254,154 254,188
+wire arrow 146,272 146,306
+label Hayır at 212,106
+label Evet at 158,155
+slot 3 at 146,77
+slot 0 at 146,171
+slot 2 at 254,171
+slot 4 at 146,289

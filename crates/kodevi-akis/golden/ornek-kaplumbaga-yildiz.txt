@@ -1,0 +1,47 @@
+# ornek-kaplumbaga-yildiz: placed flowchart, Türkçe words. Written by the golden test; see crates/kodevi-akis/src/golden.rs.
+== Ana program (341 x 1082)
+box 0 Terminal at 116,24 size 100x36: Başla
+box 1 Process at 101,94 size 130x38: import turtle
+box 2 Process at 62,166 size 208x38: kalem ← turtle.Turtle()
+box 3 Process at 97,238 size 138x38: kalem.speed(0)
+box 4 Process at 89,310 size 154x38: kalem.pensize(2)
+box 5 Process at 50,382 size 232x72: renkler ← ["red", ↵ "orange", "gold", "green", ↵ "blue", "purple"]
+box 6 Loop at 89,510 size 154x40: adim = 0 … 35
+box 7 Process at 50,584 size 232x54: kalem.pencolor(renkler[adi ↵ m mod len(renkler)])
+box 8 Process at 81,672 size 170x38: kalem.forward(200)
+box 9 Process at 93,744 size 146x38: kalem.left(170)
+box 10 Process at 81,878 size 170x38: kalem.hideturtle()
+box 11 Process at 101,950 size 130x38: turtle.done()
+box 12 Terminal at 116,1022 size 100x36: Bitir
+wire arrow 166,60 166,94
+wire arrow 166,132 166,166
+wire arrow 166,204 166,238
+wire arrow 166,276 166,310
+wire arrow 166,348 166,382
+wire 166,454 166,488
+wire arrow 166,488 166,510
+wire 166,816 166,830 28,830
+wire arrow 28,830 28,497 166,497
+wire 243,530 313,530 313,844 166,844
+wire arrow 166,550 166,584
+wire arrow 166,638 166,672
+wire arrow 166,710 166,744
+wire 166,782 166,816
+wire arrow 166,844 166,878
+wire arrow 166,916 166,950
+wire 166,988 166,1022
+label Bitti at 249,512
+slot 4 at 166,77
+slot 5 at 166,149
+slot 6 at 166,221
+slot 7 at 166,293
+slot 8 at 166,365
+slot 9 at 166,471
+slot 0 at 166,567
+slot 1 at 166,655
+slot 2 at 166,727
+slot 3 at 166,799
+slot 10 at 166,861
+slot 11 at 166,933
+slot 12 at 166,1005
+dot 166,497

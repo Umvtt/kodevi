@@ -1,0 +1,49 @@
+# ek-try-except: placed flowchart, Türkçe words. Written by the golden test; see crates/kodevi-akis/src/golden.rs.
+== Ana program (636 x 896)
+box 0 Terminal at 102,24 size 100x36: Başla
+box 1 Process at 92,94 size 120x38: Dene
+box 2 Io at 59,166 size 186x54: Oku: a (tam sayı) (note: "Bölünen: ")
+box 3 Io at 59,254 size 186x54: Oku: b (tam sayı) (note: "Bölen: ")
+box 4 Io at 80,342 size 144x38: Yaz: a / b
+box 5 Decision at 316,488 size 236x74: ZeroDivisionError ↵ hatası oldu mu?
+box 6 Io at 322,596 size 224x38: Yaz: "Sıfıra bölünmez"
+box 7 Decision at 34,414 size 236x74: ValueError hatası ↵ oldu mu?
+box 8 Io at 24,522 size 256x38: Yaz: "Lütfen bir sayı yaz"
+box 9 Io at 79,730 size 146x38: Yaz: "Bitti"
+box 10 Terminal at 102,836 size 100x36: Bitir
+wire 152,60 152,94
+wire arrow 152,132 152,166
+wire arrow 152,220 152,254
+wire arrow 152,308 152,342
+wire 152,380 152,414
+wire arrow 270,451 434,451 434,488
+wire 152,594 152,696
+wire 434,682 434,696 152,696
+wire arrow 152,488 152,522
+wire 152,560 152,594
+wire 552,525 600,525 600,562
+wire 434,668 434,682
+wire 600,562 600,682 434,682
+wire arrow 434,562 434,596
+wire 434,634 434,668
+wire arrow 152,696 152,730
+wire 152,768 152,802
+wire 152,802 152,836
+label Hayır at 276,433
+label Evet at 164,489
+label Hayır at 558,507
+label Evet at 446,563
+slot 10 at 152,77
+slot 0 at 152,149
+slot 1 at 152,237
+slot 2 at 152,325
+slot 3 at 152,397
+slot 6 at 152,505
+slot 7 at 152,577
+slot 4 at 434,579
+slot 5 at 434,651
+slot 8 at 152,713
+slot 9 at 152,785
+slot 11 at 152,819
+dot 152,696
+dot 434,682

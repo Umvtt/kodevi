@@ -1,0 +1,29 @@
+# ornek-toplam-1-n: placed flowchart, Türkçe words. Written by the golden test; see crates/kodevi-akis/src/golden.rs.
+== Ana program (320 x 632)
+box 0 Terminal at 102,24 size 100x36: Başla
+box 1 Io at 28,94 size 248x54: Oku: n (tam sayı) (note: "Kaça kadar toplayalım? ")
+box 2 Process at 92,182 size 120x38: toplam ← 0
+box 3 Loop at 82,276 size 140x40: i = 1 … n
+box 4 Process at 63,350 size 178x38: toplam ← toplam + i
+box 5 Io at 24,484 size 256x54: Yaz: "1'den", n, "sayısına ↵ kadar toplam:", toplam
+box 6 Terminal at 102,572 size 100x36: Bitir
+wire arrow 152,60 152,94
+wire arrow 152,148 152,182
+wire 152,220 152,254
+wire arrow 152,254 152,276
+wire 152,422 152,436 41,436
+wire arrow 41,436 41,263 152,263
+wire 222,296 292,296 292,450 152,450
+wire arrow 152,316 152,350
+wire 152,388 152,422
+wire arrow 152,450 152,484
+wire 152,538 152,572
+label Bitti at 228,278
+slot 2 at 152,77
+slot 3 at 152,165
+slot 4 at 152,237
+slot 0 at 152,333
+slot 1 at 152,405
+slot 5 at 152,467
+slot 6 at 152,555
+dot 152,263

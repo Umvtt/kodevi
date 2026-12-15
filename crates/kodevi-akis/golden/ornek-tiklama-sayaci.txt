@@ -1,0 +1,44 @@
+# ornek-tiklama-sayaci: placed flowchart, Türkçe words. Written by the golden test; see crates/kodevi-akis/src/golden.rs.
+== Ana program (256 x 938)
+box 0 Terminal at 78,24 size 100x36: Başla
+box 1 Process at 59,94 size 138x38: import tkinter
+box 2 Process at 68,166 size 120x38: sayi ← 0
+box 3 Process at 28,238 size 200x38: pencere ← tkinter.Tk()
+box 4 Process at 28,310 size 200x54: pencere.title("Tıklama ↵ sayacı")
+box 5 Process at 28,398 size 200x90: yazi ← ↵ tkinter.Label(pencere, ↵ text="Tıklama: 0", ↵ font=("Arial", 16))
+box 6 Process at 43,522 size 170x54: yazi.pack(padx=30, ↵ pady=10)
+box 7 Process at 24,610 size 208x90: dugme ← ↵ tkinter.Button(pencere, ↵ text="Tıkla", ↵ command=tiklandi)
+box 8 Process at 39,734 size 178x38: dugme.pack(pady=10)
+box 9 Process at 43,806 size 170x38: pencere.mainloop()
+box 10 Terminal at 78,878 size 100x36: Bitir
+wire arrow 128,60 128,94
+wire arrow 128,132 128,166
+wire arrow 128,204 128,238
+wire arrow 128,276 128,310
+wire arrow 128,364 128,398
+wire arrow 128,488 128,522
+wire arrow 128,576 128,610
+wire arrow 128,700 128,734
+wire arrow 128,772 128,806
+wire 128,844 128,878
+slot 0 at 128,77
+slot 1 at 128,149
+slot 2 at 128,221
+slot 3 at 128,293
+slot 4 at 128,381
+slot 5 at 128,505
+slot 6 at 128,593
+slot 7 at 128,717
+slot 8 at 128,789
+slot 9 at 128,861
+== tiklandi() (280 x 314)
+box 0 Terminal at 53,24 size 174x36: Başla: tiklandi()
+box 1 Process at 67,94 size 146x38: sayi ← sayi + 1
+box 2 Process at 24,166 size 232x54: yazi.config(text="Tıklama: ↵ " + str(sayi))
+box 3 Terminal at 90,254 size 100x36: Bitir
+wire arrow 140,60 140,94
+wire arrow 140,132 140,166
+wire 140,220 140,254
+slot 0 at 140,77
+slot 1 at 140,149
+slot 2 at 140,237

@@ -1,0 +1,43 @@
+# ek-ic-ice-donguler: placed flowchart, Türkçe words. Written by the golden test; see crates/kodevi-akis/src/golden.rs.
+== Ana program (416 x 846)
+box 0 Terminal at 134,24 size 100x36: Başla
+box 1 Io at 83,94 size 202x54: Oku: boy (tam sayı) (note: "Kaç satır? ")
+box 2 Loop at 99,204 size 170x40: satir = 1 … boy
+box 3 Process at 124,278 size 120x38: yazi ← ""
+box 4 Loop at 76,372 size 216x40: sutun = 0 … satir - 1
+box 5 Process at 103,446 size 162x38: yazi ← yazi + "*"
+box 6 Io at 112,580 size 144x38: Yaz: yazi
+box 7 Io at 87,714 size 194x38: Yaz: "Üçgen tamam"
+box 8 Terminal at 134,786 size 100x36: Bitir
+wire arrow 184,60 184,94
+wire 184,148 184,182
+wire arrow 184,182 184,204
+wire 184,652 184,666 28,666
+wire arrow 28,666 28,191 184,191
+wire 269,224 388,224 388,680 184,680
+wire arrow 184,244 184,278
+wire 184,316 184,350
+wire arrow 184,350 184,372
+wire 184,518 184,532 54,532
+wire arrow 54,532 54,359 184,359
+wire 292,392 362,392 362,546 184,546
+wire arrow 184,412 184,446
+wire 184,484 184,518
+wire arrow 184,546 184,580
+wire 184,618 184,652
+wire arrow 184,680 184,714
+wire 184,752 184,786
+label Bitti at 275,206
+label Bitti at 298,374
+slot 6 at 184,77
+slot 7 at 184,165
+slot 2 at 184,261
+slot 3 at 184,333
+slot 0 at 184,429
+slot 1 at 184,501
+slot 4 at 184,563
+slot 5 at 184,635
+slot 8 at 184,697
+slot 9 at 184,769
+dot 184,191
+dot 184,359
