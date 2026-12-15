@@ -177,7 +177,17 @@ root `Cargo.toml` stays as it is.
       and I did not create them (repo settings are the owner's), so GitHub
       will open the issues without a label until they are made. No issues
       were opened. The forms were not tried on GitHub.
-- [ ] README: screenshots and a short feature list.
+- [x] README: screenshots and a short feature list.
+      README now has a "Neler yapabilir?" list of what Kodevi does today
+      (the old list promised hand drawing, which is not built), a table of
+      four screenshots and a GIF. The GIF is a slideshow of seven snapshot
+      pictures (Gündüz theme), not a screen recording, made with ffmpeg:
+      `ffmpeg -framerate 0.4 -i f%d.png -vf "scale=1024:-1:flags=lanczos,
+      split[a][b];[a]palettegen=max_colors=128[p];[b][p]paletteuse=dither=none"
+      -loop 0 docs/ekran-goruntuleri/kodevi-tanitim.gif`
+      with f0…f6 = hosgeldin, akis, akis-ekle, akis-adim, kod, hata, duzelt.
+      It is not made again by `cargo xtask snapshots`, so it goes stale when
+      the screens change. Not checked on GitHub's page.
 
 ### E. Flowchart, only the parts that need no owner decision
 - [ ] Small flowchart preview beside the code in Kod mode, synced with the
@@ -228,7 +238,8 @@ Not opened as issues; the owner can copy them when ready.
    the same for `float`). No Rust needed; `cargo run -p kodevi-app -- rules
    test` checks it.
 2. **A new example program:** add a short program to `examples/` (for
-   example a multiplication table), its name and description in `tr.toml`
+   example adding up a shopping list; there is already a multiplication
+   table), its name and description in `tr.toml`
    (`[ornek]`), and its entry in `crates/kodevi-ui/src/examples.rs`. The
    test `every_example_has_a_flowchart_to_show` checks its flowchart.
 3. **A new Hazır kalıp:** add a small template (for example "sayıların

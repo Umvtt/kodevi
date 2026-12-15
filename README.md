@@ -10,26 +10,44 @@ Kodevi, okuldaki en yavaş bilgisayarlarda bile hızlı çalışan, tamamen Tür
 ücretsiz ve açık kaynak bir Python editörüdür. Hatalarını Türkçe ve adım adım
 açıklar, kodunu akış diyagramına dönüştürür.
 
-![Kodevi hoş geldin ekranı](docs/ekran-goruntuleri/hosgeldin-gece-1366x768-100.png)
-![Kodevi akış diyagramı görünümü](docs/ekran-goruntuleri/akis-gunduz-1366x768-100.png)
+![Kodevi'nin ekranları: hoş geldin, akış diyagramı, şekil ekleme, adım adım çalıştırma, kod, hata kartı ve Düzelt](docs/ekran-goruntuleri/kodevi-tanitim.gif)
 
-> **Durum:** Kodevi yapım aşamasında (sürüm 0.1.4). Kod editörü hazır: yazma,
-> açma, kaydetme, bul ve değiştir, klasör açma, kurtarma kopyaları. Kod
-> çalıştırma da hazır: Kodevi kendi Python'u ile gelir. Akış diyagramı artık
-> ana ekran: kodun diyagramı kendiliğinden çizilir, diyagramdan da kod
-> yazılabilir. Hata Yardımcısı ilk hâliyle hazır. Kodevi kendini güncellediği
-> için yeni özellikler kurulu sürüme kendiliğinden gelecek.
+> **Durum:** Kodevi yapım aşamasında (sürüm 0.1.4). Kodevi kendini
+> güncellediği için yeni özellikler kurulu sürüme kendiliğinden gelir.
 
-## Neler olacak?
+## Neler yapabilir?
 
-- **Hata Yardımcısı:** Python'un İngilizce hata mesajları yerine, hatanın
-  nerede olduğunu, neden olduğunu ve nasıl düzelteceğini Türkçe anlatır.
-  İnternetsiz ve yapay zekâsız çalışır.
-- **Akış Diyagramı:** Elle çiz, koddan diyagram üret, diyagramdan kod üret;
-  ödev için PNG, SVG ya da PDF olarak kaydet.
-- **Hafif editör:** 2 çekirdekli, 4 GB belleği olan eski okul bilgisayarlarında
-  bile akıcı çalışır. Yönetici izni gerektirmez, Python'u içinde taşır.
+- **Akış diyagramı:** Kodun diyagramı kendiliğinden, ders kitabındaki gibi
+  Türkçe çizilir. Diyagramdan da program yazabilirsin: oklardaki "+" ile
+  şekil ya da hazır kalıp eklersin, Kodevi Python kodunu yazar.
+- **Adım adım çalıştır (F10):** Program her satırda durur; sıradaki şekil
+  yanar, değişkenleri yanda görürsün.
+- **Hata Yardımcısı:** Python'un İngilizce hataları yerine ne olduğunu,
+  neden olduğunu ve ne yapman gerektiğini Türkçe anlatan bir kart. Kesin
+  düzeltmesi olan yazım hatalarında **Düzelt** düğmesi. İnternetsiz ve
+  yapay zekâsız çalışır.
+- **Ödev için dışa aktar:** Diyagramı PNG, A4 PDF ya da SVG olarak kaydet;
+  istersen adın, sınıfın ve tarihle. Ya da panoya kopyalayıp Word'e
+  yapıştır.
+- **Python Rehberi:** İnternetsiz, örnekli kısa bir Python başvuru
+  kitapçığı.
+- **Güvenli çalıştırma:** Kodevi kendi Python'u ile gelir. Program ayrı ve
+  sınırlı bir süreçte çalışır; Durdur her şeyi kapatır, dosya silen kod
+  çalışmadan önce uyarır.
+- **Kaybolmaz:** Kurtarma kopyaları ve "Son çalışan sürüme dön".
+- **Sınıf için:** Sunum modu (F11), yüksek kontrastlı tema, büyütülebilen
+  yazı ve klavyeyle kullanım (F1 komut listesi).
+- **Hafif:** 2 çekirdekli, 4 GB belleği olan okul bilgisayarlarında akıcı
+  çalışmak için yazıldı. Yönetici izni istemez.
 - **Telemetri yok, hesap yok, reklam yok.**
+
+| Akış diyagramı | Hata kartı |
+| --- | --- |
+| ![Akış diyagramı](docs/ekran-goruntuleri/akis-gunduz-1366x768-100.png) | ![Hata kartı](docs/ekran-goruntuleri/hata-gunduz-1366x768-100.png) |
+| **Adım adım çalıştır** | **Hoş geldin** |
+| ![Adım adım çalıştırma](docs/ekran-goruntuleri/akis-adim-gece-1366x768-100.png) | ![Hoş geldin ekranı](docs/ekran-goruntuleri/hosgeldin-gece-1366x768-100.png) |
+
+Bütün ekranların görüntüleri: [docs/ekran-goruntuleri](docs/ekran-goruntuleri).
 
 ## Kurulum
 
@@ -61,6 +79,11 @@ Bir ekranı pencere açmadan PNG olarak çizmek için:
 cargo run --release -p kodevi-app -- --snapshot hosgeldin --tema gunduz
 ```
 
+## Katkı
+
+Hata bildirmek, öneri yapmak ya da kod yazmak için:
+[CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Lisans
 
 MIT. Kullanılan yazı tipleri ve simgelerin lisansları için
@@ -71,14 +94,17 @@ MIT. Kullanılan yazı tipleri ve simgelerin lisansları için
 ## English
 
 Kodevi ("code house") is a free, open-source, fully Turkish code editor for
-Windows, written in Rust, for students on very weak school PCs. It will explain
+Windows, written in Rust, for students on very weak school PCs. It explains
 Python errors in friendly Turkish, and turn code into flowcharts and back.
 
-**Status:** early development (0.1.4). The interface, themes, example
-programs, installer, auto-update, the code editor and running code (with a
-bundled Python) are in place. The flowchart is the main screen: drawn from
-the code, and code can be written from it. The error helper's first part
-explains crashes in Turkish. Build with `cargo run --release -p kodevi-app`.
+**Status:** in development (0.1.4). Features: a
+flowchart drawn from the code (and code written from the flowchart),
+step-by-step running with the current step lit, an error helper that
+explains Python errors in Turkish with one-click fixes, flowchart export
+(PNG, A4 PDF, SVG), an offline Python guide, a bundled Python run in a
+separate limited process, recovery copies, presentation mode, a high
+contrast theme and keyboard use. No telemetry. Build with `cargo run --release -p kodevi-app`.
 Code, comments and commit messages are in English; everything the student sees
 is in Turkish. Design and architecture decisions are in
-[docs/DECISIONS.md](docs/DECISIONS.md). License: MIT.
+[docs/DECISIONS.md](docs/DECISIONS.md). Contributing:
+[CONTRIBUTING.md](CONTRIBUTING.md). License: MIT.
