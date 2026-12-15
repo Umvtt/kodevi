@@ -13,6 +13,7 @@ mod files;
 mod find;
 pub mod flow;
 pub mod fonts;
+pub mod guide;
 pub mod icons;
 mod palette;
 mod recovery;

@@ -18,6 +18,7 @@ mod code;
 mod dialogs;
 pub(crate) mod error_card;
 pub(crate) mod flow;
+pub(crate) mod guide;
 mod output;
 mod panels;
 mod update;
@@ -79,6 +80,7 @@ pub fn workbench(app: &Kodevi) -> Element<'_, Message> {
         .style(style::surface(color(p.background), None, 0.0));
     let mut layers = stack![window];
     for layer in [
+        guide::hover_card(app),
         update::prompt(app),
         dialogs::notice(app),
         crate::palette::view(app),

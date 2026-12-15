@@ -63,8 +63,15 @@ root `Cargo.toml` stays as it is.
       failed run) and the command palette offer it; a box shows the changed lines, Uygula is one
       Ctrl+Z (D-052, screen `son-calisan`). Unsaved files (examples, new
       files) get no versions. Not tested by hand on Windows.
-- [ ] Python Rehberi: offline Turkish mini reference (~100 keywords and
+- [x] Python Rehberi: offline Turkish mini reference (~100 keywords and
       built-ins), searchable, reused in hover cards.
+      112 entries in `crates/kodevi-ui/rehber.toml` (keywords, built-ins,
+      text/list/dict/set methods, operators, math, random, time, turtle).
+      Rehber panel in the activity bar and Ctrl+Shift+R; resting the mouse
+      on a name in the code for 0.6 s shows a short card (D-053, screens
+      `rehber`, `rehber-kart`). A test runs every example and checks its
+      printed output. Turtle examples are not run (they open a window). Not
+      tested by hand on Windows.
 - [ ] Sunum modu: projector mode with one shortcut.
 - [ ] Kodu resim olarak kaydet: code → PNG with colours and line numbers,
       plus Kopyala.

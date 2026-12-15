@@ -196,6 +196,12 @@ pub fn commands(app: &Kodevi) -> Vec<Entry> {
             Message::TogglePanel(Panel::Ara),
         ),
         entry(
+            t!("komut.rehber"),
+            "Ctrl Shift R",
+            "python yardım başvuru sözlük",
+            Message::TogglePanel(Panel::Rehber),
+        ),
+        entry(
             t!("komut.ayarlar"),
             "Ctrl ,",
             "girinti tema",

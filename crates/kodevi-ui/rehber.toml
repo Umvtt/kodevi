@@ -1,0 +1,1815 @@
+# Python Rehberi: Kodevi'nin çevrimdışı Türkçe mini başvuru kaynağı.
+# Her madde: ad, tur, kullanim, ozet, aciklama, ornek; isteğe bağlı
+# girdi (örneğe verilen klavye girdisi), cikti (örneğin yazdığı) ve ilgili.
+# Testler her örneği çalıştırıp çıktısını karşılaştırır.
+
+[[madde]]
+ad = "if"
+tur = "anahtar kelime"
+kullanim = "if koşul:"
+ozet = "Koşul doğruysa altındaki satırları çalıştırır."
+aciklama = "Koşuldan sonra iki nokta konur, çalışacak satırlar bir girinti içeride yazılır."
+ornek = '''
+not_ = 70
+if not_ >= 50:
+    print("Geçtin")
+'''
+ilgili = ["elif", "else"]
+cikti = '''
+Geçtin
+'''
+
+[[madde]]
+ad = "elif"
+tur = "anahtar kelime"
+kullanim = "elif koşul:"
+ozet = "Önceki koşullar yanlışsa yeni bir koşula bakar."
+aciklama = "if ile else arasında istediğin kadar elif yazabilirsin. İlk doğru olan çalışır, gerisine bakılmaz."
+ornek = '''
+sicaklik = 18
+if sicaklik > 25:
+    print("Sıcak")
+elif sicaklik > 15:
+    print("Ilık")
+else:
+    print("Soğuk")
+'''
+ilgili = ["if", "else"]
+cikti = '''
+Ilık
+'''
+
+[[madde]]
+ad = "else"
+tur = "anahtar kelime"
+kullanim = "else:"
+ozet = "Hiçbir koşul doğru değilse çalışır."
+aciklama = "if ya da elif'ten sonra gelir ve koşul almaz. for, while ve try ile de kullanılabilir."
+ornek = '''
+sayi = 7
+if sayi % 2 == 0:
+    print("Çift")
+else:
+    print("Tek")
+'''
+ilgili = ["if", "elif"]
+cikti = '''
+Tek
+'''
+
+[[madde]]
+ad = "for"
+tur = "anahtar kelime"
+kullanim = "for eleman in dizi:"
+ozet = "Bir dizinin her elemanı için aynı satırları tekrarlar."
+aciklama = "Liste, metin ya da range ile kullanılır. Döngü değişkeni her turda sıradaki elemanı alır."
+ornek = '''
+for meyve in ["elma", "armut"]:
+    print(meyve)
+'''
+ilgili = ["range", "while", "break"]
+cikti = '''
+elma
+armut
+'''
+
+[[madde]]
+ad = "while"
+tur = "anahtar kelime"
+kullanim = "while koşul:"
+ozet = "Koşul doğru olduğu sürece tekrarlar."
+aciklama = "Koşulu bir gün yanlış yapacak bir satır olmazsa döngü hiç bitmez."
+ornek = '''
+sayac = 3
+while sayac > 0:
+    print(sayac)
+    sayac = sayac - 1
+'''
+ilgili = ["for", "break"]
+cikti = '''
+3
+2
+1
+'''
+
+[[madde]]
+ad = "break"
+tur = "anahtar kelime"
+kullanim = "break"
+ozet = "Döngüden hemen çıkar."
+aciklama = "Döngünün geri kalanı çalışmaz, program döngüden sonraki satırdan devam eder."
+ornek = '''
+for i in range(10):
+    if i == 3:
+        break
+    print(i)
+'''
+ilgili = ["continue", "for", "while"]
+cikti = '''
+0
+1
+2
+'''
+
+[[madde]]
+ad = "continue"
+tur = "anahtar kelime"
+kullanim = "continue"
+ozet = "Bu turu bırakıp döngünün sonraki turuna geçer."
+aciklama = "continue'dan sonraki satırlar o turda çalışmaz."
+ornek = '''
+for i in range(5):
+    if i % 2 == 0:
+        continue
+    print(i)
+'''
+ilgili = ["break", "for"]
+cikti = '''
+1
+3
+'''
+
+[[madde]]
+ad = "pass"
+tur = "anahtar kelime"
+kullanim = "pass"
+ozet = "Hiçbir şey yapmaz; boş bir blok için yer tutar."
+aciklama = "Python bir bloğun boş kalmasına izin vermez. Sonra dolduracağın yerlere pass yazabilirsin."
+ornek = '''
+def daha_yazilmadi():
+    pass
+
+print("Program çalıştı")
+'''
+cikti = '''
+Program çalıştı
+'''
+
+[[madde]]
+ad = "def"
+tur = "anahtar kelime"
+kullanim = "def ad(parametreler):"
+ozet = "Yeni bir fonksiyon tanımlar."
+aciklama = "Fonksiyonun içindeki satırlar ancak fonksiyon çağrılınca çalışır."
+ornek = '''
+def selam_ver(ad):
+    print("Merhaba", ad)
+
+selam_ver("Ayşe")
+'''
+ilgili = ["return"]
+cikti = '''
+Merhaba Ayşe
+'''
+
+[[madde]]
+ad = "return"
+tur = "anahtar kelime"
+kullanim = "return değer"
+ozet = "Fonksiyondan bir değer döndürür ve fonksiyonu bitirir."
+aciklama = "return'den sonraki satırlar çalışmaz. Değer verilmezse fonksiyon None döndürür."
+ornek = '''
+def kare(x):
+    return x * x
+
+print(kare(4))
+'''
+ilgili = ["def", "None"]
+cikti = '''
+16
+'''
+
+[[madde]]
+ad = "import"
+tur = "anahtar kelime"
+kullanim = "import modul"
+ozet = "Bir modülü programa ekler."
+aciklama = "Modüldeki fonksiyonlar modül adıyla kullanılır, örneğin math.sqrt."
+ornek = '''
+import math
+print(math.sqrt(16))
+'''
+ilgili = ["from", "math"]
+cikti = '''
+4.0
+'''
+
+[[madde]]
+ad = "from"
+tur = "anahtar kelime"
+kullanim = "from modul import ad"
+ozet = "Bir modülden yalnızca seçtiğin adları alır."
+aciklama = "Böyle alınan adlar modül adı yazmadan kullanılır."
+ornek = '''
+from math import pi
+print(round(pi, 2))
+'''
+ilgili = ["import"]
+cikti = '''
+3.14
+'''
+
+[[madde]]
+ad = "as"
+tur = "anahtar kelime"
+kullanim = "import modul as kisa_ad"
+ozet = "Bir şeye kısa ya da başka bir ad verir."
+aciklama = "import, with ve except satırlarında kullanılır."
+ornek = '''
+import math as m
+print(m.floor(3.7))
+'''
+ilgili = ["import", "with"]
+cikti = '''
+3
+'''
+
+[[madde]]
+ad = "in"
+tur = "anahtar kelime"
+kullanim = "eleman in dizi"
+ozet = "Bir elemanın dizide olup olmadığına bakar."
+aciklama = "Sonuç True ya da False olur. for döngüsünde de kullanılır."
+ornek = '''
+harfler = "python"
+print("y" in harfler)
+print("z" in harfler)
+'''
+ilgili = ["not", "for"]
+cikti = '''
+True
+False
+'''
+
+[[madde]]
+ad = "not"
+tur = "anahtar kelime"
+kullanim = "not koşul"
+ozet = "Doğruyu yanlış, yanlışı doğru yapar."
+aciklama = "not in ile bir elemanın dizide olmadığına da bakılabilir."
+ornek = '''
+yagmur_var = False
+if not yagmur_var:
+    print("Dışarı çıkabilirsin")
+'''
+ilgili = ["and", "or"]
+cikti = '''
+Dışarı çıkabilirsin
+'''
+
+[[madde]]
+ad = "and"
+tur = "anahtar kelime"
+kullanim = "koşul1 and koşul2"
+ozet = "İki koşul da doğruysa doğrudur."
+aciklama = "Koşullardan biri yanlışsa sonuç False olur."
+ornek = '''
+yas = 15
+print(yas > 12 and yas < 18)
+'''
+ilgili = ["or", "not"]
+cikti = '''
+True
+'''
+
+[[madde]]
+ad = "or"
+tur = "anahtar kelime"
+kullanim = "koşul1 or koşul2"
+ozet = "Koşullardan en az biri doğruysa doğrudur."
+aciklama = "İki koşul da yanlışsa sonuç False olur."
+ornek = '''
+gun = "pazar"
+print(gun == "cumartesi" or gun == "pazar")
+'''
+ilgili = ["and", "not"]
+cikti = '''
+True
+'''
+
+[[madde]]
+ad = "is"
+tur = "anahtar kelime"
+kullanim = "a is b"
+ozet = "İki adın aynı nesneyi gösterip göstermediğine bakar."
+aciklama = "Değerleri karşılaştırmak için == kullanılır; is çoğunlukla None için kullanılır."
+ornek = '''
+sonuc = None
+print(sonuc is None)
+'''
+ilgili = ["None"]
+cikti = '''
+True
+'''
+
+[[madde]]
+ad = "True"
+tur = "anahtar kelime"
+kullanim = "True"
+ozet = "Doğru anlamına gelen değer."
+aciklama = "Büyük harfle başlar. Karşılaştırmaların sonucu True ya da False olur."
+ornek = '''
+print(5 > 3)
+'''
+ilgili = ["False", "bool"]
+cikti = '''
+True
+'''
+
+[[madde]]
+ad = "False"
+tur = "anahtar kelime"
+kullanim = "False"
+ozet = "Yanlış anlamına gelen değer."
+aciklama = "Büyük harfle başlar. 0, boş metin ve boş liste de koşullarda yanlış sayılır."
+ornek = '''
+print(2 == 3)
+'''
+ilgili = ["True", "bool"]
+cikti = '''
+False
+'''
+
+[[madde]]
+ad = "None"
+tur = "anahtar kelime"
+kullanim = "None"
+ozet = "\"Hiçbir değer yok\" anlamına gelir."
+aciklama = "return yazmayan bir fonksiyon None döndürür."
+ornek = '''
+def hicbir_sey():
+    pass
+
+print(hicbir_sey())
+'''
+ilgili = ["return", "is"]
+cikti = '''
+None
+'''
+
+[[madde]]
+ad = "try"
+tur = "anahtar kelime"
+kullanim = "try:"
+ozet = "Hata çıkabilecek satırları dener."
+aciklama = "Bir hata çıkarsa program durmaz, except bloğu çalışır."
+ornek = '''
+try:
+    sayi = int("on")
+except ValueError:
+    print("Bu bir sayı değil")
+'''
+ilgili = ["except", "finally"]
+cikti = '''
+Bu bir sayı değil
+'''
+
+[[madde]]
+ad = "except"
+tur = "anahtar kelime"
+kullanim = "except HataTuru:"
+ozet = "try içinde hata çıkınca çalışır."
+aciklama = "Hangi hatayı yakalamak istediğini yazmak iyi olur, örneğin ValueError."
+ornek = '''
+try:
+    print(10 / 0)
+except ZeroDivisionError:
+    print("Sıfıra bölünmez")
+'''
+ilgili = ["try"]
+cikti = '''
+Sıfıra bölünmez
+'''
+
+[[madde]]
+ad = "finally"
+tur = "anahtar kelime"
+kullanim = "finally:"
+ozet = "Hata çıksa da çıkmasa da en sonda çalışır."
+aciklama = "try bloğunun sonuna yazılır."
+ornek = '''
+try:
+    print("Deniyorum")
+finally:
+    print("Bitti")
+'''
+ilgili = ["try", "except"]
+cikti = '''
+Deniyorum
+Bitti
+'''
+
+[[madde]]
+ad = "raise"
+tur = "anahtar kelime"
+kullanim = "raise HataTuru(\"mesaj\")"
+ozet = "Kendin bir hata oluşturursun."
+aciklama = "Yanlış bir değer geldiğinde programı açık bir mesajla durdurmak için kullanılır."
+ornek = '''
+def yas_kontrol(yas):
+    if yas < 0:
+        raise ValueError("Yaş eksi olamaz")
+    return yas
+
+try:
+    yas_kontrol(-3)
+except ValueError as hata:
+    print(hata)
+'''
+ilgili = ["try", "except"]
+cikti = '''
+Yaş eksi olamaz
+'''
+
+[[madde]]
+ad = "with"
+tur = "anahtar kelime"
+kullanim = "with open(...) as dosya:"
+ozet = "Bir dosyayı açar ve işin bitince kendisi kapatır."
+aciklama = "Dosyayla işin bitince close yazmana gerek kalmaz."
+ornek = '''
+with open("notlar.txt", "w", encoding="utf-8") as dosya:
+    dosya.write("Merhaba")
+with open("notlar.txt", encoding="utf-8") as dosya:
+    print(dosya.read())
+'''
+ilgili = ["open"]
+cikti = '''
+Merhaba
+'''
+
+[[madde]]
+ad = "class"
+tur = "anahtar kelime"
+kullanim = "class Ad:"
+ozet = "Yeni bir nesne türü (sınıf) tanımlar."
+aciklama = "Sınıfın içindeki fonksiyonlara metot denir; ilk parametreleri self'tir."
+ornek = '''
+class Kopek:
+    def __init__(self, ad):
+        self.ad = ad
+
+    def havla(self):
+        print(self.ad, "hav hav!")
+
+karabas = Kopek("Karabaş")
+karabas.havla()
+'''
+ilgili = ["def"]
+cikti = '''
+Karabaş hav hav!
+'''
+
+[[madde]]
+ad = "lambda"
+tur = "anahtar kelime"
+kullanim = "lambda x: ifade"
+ozet = "Tek satırlık, adsız küçük bir fonksiyon yazar."
+aciklama = "Çoğunlukla sorted ve map gibi fonksiyonlara verilir."
+ornek = '''
+kelimeler = ["armut", "elma", "muz"]
+print(sorted(kelimeler, key=lambda k: len(k)))
+'''
+ilgili = ["def", "sorted"]
+cikti = '''
+['muz', 'elma', 'armut']
+'''
+
+[[madde]]
+ad = "global"
+tur = "anahtar kelime"
+kullanim = "global ad"
+ozet = "Fonksiyonun içinden dışarıdaki değişkeni değiştirmeyi sağlar."
+aciklama = "Az kullanmak iyidir; çoğu zaman değeri return ile döndürmek daha açıktır."
+ornek = '''
+puan = 0
+
+def puan_ekle():
+    global puan
+    puan = puan + 10
+
+puan_ekle()
+print(puan)
+'''
+ilgili = ["def", "return"]
+cikti = '''
+10
+'''
+
+[[madde]]
+ad = "del"
+tur = "anahtar kelime"
+kullanim = "del ad"
+ozet = "Bir değişkeni ya da listeden bir elemanı siler."
+aciklama = "Listeden silmek için sıra numarası verilir: del liste[0]."
+ornek = '''
+renkler = ["kırmızı", "yeşil", "mavi"]
+del renkler[1]
+print(renkler)
+'''
+ilgili = ["remove", "pop"]
+cikti = '''
+['kırmızı', 'mavi']
+'''
+
+[[madde]]
+ad = "assert"
+tur = "anahtar kelime"
+kullanim = "assert koşul, \"mesaj\""
+ozet = "Koşul yanlışsa programı bir hatayla durdurur."
+aciklama = "Kendi kodunu denerken \"bu böyle olmalı\" demenin kısa bir yoludur."
+ornek = '''
+toplam = 2 + 2
+assert toplam == 4, "Toplam yanlış"
+print("Kontrol geçti")
+'''
+cikti = '''
+Kontrol geçti
+'''
+
+[[madde]]
+ad = "yield"
+tur = "anahtar kelime"
+kullanim = "yield değer"
+ozet = "Fonksiyonun değerleri tek tek vermesini sağlar."
+aciklama = "yield kullanan fonksiyon bir üreteçtir; for ile gezilebilir."
+ornek = '''
+def geri_say(n):
+    while n > 0:
+        yield n
+        n = n - 1
+
+for sayi in geri_say(3):
+    print(sayi)
+'''
+ilgili = ["return", "for"]
+cikti = '''
+3
+2
+1
+'''
+
+[[madde]]
+ad = "print"
+tur = "fonksiyon"
+kullanim = "print(değer, ...)"
+ozet = "Ekrana yazı ya da değer yazar."
+aciklama = "Virgülle ayırdığın değerler arasına boşluk koyar. sep ve end ile bunu değiştirebilirsin."
+ornek = '''
+print("Merhaba", "dünya")
+print(1, 2, 3, sep="-")
+'''
+ilgili = ["input"]
+cikti = '''
+Merhaba dünya
+1-2-3
+'''
+
+[[madde]]
+ad = "input"
+tur = "fonksiyon"
+kullanim = "input(\"soru\")"
+ozet = "Kullanıcının yazdığını metin olarak alır."
+aciklama = "Sonuç her zaman metindir. Sayı gerekiyorsa int ya da float ile çevirmelisin."
+ornek = '''
+ad = input("Adın ne? ")
+print("Merhaba", ad)
+'''
+girdi = "Deniz\n"
+ilgili = ["int", "float", "print"]
+cikti = '''
+Adın ne? Merhaba Deniz
+'''
+
+[[madde]]
+ad = "int"
+tur = "tür"
+kullanim = "int(değer)"
+ozet = "Tam sayı türü; bir değeri tam sayıya çevirir."
+aciklama = "\"12\" gibi bir metni sayıya çevirir. Ondalık sayının virgülden sonrasını atar."
+ornek = '''
+yas = int("14")
+print(yas + 1)
+print(int(3.9))
+'''
+ilgili = ["float", "str", "input"]
+cikti = '''
+15
+3
+'''
+
+[[madde]]
+ad = "float"
+tur = "tür"
+kullanim = "float(değer)"
+ozet = "Ondalık sayı türü; bir değeri ondalık sayıya çevirir."
+aciklama = "Python'da ondalık ayıracı virgül değil noktadır: 3.5."
+ornek = '''
+boy = float("1.65")
+print(boy * 2)
+'''
+ilgili = ["int", "round"]
+cikti = '''
+3.3
+'''
+
+[[madde]]
+ad = "str"
+tur = "tür"
+kullanim = "str(değer)"
+ozet = "Metin türü; bir değeri metne çevirir."
+aciklama = "Sayıyı metinle + ile birleştirmeden önce str ile metne çevirmelisin."
+ornek = '''
+yas = 14
+print("Yaşım " + str(yas))
+'''
+ilgili = ["int", "f-string"]
+cikti = '''
+Yaşım 14
+'''
+
+[[madde]]
+ad = "bool"
+tur = "tür"
+kullanim = "bool(değer)"
+ozet = "Doğru/yanlış türü; True ya da False."
+aciklama = "0, boş metin ve boş liste False, diğerleri True olur."
+ornek = '''
+print(bool(0))
+print(bool("merhaba"))
+'''
+ilgili = ["True", "False"]
+cikti = '''
+False
+True
+'''
+
+[[madde]]
+ad = "list"
+tur = "tür"
+kullanim = "[eleman, ...]"
+ozet = "Sıralı ve değiştirilebilir eleman dizisi."
+aciklama = "Köşeli parantezle yazılır. Elemanlara sıra numarasıyla ulaşılır; ilk eleman 0'dır."
+ornek = '''
+notlar = [80, 95, 70]
+print(notlar[0])
+print(len(notlar))
+'''
+ilgili = ["append", "len", "dict"]
+cikti = '''
+80
+3
+'''
+
+[[madde]]
+ad = "dict"
+tur = "tür"
+kullanim = "{anahtar: değer, ...}"
+ozet = "Anahtar ve değer çiftlerini tutan sözlük."
+aciklama = "Değere sıra numarasıyla değil, anahtarıyla ulaşılır."
+ornek = '''
+baskentler = {"Türkiye": "Ankara", "Fransa": "Paris"}
+print(baskentler["Fransa"])
+'''
+ilgili = ["keys", "items", "get"]
+cikti = '''
+Paris
+'''
+
+[[madde]]
+ad = "tuple"
+tur = "tür"
+kullanim = "(eleman, ...)"
+ozet = "Değiştirilemeyen sıralı eleman dizisi."
+aciklama = "Liste gibidir ama oluşturulduktan sonra elemanları değiştirilemez."
+ornek = '''
+nokta = (3, 4)
+x, y = nokta
+print(x, y)
+'''
+ilgili = ["list"]
+cikti = '''
+3 4
+'''
+
+[[madde]]
+ad = "set"
+tur = "tür"
+kullanim = "{eleman, ...}"
+ozet = "Her elemanı bir kez tutan küme."
+aciklama = "Aynı eleman iki kez eklenirse bir tane kalır. Sırası yoktur."
+ornek = '''
+sayilar = set([1, 2, 2, 3, 3])
+print(len(sayilar))
+'''
+ilgili = ["list", "add"]
+cikti = '''
+3
+'''
+
+[[madde]]
+ad = "len"
+tur = "fonksiyon"
+kullanim = "len(dizi)"
+ozet = "Bir dizinin kaç elemanı olduğunu verir."
+aciklama = "Metinde harf sayısını, listede eleman sayısını verir."
+ornek = '''
+print(len("Kodevi"))
+print(len([1, 2, 3]))
+'''
+ilgili = ["range"]
+cikti = '''
+6
+3
+'''
+
+[[madde]]
+ad = "range"
+tur = "fonksiyon"
+kullanim = "range(başlangıç, bitiş, adım)"
+ozet = "Sayı dizisi üretir; çoğunlukla for ile kullanılır."
+aciklama = "Bitiş sayısı diziye dahil değildir: range(5) 0'dan 4'e kadardır."
+ornek = '''
+for i in range(1, 6, 2):
+    print(i)
+'''
+ilgili = ["for", "len"]
+cikti = '''
+1
+3
+5
+'''
+
+[[madde]]
+ad = "type"
+tur = "fonksiyon"
+kullanim = "type(değer)"
+ozet = "Bir değerin türünü söyler."
+aciklama = "Bir değişkende ne tuttuğundan emin olmadığında işe yarar."
+ornek = '''
+print(type(5))
+print(type("5"))
+'''
+ilgili = ["isinstance", "int", "str"]
+cikti = '''
+<class 'int'>
+<class 'str'>
+'''
+
+[[madde]]
+ad = "isinstance"
+tur = "fonksiyon"
+kullanim = "isinstance(değer, tür)"
+ozet = "Bir değerin belli bir türden olup olmadığına bakar."
+aciklama = "Sonuç True ya da False olur."
+ornek = '''
+print(isinstance(3.5, float))
+print(isinstance("3", int))
+'''
+ilgili = ["type"]
+cikti = '''
+True
+False
+'''
+
+[[madde]]
+ad = "abs"
+tur = "fonksiyon"
+kullanim = "abs(sayı)"
+ozet = "Bir sayının mutlak değerini verir."
+aciklama = "Eksi sayıyı artıya çevirir, artı sayıyı değiştirmez."
+ornek = '''
+print(abs(-7))
+print(abs(7))
+'''
+cikti = '''
+7
+7
+'''
+
+[[madde]]
+ad = "round"
+tur = "fonksiyon"
+kullanim = "round(sayı, basamak)"
+ozet = "Bir sayıyı yuvarlar."
+aciklama = "İkinci değer virgülden sonra kaç basamak kalacağını söyler."
+ornek = '''
+print(round(3.14159, 2))
+print(round(7.6))
+'''
+ilgili = ["int", "float"]
+cikti = '''
+3.14
+8
+'''
+
+[[madde]]
+ad = "min"
+tur = "fonksiyon"
+kullanim = "min(dizi)"
+ozet = "En küçük değeri verir."
+aciklama = "Bir liste ya da virgülle ayrılmış değerler alabilir."
+ornek = '''
+print(min([7, 3, 9]))
+print(min(4, 2, 8))
+'''
+ilgili = ["max", "sorted"]
+cikti = '''
+3
+2
+'''
+
+[[madde]]
+ad = "max"
+tur = "fonksiyon"
+kullanim = "max(dizi)"
+ozet = "En büyük değeri verir."
+aciklama = "Bir liste ya da virgülle ayrılmış değerler alabilir."
+ornek = '''
+notlar = [70, 95, 80]
+print(max(notlar))
+'''
+ilgili = ["min", "sum"]
+cikti = '''
+95
+'''
+
+[[madde]]
+ad = "sum"
+tur = "fonksiyon"
+kullanim = "sum(dizi)"
+ozet = "Bir sayı dizisinin toplamını verir."
+aciklama = "Ortalama için toplamı len ile eleman sayısına bölebilirsin."
+ornek = '''
+notlar = [70, 90, 80]
+print(sum(notlar))
+print(sum(notlar) / len(notlar))
+'''
+ilgili = ["len", "max"]
+cikti = '''
+240
+80.0
+'''
+
+[[madde]]
+ad = "sorted"
+tur = "fonksiyon"
+kullanim = "sorted(dizi)"
+ozet = "Diziyi sıralanmış yeni bir liste olarak verir."
+aciklama = "Asıl liste değişmez. reverse=True büyükten küçüğe sıralar."
+ornek = '''
+sayilar = [5, 2, 8]
+print(sorted(sayilar))
+print(sorted(sayilar, reverse=True))
+print(sayilar)
+'''
+ilgili = ["sort", "reversed"]
+cikti = '''
+[2, 5, 8]
+[8, 5, 2]
+[5, 2, 8]
+'''
+
+[[madde]]
+ad = "reversed"
+tur = "fonksiyon"
+kullanim = "reversed(dizi)"
+ozet = "Diziyi sondan başa doğru gezer."
+aciklama = "Sonucu görmek için list ile listeye çevirebilirsin."
+ornek = '''
+print(list(reversed([1, 2, 3])))
+'''
+ilgili = ["sorted", "reverse"]
+cikti = '''
+[3, 2, 1]
+'''
+
+[[madde]]
+ad = "enumerate"
+tur = "fonksiyon"
+kullanim = "enumerate(dizi, başlangıç)"
+ozet = "Elemanları sıra numaralarıyla birlikte verir."
+aciklama = "for döngüsünde hem sırayı hem elemanı almak için kullanılır."
+ornek = '''
+for sira, ad in enumerate(["Ali", "Ece"], 1):
+    print(sira, ad)
+'''
+ilgili = ["for", "range"]
+cikti = '''
+1 Ali
+2 Ece
+'''
+
+[[madde]]
+ad = "zip"
+tur = "fonksiyon"
+kullanim = "zip(dizi1, dizi2)"
+ozet = "İki diziyi eleman eleman eşleştirir."
+aciklama = "Kısa olan dizi bitince durur."
+ornek = '''
+adlar = ["Ali", "Ece"]
+notlar = [85, 92]
+for ad, not_ in zip(adlar, notlar):
+    print(ad, not_)
+'''
+ilgili = ["enumerate"]
+cikti = '''
+Ali 85
+Ece 92
+'''
+
+[[madde]]
+ad = "map"
+tur = "fonksiyon"
+kullanim = "map(fonksiyon, dizi)"
+ozet = "Bir fonksiyonu dizinin her elemanına uygular."
+aciklama = "Sonucu görmek için list ile listeye çevirebilirsin."
+ornek = '''
+metinler = ["1", "2", "3"]
+print(list(map(int, metinler)))
+'''
+ilgili = ["filter", "lambda"]
+cikti = '''
+[1, 2, 3]
+'''
+
+[[madde]]
+ad = "filter"
+tur = "fonksiyon"
+kullanim = "filter(fonksiyon, dizi)"
+ozet = "Yalnızca koşulu sağlayan elemanları bırakır."
+aciklama = "Fonksiyon True döndürdüğü elemanlar kalır."
+ornek = '''
+sayilar = [1, 2, 3, 4, 5, 6]
+print(list(filter(lambda x: x % 2 == 0, sayilar)))
+'''
+ilgili = ["map", "lambda"]
+cikti = '''
+[2, 4, 6]
+'''
+
+[[madde]]
+ad = "any"
+tur = "fonksiyon"
+kullanim = "any(dizi)"
+ozet = "Elemanlardan en az biri doğruysa True verir."
+aciklama = "Boş dizide False olur."
+ornek = '''
+notlar = [40, 55, 30]
+print(any(n >= 50 for n in notlar))
+'''
+ilgili = ["all"]
+cikti = '''
+True
+'''
+
+[[madde]]
+ad = "all"
+tur = "fonksiyon"
+kullanim = "all(dizi)"
+ozet = "Elemanların hepsi doğruysa True verir."
+aciklama = "Boş dizide True olur."
+ornek = '''
+notlar = [60, 75, 90]
+print(all(n >= 50 for n in notlar))
+'''
+ilgili = ["any"]
+cikti = '''
+True
+'''
+
+[[madde]]
+ad = "open"
+tur = "fonksiyon"
+kullanim = "open(\"dosya\", \"kip\", encoding=\"utf-8\")"
+ozet = "Bir dosyayı okumak ya da yazmak için açar."
+aciklama = "\"r\" okur, \"w\" baştan yazar, \"a\" sonuna ekler. Türkçe harfler için encoding=\"utf-8\" yaz."
+ornek = '''
+with open("liste.txt", "w", encoding="utf-8") as d:
+    d.write("çilek\n")
+with open("liste.txt", encoding="utf-8") as d:
+    print(d.read().strip())
+'''
+ilgili = ["with"]
+cikti = '''
+çilek
+'''
+
+[[madde]]
+ad = "chr"
+tur = "fonksiyon"
+kullanim = "chr(kod)"
+ozet = "Bir sayıya karşılık gelen karakteri verir."
+aciklama = "ord'un tersidir."
+ornek = '''
+print(chr(65))
+print(chr(231))
+'''
+ilgili = ["ord"]
+cikti = '''
+A
+ç
+'''
+
+[[madde]]
+ad = "ord"
+tur = "fonksiyon"
+kullanim = "ord(karakter)"
+ozet = "Bir karakterin sayı kodunu verir."
+aciklama = "chr'nin tersidir."
+ornek = '''
+print(ord("A"))
+'''
+ilgili = ["chr"]
+cikti = '''
+65
+'''
+
+[[madde]]
+ad = "divmod"
+tur = "fonksiyon"
+kullanim = "divmod(a, b)"
+ozet = "Bölümü ve kalanı birlikte verir."
+aciklama = "a // b ve a % b'yi tek seferde hesaplar."
+ornek = '''
+bolum, kalan = divmod(17, 5)
+print(bolum, kalan)
+'''
+ilgili = ["//", "%"]
+cikti = '''
+3 2
+'''
+
+[[madde]]
+ad = "pow"
+tur = "fonksiyon"
+kullanim = "pow(taban, üs)"
+ozet = "Üs alır."
+aciklama = "pow(2, 3) ile 2 ** 3 aynıdır."
+ornek = '''
+print(pow(2, 10))
+'''
+ilgili = ["**"]
+cikti = '''
+1024
+'''
+
+[[madde]]
+ad = "help"
+tur = "fonksiyon"
+kullanim = "help(ad)"
+ozet = "Bir şey hakkında Python'un kendi (İngilizce) açıklamasını gösterir."
+aciklama = "Uzun bir metin yazar; Kodevi'nin Rehber'i daha kısa ve Türkçedir."
+ornek = '''
+def topla(a, b):
+    """İki sayıyı toplar."""
+    return a + b
+
+print(topla.__doc__)
+'''
+cikti = '''
+İki sayıyı toplar.
+'''
+
+[[madde]]
+ad = "id"
+tur = "fonksiyon"
+kullanim = "id(değer)"
+ozet = "Bir nesnenin bellekteki kimlik numarasını verir."
+aciklama = "İki adın aynı nesneyi gösterip göstermediğini anlamaya yarar."
+ornek = '''
+a = [1, 2]
+b = a
+print(id(a) == id(b))
+'''
+ilgili = ["is"]
+cikti = '''
+True
+'''
+
+[[madde]]
+ad = "hex"
+tur = "fonksiyon"
+kullanim = "hex(sayı)"
+ozet = "Bir sayıyı on altılık tabanda yazar."
+aciklama = "Sonuç 0x ile başlayan bir metindir."
+ornek = '''
+print(hex(255))
+'''
+ilgili = ["bin"]
+cikti = '''
+0xff
+'''
+
+[[madde]]
+ad = "bin"
+tur = "fonksiyon"
+kullanim = "bin(sayı)"
+ozet = "Bir sayıyı ikilik tabanda yazar."
+aciklama = "Sonuç 0b ile başlayan bir metindir."
+ornek = '''
+print(bin(10))
+'''
+ilgili = ["hex", "int"]
+cikti = '''
+0b1010
+'''
+
+[[madde]]
+ad = "next"
+tur = "fonksiyon"
+kullanim = "next(gezici)"
+ozet = "Bir gezicinin sıradaki elemanını verir."
+aciklama = "Eleman kalmadıysa StopIteration hatası verir."
+ornek = '''
+harfler = iter("abc")
+print(next(harfler))
+print(next(harfler))
+'''
+ilgili = ["iter"]
+cikti = '''
+a
+b
+'''
+
+[[madde]]
+ad = "iter"
+tur = "fonksiyon"
+kullanim = "iter(dizi)"
+ozet = "Bir diziyi tek tek gezilebilir hâle getirir."
+aciklama = "next ile birlikte kullanılır."
+ornek = '''
+sayilar = iter([10, 20])
+print(next(sayilar))
+'''
+ilgili = ["next"]
+cikti = '''
+10
+'''
+
+[[madde]]
+ad = "upper"
+tur = "metin metodu"
+kullanim = "metin.upper()"
+ozet = "Metni büyük harfe çevirir."
+aciklama = "Asıl metin değişmez, yeni bir metin döner. Türkçe i harfi için dikkat: \"i\".upper() \"I\" olur."
+ornek = '''
+print("merhaba".upper())
+'''
+ilgili = ["lower", "title"]
+cikti = '''
+MERHABA
+'''
+
+[[madde]]
+ad = "lower"
+tur = "metin metodu"
+kullanim = "metin.lower()"
+ozet = "Metni küçük harfe çevirir."
+aciklama = "Kullanıcının yazdığını büyük küçük harfe bakmadan karşılaştırmak için işe yarar."
+ornek = '''
+cevap = "EVET"
+print(cevap.lower() == "evet")
+'''
+ilgili = ["upper"]
+cikti = '''
+True
+'''
+
+[[madde]]
+ad = "title"
+tur = "metin metodu"
+kullanim = "metin.title()"
+ozet = "Her kelimenin ilk harfini büyütür."
+aciklama = "Asıl metin değişmez."
+ornek = '''
+print("ali veli".title())
+'''
+ilgili = ["upper", "capitalize"]
+cikti = '''
+Ali Veli
+'''
+
+[[madde]]
+ad = "capitalize"
+tur = "metin metodu"
+kullanim = "metin.capitalize()"
+ozet = "Yalnızca metnin ilk harfini büyütür."
+aciklama = "Gerisini küçük harfe çevirir."
+ornek = '''
+print("pYTHON".capitalize())
+'''
+ilgili = ["title"]
+cikti = '''
+Python
+'''
+
+[[madde]]
+ad = "strip"
+tur = "metin metodu"
+kullanim = "metin.strip()"
+ozet = "Metnin başındaki ve sonundaki boşlukları siler."
+aciklama = "input ile alınan metinlerde fazladan boşlukları temizlemek için kullanılır."
+ornek = '''
+ad = "  Ayşe  "
+print("[" + ad.strip() + "]")
+'''
+ilgili = ["split", "replace"]
+cikti = '''
+[Ayşe]
+'''
+
+[[madde]]
+ad = "split"
+tur = "metin metodu"
+kullanim = "metin.split(ayraç)"
+ozet = "Metni parçalara bölüp liste yapar."
+aciklama = "Ayraç verilmezse boşluklardan böler."
+ornek = '''
+print("elma armut muz".split())
+print("1,2,3".split(","))
+'''
+ilgili = ["join", "strip"]
+cikti = '''
+['elma', 'armut', 'muz']
+['1', '2', '3']
+'''
+
+[[madde]]
+ad = "join"
+tur = "metin metodu"
+kullanim = "ayraç.join(liste)"
+ozet = "Bir listedeki metinleri birleştirir."
+aciklama = "Aralarına konacak metin başta yazılır. Listedekiler metin olmalıdır."
+ornek = '''
+print(", ".join(["elma", "armut", "muz"]))
+'''
+ilgili = ["split"]
+cikti = '''
+elma, armut, muz
+'''
+
+[[madde]]
+ad = "replace"
+tur = "metin metodu"
+kullanim = "metin.replace(eski, yeni)"
+ozet = "Metindeki bir parçayı başka bir parçayla değiştirir."
+aciklama = "Bulduğu her yeri değiştirir. Asıl metin değişmez."
+ornek = '''
+print("kedi kedi".replace("kedi", "köpek"))
+'''
+ilgili = ["find"]
+cikti = '''
+köpek köpek
+'''
+
+[[madde]]
+ad = "find"
+tur = "metin metodu"
+kullanim = "metin.find(parça)"
+ozet = "Bir parçanın metnin neresinde olduğunu verir."
+aciklama = "Bulamazsa -1 verir. Sıra 0'dan başlar."
+ornek = '''
+print("python".find("h"))
+print("python".find("z"))
+'''
+ilgili = ["index", "in"]
+cikti = '''
+3
+-1
+'''
+
+[[madde]]
+ad = "startswith"
+tur = "metin metodu"
+kullanim = "metin.startswith(parça)"
+ozet = "Metin bu parçayla başlıyor mu?"
+aciklama = "Sonuç True ya da False olur."
+ornek = '''
+dosya = "odev.py"
+print(dosya.startswith("odev"))
+'''
+ilgili = ["endswith"]
+cikti = '''
+True
+'''
+
+[[madde]]
+ad = "endswith"
+tur = "metin metodu"
+kullanim = "metin.endswith(parça)"
+ozet = "Metin bu parçayla bitiyor mu?"
+aciklama = "Sonuç True ya da False olur."
+ornek = '''
+dosya = "odev.py"
+print(dosya.endswith(".py"))
+'''
+ilgili = ["startswith"]
+cikti = '''
+True
+'''
+
+[[madde]]
+ad = "isdigit"
+tur = "metin metodu"
+kullanim = "metin.isdigit()"
+ozet = "Metin yalnızca rakamlardan mı oluşuyor?"
+aciklama = "Bir girdiyi int'e çevirmeden önce kontrol etmek için kullanılabilir."
+ornek = '''
+print("2026".isdigit())
+print("20a6".isdigit())
+'''
+ilgili = ["int", "input"]
+cikti = '''
+True
+False
+'''
+
+[[madde]]
+ad = "format"
+tur = "metin metodu"
+kullanim = "\"{} {}\".format(a, b)"
+ozet = "Metindeki {} yerlerine değer koyar."
+aciklama = "Bugün çoğunlukla f-string kullanılır; ikisi aynı işi görür."
+ornek = '''
+print("{} yaşındayım".format(14))
+print("{:.2f}".format(3.14159))
+'''
+ilgili = ["f-string"]
+cikti = '''
+14 yaşındayım
+3.14
+'''
+
+[[madde]]
+ad = "f-string"
+tur = "metin yazımı"
+kullanim = "f\"... {değer} ...\""
+ozet = "Metnin içine değişken yazmanın kısa yolu."
+aciklama = "Tırnaktan önce f yazılır; süslü parantez içindeki değer metne konur."
+ornek = '''
+ad = "Ece"
+yas = 14
+print(f"{ad} {yas} yaşında")
+print(f"{2 / 3:.2f}")
+'''
+ilgili = ["format", "str"]
+cikti = '''
+Ece 14 yaşında
+0.67
+'''
+
+[[madde]]
+ad = "append"
+tur = "liste metodu"
+kullanim = "liste.append(eleman)"
+ozet = "Listenin sonuna bir eleman ekler."
+aciklama = "Liste yerinde değişir; append bir şey döndürmez."
+ornek = '''
+alisveris = ["süt"]
+alisveris.append("ekmek")
+print(alisveris)
+'''
+ilgili = ["extend", "insert"]
+cikti = '''
+['süt', 'ekmek']
+'''
+
+[[madde]]
+ad = "extend"
+tur = "liste metodu"
+kullanim = "liste.extend(diğer)"
+ozet = "Bir listenin bütün elemanlarını sona ekler."
+aciklama = "append listeyi tek eleman olarak eklerdi; extend elemanları tek tek ekler."
+ornek = '''
+a = [1, 2]
+a.extend([3, 4])
+print(a)
+'''
+ilgili = ["append"]
+cikti = '''
+[1, 2, 3, 4]
+'''
+
+[[madde]]
+ad = "insert"
+tur = "liste metodu"
+kullanim = "liste.insert(sıra, eleman)"
+ozet = "Bir elemanı istediğin sıraya ekler."
+aciklama = "Sıra 0 en başa ekler."
+ornek = '''
+sira = ["Ali", "Ece"]
+sira.insert(0, "Can")
+print(sira)
+'''
+ilgili = ["append"]
+cikti = '''
+['Can', 'Ali', 'Ece']
+'''
+
+[[madde]]
+ad = "pop"
+tur = "liste metodu"
+kullanim = "liste.pop(sıra)"
+ozet = "Bir elemanı listeden çıkarır ve onu verir."
+aciklama = "Sıra verilmezse son elemanı çıkarır. Boş listede hata verir."
+ornek = '''
+yigin = [1, 2, 3]
+print(yigin.pop())
+print(yigin)
+'''
+ilgili = ["remove", "del"]
+cikti = '''
+3
+[1, 2]
+'''
+
+[[madde]]
+ad = "remove"
+tur = "liste metodu"
+kullanim = "liste.remove(eleman)"
+ozet = "Verilen elemanı listeden siler."
+aciklama = "Elemanın ilk görüldüğü yeri siler. Eleman yoksa hata verir."
+ornek = '''
+renkler = ["mavi", "sarı", "mavi"]
+renkler.remove("mavi")
+print(renkler)
+'''
+ilgili = ["pop", "del"]
+cikti = '''
+['sarı', 'mavi']
+'''
+
+[[madde]]
+ad = "sort"
+tur = "liste metodu"
+kullanim = "liste.sort()"
+ozet = "Listeyi yerinde sıralar."
+aciklama = "Liste değişir ve sort bir şey döndürmez. Yeni liste istiyorsan sorted kullan."
+ornek = '''
+sayilar = [3, 1, 2]
+sayilar.sort()
+print(sayilar)
+'''
+ilgili = ["sorted", "reverse"]
+cikti = '''
+[1, 2, 3]
+'''
+
+[[madde]]
+ad = "reverse"
+tur = "liste metodu"
+kullanim = "liste.reverse()"
+ozet = "Listeyi yerinde ters çevirir."
+aciklama = "Liste değişir; reverse bir şey döndürmez."
+ornek = '''
+harfler = ["a", "b", "c"]
+harfler.reverse()
+print(harfler)
+'''
+ilgili = ["reversed", "sort"]
+cikti = '''
+['c', 'b', 'a']
+'''
+
+[[madde]]
+ad = "index"
+tur = "liste metodu"
+kullanim = "dizi.index(eleman)"
+ozet = "Bir elemanın sıra numarasını verir."
+aciklama = "Eleman yoksa hata verir. Metinlerde de kullanılır."
+ornek = '''
+gunler = ["pzt", "sal", "çar"]
+print(gunler.index("sal"))
+'''
+ilgili = ["find", "count"]
+cikti = '''
+1
+'''
+
+[[madde]]
+ad = "count"
+tur = "liste metodu"
+kullanim = "dizi.count(eleman)"
+ozet = "Bir elemanın kaç kez geçtiğini sayar."
+aciklama = "Metinlerde de kullanılır."
+ornek = '''
+print([1, 2, 2, 3, 2].count(2))
+print("muz".count("u"))
+'''
+ilgili = ["index", "len"]
+cikti = '''
+3
+1
+'''
+
+[[madde]]
+ad = "clear"
+tur = "liste metodu"
+kullanim = "liste.clear()"
+ozet = "Listenin bütün elemanlarını siler."
+aciklama = "Liste boş kalır ama hâlâ vardır."
+ornek = '''
+kutu = [1, 2, 3]
+kutu.clear()
+print(kutu)
+'''
+ilgili = ["remove"]
+cikti = '''
+[]
+'''
+
+[[madde]]
+ad = "copy"
+tur = "liste metodu"
+kullanim = "liste.copy()"
+ozet = "Listenin bir kopyasını verir."
+aciklama = "b = a yazınca iki ad aynı listeyi gösterir; kopya istiyorsan copy kullan."
+ornek = '''
+a = [1, 2]
+b = a.copy()
+b.append(3)
+print(a)
+print(b)
+'''
+ilgili = ["list"]
+cikti = '''
+[1, 2]
+[1, 2, 3]
+'''
+
+[[madde]]
+ad = "keys"
+tur = "sözlük metodu"
+kullanim = "sozluk.keys()"
+ozet = "Sözlüğün anahtarlarını verir."
+aciklama = "for ile gezilebilir."
+ornek = '''
+yaslar = {"Ali": 14, "Ece": 15}
+print(list(yaslar.keys()))
+'''
+ilgili = ["values", "items"]
+cikti = '''
+['Ali', 'Ece']
+'''
+
+[[madde]]
+ad = "values"
+tur = "sözlük metodu"
+kullanim = "sozluk.values()"
+ozet = "Sözlüğün değerlerini verir."
+aciklama = "Toplamak için sum ile kullanılabilir."
+ornek = '''
+fiyatlar = {"çay": 10, "simit": 15}
+print(sum(fiyatlar.values()))
+'''
+ilgili = ["keys", "items"]
+cikti = '''
+25
+'''
+
+[[madde]]
+ad = "items"
+tur = "sözlük metodu"
+kullanim = "sozluk.items()"
+ozet = "Anahtar ve değeri çift çift verir."
+aciklama = "for ile ikisini birlikte gezmek için kullanılır."
+ornek = '''
+yaslar = {"Ali": 14, "Ece": 15}
+for ad, yas in yaslar.items():
+    print(ad, yas)
+'''
+ilgili = ["keys", "values"]
+cikti = '''
+Ali 14
+Ece 15
+'''
+
+[[madde]]
+ad = "get"
+tur = "sözlük metodu"
+kullanim = "sozluk.get(anahtar, yedek)"
+ozet = "Anahtarın değerini verir; anahtar yoksa hata vermez."
+aciklama = "Anahtar yoksa None ya da verdiğin yedek değer döner."
+ornek = '''
+stok = {"elma": 5}
+print(stok.get("elma", 0))
+print(stok.get("armut", 0))
+'''
+ilgili = ["dict", "keys"]
+cikti = '''
+5
+0
+'''
+
+[[madde]]
+ad = "add"
+tur = "küme metodu"
+kullanim = "kume.add(eleman)"
+ozet = "Kümeye bir eleman ekler."
+aciklama = "Eleman zaten varsa küme değişmez."
+ornek = '''
+gorulen = {1, 2}
+gorulen.add(2)
+gorulen.add(3)
+print(sorted(gorulen))
+'''
+ilgili = ["set"]
+cikti = '''
+[1, 2, 3]
+'''
+
+[[madde]]
+ad = "//"
+tur = "işleç"
+kullanim = "a // b"
+ozet = "Tam bölme: bölümün tam kısmını verir."
+aciklama = "Kalanı atar. Kalanı bulmak için % kullanılır."
+ornek = '''
+print(17 // 5)
+'''
+ilgili = ["%", "divmod"]
+cikti = '''
+3
+'''
+
+[[madde]]
+ad = "%"
+tur = "işleç"
+kullanim = "a % b"
+ozet = "Bölümden kalanı verir."
+aciklama = "Bir sayının çift olup olmadığını sayi % 2 == 0 ile anlayabilirsin."
+ornek = '''
+print(17 % 5)
+print(10 % 2 == 0)
+'''
+ilgili = ["//", "divmod"]
+cikti = '''
+2
+True
+'''
+
+[[madde]]
+ad = "**"
+tur = "işleç"
+kullanim = "a ** b"
+ozet = "Üs alır."
+aciklama = "2 ** 3, 2 × 2 × 2 demektir."
+ornek = '''
+print(2 ** 3)
+print(9 ** 0.5)
+'''
+ilgili = ["pow"]
+cikti = '''
+8
+3.0
+'''
+
+[[madde]]
+ad = "=="
+tur = "işleç"
+kullanim = "a == b"
+ozet = "İki değer eşit mi diye bakar."
+aciklama = "Tek = değer atar, iki == karşılaştırır."
+ornek = '''
+print(3 == 3)
+print("a" == "A")
+'''
+ilgili = ["!=", "if"]
+cikti = '''
+True
+False
+'''
+
+[[madde]]
+ad = "!="
+tur = "işleç"
+kullanim = "a != b"
+ozet = "İki değer farklı mı diye bakar."
+aciklama = "Değerler farklıysa True olur."
+ornek = '''
+print(3 != 4)
+'''
+ilgili = ["=="]
+cikti = '''
+True
+'''
+
+[[madde]]
+ad = "+="
+tur = "işleç"
+kullanim = "a += b"
+ozet = "Değişkene ekleyip sonucu yine ona yazar."
+aciklama = "toplam += 5, toplam = toplam + 5 demektir. -=, *= ve /= de vardır."
+ornek = '''
+toplam = 10
+toplam += 5
+print(toplam)
+'''
+ilgili = ["while"]
+cikti = '''
+15
+'''
+
+[[madde]]
+ad = "math"
+tur = "modül"
+kullanim = "import math"
+ozet = "Matematik fonksiyonları: karekök, pi, yuvarlama."
+aciklama = "sqrt karekök, pi sayısı, floor aşağı, ceil yukarı yuvarlar."
+ornek = '''
+import math
+print(math.sqrt(25))
+print(math.ceil(2.1))
+print(math.floor(2.9))
+'''
+ilgili = ["import", "round"]
+cikti = '''
+5.0
+3
+2
+'''
+
+[[madde]]
+ad = "random"
+tur = "modül"
+kullanim = "import random"
+ozet = "Rastgele sayılar ve seçimler."
+aciklama = "randint(a, b) a ile b arasında (ikisi de dahil) bir tam sayı, choice bir listeden rastgele bir eleman verir."
+ornek = '''
+import random
+zar = random.randint(1, 6)
+print(1 <= zar <= 6)
+'''
+ilgili = ["randint", "choice"]
+cikti = '''
+True
+'''
+
+[[madde]]
+ad = "randint"
+tur = "random modülü"
+kullanim = "random.randint(a, b)"
+ozet = "a ile b arasında rastgele bir tam sayı verir."
+aciklama = "İki uç da dahildir: randint(1, 6) 6 da verebilir."
+ornek = '''
+import random
+sayi = random.randint(1, 100)
+print(1 <= sayi <= 100)
+'''
+ilgili = ["random", "choice"]
+cikti = '''
+True
+'''
+
+[[madde]]
+ad = "choice"
+tur = "random modülü"
+kullanim = "random.choice(liste)"
+ozet = "Bir listeden rastgele bir eleman seçer."
+aciklama = "Boş listede hata verir."
+ornek = '''
+import random
+secim = random.choice(["taş", "kâğıt", "makas"])
+print(secim in ["taş", "kâğıt", "makas"])
+'''
+ilgili = ["random", "randint"]
+cikti = '''
+True
+'''
+
+[[madde]]
+ad = "time"
+tur = "modül"
+kullanim = "import time"
+ozet = "Zamanla ilgili işler; beklemek için sleep."
+aciklama = "time.sleep(1) programı 1 saniye bekletir."
+ornek = '''
+import time
+basla = time.time()
+time.sleep(0.1)
+print(time.time() - basla >= 0.1)
+'''
+ilgili = ["import"]
+cikti = '''
+True
+'''
+
+[[madde]]
+ad = "turtle"
+tur = "modül"
+kullanim = "import turtle"
+ozet = "Ekranda bir kaplumbağayla çizim yapar."
+aciklama = "forward ileri gider, left ve right döner. Pencereyi açık tutmak için en sonda turtle.done() yaz."
+ornek = '''
+import turtle
+
+kalem = turtle.Turtle()
+for _ in range(4):
+    kalem.forward(100)
+    kalem.left(90)
+turtle.done()
+'''
+ilgili = ["import", "for"]
+pencere = true
+

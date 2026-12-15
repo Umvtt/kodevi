@@ -40,6 +40,8 @@ pub enum Icon {
     Code,
     StepForward,
     FastForward,
+    BookOpen,
+    ChevronLeft,
 }
 
 impl Icon {
@@ -80,6 +82,8 @@ impl Icon {
             Icon::Code => include_bytes!("../../../assets/icons/code.svg"),
             Icon::StepForward => include_bytes!("../../../assets/icons/step-forward.svg"),
             Icon::FastForward => include_bytes!("../../../assets/icons/fast-forward.svg"),
+            Icon::BookOpen => include_bytes!("../../../assets/icons/book-open.svg"),
+            Icon::ChevronLeft => include_bytes!("../../../assets/icons/chevron-left.svg"),
         }
     }
 }

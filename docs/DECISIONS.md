@@ -1005,3 +1005,19 @@ a working program can go back to it.
   already is that version.
 - **Stays on this computer.** Nothing is sent; no new dependency.
 
+## D-053 Python Rehberi (2026-12-15)
+
+- **Data lives in `crates/kodevi-ui/rehber.toml`**, like the error rules,
+  not in `tr.toml`: each entry has more fields (usage, example, output,
+  related) than a UI string, and it is content, not interface text. It is
+  compiled into the program, so it works offline.
+- **The printed output of every example is checked by a test** that runs
+  it with the real Python, so the guide cannot show a wrong output. Turtle
+  examples open a window and are marked `pencere` instead.
+- **Hover cards** appear after the mouse rests 0.6 s on a name the guide
+  knows, not inside strings or comments. Moving, clicking, scrolling or
+  typing hides the card. The card is short (summary and usage); the full
+  entry is in the Rehber panel.
+- **Shortcut Ctrl+Shift+R** opens and closes the panel; it is also in the
+  command palette.
+

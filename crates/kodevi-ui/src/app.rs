@@ -31,6 +31,8 @@ pub enum Panel {
     Ara,
     Hatalar,
     Ayarlar,
+    /// Python Rehberi.
+    Rehber,
 }
 
 /// An open tab in the editor area.
@@ -94,6 +96,10 @@ pub enum Screen {
     Duzelt,
     /// "Son çalışan sürüme dön" with its preview of what changes.
     SonCalisan,
+    /// Python Rehberi open on `for`.
+    Rehber,
+    /// The Rehber's card over `range` in the code.
+    RehberKart,
 }
 
 /// Where the automatic update stands. Shown in the status bar, in the
@@ -146,7 +152,7 @@ pub enum Confirm {
 const STARTUP_CHECK_DELAY: Duration = Duration::from_secs(3);
 
 impl Screen {
-    pub const ALL: [Screen; 20] = [
+    pub const ALL: [Screen; 22] = [
         Screen::Hosgeldin,
         Screen::Kod,
         Screen::Ara,
@@ -167,6 +173,8 @@ impl Screen {
         Screen::Hata,
         Screen::Duzelt,
         Screen::SonCalisan,
+        Screen::Rehber,
+        Screen::RehberKart,
     ];
 
     /// The name used on the command line.
@@ -192,6 +200,8 @@ impl Screen {
             Screen::Hata => "hata",
             Screen::Duzelt => "duzelt",
             Screen::SonCalisan => "son-calisan",
+            Screen::Rehber => "rehber",
+            Screen::RehberKart => "rehber-kart",
         }
     }
 
@@ -234,6 +244,12 @@ pub struct Kodevi {
     pub(crate) bottom_open: bool,
     pub(crate) code_size: f32,
     pub(crate) search: String,
+    /// What is typed in the Rehber's search field.
+    pub(crate) guide_query: String,
+    /// The Rehber entry open, by index in [`crate::guide::entries`].
+    pub(crate) guide_entry: Option<usize>,
+    /// The Rehber card shown over a word the mouse rests on.
+    pub(crate) hover: Option<Hover>,
     pub(crate) update: UpdateState,
     /// Whether the "new version ready" card is on screen.
     pub(crate) update_prompt: bool,
@@ -344,6 +360,58 @@ struct RunTarget {
     revision: u64,
     /// The version kept of the text that ran (see [`crate::versions`]).
     version: Option<u64>,
+}
+
+/// A Rehber card over a word in the code.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) struct Hover {
+    pub doc: u64,
+    /// Index in [`crate::guide::entries`].
+    pub entry: usize,
+    /// Where the mouse is, in the window.
+    pub point: iced::Point,
+}
+
+/// The Rehber entry for the word at character `at`, if it is code (not in
+/// a string or a comment) and the Rehber has it.
+fn hover_entry(editor: &kodevi_editor::Editor, at: usize) -> Option<usize> {
+    use kodevi_python::highlight::{TokenKind, highlight};
+    if at >= editor.len_chars() {
+        return None;
+    }
+    let line = editor.line_of(at);
+    let text = editor.line_string(line);
+    let text = text.trim_end_matches(['\r', '\n']);
+    let chars: Vec<char> = text.chars().collect();
+    let column = at - editor.line_start(line);
+    let word = |c: char| c.is_alphanumeric() || c == '_';
+    if column >= chars.len() || !word(chars[column]) {
+        return None;
+    }
+    let start = (0..column)
+        .rev()
+        .take_while(|&i| word(chars[i]))
+        .last()
+        .unwrap_or(column);
+    let end = (column..chars.len())
+        .take_while(|&i| word(chars[i]))
+        .last()?
+        + 1;
+    let name: String = chars[start..end].iter().collect();
+    // The token at that place, by byte offset.
+    let byte = chars[..column].iter().map(|c| c.len_utf8()).sum::<usize>();
+    let tokens = highlight(&editor.rope().to_string())
+        .into_iter()
+        .nth(line)
+        .unwrap_or_default();
+    let kind = tokens
+        .iter()
+        .find(|t| t.start <= byte && byte < t.end)
+        .map_or(TokenKind::Plain, |t| t.kind);
+    if matches!(kind, TokenKind::String | TokenKind::Comment) {
+        return None;
+    }
+    crate::guide::find(&name)
 }
 
 /// A version to go back to, with the preview of what changes.
@@ -525,6 +593,14 @@ pub enum Message {
     SelectBottomTab(BottomTab),
     ToggleBottomPanel,
     SearchChanged(String),
+    /// The Rehber's search field changed.
+    GuideQuery(String),
+    /// Open a Rehber entry.
+    GuideShow(usize),
+    /// Back to the Rehber's list.
+    GuideBack,
+    /// "Örneği kopyala".
+    GuideCopy(String),
     CodeSize(SizeChange),
     ThemeSelected(ThemeKind),
     NextTheme,
@@ -708,6 +784,9 @@ impl Kodevi {
             data_root: None,
             seen_errors: std::collections::BTreeSet::new(),
             restore: None,
+            guide_query: String::new(),
+            guide_entry: None,
+            hover: None,
             recent: Vec::new(),
             settings_written: Settings::default(),
             session_written: Session::default(),
@@ -968,6 +1047,25 @@ impl Kodevi {
                     },
                 );
             }
+            Screen::Rehber => {
+                let _ = app.update(Message::OpenExample(4));
+                let _ = app.update(Message::GuideShow(
+                    crate::guide::find("for").unwrap_or_default(),
+                ));
+            }
+            Screen::RehberKart => {
+                let _ = app.update(Message::OpenExample(4));
+                if let Some(doc) = app.documents.last() {
+                    // `range` on line 6, where it is drawn at 1366×768.
+                    let line = doc.editor.line_start(5);
+                    let column = doc.editor.line_string(5).find("range").unwrap_or(0);
+                    let id = doc.id;
+                    let _ = app.update(Message::Editor(
+                        id,
+                        Action::Hover(Some((line + column + 2, iced::Point::new(570.0, 222.0)))),
+                    ));
+                }
+            }
             Screen::Ara => {
                 app.panel = Some(Panel::Ara);
                 app.search = "toplam".to_string();
@@ -1153,7 +1251,19 @@ impl Kodevi {
                     .unwrap_or(1);
                 self.add_document(t!("dosya.adsiz", sayi = number), "");
             }
+            Message::Editor(id, Action::Hover(rest)) => {
+                self.hover = rest.and_then(|(at, point)| {
+                    let doc = self.document(id)?;
+                    let entry = hover_entry(&doc.editor, at)?;
+                    Some(Hover {
+                        doc: id,
+                        entry,
+                        point,
+                    })
+                });
+            }
             Message::Editor(id, action) => {
+                self.hover = None;
                 let size = self.code_size;
                 if let Some(doc) = self.document_mut(id) {
                     apply_action(doc, action, CodeMetrics::new(size));
@@ -1586,6 +1696,22 @@ impl Kodevi {
             }
             Message::ToggleBottomPanel => self.bottom_open = !self.bottom_open,
             Message::SearchChanged(text) => self.search = text,
+            Message::GuideQuery(text) => {
+                self.guide_query = text;
+                self.guide_entry = None;
+            }
+            Message::GuideShow(index) => {
+                self.panel = Some(Panel::Rehber);
+                self.guide_entry = Some(index);
+            }
+            Message::GuideBack => {
+                self.guide_entry = None;
+                return iced::widget::operation::focus(crate::view::guide::input_id());
+            }
+            Message::GuideCopy(code) => {
+                self.notice = Some(Notice::info(t!("rehber.kopyalandi")));
+                return iced::clipboard::write(code);
+            }
             Message::CodeSize(change) => {
                 let m = style::metrics();
                 self.code_size = match change {
@@ -3053,6 +3179,7 @@ pub(crate) fn shortcut(event: keyboard::Event) -> Option<Message> {
             'e' => Panel::Dosyalar,
             'f' => Panel::Ara,
             'm' => Panel::Hatalar,
+            'r' => Panel::Rehber,
             _ => return None,
         };
         return Some(Message::TogglePanel(panel));
@@ -3124,6 +3251,8 @@ fn apply_action(doc: &mut Document, action: Action, metrics: CodeMetrics) {
             reveal = false;
         }
         Action::Resize(size) => doc.viewport = size,
+        // Handled by the app before it gets here.
+        Action::Hover(_) => reveal = false,
         Action::Type(text) => editor.insert_text(&text),
         Action::Paste(text) => editor.paste(&text),
         Action::Cut => {

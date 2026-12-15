@@ -33,6 +33,7 @@ pub fn view(app: &Kodevi, panel: Panel) -> Element<'_, Message> {
             }),
         ),
         Panel::Ayarlar => (t!("etkinlik.ayarlar"), settings(app)),
+        Panel::Rehber => (t!("etkinlik.rehber"), super::guide::view(app)),
     };
     let header = container(
         text(title)

@@ -2,9 +2,13 @@
 
 ## Yayımlanmadı
 
+- **Python Rehberi:** soldaki Rehber düğmesi (ya da Ctrl+Shift+R) 112
+  Python kelimesini, fonksiyonunu ve modülünü Türkçe anlatan bir rehber
+  açar. İnternet gerekmez. Her maddede kısa bir örnek ve çıktısı var.
+  Kodda bir ismin üzerinde fareyi biraz bekletince kısa bir kart çıkar.
 - **Son çalışan sürüme dön:** kaydedilmiş bir dosyayı her çalıştırdığında
   Kodevi son 20 hâlini bu bilgisayarda saklar ve hatasız çalışanları
-  işaretler. Bir şeyleri bozduysan hata kartından ya da komut listesinden
+  işaretler. Bir şeyleri bozduysan Çıktı panelinden ya da komut listesinden
   en son çalışan hâline dönebilirsin. Önce neyin değişeceğini görürsün;
   Ctrl+Z tek seferde geri alır.
 - Bir hatayla ilk kez karşılaştığında kart bunun normal olduğunu söylüyor.

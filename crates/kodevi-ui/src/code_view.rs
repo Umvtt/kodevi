@@ -52,7 +52,13 @@ pub enum Action {
     Paste(String),
     /// Ctrl+X. The text is already on the clipboard.
     Cut,
+    /// The mouse rested on the text ([`HOVER_DELAY`]): the character under
+    /// it and where the mouse is in the window. `None` once it moves on.
+    Hover(Option<(usize, Point)>),
 }
+
+/// How long the mouse rests on a word before its Rehber card shows.
+pub const HOVER_DELAY: std::time::Duration = std::time::Duration::from_millis(600);
 
 /// Editing commands bound to keys.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -214,6 +220,10 @@ struct State {
     thumb_grab: Option<f32>,
     last_click: Option<mouse::Click>,
     last_size: Option<Size>,
+    /// Where the mouse rests over the text, and since when.
+    rest: Option<(Point, std::time::Instant)>,
+    /// A [`Action::Hover`] was sent for the current rest.
+    hover_sent: bool,
 }
 
 impl<Message, Renderer> Widget<Message, Theme, Renderer> for CodeView<'_, Message>
@@ -273,7 +283,25 @@ where
             shell.publish((self.on_action)(Action::Resize(bounds.size())));
         }
         match event {
+            Event::Window(iced::window::Event::RedrawRequested(now)) => {
+                if let Some((point, since)) = state.rest
+                    && !state.hover_sent
+                {
+                    if *now >= since + HOVER_DELAY {
+                        state.hover_sent = true;
+                        let at = self.hit(bounds, point);
+                        shell.publish((self.on_action)(Action::Hover(Some((at, point)))));
+                    } else {
+                        shell.request_redraw_at(since + HOVER_DELAY);
+                    }
+                }
+            }
             Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Left)) => {
+                if state.hover_sent {
+                    state.hover_sent = false;
+                    shell.publish((self.on_action)(Action::Hover(None)));
+                }
+                state.rest = None;
                 let Some(point) = cursor.position_over(bounds) else {
                     state.focused = false;
                     return;
@@ -311,6 +339,23 @@ where
                 shell.capture_event();
             }
             Event::Mouse(mouse::Event::CursorMoved { position }) => {
+                let over = cursor.position_over(bounds).is_some()
+                    && !state.dragging
+                    && state.thumb_grab.is_none()
+                    && self.enabled;
+                let moved = state
+                    .rest
+                    .is_none_or(|(at, _)| at.distance(*position) > 3.0);
+                if moved || !over {
+                    if state.hover_sent {
+                        state.hover_sent = false;
+                        shell.publish((self.on_action)(Action::Hover(None)));
+                    }
+                    state.rest = over.then(|| (*position, std::time::Instant::now()));
+                    if over {
+                        shell.request_redraw_at(std::time::Instant::now() + HOVER_DELAY);
+                    }
+                }
                 if let Some(grab) = state.thumb_grab {
                     let fraction = (position.y - grab - bounds.y) / bounds.height;
                     shell.publish((self.on_action)(Action::ScrollTo(fraction)));
@@ -326,6 +371,11 @@ where
                 if cursor.position_over(bounds).is_none() || shell.is_event_captured() {
                     return;
                 }
+                if state.hover_sent {
+                    state.hover_sent = false;
+                    shell.publish((self.on_action)(Action::Hover(None)));
+                }
+                state.rest = None;
                 let m = self.metrics();
                 let (x, y) = match *delta {
                     mouse::ScrollDelta::Lines { x, y } => (
@@ -354,6 +404,11 @@ where
                 ..
             }) => {
                 MODIFIERS.with(|m| m.set(*modifiers));
+                if state.hover_sent {
+                    state.hover_sent = false;
+                    shell.publish((self.on_action)(Action::Hover(None)));
+                }
+                state.rest = None;
                 if !state.focused || !self.enabled || shell.is_event_captured() {
                     return;
                 }

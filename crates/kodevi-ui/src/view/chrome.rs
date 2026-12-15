@@ -101,6 +101,13 @@ pub fn activity_bar(app: &Kodevi) -> Element<'_, Message> {
             t!("etkinlik.hatalar"),
             "Ctrl+Shift+M"
         ),
+        item(
+            Panel::Rehber,
+            Icon::BookOpen,
+            t!("etkinlik.rehber"),
+            t!("etkinlik.rehber-ipucu"),
+            "Ctrl+Shift+R"
+        ),
         Space::new().height(Fill),
         item(
             Panel::Ayarlar,
