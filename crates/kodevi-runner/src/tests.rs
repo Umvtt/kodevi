@@ -183,10 +183,20 @@ fn an_error_points_into_the_students_file_only() {
 
     let (_run, mut events) = start_in(&dir, "soz.py", "x = 1\nif x\n    print(x)\n");
     let events = collect(&mut events);
-    let error = error(&events);
-    assert_eq!(error.kind, "SyntaxError");
-    assert_eq!(error.line, 2);
-    assert!(error.frames.is_empty());
+    let syntax = error(&events);
+    assert_eq!(syntax.kind, "SyntaxError");
+    assert_eq!(syntax.line, 2);
+    assert!(syntax.frames.is_empty());
+
+    // Python reports -1 as the end of an "unexpected indent"; the error
+    // must still arrive.
+    let (_run, mut events) = start_in(&dir, "girinti.py", "ad = 1\n    print(ad)\n");
+    let events = collect(&mut events);
+    let indent = error(&events);
+    assert_eq!(indent.kind, "IndentationError");
+    assert_eq!(indent.message, "unexpected indent");
+    assert_eq!(indent.line, 2);
+    assert_eq!(indent.end_column, indent.column);
     let _ = std::fs::remove_dir_all(dir);
 }
 

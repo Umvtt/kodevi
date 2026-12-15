@@ -2,6 +2,9 @@
 
 ## Yayımlanmadı
 
+- Bir satır gereksiz yere içeride olduğunda ya da girintisi hiçbir bloğa
+  uymadığında artık hata kartı çıkıyor. Önceden program sessizce
+  duruyordu.
 - Akış diyagramını ödevin için kaydedebilirsin: araç çubuğundaki
   **Dışa aktar** düğmesiyle resim (PNG), yazdırmaya hazır tek sayfa A4
   (PDF) ya da her boyutta keskin bir çizim (SVG) olarak. İstersen üstüne

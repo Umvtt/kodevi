@@ -218,10 +218,14 @@ def main():
         if isinstance(exc, SyntaxError):
             data["message"] = exc.msg or ""
             data["file"] = exc.filename or ""
-            data["line"] = exc.lineno or 0
-            data["column"] = exc.offset or 0
-            data["end_line"] = getattr(exc, "end_lineno", None) or data["line"]
-            data["end_column"] = getattr(exc, "end_offset", None) or data["column"]
+            # Python gives -1 for some positions (end_offset of "unexpected
+            # indent"); Kodevi reads them as unsigned, so never send one.
+            data["line"] = max(exc.lineno or 0, 0)
+            data["column"] = max(exc.offset or 0, 0)
+            end_line = getattr(exc, "end_lineno", None) or 0
+            end_column = getattr(exc, "end_offset", None) or 0
+            data["end_line"] = end_line if end_line > 0 else data["line"]
+            data["end_column"] = end_column if end_column > 0 else data["column"]
         send("error", **data)
 
     def wait_for_kodevi():
