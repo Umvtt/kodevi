@@ -153,12 +153,12 @@ mod tests {
             std::fs::create_dir_all(&dir).unwrap();
             let file = dir.join("ornek.py");
             std::fs::write(&file, &e.ornek).unwrap();
+            // The same flags as the runner: `-I` ignores PYTHON* variables,
+            // so UTF-8 output (Turkish letters on Windows) needs `-X utf8`.
             let mut child = Command::new(&python)
-                .arg("-I")
+                .args(["-I", "-X", "utf8"])
                 .arg(&file)
                 .current_dir(&dir)
-                .env("PYTHONIOENCODING", "utf-8")
-                .env("PYTHONUTF8", "1")
                 .stdin(Stdio::piped())
                 .stdout(Stdio::piped())
                 .stderr(Stdio::piped())
