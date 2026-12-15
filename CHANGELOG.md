@@ -2,6 +2,10 @@
 
 ## Yayımlanmadı
 
+- **İz tablosu:** Program adım adım (F10) çalışırken alt paneldeki "İz
+  tablosu" sekmesi her adımı bir satır olarak gösterir: adım, satır ve her
+  basit değişkenin o anki değeri. Yeni değerler renklidir. "Kopyala" ile
+  tablo bir hesap tablosuna yapıştırılabilir.
 - **Lisans metinleri:** Kodevi hakkında penceresindeki "Lisans metinlerini
   aç" düğmesi, Kodevi'de kullanılan Rust kütüphanelerinin lisanslarını
   tarayıcıda açar. Sayfa Kodevi'nin klasöründe durur, internete bağlanmaz.

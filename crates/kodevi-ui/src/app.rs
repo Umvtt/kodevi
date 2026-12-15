@@ -49,6 +49,8 @@ pub enum BottomTab {
     Cikti,
     Hatalar,
     Degiskenler,
+    /// İz tablosu: one row per step of a program run with F10.
+    IzTablosu,
 }
 
 /// Every screen that can be rendered with `kodevi --snapshot`.
@@ -71,6 +73,8 @@ pub enum Screen {
     /// Adım adım çalıştır stopped inside a function: its symbol lit, the
     /// step card with the variables.
     AkisAdim,
+    /// İz tablosu in the bottom panel after a few steps of a loop.
+    IzTablosu,
     /// Kontroller: a loop whose counter never grows, its note in the side
     /// card.
     AkisKontrol,
@@ -174,7 +178,7 @@ pub const PREVIEW_MAX_LINES: usize = 20_000;
 const STARTUP_CHECK_DELAY: Duration = Duration::from_secs(3);
 
 impl Screen {
-    pub const ALL: [Screen; 25] = [
+    pub const ALL: [Screen; 26] = [
         Screen::Hosgeldin,
         Screen::Kod,
         Screen::Ara,
@@ -183,6 +187,7 @@ impl Screen {
         Screen::AkisEkle,
         Screen::AkisKaydet,
         Screen::AkisAdim,
+        Screen::IzTablosu,
         Screen::AkisKontrol,
         Screen::AkisKalip,
         Screen::Guncelleme,
@@ -213,6 +218,7 @@ impl Screen {
             Screen::AkisEkle => "akis-ekle",
             Screen::AkisKaydet => "akis-kaydet",
             Screen::AkisAdim => "akis-adim",
+            Screen::IzTablosu => "iz-tablosu",
             Screen::AkisKontrol => "akis-kontrol",
             Screen::AkisKalip => "akis-kalip",
             Screen::Guncelleme => "guncelleme",
@@ -384,6 +390,8 @@ pub struct Kodevi {
     pub(crate) stepping: bool,
     /// Adım adım çalıştır: where the program is.
     pub(crate) step: Option<StepView>,
+    /// İz tablosu of the last run step by step.
+    pub(crate) trace: crate::trace::Trace,
 }
 
 /// Where a program run step by step is, for the lit symbol and the card.
@@ -680,6 +688,8 @@ pub enum Message {
     AboutCopyLink,
     /// Opens `licenses/rust.html` next to kodevi.exe.
     AboutOpenLicenses,
+    /// Copies İz tablosu as tab-separated text.
+    TraceCopy,
     /// "Kodu resim olarak kopyala".
     CodeImageCopy,
     CodeImageCopied(Result<(), String>),
@@ -913,6 +923,7 @@ impl Kodevi {
             export_prefs: ExportPrefs::default(),
             stepping: false,
             step: None,
+            trace: crate::trace::Trace::default(),
             risk_ok: HashSet::new(),
             risk_tips: true,
             can_uninstall: false,
@@ -931,6 +942,7 @@ impl Kodevi {
                 | Screen::AkisEkle
                 | Screen::AkisKaydet
                 | Screen::AkisAdim
+                | Screen::IzTablosu
                 | Screen::AkisKontrol
                 | Screen::AkisKalip
         ) {
@@ -1300,6 +1312,52 @@ impl Kodevi {
                 app.output.start();
                 app.output.push(Kind::Out, "Faktöriyeli alınacak sayı: ");
                 app.output.typed("5");
+            }
+            Screen::IzTablosu => {
+                use crate::run::Kind;
+                use kodevi_runner::{Step, Variable};
+                app.panel = None;
+                let _ = app.update(Message::OpenExample(0));
+                let _ = app.update(Message::Flow(FlowMessage::Resized(iced::Size::new(
+                    962.0, 488.0,
+                ))));
+                let id = app.documents[0].id;
+                app.run_target = Some(RunTarget {
+                    doc: id,
+                    file: PathBuf::from("toplam-1-n.py"),
+                    revision: app.documents[0].editor.revision(),
+                    version: None,
+                });
+                app.stepping = true;
+                let int = |name: &str, value: i32| Variable {
+                    name: name.into(),
+                    kind: "int".into(),
+                    value: value.to_string(),
+                    length: None,
+                };
+                // toplam-1-n.py with n = 4, stopped before the last turn adds 4.
+                let mut steps = vec![(3, vec![]), (4, vec![int("n", 4)])];
+                let mut toplam = 0;
+                steps.push((6, vec![int("n", 4), int("toplam", 0)]));
+                for i in 1..=4 {
+                    steps.push((7, vec![int("n", 4), int("toplam", toplam), int("i", i)]));
+                    if i < 4 {
+                        toplam += i;
+                        steps.push((6, vec![int("n", 4), int("toplam", toplam), int("i", i)]));
+                    }
+                }
+                for (line, variables) in steps {
+                    let _ = app.stepped(Step {
+                        line,
+                        function: "<module>".into(),
+                        variables,
+                    });
+                }
+                app.output.start();
+                app.output.push(Kind::Out, "Kaça kadar toplayalım? ");
+                app.output.typed("4");
+                app.bottom_open = true;
+                app.bottom_tab = BottomTab::IzTablosu;
             }
             Screen::AkisKontrol => {
                 app.panel = None;
@@ -1984,6 +2042,13 @@ impl Kodevi {
                 if let Some(Confirm::Tour(step)) = self.confirm {
                     self.confirm = Some(Confirm::Tour(step.saturating_sub(1)));
                 }
+            }
+            Message::TraceCopy => {
+                if self.trace.is_empty() {
+                    return Task::none();
+                }
+                self.notice = Some(Notice::info(t!("iz.kopyalandi")));
+                return iced::clipboard::write(self.trace.to_text(t!("iz.adim"), t!("iz.satir")));
             }
             Message::AboutOpenLicenses => {
                 if let Some(path) = crate::about::rust_licenses()
@@ -2754,6 +2819,7 @@ impl Kodevi {
     fn start_run(&mut self, doc: u64, file: PathBuf) -> Task<Message> {
         self.running = None;
         self.crash = None;
+        self.trace.clear();
         let version = self.record_version(doc, &file);
         self.run_target = Some(RunTarget {
             doc,
@@ -2826,6 +2892,11 @@ impl Kodevi {
             return Task::none();
         }
         let count = self.step.as_ref().map_or(0, |s| s.count) + 1;
+        if count == 1 {
+            self.trace.clear();
+        }
+        self.trace
+            .push(count, line, &step.function, &step.variables);
         self.step = Some(StepView {
             doc: target.doc,
             line,
@@ -2856,9 +2927,12 @@ impl Kodevi {
                 }
             }
             Mode::Kod => {
-                // No side card in Kod: the variables go to their tab.
+                // No side card in Kod: the variables go to their tab,
+                // unless the student is watching İz tablosu.
                 self.bottom_open = true;
-                self.bottom_tab = BottomTab::Degiskenler;
+                if self.bottom_tab != BottomTab::IzTablosu {
+                    self.bottom_tab = BottomTab::Degiskenler;
+                }
                 let size = self.code_size;
                 if let Some(doc) = self.document_mut(target.doc) {
                     doc.editor.go_to_line(line);
@@ -5924,6 +5998,75 @@ mod tests {
             "the print symbol is picked: {:?}",
             sim.app.flow.pick
         );
+    }
+
+    #[test]
+    fn iz_tablosu_gets_a_row_per_step_and_starts_over_with_each_run() {
+        use crate::snapshot::simulator::Simulator;
+        use kodevi_runner::{Event, Exit, Step, Variable};
+
+        let int = |name: &str, value: &str| Variable {
+            name: name.into(),
+            kind: "int".into(),
+            value: value.into(),
+            length: None,
+        };
+        let step = |line, variables| {
+            Event::Step(Step {
+                line,
+                function: "<module>".into(),
+                variables,
+            })
+        };
+        let mut sim = Simulator::new(Kodevi::new(ThemeKind::Gece));
+        sim.apply(Message::OpenExample(0));
+        let _ = sim.app.update(Message::Step);
+        assert!(sim.app.running.is_some() && sim.app.trace.is_empty());
+        let generation = sim.app.run_generation;
+        let event = |e| Message::RunEvent(generation, e);
+        let _ = sim.app.update(event(step(3, vec![])));
+        let _ = sim.app.update(event(step(4, vec![int("n", "3")])));
+        let _ = sim
+            .app
+            .update(event(step(6, vec![int("n", "3"), int("toplam", "0")])));
+        assert_eq!(sim.app.trace.rows.len(), 3);
+        let names: Vec<_> = sim
+            .app
+            .trace
+            .columns
+            .iter()
+            .map(|c| c.name.as_str())
+            .collect();
+        assert_eq!(names, ["n", "toplam"]);
+        assert_eq!(sim.app.trace.rows[2].line, 6);
+
+        // The link on the step card opens the tab; it draws.
+        sim.apply(Message::SelectBottomTab(BottomTab::IzTablosu));
+        assert!(sim.app.bottom_open && sim.app.bottom_tab == BottomTab::IzTablosu);
+        let _ = sim.app.view();
+
+        // In Kod mode a step shows Değişkenler, but not over İz tablosu.
+        sim.kod_modu();
+        let _ = sim.app.update(event(step(
+            7,
+            vec![int("n", "3"), int("toplam", "0"), int("i", "1")],
+        )));
+        assert_eq!(sim.app.bottom_tab, BottomTab::IzTablosu);
+        assert_eq!(sim.app.trace.rows.len(), 4);
+        let _ = sim.app.update(Message::TraceCopy);
+        assert!(sim.app.notice.is_some());
+
+        // The run ends; the table stays to look at, then a new run clears it.
+        let _ = sim.app.update(event(Event::Exited(Exit {
+            code: Some(0),
+            elapsed: Duration::from_millis(30),
+            stopped: false,
+            memory_limit: false,
+        })));
+        assert_eq!(sim.app.trace.rows.len(), 4);
+        let _ = sim.app.update(Message::Step);
+        assert!(sim.app.trace.is_empty());
+        let _ = sim.app.update(Message::Stop);
     }
 
     #[test]

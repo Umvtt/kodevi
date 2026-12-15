@@ -22,6 +22,7 @@ pub(crate) mod guide;
 mod mini_chart;
 mod output;
 mod panels;
+mod trace;
 mod update;
 mod welcome;
 

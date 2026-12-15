@@ -438,9 +438,24 @@ it was. Same hard rules; CI must be green before the next push.
       in the repository. Not tested: on Windows.
 
 ### B. İz tablosu (trace table)
-- [ ] An "İz tablosu" tab next to the variables card while stepping: one row
+- [x] An "İz tablosu" tab next to the variables card while stepping: one row
       per step (step, line, one column per simple variable), new values
       highlighted, capped rows. Snapshot and tests.
+      A bottom-panel tab "İz tablosu" next to Değişkenler, and an "İz
+      tablosu" link on the step card in Akış mode. Built only from the step
+      messages. Columns for int, float, bool, str, None and complex values;
+      a function's variables get their own column ("n (kare)"). Values over
+      24 characters are cut with "…", new values are bold on a colored
+      cell, the current step's row is shaded, the newest 500 rows are kept
+      and the summary says how many older ones were dropped. Column titles
+      stay put while rows scroll. Stretch goal done: "Kopyala" copies the
+      table as tab-separated text for a spreadsheet. In Kod mode a step no
+      longer switches away from İz tablosu. The table stays after the run
+      ends and is cleared when the next run starts (D-065). New snapshot
+      `iz-tablosu`; every screen with the bottom panel was redrawn (the new
+      tab), and the README GIF with `cargo xtask gif`.
+      Not tested: with a real stepping run by hand on Windows (the test
+      feeds step events by hand), pasting the copied table into Excel.
 
 ### C. Hata Defteri
 - [ ] A private, local notebook of the kinds of error met on this PC, built

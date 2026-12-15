@@ -326,6 +326,7 @@ pub fn bottom_panel(app: &Kodevi) -> Element<'_, Message> {
         tab(BottomTab::Cikti, t!("alt-panel.cikti")),
         tab(BottomTab::Hatalar, t!("alt-panel.hatalar")),
         tab(BottomTab::Degiskenler, t!("alt-panel.degiskenler")),
+        tab(BottomTab::IzTablosu, t!("alt-panel.iz-tablosu")),
         Space::new().width(Fill),
     ]
     .extend(super::output::status(app))
@@ -350,6 +351,7 @@ pub fn bottom_panel(app: &Kodevi) -> Element<'_, Message> {
             BottomTab::Cikti => super::output::view(app),
             BottomTab::Hatalar => super::error_card::errors_tab(app),
             BottomTab::Degiskenler => super::error_card::variables_tab(app),
+            BottomTab::IzTablosu => super::trace::trace_tab(app),
         })
         .flatten();
     if let Some(printed) = printed {
@@ -360,6 +362,7 @@ pub fn bottom_panel(app: &Kodevi) -> Element<'_, Message> {
             BottomTab::Cikti => (Icon::Terminal, t!("alt-panel.cikti-bos")),
             BottomTab::Hatalar => (Icon::CircleCheck, t!("alt-panel.hatalar-bos")),
             BottomTab::Degiskenler => (Icon::Variable, t!("alt-panel.degiskenler-bos")),
+            BottomTab::IzTablosu => (Icon::StepForward, t!("alt-panel.iz-tablosu-bos")),
         };
         let tint = if app.bottom_tab == BottomTab::Hatalar {
             color(p.success)

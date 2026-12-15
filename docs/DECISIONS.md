@@ -1172,3 +1172,19 @@ a working program can go back to it.
   loaded from the internet (a test checks the template). Kodevi hakkında
   opens it with the program Windows uses for .html files; the button is
   hidden in builds that don't have the page next to kodevi.exe.
+
+## D-065 İz tablosu (2026-12-15)
+
+- **Built from the step messages only.** Each F10 stop adds a row; nothing
+  new runs in the student's program and the runner is unchanged.
+- **Simple values only:** int, float, bool, str, None and complex. Lists,
+  dictionaries and objects change shape and stay in Değişkenler.
+- **A function's variables are their own columns**, titled "n (kare)", so
+  the main program's `n` and a function's `n` are not mixed up.
+- **At most 500 rows, newest kept.** A loop stepped for a long time keeps
+  the end the student is looking at; the summary says how many early
+  steps were dropped. Values are cut at 24 characters.
+- **Kept after the run, cleared by the next run**, so the student can read
+  the whole table once the program ends.
+- **In the bottom panel, not the side card.** The side card is narrow; the
+  bottom panel has room for columns. The step card links to it.

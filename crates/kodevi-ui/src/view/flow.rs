@@ -29,7 +29,7 @@ use kodevi_akis::layout::{Layout, Outline, SUBPROGRAM_BAR, Words, outline};
 use kodevi_i18n::t;
 use kodevi_theme::{Palette, ThemeKind};
 
-use crate::app::{Kodevi, Message, StepView};
+use crate::app::{BottomTab, Kodevi, Message, StepView};
 use crate::document::Document;
 use crate::export::Format;
 use crate::flow::{
@@ -506,9 +506,21 @@ fn step_card<'a>(app: &'a Kodevi, doc: &'a Document, step: &'a StepView) -> Elem
         .spacing(m.space(2)),
     );
     c = c.push(
-        text(t!("adim.degiskenler"))
-            .size(m.ui_font_size)
-            .font(fonts::UI_MEDIUM),
+        row![
+            text(t!("adim.degiskenler"))
+                .size(m.ui_font_size)
+                .font(fonts::UI_MEDIUM),
+            Space::new().width(Fill),
+            button(
+                text(t!("adim.iz-tablosu"))
+                    .size(m.ui_font_size)
+                    .style(style::text_color(color(p.accent_text))),
+            )
+            .padding(0)
+            .style(style::icon_button(app.theme))
+            .on_press(Message::SelectBottomTab(BottomTab::IzTablosu)),
+        ]
+        .align_y(Alignment::Center),
     );
     if step.variables.is_empty() {
         c = c.push(muted(app, t!("adim.degisken-yok")).width(Fill));

@@ -146,6 +146,8 @@ degiskenler = "Değişkenler"
 cikti-bos = "Programın yazdıkları burada görünecek. Çalıştırmak için Çalıştır'a ya da F5'e bas."
 hatalar-bos = "Bu dosyada sorun bulunmadı."
 degiskenler-bos = "Program çalışırken ve bir hata olduğunda değişkenlerin değerleri burada görünecek."
+iz-tablosu = "İz tablosu"
+iz-tablosu-bos = "Programı adım adım çalıştırınca (F10) her adım burada bir satır olur: satır numarası ve değişkenlerin o anki değerleri."
 gizle = "Paneli gizle"
 
 [tema]
@@ -584,6 +586,7 @@ olmadi = "Akış diyagramı kaydedilemedi: {neden}"
 # Adım adım çalıştır: program her satırdan önce durur.
 [adim]
 adim-adim = "Adım adım"
+iz-tablosu = "İz tablosu"
 ipucu = "Programı adım adım çalıştır (F10): sıradaki şekil yanar, değişkenleri görürsün"
 baslik = "Adım adım çalışıyor"
 konum = "{adim}. adım · satır {satir}"
@@ -669,3 +672,11 @@ while True:
         break
     print("Olmadı, bir daha dene.")
 print("Bravo!")'''
+
+[iz]
+adim = "Adım"
+satir = "Satır"
+ozet = "{adim} adım. Yeni değerler renkli."
+eski-gizli = "İlk {sayi} adım yer kalmadığı için gösterilmiyor."
+kopyala = "Kopyala"
+kopyalandi = "İz tablosu kopyalandı. Bir tabloya ya da belgeye yapıştırabilirsin."
