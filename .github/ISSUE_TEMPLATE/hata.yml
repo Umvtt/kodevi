@@ -1,0 +1,50 @@
+name: Hata bildir
+description: Kodevi'de yanlış çalışan bir şeyi bildir.
+labels: ["hata"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Teşekkürler! Lütfen öğrencilerin adını, numarasını ya da başka
+        kişisel bilgisini yazma. Ekran görüntüsünde bu bilgileri kapat.
+  - type: input
+    id: surum
+    attributes:
+      label: Kodevi sürümü
+      description: Ayarlar → Kodevi hakkında bölümünde yazar.
+      placeholder: "0.1.4"
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows sürümü ve bilgisayar
+      placeholder: "Windows 10, 4 GB bellek"
+  - type: textarea
+    id: adimlar
+    attributes:
+      label: Ne yaptın?
+      description: Hatayı yeniden görmek için adımlar.
+      placeholder: |
+        1. Yeni dosya açtım
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: beklenen
+    attributes:
+      label: Ne olmasını bekliyordun?
+    validations:
+      required: true
+  - type: textarea
+    id: olan
+    attributes:
+      label: Ne oldu?
+      description: Varsa hata mesajını ya da ekran görüntüsünü ekle.
+    validations:
+      required: true
+  - type: textarea
+    id: kod
+    attributes:
+      label: Kullandığın Python kodu (varsa)
+      render: python

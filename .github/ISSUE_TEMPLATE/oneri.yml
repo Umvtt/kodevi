@@ -1,0 +1,30 @@
+name: Öneri
+description: Kodevi'ye eklenmesini istediğin bir şeyi öner.
+labels: ["öneri"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Teşekkürler! Lütfen öğrencilerin adını, numarasını ya da başka
+        kişisel bilgisini yazma.
+  - type: textarea
+    id: sorun
+    attributes:
+      label: Hangi durumda işine yarar?
+      description: Derste ya da ödevde yaşadığın durumu anlat.
+    validations:
+      required: true
+  - type: textarea
+    id: fikir
+    attributes:
+      label: Önerin ne?
+    validations:
+      required: true
+  - type: dropdown
+    id: kim
+    attributes:
+      label: Kodevi'yi nasıl kullanıyorsun?
+      options:
+        - Öğrenciyim
+        - Öğretmenim
+        - Başka

@@ -168,7 +168,15 @@ root `Cargo.toml` stays as it is.
       keyboard focus, so Tab does not walk through buttons; their actions
       are in F1 or have a shortcut (D-060). Not tested by hand or with a
       screen reader; tested with unit tests and the simulator.
-- [ ] CONTRIBUTING.md, issue templates, 5 "good first issue" ideas (below).
+- [x] CONTRIBUTING.md, issue templates, 5 "good first issue" ideas (below).
+      CONTRIBUTING.md (Turkish, with a short English part) explains how to
+      report a bug, suggest something, write a rule, build and check.
+      Issue forms: "Hata bildir" and "Öneri" in .github/ISSUE_TEMPLATE,
+      both asking people to keep students' personal data out. They add the
+      labels "hata" and "öneri"; those labels do not exist on GitHub yet
+      and I did not create them (repo settings are the owner's), so GitHub
+      will open the issues without a label until they are made. No issues
+      were opened. The forms were not tried on GitHub.
 - [ ] README: screenshots and a short feature list.
 
 ### E. Flowchart, only the parts that need no owner decision
@@ -211,7 +219,28 @@ root `Cargo.toml` stays as it is.
 
 ## Good first issue ideas
 
-(filled in with item D7)
+Not opened as issues; the owner can copy them when ready.
+
+1. **New Hata Yardımcısı rule for `range(input())`:** Python says
+   "'str' object cannot be interpreted as an integer". Write
+   `rules/calisma-zamani/` rule that says to wrap `input()` in `int(...)`
+   (see docs/KURAL-YAZMA.md and `ondalik-tamsayi-yerine.toml`, which does
+   the same for `float`). No Rust needed; `cargo run -p kodevi-app -- rules
+   test` checks it.
+2. **A new example program:** add a short program to `examples/` (for
+   example a multiplication table), its name and description in `tr.toml`
+   (`[ornek]`), and its entry in `crates/kodevi-ui/src/examples.rs`. The
+   test `every_example_has_a_flowchart_to_show` checks its flowchart.
+3. **A new Hazır kalıp:** add a small template (for example "sayıların
+   ortalaması") to `crates/kodevi-ui/src/templates.rs` with its text in
+   `tr.toml` (`[kalip]`).
+4. **Proofread the texts:** read `crates/kodevi-i18n/locales/tr.toml`
+   against docs/YAZIM-KILAVUZU.md and fix words that break the guide
+   (terms used two ways, English words with a good Turkish one).
+5. **A one-page guide for teachers:** a short Turkish page in `docs/` on
+   using Kodevi in a first lesson (open an example, run it, read an error
+   card, look at the flowchart), with screenshots already in
+   `docs/ekran-goruntuleri`.
 
 ## Proposals (section F)
 
