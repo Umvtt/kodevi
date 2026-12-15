@@ -1071,3 +1071,13 @@ a working program can go back to it.
 - The installer ships THIRD_PARTY_RUST.md and the font and icon license
   texts (`licenses/`), next to LICENSE.txt and THIRD_PARTY_NOTICES.md.
 
+## D-058 Window examples and how they are tested (2026-12-15)
+
+- Two examples open a window: one with `turtle`, one with `tkinter`, so
+  students see both work out of the box.
+- The Hata Yardımcısı corpus test skips programs that import `turtle` or
+  `tkinter`: they wait for their window to close.
+- kodevi-runner's tests run them instead, through the real runner, with a
+  few lines put before the program that make every Tk window close itself
+  after 6 s. The bundled Python must have a working Tk (the test fails
+  otherwise); another Python without tkinter skips the test.

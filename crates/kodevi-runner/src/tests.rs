@@ -629,3 +629,49 @@ fn stepping_can_be_stopped_while_it_waits() {
     let rest = collect(&mut events);
     assert!(exit(&rest).stopped);
 }
+
+/// Put before a program, every Tk window it opens closes itself after a few
+/// seconds, so a test can run `turtle` and `tkinter` programs to the end.
+const CLOSE_WINDOWS: &str = "\
+import tkinter as _tk
+_tk_init = _tk.Tk.__init__
+def _tk_close_later(self, *args, **kwargs):
+    _tk_init(self, *args, **kwargs)
+    self.after(6000, self.destroy)
+_tk.Tk.__init__ = _tk_close_later
+";
+
+/// Whether `python` has a working Tk: always required of the bundled copy
+/// (CI), and checked for any other one, which may come without it.
+fn has_tk(python: &Python) -> bool {
+    let probe = std::process::Command::new(&python.path)
+        .args(["-I", "-c", "import tkinter; tkinter.Tk().destroy()"])
+        .output();
+    let works = probe.is_ok_and(|out| out.status.success());
+    assert!(
+        works || !python.bundled,
+        "tkinter does not work in the bundled Python"
+    );
+    works
+}
+
+#[test]
+fn turtle_and_tkinter_examples_open_and_close_their_windows() {
+    if !has_tk(&python()) {
+        eprintln!("skipped: this Python has no working tkinter");
+        return;
+    }
+    let examples = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples");
+    let dir = folder("pencere");
+    for name in ["kaplumbaga-yildiz.py", "tiklama-sayaci.py"] {
+        let code = std::fs::read_to_string(examples.join(name)).unwrap();
+        let (_run, mut events) = start_in(&dir, name, &format!("{CLOSE_WINDOWS}{code}"));
+        let events = collect(&mut events);
+        assert_eq!(exit(&events).code, Some(0), "{name}: {events:?}");
+        assert!(
+            !events.iter().any(|e| matches!(e, Event::Error(_))),
+            "{name}: {events:?}"
+        );
+    }
+    let _ = std::fs::remove_dir_all(dir);
+}

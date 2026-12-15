@@ -3,7 +3,8 @@
 //! - `tests/hata-corpus/*.py` each crash, and the first line names the rule
 //!   that must explain it: `# beklenen: calisma-zamani/liste-sinir`.
 //! - `tests/dogru-programlar/*.py` and `examples/*.py` are correct and must
-//!   run without an error.
+//!   run without an error (the examples that open a window are run by
+//!   kodevi-runner's tests instead).
 //!
 //! Lines `# girdi: ...` are typed for `input()`, in order.
 
@@ -36,6 +37,14 @@ fn header<'a>(code: &'a str, key: &str) -> Vec<&'a str> {
         .filter_map(|line| line.strip_prefix(key))
         .map(|rest| rest.strip_prefix(' ').unwrap_or(rest))
         .collect()
+}
+
+/// Whether `code` imports `turtle` or `tkinter`.
+fn opens_a_window(code: &str) -> bool {
+    code.lines().any(|line| {
+        let words: Vec<&str> = line.split_whitespace().collect();
+        matches!(words.as_slice(), ["import" | "from", module, ..] if ["turtle", "tkinter"].contains(module))
+    })
 }
 
 fn python() -> PathBuf {
@@ -85,7 +94,13 @@ fn correct_programs_run_without_an_error() {
     let python = python();
     let mut cases = programs("tests/dogru-programlar");
     assert!(cases.len() >= 10, "only {} programs", cases.len());
-    cases.extend(programs("examples"));
+    // Examples that open a window wait for it to close; the runner's tests
+    // run those with a window that closes itself.
+    cases.extend(
+        programs("examples")
+            .into_iter()
+            .filter(|(_, code)| !opens_a_window(code)),
+    );
     let mut problems = Vec::new();
     for (name, code) in &cases {
         let folder = work(name);

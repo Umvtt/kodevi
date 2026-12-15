@@ -129,6 +129,10 @@ carpim = "Çarpım tablosu"
 carpim-aciklama = "İç içe iki döngü."
 faktoriyel = "Faktöriyel"
 faktoriyel-aciklama = "Döngü ve özyineleme yan yana."
+kaplumbaga = "Renkli yıldız"
+kaplumbaga-aciklama = "turtle ile pencerede çizim yap."
+sayac = "Tıklama sayacı"
+sayac-aciklama = "tkinter ile düğmeli bir pencere."
 
 [sekme]
 kapat = "Kapat"

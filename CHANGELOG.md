@@ -2,6 +2,8 @@
 
 ## Yayımlanmadı
 
+- **Pencereli iki yeni örnek:** "Renkli yıldız" turtle ile çizim yapar,
+  "Tıklama sayacı" tkinter ile düğmeli bir pencere açar.
 - **Kodevi hakkında:** Ayarlar'ın en altında. Sürümü, lisansı, kaynak
   kodunun adresini ve Kodevi'de kullanılan açık kaynak çalışmaları
   gösterir.

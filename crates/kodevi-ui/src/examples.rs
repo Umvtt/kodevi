@@ -11,7 +11,7 @@ pub struct Example {
 }
 
 /// All examples, in the order a student would meet the ideas in class.
-pub fn all() -> [Example; 6] {
+pub fn all() -> [Example; 8] {
     [
         Example {
             file_name: "toplam-1-n.py",
@@ -48,6 +48,18 @@ pub fn all() -> [Example; 6] {
             title: t!("ornek.faktoriyel"),
             description: t!("ornek.faktoriyel-aciklama"),
             code: include_str!("../../../examples/faktoriyel.py"),
+        },
+        Example {
+            file_name: "kaplumbaga-yildiz.py",
+            title: t!("ornek.kaplumbaga"),
+            description: t!("ornek.kaplumbaga-aciklama"),
+            code: include_str!("../../../examples/kaplumbaga-yildiz.py"),
+        },
+        Example {
+            file_name: "tiklama-sayaci.py",
+            title: t!("ornek.sayac"),
+            description: t!("ornek.sayac-aciklama"),
+            code: include_str!("../../../examples/tiklama-sayaci.py"),
         },
     ]
 }

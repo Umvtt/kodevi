@@ -124,7 +124,15 @@ root `Cargo.toml` stays as it is.
       own (Velopack shows only the splash picture); Velopack's own rare
       error boxes and Windows system messages are outside Kodevi's control
       and not checked.
-- [ ] turtle and tkinter work in the bundled Python; example and test.
+- [x] turtle and tkinter work in the bundled Python; example and test.
+      Two new examples: "Renkli yıldız" (turtle, kaplumbaga-yildiz.py) and
+      "Tıklama sayacı" (tkinter, tiklama-sayaci.py), on the welcome screen
+      and in the file panel. New runner test runs both through the limited
+      runner with every Tk window closing itself after 6 s; on Windows CI
+      it uses the bundled Python and must pass there (D-058). Not tested
+      here: this Linux machine's Python has no tkinter, so the test skipped
+      locally; it runs only in Windows CI. Not checked by hand that the
+      windows look right or that clicking works.
 - [ ] Example gallery shows each example's flowchart; first-launch
       onboarding (3 short steps at most, skippable).
 - [ ] Performance pass against docs/PERFORMANS.md.
