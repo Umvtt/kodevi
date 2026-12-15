@@ -190,8 +190,18 @@ root `Cargo.toml` stays as it is.
       the screens change. Not checked on GitHub's page.
 
 ### E. Flowchart, only the parts that need no owner decision
-- [ ] Small flowchart preview beside the code in Kod mode, synced with the
+- [x] Small flowchart preview beside the code in Kod mode, synced with the
       cursor.
+      A 260 px panel on the right of the code shows the diagram the cursor
+      is in (main program or a function), with the cursor's symbol framed
+      and kept in the middle. Clicking a symbol moves the cursor to its
+      line. It is on by default; the × button or F1 ("Koddaki akış
+      önizlemesini gizle/göster") hides it, and the choice is saved
+      (`onizleme = false`). Hidden in Sunum modu. Files up to 1,500 lines
+      update it with every key, larger ones at most every 300 ms (D-061).
+      Every Kod-mode screenshot changed. Tested with unit tests, the
+      simulator and snapshots; the click was tested on the picture's
+      maths, not with a real mouse, and not by hand on Windows.
 - [ ] PNG export: size choice (normal / büyük) and a transparent background.
 - [ ] Golden-picture layout tests for ~20 programs, and a 200-symbol layout
       speed test (under 150 ms, release build).

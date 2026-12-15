@@ -397,12 +397,8 @@ fn examples(app: &Kodevi, columns: usize) -> Element<'_, Message> {
 fn thumbnail(app: &Kodevi, index: usize) -> Element<'_, Message> {
     let m = metrics();
     let picture: Element<'_, Message> = match crate::examples::flowchart(index) {
-        Some((diagram, layout)) => super::mini_chart::MiniChart {
-            diagram,
-            layout,
-            theme: app.theme,
-        }
-        .view(Length::Fixed(THUMBNAIL_WIDTH), Fill),
+        Some((diagram, layout)) => super::mini_chart::MiniChart::new(diagram, layout, app.theme)
+            .view(Length::Fixed(THUMBNAIL_WIDTH), Fill),
         None => Space::new().width(THUMBNAIL_WIDTH).into(),
     };
     container(picture)

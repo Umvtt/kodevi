@@ -2,6 +2,10 @@
 
 ## Yayımlanmadı
 
+- **Kodun yanında akış önizlemesi:** Kod görünümünde sağda küçük bir akış
+  diyagramı var. İmlecin bulunduğu adım çerçeveli görünür; bir şekle
+  tıklayınca imleç o satıra gider. × düğmesiyle ya da komut listesinden
+  (F1) gizlenebilir.
 - **Klavyeyle daha kolay kullanım:** Sorularda Enter vurgulu düğmeye
   basar. Akış formlarında Tab ve Shift+Tab alanlar arasında gezer. Komut
   listesine (F1) Durdur, Akış/Kod, Dışa aktar, Hatalar, Hoş geldin ve

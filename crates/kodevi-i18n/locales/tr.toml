@@ -210,6 +210,8 @@ son-calisan = "Son çalışan sürüme dön"
 calistir = "Çalıştır"
 durdur = "Çalışan programı durdur"
 gorunum = "Akış diyagramı ile kod arasında geç"
+onizleme-gizle = "Koddaki akış önizlemesini gizle"
+onizleme-goster = "Koddaki akış önizlemesini göster"
 disa-aktar = "Akış diyagramını dışa aktar"
 akis-python = "Akışta Python satırlarını göster"
 akis-turkce = "Akışta Türkçe açıklamaları göster"
@@ -267,6 +269,11 @@ tesekkurler = "Açık kaynak teşekkürleri"
 rust = "Kodevi'nin yapıldığı Rust kütüphaneleri de MIT, Apache-2.0, BSD ya da benzeri açık kaynak lisanslarıyla kullanılıyor. Ayrıntılar Kodevi'nin klasöründeki THIRD_PARTY_NOTICES.md dosyasında."
 kapat = "Kapat"
 dugme = "Kodevi hakkında"
+
+[onizleme]
+ana-program = "Ana program"
+gizle = "Önizlemeyi gizle (F1 ile yeniden açılır)"
+eski = "Kodda bir yazım hatası var. Son doğru hâli gösteriliyor."
 
 [tanitim]
 bir-baslik = "Kodevi'ye hoş geldin"

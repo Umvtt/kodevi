@@ -82,6 +82,16 @@ pub fn commands(app: &Kodevi) -> Vec<Entry> {
                 Message::Flow(FlowMessage::ToggleMode),
             ),
             entry(
+                if app.preview {
+                    t!("komut.onizleme-gizle")
+                } else {
+                    t!("komut.onizleme-goster")
+                },
+                "",
+                "akış diyagramı küçük önizleme yan panel",
+                Message::PreviewToggle,
+            ),
+            entry(
                 t!("komut.adim-adim"),
                 "F10",
                 "adim satir satir hata ayikla izle",

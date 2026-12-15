@@ -47,6 +47,8 @@ pub struct Settings {
     pub gorulen_hatalar: std::collections::BTreeSet<String>,
     /// The short tour at the first start was finished or skipped.
     pub tanitim: Option<bool>,
+    /// `false` when the student hid the flowchart preview beside the code.
+    pub onizleme: Option<bool>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -108,6 +110,7 @@ mod tests {
             disa_aktar: Some("pdf".into()),
             disa_aktar_baslik: Some(false),
             tanitim: Some(true),
+            onizleme: Some(false),
             gorulen_hatalar: ["sozdizimi/iki-nokta-eksik".to_string()].into(),
         };
         let mut session = Session {

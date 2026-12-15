@@ -1,7 +1,7 @@
 //! The editor area for an open file: a breadcrumb line and the code view.
 
-use iced::widget::{Space, column, container, row, stack, text};
-use iced::{Alignment, Element, Fill};
+use iced::widget::{Space, button, column, container, row, stack, text, tooltip};
+use iced::{Alignment, Element, Fill, Length};
 use kodevi_i18n::t;
 
 use crate::app::{Kodevi, Message};
@@ -69,8 +69,96 @@ pub fn view<'a>(app: &'a Kodevi, doc: &'a Document) -> Element<'a, Message> {
     // The error card floats over the code, next to its line. With the find
     // bar open the line positions shift; the card waits until it closes.
     let above = (m.ui_font_size * m.ui_line_height).round() + m.space(2) * 2.0;
-    match super::error_card::floating(app, doc, above).filter(|_| !has_bar) {
-        Some(card) => stack![code, card].into(),
-        None => code.into(),
+    let code: Element<'a, Message> =
+        match super::error_card::floating(app, doc, above).filter(|_| !has_bar) {
+            Some(card) => stack![code, card].into(),
+            None => code.into(),
+        };
+    match preview(app, doc) {
+        Some(preview) => {
+            let rule = container(Space::new())
+                .width(Length::Fixed(m.border))
+                .height(Fill)
+                .style(style::surface(color(p.border), None, 0.0));
+            row![code, rule, preview].height(Fill).into()
+        }
+        None => code,
     }
+}
+
+/// Width of the flowchart preview beside the code.
+pub const PREVIEW_WIDTH: f32 = 260.0;
+
+/// The small flowchart beside the code: the diagram the cursor is in, with
+/// the cursor's symbol outlined. A click on a symbol moves the cursor there.
+fn preview<'a>(app: &'a Kodevi, doc: &'a Document) -> Option<Element<'a, Message>> {
+    if !app.preview_shown() {
+        return None;
+    }
+    let chart = doc.flow.chart.as_ref()?;
+    let m = metrics();
+    let p = style::palette(app.theme);
+    let line = doc.editor.line_of(doc.editor.selections().primary().head);
+    let (diagram_index, node) = match chart.node_at_line(line) {
+        Some((d, n)) => (d, Some(n)),
+        None => (0, None),
+    };
+    let diagram = chart.diagrams.get(diagram_index)?;
+    let layout = doc.flow.layouts.get(diagram_index)?;
+    let title = match &diagram.function {
+        Some(name) => format!("{name}()"),
+        None => t!("onizleme.ana-program").to_string(),
+    };
+    let close = tooltip(
+        button(icon(Icon::Close, m.icon_small - 2.0, color(p.muted_text)))
+            .padding(m.space(1))
+            .style(style::icon_button(app.theme))
+            .on_press(Message::PreviewToggle),
+        container(text(t!("onizleme.gizle")).size(m.ui_font_size))
+            .padding([m.space(1), m.space(2)])
+            .style(style::floating(app.theme)),
+        tooltip::Position::Bottom,
+    );
+    let header = row![
+        icon(Icon::Workflow, m.icon_small - 2.0, color(p.accent_text)),
+        text(title)
+            .size(m.ui_font_size)
+            .wrapping(text::Wrapping::None),
+        Space::new().width(Fill),
+        close,
+    ]
+    .spacing(m.space(2))
+    .align_y(Alignment::Center)
+    .padding([m.space(1), m.space(2)]);
+    let key = {
+        use std::hash::{Hash, Hasher};
+        let mut h = std::collections::hash_map::DefaultHasher::new();
+        (doc.id, doc.editor.revision(), diagram_index, node).hash(&mut h);
+        h.finish()
+    };
+    let picture = super::mini_chart::MiniChart::new(diagram, layout, app.theme)
+        .following(node, key)
+        .on_click(Message::PreviewGoTo)
+        .view(Fill, Fill);
+    // A diagram wider than the panel is cut at its edges, not drawn over
+    // the window's border.
+    let picture = container(picture).width(Fill).height(Fill).clip(true);
+    let mut c = column![header].height(Fill);
+    if doc.flow.stale {
+        c = c.push(
+            container(
+                text(t!("onizleme.eski"))
+                    .size(m.ui_font_size - 1.0)
+                    .style(style::text_color(color(p.muted_text))),
+            )
+            .padding([0.0, m.space(2)]),
+        );
+    }
+    Some(
+        container(c.push(picture))
+            .width(Length::Fixed(PREVIEW_WIDTH))
+            .height(Fill)
+            .style(style::surface(color(p.editor), None, 0.0))
+            .into(),
+    )
 }

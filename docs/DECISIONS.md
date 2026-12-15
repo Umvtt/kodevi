@@ -1114,3 +1114,18 @@ a working program can go back to it.
   against the canvas ≥ 3:1 (a graphic), text on any fill ≥ 4.5:1. Notes
   on a lit symbol use the normal text colour.
 
+## D-061 Flowchart preview beside the code in Kod mode (2026-12-15)
+
+- **On by default, 260 px on the right.** Students who write code first see
+  its shape at once, which is the point of Kodevi; a hidden preview is
+  remembered. Sunum modu hides it, since it keeps only code and output.
+- **Shows the diagram the cursor is in** and frames the cursor's symbol
+  (a frame, not the symbol's own colour, since loops are already red).
+  The picture fits the width but never goes below 60 %, so the words stay
+  readable; a wide diagram is cut at the sides around the framed symbol.
+- **A click moves the cursor**, like Satıra git; the preview never edits.
+- **Speed:** up to 1,500 lines the chart is worked out on every key (a
+  few ms); above that at most every 300 ms on a timer thread, so typing in
+  a big file never waits for it (D5 numbers in PERFORMANS.md).
+- **Akış mode is unchanged** and still the default view (D-043).
+

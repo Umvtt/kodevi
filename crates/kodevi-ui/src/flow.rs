@@ -154,6 +154,11 @@ impl FlowDoc {
         self.checks.get(self.diagram).map_or(&[], Vec::as_slice)
     }
 
+    /// Whether the chart is already the one for this text and these words.
+    pub fn is_current(&self, revision: u64, words: Words) -> bool {
+        self.key == Some((revision, words))
+    }
+
     pub fn current(&self) -> Option<(&Diagram, &Layout)> {
         let chart = self.chart.as_ref()?;
         Some((

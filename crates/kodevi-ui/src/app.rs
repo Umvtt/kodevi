@@ -160,6 +160,11 @@ pub enum Confirm {
 /// How many steps the first-start tour has (kept short on purpose).
 pub const TOUR_STEPS: u8 = 3;
 
+/// Files up to this many lines get their Kod mode preview worked out on
+/// every change; larger ones after [`PREVIEW_DELAY`].
+pub const PREVIEW_NOW_LINES: usize = 1_500;
+pub const PREVIEW_DELAY: Duration = Duration::from_millis(300);
+
 /// How long Kodevi waits after starting before the automatic check, so the
 /// check never slows down the first seconds.
 const STARTUP_CHECK_DELAY: Duration = Duration::from_secs(3);
@@ -311,6 +316,11 @@ pub struct Kodevi {
     pub(crate) recent: Vec<PathBuf>,
     /// What was last written to the settings and session files.
     settings_written: Settings,
+    /// The small flowchart beside the code in Kod mode (on unless hidden).
+    pub(crate) preview: bool,
+    /// A delayed preview refresh is on its way (large files, see
+    /// [`PREVIEW_NOW_LINES`]).
+    preview_pending: bool,
     /// Whether the student has finished or skipped the first-start tour.
     /// Starts true, so tests and snapshots never see it; the saved
     /// settings decide at a real start.
@@ -653,6 +663,12 @@ pub enum Message {
     TourBack,
     /// Enter while a question is shown: its highlighted (primary) button.
     ConfirmEnter,
+    /// Shows or hides the flowchart preview beside the code.
+    PreviewToggle,
+    /// The delayed preview refresh for a large file.
+    PreviewRefresh,
+    /// A click on a symbol in the preview: the cursor goes to this line.
+    PreviewGoTo(usize),
     /// Tab and Shift+Tab: the next or previous text field.
     FocusNext,
     FocusPrevious,
@@ -789,6 +805,7 @@ impl Kodevi {
         }
         self.seen_errors.clone_from(&settings.gorulen_hatalar);
         self.tour_seen = settings.tanitim == Some(true);
+        self.preview = settings.onizleme != Some(false);
         self.settings_written = settings;
         let session: Session = state::load(&state::session_path(root));
         self.recent = session.son.clone();
@@ -857,6 +874,8 @@ impl Kodevi {
             recent: Vec::new(),
             settings_written: Settings::default(),
             tour_seen: true,
+            preview: true,
+            preview_pending: false,
             session_written: Session::default(),
             session_loading: false,
             quitting: false,
@@ -1299,13 +1318,55 @@ impl Kodevi {
         // Only Akış mode shows the flowchart. In Kod mode it is not worked
         // out on every key: in a 5,000-line file that alone took 17 ms
         // (docs/PERFORMANS.md). Switching to Akış draws it at once.
+        let mut task = task;
         if self.mode == Mode::Akis {
             self.refresh_flow();
+        } else if self.preview_shown() {
+            task = Task::batch([task, self.refresh_preview()]);
         }
         self.refresh_find();
         self.sync_recovery();
         self.sync_state();
         task
+    }
+
+    /// Whether the flowchart preview is beside the code now.
+    pub(crate) fn preview_shown(&self) -> bool {
+        self.preview && self.mode == Mode::Kod && self.presenting.is_none()
+    }
+
+    /// Keeps the Kod mode preview up to date. Files up to
+    /// [`PREVIEW_NOW_LINES`] lines are worked out at once (a few ms); larger
+    /// ones at most every [`PREVIEW_DELAY`], so typing stays quick.
+    fn refresh_preview(&mut self) -> Task<Message> {
+        let words = self.words;
+        let Some(doc) = self.active_document() else {
+            return Task::none();
+        };
+        if doc.flow.is_current(doc.editor.revision(), words) {
+            return Task::none();
+        }
+        if doc.editor.len_lines() <= PREVIEW_NOW_LINES {
+            self.refresh_flow();
+            return Task::none();
+        }
+        if self.preview_pending {
+            return Task::none();
+        }
+        self.preview_pending = true;
+        let (sender, receiver) = iced::futures::channel::oneshot::channel();
+        let spawned = std::thread::Builder::new()
+            .name("kodevi-onizleme".to_string())
+            .spawn(move || {
+                std::thread::sleep(PREVIEW_DELAY);
+                let _ = sender.send(());
+            });
+        if spawned.is_err() {
+            self.preview_pending = false;
+            self.refresh_flow();
+            return Task::none();
+        }
+        Task::perform(receiver, |_| Message::PreviewRefresh)
     }
 
     fn update_inner(&mut self, message: Message) -> Task<Message> {
@@ -1862,6 +1923,24 @@ impl Kodevi {
                     None => return Task::none(),
                 };
                 return self.update_inner(primary);
+            }
+            Message::PreviewToggle => {
+                self.palette = None;
+                self.preview = !self.preview;
+            }
+            Message::PreviewRefresh => {
+                self.preview_pending = false;
+                if self.preview_shown() {
+                    self.refresh_flow();
+                }
+            }
+            Message::PreviewGoTo(line) => {
+                let size = self.code_size;
+                if let Some(doc) = self.active_document_mut() {
+                    doc.editor.go_to_line(line);
+                    doc.reveal_cursor(CodeMetrics::new(size));
+                }
+                return crate::code_view::focus_editor();
             }
             Message::FocusNext => return iced::widget::operation::focus_next(),
             Message::FocusPrevious => return iced::widget::operation::focus_previous(),
@@ -2992,6 +3071,7 @@ impl Kodevi {
                 .then_some(prefs.with_header),
             gorulen_hatalar: self.seen_errors.clone(),
             tanitim: self.tour_seen.then_some(true),
+            onizleme: (!self.preview).then_some(false),
         }
     }
 
@@ -5403,6 +5483,75 @@ mod tests {
         let _ = app.update(Message::Escape);
         assert_eq!(app.confirm, None);
         assert!(app.tour_seen);
+    }
+
+    #[test]
+    fn the_kod_preview_follows_the_code_and_moves_the_cursor() {
+        use crate::snapshot::simulator::Simulator;
+
+        let mut sim = Simulator::new(Kodevi::new(ThemeKind::Gece));
+        sim.ctrl("n");
+        sim.kod_modu();
+        assert!(sim.app.preview_shown(), "on by default in Kod mode");
+        sim.type_text("x = 1\nif x > 0:\n    print(x)");
+        let id = sim.app.documents[0].id;
+        let current = |sim: &Simulator| {
+            let doc = sim.app.document(id).unwrap();
+            doc.flow.is_current(doc.editor.revision(), sim.app.words)
+        };
+        // A small file's preview is worked out with every key.
+        assert!(current(&sim));
+        let doc = sim.app.document(id).unwrap();
+        let chart = doc.flow.chart.as_ref().expect("a chart");
+        assert!(
+            chart.diagrams[0]
+                .nodes
+                .iter()
+                .any(|n| n.python == "print(x)")
+        );
+
+        // A click on a symbol moves the cursor to its line.
+        sim.apply(Message::PreviewGoTo(1));
+        let doc = sim.app.document(id).unwrap();
+        assert_eq!(
+            doc.editor.line_of(doc.editor.selections().primary().head),
+            1
+        );
+
+        // Hidden: not worked out any more, and remembered.
+        sim.apply(Message::PreviewToggle);
+        assert!(!sim.app.preview_shown());
+        assert_eq!(sim.app.settings().onizleme, Some(false));
+        sim.type_text("y");
+        assert!(!current(&sim));
+        sim.apply(Message::PreviewToggle);
+        assert!(current(&sim), "shown again, up to date at once");
+        assert_eq!(sim.app.settings().onizleme, None);
+
+        // Sunum modu shows only code and output.
+        sim.apply(Message::TogglePresentation);
+        assert!(!sim.app.preview_shown());
+    }
+
+    #[test]
+    fn a_large_files_preview_waits_for_a_pause() {
+        let mut app = Kodevi::new(ThemeKind::Gece);
+        let big = "x = 1\n".repeat(PREVIEW_NOW_LINES + 10);
+        let id = app.add_document("buyuk.py".into(), &big);
+        let _ = app.update(Message::Flow(FlowMessage::SetMode(Mode::Kod)));
+        let doc = app.document_mut(id).unwrap();
+        doc.editor.replace_text(0..0, "y = 2\n", 0);
+        doc.refresh();
+        let current = |app: &Kodevi| {
+            let doc = app.document(id).unwrap();
+            doc.flow.is_current(doc.editor.revision(), app.words)
+        };
+        let _ = app.update(Message::DismissNotice);
+        assert!(!current(&app), "not on this key");
+        assert!(app.preview_pending);
+        let _ = app.update(Message::PreviewRefresh);
+        assert!(current(&app));
+        assert!(!app.preview_pending);
     }
 
     #[test]
