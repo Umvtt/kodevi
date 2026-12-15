@@ -20,6 +20,7 @@ pub(crate) mod error_card;
 pub(crate) mod flow;
 pub(crate) mod guide;
 mod mini_chart;
+mod notebook;
 mod output;
 mod panels;
 mod trace;

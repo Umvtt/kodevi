@@ -2,6 +2,10 @@
 
 ## Yayımlanmadı
 
+- **Hata Defteri:** Hatalar panelinde, bu bilgisayarda karşılaştığın hata
+  türleri kaç kez ve en son ne zaman görüldükleriyle listelenir. Birine
+  tıklayınca nedenini, ne yapabileceğini ve küçük bir örneği gösterir.
+  Defter hiçbir yere gönderilmez; "Defteri temizle" ile silinebilir.
 - **İz tablosu:** Program adım adım (F10) çalışırken alt paneldeki "İz
   tablosu" sekmesi her adımı bir satır olarak gösterir: adım, satır ve her
   basit değişkenin o anki değeri. Yeni değerler renklidir. "Kopyala" ile

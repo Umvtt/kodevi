@@ -458,10 +458,24 @@ it was. Same hard rules; CI must be green before the next push.
       feeds step events by hand), pasting the copied table into Excel.
 
 ### C. Hata Defteri
-- [ ] A private, local notebook of the kinds of error met on this PC, built
+- [x] A private, local notebook of the kinds of error met on this PC, built
       on `gorulen-hatalar`: grouped, counted, last seen, opens the
       explanation; a gentle weekly line; "Defteri temizle". Snapshot and
       tests.
+      In the Hatalar side panel, under the last crash: "Hata Defteri", one
+      row per kind (rule id) in three groups (Yazım hataları, Çalışırken
+      çıkan hatalar, Diğer), most frequent first, with "4 kez · son: dün".
+      A row opens the rule's own Neden oldu, one Ne yapabilirsin step and
+      its Yanlış/Doğru example, with placeholders that need a real error
+      shown as "…" (titles that start with a line number read "Bir
+      satırın…"). The weekly line counts kinds met in the last 7 days and
+      how many were new, never the number of mistakes. "Defteri temizle"
+      asks once more and also resets the first-time notes. Stored in
+      ayarlar.toml as `[hata-defteri."<rule>"]` with a count and first/last
+      day only; nothing is sent. docs/OKUL-BILGISAYARLARI.md says so
+      (D-066). New snapshot `hata-defteri`.
+      Not tested: by hand on Windows; the day comes from the clock in UTC,
+      so between midnight and 03:00 in Türkiye "bugün" is the day before.
 
 ### D. Alıştırmalar (exercises) + Koda uygula
 - [ ] Exercise file format (TOML) documented in docs/ALISTIRMA-YAZMA.md.

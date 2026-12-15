@@ -49,6 +49,10 @@ pub struct Settings {
     /// this computer only.
     #[serde(skip_serializing_if = "std::collections::BTreeSet::is_empty")]
     pub gorulen_hatalar: std::collections::BTreeSet<String>,
+    /// Hata Defteri: for each kind of error, how many times and on which
+    /// days it was first and last met. Kept on this computer only.
+    #[serde(skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub hata_defteri: crate::notebook::Notebook,
     /// The short tour at the first start was finished or skipped.
     pub tanitim: Option<bool>,
     /// `false` when the student hid the flowchart preview beside the code.
@@ -118,6 +122,15 @@ mod tests {
             tanitim: Some(true),
             onizleme: Some(false),
             gorulen_hatalar: ["sozdizimi/iki-nokta-eksik".to_string()].into(),
+            hata_defteri: [(
+                "sozdizimi/iki-nokta-eksik".to_string(),
+                crate::notebook::Entry {
+                    sayi: 3,
+                    ilk: "2026-12-01".into(),
+                    son: "2026-12-15".into(),
+                },
+            )]
+            .into(),
         };
         let mut session = Session {
             acik: vec![PathBuf::from("/ödev/bir.py"), PathBuf::from("/iki.py")],

@@ -96,6 +96,8 @@ pub enum Screen {
     Cikti,
     /// The same crash explained: the error card over the failing line.
     Hata,
+    /// The Hatalar panel with Hata Defteri, one entry open to its lesson.
+    HataDefteri,
     /// A missing colon: the error card with Düzelt's preview open.
     Duzelt,
     /// "Son çalışan sürüme dön" with its preview of what changes.
@@ -178,7 +180,7 @@ pub const PREVIEW_MAX_LINES: usize = 20_000;
 const STARTUP_CHECK_DELAY: Duration = Duration::from_secs(3);
 
 impl Screen {
-    pub const ALL: [Screen; 26] = [
+    pub const ALL: [Screen; 27] = [
         Screen::Hosgeldin,
         Screen::Kod,
         Screen::Ara,
@@ -198,6 +200,7 @@ impl Screen {
         Screen::Klasor,
         Screen::Cikti,
         Screen::Hata,
+        Screen::HataDefteri,
         Screen::Duzelt,
         Screen::SonCalisan,
         Screen::Rehber,
@@ -229,6 +232,7 @@ impl Screen {
             Screen::Klasor => "klasor",
             Screen::Cikti => "cikti",
             Screen::Hata => "hata",
+            Screen::HataDefteri => "hata-defteri",
             Screen::Duzelt => "duzelt",
             Screen::SonCalisan => "son-calisan",
             Screen::Rehber => "rehber",
@@ -322,6 +326,12 @@ pub struct Kodevi {
     data_root: Option<PathBuf>,
     /// Kinds of error (rule ids) met before; see [`Crash::first`].
     seen_errors: std::collections::BTreeSet<String>,
+    /// Hata Defteri (see [`crate::notebook`]).
+    pub(crate) notebook: crate::notebook::Notebook,
+    /// The notebook entry opened to its lesson.
+    pub(crate) notebook_open: Option<String>,
+    /// "Defteri temizle" was pressed once and waits for the second press.
+    pub(crate) notebook_clearing: bool,
     /// Recently opened or saved files, newest first.
     pub(crate) recent: Vec<PathBuf>,
     /// What was last written to the settings and session files.
@@ -690,6 +700,11 @@ pub enum Message {
     AboutOpenLicenses,
     /// Copies İz tablosu as tab-separated text.
     TraceCopy,
+    /// Opens (or closes) a Hata Defteri entry's lesson.
+    NotebookToggle(String),
+    /// "Defteri temizle": the first press asks, the second clears.
+    NotebookClear,
+    NotebookKeep,
     /// "Kodu resim olarak kopyala".
     CodeImageCopy,
     CodeImageCopied(Result<(), String>),
@@ -830,6 +845,7 @@ impl Kodevi {
             prefs.png.transparent = on;
         }
         self.seen_errors.clone_from(&settings.gorulen_hatalar);
+        self.notebook.clone_from(&settings.hata_defteri);
         self.tour_seen = settings.tanitim == Some(true);
         self.preview = settings.onizleme != Some(false);
         self.settings_written = settings;
@@ -891,6 +907,9 @@ impl Kodevi {
             recovery_found: None,
             data_root: None,
             seen_errors: std::collections::BTreeSet::new(),
+            notebook: crate::notebook::Notebook::new(),
+            notebook_open: None,
+            notebook_clearing: false,
             restore: None,
             guide_query: String::new(),
             guide_entry: None,
@@ -1056,6 +1075,29 @@ impl Kodevi {
                     "Traceback (most recent call last):\n  File \"not-hesaplama.py\", line 4, in <module>\n    sinav2 = float(input(\"2. sınav notu: \"))\nValueError: could not convert string to float: 'doksan'\n",
                 );
                 app.output.status = crate::run::Status::Failed(Duration::from_millis(4_180));
+            }
+            Screen::HataDefteri => {
+                use crate::notebook::{Day, Entry};
+                let _ = app.update(Message::OpenExample(0));
+                app.panel = Some(Panel::Hatalar);
+                let today = Day::today();
+                let day = |ago: i64| Day(today.0 - ago).key();
+                for (rule, sayi, ilk, son) in [
+                    ("sozdizimi/iki-nokta-eksik", 4, 12, 0),
+                    ("sozdizimi/girinti-bekleniyor", 2, 9, 1),
+                    ("calisma-zamani/isim-tanimsiz", 3, 3, 0),
+                    ("calisma-zamani/int-donusum", 1, 10, 10),
+                ] {
+                    app.notebook.insert(
+                        rule.into(),
+                        Entry {
+                            sayi,
+                            ilk: day(ilk),
+                            son: day(son),
+                        },
+                    );
+                }
+                app.notebook_open = Some("calisma-zamani/isim-tanimsiz".into());
             }
             Screen::Hata => {
                 use crate::run::Kind;
@@ -2043,6 +2085,27 @@ impl Kodevi {
                     self.confirm = Some(Confirm::Tour(step.saturating_sub(1)));
                 }
             }
+            Message::NotebookToggle(rule) => {
+                self.notebook_open = if self.notebook_open.as_ref() == Some(&rule) {
+                    None
+                } else {
+                    Some(rule)
+                };
+            }
+            Message::NotebookClear => {
+                if self.notebook_clearing {
+                    self.notebook.clear();
+                    // The "first time" notes start over too: the student
+                    // asked Kodevi to forget what it has seen.
+                    self.seen_errors.clear();
+                    self.notebook_open = None;
+                    self.notebook_clearing = false;
+                    self.notice = Some(Notice::info(t!("defter.temizlendi")));
+                } else {
+                    self.notebook_clearing = true;
+                }
+            }
+            Message::NotebookKeep => self.notebook_clearing = false,
             Message::TraceCopy => {
                 if self.trace.is_empty() {
                     return Task::none();
@@ -2568,6 +2631,11 @@ impl Kodevi {
                 .flatten()
         });
         let first = self.seen_errors.insert(card.rule.clone());
+        crate::notebook::record(
+            &mut self.notebook,
+            &card.rule,
+            crate::notebook::Day::today(),
+        );
         let last_working = self.last_working(target.doc).is_some();
         self.crash = Some(Crash {
             card,
@@ -3200,6 +3268,7 @@ impl Kodevi {
                 .then(|| prefs.png.size.key().to_string()),
             png_saydam: prefs.png.transparent.then_some(true),
             gorulen_hatalar: self.seen_errors.clone(),
+            hata_defteri: self.notebook.clone(),
             tanitim: self.tour_seen.then_some(true),
             onizleme: (!self.preview).then_some(false),
         }
@@ -5280,6 +5349,57 @@ mod tests {
         let text = String::from_utf8(state::to_bytes(&settings)).unwrap();
         assert!(text.contains("gorulen-hatalar"), "{text}");
         assert!(!state::to_bytes(&Settings::default()).starts_with(b"gorulen"));
+    }
+
+    #[test]
+    fn hata_defteri_counts_each_kind_and_clears_on_the_second_press() {
+        use crate::snapshot::simulator::Simulator;
+        use iced::keyboard::{Key, Modifiers, key};
+
+        let mut sim = Simulator::new(Kodevi::new(ThemeKind::Gece));
+        sim.ctrl("n");
+        sim.kod_modu();
+        sim.type_text("print(1 / 0)");
+        sim.key(Key::Named(key::Named::F5), Modifiers::empty(), None);
+        sim.key(Key::Named(key::Named::F5), Modifiers::empty(), None);
+        let rule = sim.app.crash.as_ref().unwrap().card.rule.clone();
+        let today = crate::notebook::Day::today().key();
+        let entry = sim.app.notebook[&rule].clone();
+        assert_eq!(
+            (entry.sayi, entry.ilk, entry.son),
+            (2, today.clone(), today)
+        );
+        assert_eq!(sim.app.notebook.len(), 1);
+
+        // Kept in the settings file with the rule id, a count and days only.
+        let text = String::from_utf8(state::to_bytes(&sim.app.settings())).unwrap();
+        assert!(text.contains("[hata-defteri.\""), "{text}");
+        assert!(!text.contains("print"), "{text}");
+
+        // The panel draws, an entry opens to its lesson and closes again.
+        sim.apply(Message::TogglePanel(Panel::Hatalar));
+        assert_eq!(sim.app.panel, Some(Panel::Hatalar));
+        let _ = sim.app.view();
+        sim.apply(Message::NotebookToggle(rule.clone()));
+        assert_eq!(sim.app.notebook_open.as_ref(), Some(&rule));
+        let _ = sim.app.view();
+        sim.apply(Message::NotebookToggle(rule.clone()));
+        assert_eq!(sim.app.notebook_open, None);
+
+        // "Defteri temizle" asks first; Vazgeç keeps everything.
+        sim.apply(Message::NotebookClear);
+        assert!(sim.app.notebook_clearing && !sim.app.notebook.is_empty());
+        let _ = sim.app.view();
+        sim.apply(Message::NotebookKeep);
+        assert!(!sim.app.notebook_clearing && !sim.app.notebook.is_empty());
+        sim.apply(Message::NotebookClear);
+        sim.apply(Message::NotebookClear);
+        assert!(sim.app.notebook.is_empty() && sim.app.seen_errors.is_empty());
+        let _ = sim.app.view();
+        // The next card of that kind is a first one again.
+        sim.key(Key::Named(key::Named::F5), Modifiers::empty(), None);
+        assert!(sim.app.crash.as_ref().unwrap().first);
+        assert_eq!(sim.app.notebook[&rule].sayi, 1);
     }
 
     #[test]

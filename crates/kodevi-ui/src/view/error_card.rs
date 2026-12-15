@@ -343,7 +343,7 @@ fn marked<'a>(app: &Kodevi, body: &'a str) -> Element<'a, Message> {
 }
 
 /// A small "Yanlış" or "Doğru" code box.
-fn example<'a>(
+pub(crate) fn example<'a>(
     app: &Kodevi,
     label: &'static str,
     code: impl iced::widget::text::IntoFragment<'a>,
@@ -457,6 +457,17 @@ pub(crate) fn variable_line<'a>(
 /// The Hatalar tab and side panel: the last crash, or `None` when there is
 /// none.
 pub fn errors_tab(app: &Kodevi) -> Option<Element<'_, Message>> {
+    let m = metrics();
+    let entry = crash_entry(app)?;
+    Some(
+        scrollable(column![entry].padding([m.space(2), m.space(2)]))
+            .height(Fill)
+            .into(),
+    )
+}
+
+/// The last crash as one row that opens its card.
+pub(crate) fn crash_entry(app: &Kodevi) -> Option<Element<'_, Message>> {
     let crash = app.crash.as_ref()?;
     let m = metrics();
     let p = style::palette(app.theme);
@@ -486,11 +497,7 @@ pub fn errors_tab(app: &Kodevi) -> Option<Element<'_, Message>> {
     .padding([m.space(1) + 2.0, m.space(3)])
     .style(style::row_button(app.theme, false))
     .on_press(Message::CrashShow);
-    Some(
-        scrollable(column![entry].padding([m.space(2), m.space(2)]))
-            .height(Fill)
-            .into(),
-    )
+    Some(entry.into())
 }
 
 /// The Değişkenler tab: while a program runs step by step, its variables

@@ -1188,3 +1188,25 @@ a working program can go back to it.
   the whole table once the program ends.
 - **In the bottom panel, not the side card.** The side card is narrow; the
   bottom panel has room for columns. The step card links to it.
+
+## D-066 Hata Defteri (2026-12-15)
+
+The owner asked for a notebook of the kinds of error met, with counts and
+when they were last seen. This changes two points of D-051:
+
+- **Counts and days are kept now**, as `[hata-defteri."<rule id>"]` in
+  `ayarlar.toml`: `sayi`, `ilk` and `son` (a day, `YYYY-MM-DD`). Still no
+  code, no file names, no times of day, and nothing is sent anywhere.
+- **The card itself still says nothing about repeats.** The count is only
+  in the notebook, which the student opens on purpose.
+- **Grouped by the rule's folder** (sözdizimi, çalışma zamanı, the rest),
+  most frequent first. A row opens the rule's own words; placeholders that
+  need a real error show as "…".
+- **The weekly line counts kinds, not mistakes** ("3 çeşit hata, 1 tanesi
+  ilk kez"), so a hard week never reads as a score.
+- **"Defteri temizle" asks once more** and also clears `gorulen-hatalar`,
+  so the first-time notes come back: the student asked Kodevi to forget.
+- **Days are UTC days** (no time-zone dependency is added); in Türkiye the
+  day turns at 03:00, which only moves "bugün"/"dün".
+- **At most 400 kinds**, oldest dropped, which only matters for a damaged
+  file (there are about 160 rules).

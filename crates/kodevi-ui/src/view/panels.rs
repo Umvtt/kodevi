@@ -20,18 +20,7 @@ pub fn view(app: &Kodevi, panel: Panel) -> Element<'_, Message> {
     let (title, body) = match panel {
         Panel::Dosyalar => (t!("etkinlik.dosyalar"), files(app)),
         Panel::Ara => (t!("etkinlik.ara"), search(app)),
-        Panel::Hatalar => (
-            t!("etkinlik.hatalar"),
-            super::error_card::errors_tab(app).unwrap_or_else(|| {
-                empty_state(
-                    app,
-                    Icon::CircleCheck,
-                    t!("hatalar.bos-baslik"),
-                    t!("hatalar.bos-aciklama"),
-                    true,
-                )
-            }),
-        ),
+        Panel::Hatalar => (t!("etkinlik.hatalar"), super::notebook::panel(app)),
         Panel::Ayarlar => (t!("etkinlik.ayarlar"), settings(app)),
         Panel::Rehber => (t!("etkinlik.rehber"), super::guide::view(app)),
     };
@@ -467,7 +456,7 @@ fn settings(app: &Kodevi) -> Element<'_, Message> {
     .into()
 }
 
-fn empty_state<'a>(
+pub(crate) fn empty_state<'a>(
     app: &Kodevi,
     glyph: Icon,
     title: &'a str,
