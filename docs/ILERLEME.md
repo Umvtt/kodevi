@@ -102,7 +102,16 @@ root `Cargo.toml` stays as it is.
       green (screen `sunum` shows it). Nothing added, no confetti.
 
 ### D. Polish and release readiness
-- [ ] THIRD_PARTY_NOTICES.md checked against the real dependency tree.
+- [x] THIRD_PARTY_NOTICES.md checked against the real dependency tree.
+      `cargo tree` for the Windows program: 281 Rust libraries, all under
+      licenses in deny.toml's allow-list (one is "Apache-2.0 OR
+      GPL-2.0-only", used as Apache-2.0). New `cargo xtask notices` writes
+      THIRD_PARTY_RUST.md (name, version, license); `cargo xtask check`
+      fails when it is out of date. The installer (pack.ps1) now also ships
+      THIRD_PARTY_RUST.md and the font and icon license texts in
+      `licenses/`; this runs in CI's Windows update test, not by hand.
+      The full license texts of the Rust libraries are not shipped: that
+      needs a tool such as cargo-about (question 3 below) (D-057).
 - [ ] Automated check: no English text in the UI, installer, update screens
       or exports.
 - [ ] turtle and tkinter work in the bundled Python; example and test.
@@ -141,6 +150,12 @@ root `Cargo.toml` stays as it is.
    palette enough?
    Recommended: keep it in the palette for now; add a right-click menu
    later with copy, paste and this command together.
+3. **Full license texts of the Rust libraries (D1):** MIT and BSD ask that
+   their license text travels with the program. Kodevi now ships the list
+   (THIRD_PARTY_RUST.md) but not the texts. Making them needs a tool like
+   `cargo about` installed in the release workflow.
+   Recommended: add `cargo about` to the release workflow only (not to
+   Kodevi itself) and ship its output as `licenses/rust.html`.
 
 ## Not tested
 

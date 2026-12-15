@@ -19,8 +19,12 @@ The `python` folder next to `kodevi.exe` is a trimmed copy of a
 build. Its license texts are in `python/licenses` (in the source tree:
 `runtime/licenses`).
 
-The Rust libraries Kodevi is built from are all under licenses that
-`deny.toml` allows (MIT, Apache-2.0, BSD, ISC, Zlib and similar). The
-table above is also shown inside the app, under Ayarlar → Kodevi hakkında
-(read from this file when Kodevi is built). A full, generated list of the
-Rust libraries (with `cargo about`) is not made yet.
+In the installed Kodevi, the font and icon license texts are in the
+`licenses` folder next to `kodevi.exe`.
+
+The Rust libraries built into `kodevi.exe` are listed, with their versions
+and licenses, in `THIRD_PARTY_RUST.md` (generated with `cargo xtask
+notices`). All of them are under licenses that `deny.toml` allows: MIT,
+Apache-2.0, BSD, ISC, Zlib, Unicode-3.0, BSL-1.0, CC0, CDLA-Permissive-2.0,
+0BSD or the Unlicense. The table above is also shown inside the app, under
+Ayarlar → Kodevi hakkında (read from this file when Kodevi is built).

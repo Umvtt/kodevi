@@ -1061,3 +1061,13 @@ a working program can go back to it.
   are left out and the few English words (icons, BSD-style, public
   domain) are shown in Turkish; license names stay as they are.
 
+## D-057 The Rust library list is generated (2026-12-15)
+
+- `cargo xtask notices` writes THIRD_PARTY_RUST.md from `cargo tree` for
+  the Windows target (normal dependencies only, Kodevi's own crates left
+  out). It needs no extra tool; `cargo xtask check` reports when it is out
+  of date. CI does not check it, so a dependency update does not fail CI
+  just for this list; regenerate it before a release.
+- The installer ships THIRD_PARTY_RUST.md and the font and icon license
+  texts (`licenses/`), next to LICENSE.txt and THIRD_PARTY_NOTICES.md.
+

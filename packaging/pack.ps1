@@ -44,6 +44,13 @@ if ($Python) {
 }
 Copy-Item (Join-Path $root 'LICENSE') (Join-Path $stage 'LICENSE.txt')
 Copy-Item (Join-Path $root 'THIRD_PARTY_NOTICES.md') $stage
+Copy-Item (Join-Path $root 'THIRD_PARTY_RUST.md') $stage
+# The license texts of the fonts and icons built into kodevi.exe.
+$licenses = Join-Path $stage 'licenses'
+New-Item -ItemType Directory -Path $licenses | Out-Null
+Copy-Item (Join-Path $root 'assets/fonts/OFL-IBMPlexSans.txt') $licenses
+Copy-Item (Join-Path $root 'assets/fonts/OFL-JetBrainsMono.txt') $licenses
+Copy-Item (Join-Path $root 'assets/icons/LICENSE-lucide.txt') $licenses
 
 $vpkArgs = @(
     'pack',
