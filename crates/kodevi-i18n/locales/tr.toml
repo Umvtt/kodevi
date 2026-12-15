@@ -148,8 +148,25 @@ cikti-bos = "Programın yazdıkları burada görünecek. Çalıştırmak için �
 hatalar-bos = "Bu dosyada sorun bulunmadı."
 degiskenler-bos = "Program çalışırken ve bir hata olduğunda değişkenlerin değerleri burada görünecek."
 iz-tablosu = "İz tablosu"
+hizli-dene = "Hızlı dene"
 iz-tablosu-bos = "Programı adım adım çalıştırınca (F10) her adım burada bir satır olur: satır numarası ve değişkenlerin o anki değerleri."
 gizle = "Paneli gizle"
+
+[hizli]
+bos = "Tek satır Python yaz ve Enter'a bas: 2 + 3 * 4 ya da 'merhaba'.upper() gibi. Her satır ayrı çalışır; önceki satırların değişkenleri hatırlanmaz."
+yer-tutucu = "Bir satır Python yaz, Enter'a bas"
+calisiyor = "Çalışıyor…"
+dene = "Dene"
+temizle = "Temizle"
+tamam = "Bitti, bir şey yazmadı."
+hata = "{baslik} ({tur})"
+dosya = "Bu satır dosya silebilir ya da başka bir program çalıştırabilir, o yüzden Hızlı dene onu çalıştırmadı. Bir dosyaya yazıp Çalıştır ile dene."
+bitmedi = "Satır 3 saniyede bitmedi ve durduruldu."
+cok-yazdi = "Satır çok fazla şey yazdı ve durduruldu."
+bellek = "Satır çok fazla bellek kullandı ve durduruldu."
+girdi = "Hızlı dene input() ile girdi alamaz. Bunu bir dosyada Çalıştır ile dene."
+baslamadi = "Çalıştırılamadı: {hata}"
+durdu = "Hızlı dene beklenmedik biçimde durdu."
 
 [tema]
 degistir-ipucu = "Temayı değiştir"

@@ -52,6 +52,8 @@ pub enum BottomTab {
     Degiskenler,
     /// İz tablosu: one row per step of a program run with F10.
     IzTablosu,
+    /// Hızlı dene: one line of Python at a time.
+    HizliDene,
 }
 
 /// Every screen that can be rendered with `kodevi --snapshot`.
@@ -76,6 +78,8 @@ pub enum Screen {
     AkisAdim,
     /// İz tablosu in the bottom panel after a few steps of a loop.
     IzTablosu,
+    /// Hızlı dene in the bottom panel with a few lines tried.
+    HizliDene,
     /// Kontroller: a loop whose counter never grows, its note in the side
     /// card.
     AkisKontrol,
@@ -187,7 +191,7 @@ pub const PREVIEW_MAX_LINES: usize = 20_000;
 const STARTUP_CHECK_DELAY: Duration = Duration::from_secs(3);
 
 impl Screen {
-    pub const ALL: [Screen; 30] = [
+    pub const ALL: [Screen; 31] = [
         Screen::Hosgeldin,
         Screen::Kod,
         Screen::Ara,
@@ -197,6 +201,7 @@ impl Screen {
         Screen::AkisKaydet,
         Screen::AkisAdim,
         Screen::IzTablosu,
+        Screen::HizliDene,
         Screen::AkisKontrol,
         Screen::AkisKalip,
         Screen::Guncelleme,
@@ -232,6 +237,7 @@ impl Screen {
             Screen::AkisKaydet => "akis-kaydet",
             Screen::AkisAdim => "akis-adim",
             Screen::IzTablosu => "iz-tablosu",
+            Screen::HizliDene => "hizli-dene",
             Screen::AkisKontrol => "akis-kontrol",
             Screen::AkisKalip => "akis-kalip",
             Screen::Guncelleme => "guncelleme",
@@ -353,6 +359,8 @@ pub struct Kodevi {
     pub(crate) solved: std::collections::BTreeSet<String>,
     /// Tells a late Kontrol et result from the current one.
     exercise_generation: u64,
+    /// Hızlı dene (see [`crate::quick`]).
+    pub(crate) quick: crate::quick::Quick,
     /// Recently opened or saved files, newest first.
     pub(crate) recent: Vec<PathBuf>,
     /// What was last written to the settings and session files.
@@ -739,6 +747,16 @@ pub enum Message {
     /// Koda uygula: show the Python the flowchart wrote and run it.
     ExerciseApply,
     ExerciseChecked(u64, Result<crate::exercise::Report, String>),
+    /// The Hızlı dene box changed.
+    QuickInput(String),
+    /// Runs the line in the Hızlı dene box.
+    QuickRun,
+    /// A line finished: its generation, the line and what it did.
+    QuickDone(u64, String, crate::quick::Outcome),
+    /// Puts a line of the history back in the box.
+    QuickReuse(usize),
+    /// Empties the Hızlı dene history.
+    QuickClear,
     /// "Kodu resim olarak kopyala".
     CodeImageCopy,
     CodeImageCopied(Result<(), String>),
@@ -949,6 +967,7 @@ impl Kodevi {
             exercise_list: false,
             solved: std::collections::BTreeSet::new(),
             exercise_generation: 0,
+            quick: crate::quick::Quick::default(),
             restore: None,
             guide_query: String::new(),
             guide_entry: None,
@@ -1485,6 +1504,32 @@ impl Kodevi {
                 app.output.typed("4");
                 app.bottom_open = true;
                 app.bottom_tab = BottomTab::IzTablosu;
+            }
+            Screen::HizliDene => {
+                use crate::quick::{Entry, Outcome};
+                let _ = app.update(Message::OpenExample(1));
+                let tried = [
+                    ("2 + 3 * 4", Outcome::Printed("14".into())),
+                    ("'merhaba'.upper()", Outcome::Printed("'MERHABA'".into())),
+                    ("len('Kodevi')", Outcome::Printed("6".into())),
+                    (
+                        "int('on iki')",
+                        Outcome::Error {
+                            output: String::new(),
+                            title: "'on iki' tam sayıya çevrilemez".into(),
+                            kind: "ValueError".into(),
+                        },
+                    ),
+                ];
+                for (code, outcome) in tried {
+                    app.quick.push(Entry {
+                        code: code.into(),
+                        outcome,
+                    });
+                }
+                app.quick.input = "[n * n for n in range(5)]".into();
+                app.bottom_open = true;
+                app.bottom_tab = BottomTab::HizliDene;
             }
             Screen::AkisKontrol => {
                 app.panel = None;
@@ -2072,6 +2117,9 @@ impl Kodevi {
             Message::SelectBottomTab(tab) => {
                 self.bottom_tab = tab;
                 self.bottom_open = true;
+                if tab == BottomTab::HizliDene {
+                    return iced::widget::operation::focus(crate::view::quick_input_id());
+                }
             }
             Message::ToggleBottomPanel => self.bottom_open = !self.bottom_open,
             Message::SearchChanged(text) => self.search = text,
@@ -2234,6 +2282,28 @@ impl Kodevi {
                     }
                     open.checking = false;
                     open.result = Some(result);
+                }
+            }
+            Message::QuickInput(line) => self.quick.input = line,
+            Message::QuickRun => return self.quick_run(),
+            Message::QuickDone(generation, code, outcome) => {
+                if generation == self.quick.generation && self.quick.running {
+                    self.quick.running = false;
+                    self.quick.push(crate::quick::Entry { code, outcome });
+                    return iced::widget::operation::focus(crate::view::quick_input_id());
+                }
+            }
+            Message::QuickReuse(index) => {
+                if let Some(entry) = self.quick.history.get(index)
+                    && !self.quick.running
+                {
+                    self.quick.input = entry.code.clone();
+                    return iced::widget::operation::focus(crate::view::quick_input_id());
+                }
+            }
+            Message::QuickClear => {
+                if !self.quick.running {
+                    self.quick.history.clear();
                 }
             }
             Message::TraceCopy => {
@@ -3645,6 +3715,65 @@ impl Kodevi {
                     .unwrap_or_else(|_| Err(t!("alistirma.durdu").to_string()))
             },
             move |result| Message::ExerciseChecked(generation, result),
+        )
+    }
+
+    /// Hızlı dene: the line in the box, in the limited runner, off the UI
+    /// thread. A line that touches files is not run.
+    fn quick_run(&mut self) -> Task<Message> {
+        use crate::quick::{Entry, Outcome};
+        use iced::futures::channel::oneshot;
+        let code = self.quick.input.trim().to_string();
+        if self.quick.running || code.is_empty() || code.chars().count() > crate::quick::MAX_LINE {
+            return Task::none();
+        }
+        if self.risk_tips && !kodevi_python::risky::find(&code).is_empty() {
+            self.quick.input.clear();
+            self.quick.push(Entry {
+                code,
+                outcome: Outcome::Risky,
+            });
+            return Task::none();
+        }
+        let folder = self.run_folder().join("hizli-dene");
+        let app_folder = std::env::current_exe()
+            .ok()
+            .and_then(|exe| exe.parent().map(PathBuf::from));
+        let prepared = (|| {
+            let python = kodevi_runner::find_python(app_folder.as_deref())
+                .ok_or_else(|| t!("calistir.python-yok").to_string())?;
+            std::fs::create_dir_all(&folder).map_err(|e| t!("calistir.baslamadi", hata = e))?;
+            let wrapper = kodevi_runner::write_wrapper(&folder)
+                .map_err(|e| t!("calistir.baslamadi", hata = e))?;
+            Ok::<_, String>((python.path, wrapper, folder.join("satir.py")))
+        })();
+        let (python, wrapper, file) = match prepared {
+            Ok(ready) => ready,
+            Err(why) => {
+                self.quick.input.clear();
+                self.quick.push(Entry {
+                    code,
+                    outcome: Outcome::Failed(why),
+                });
+                return Task::none();
+            }
+        };
+        self.quick.generation += 1;
+        let generation = self.quick.generation;
+        self.quick.running = true;
+        self.quick.input.clear();
+        let (sender, receiver) = oneshot::channel();
+        let line = code.clone();
+        std::thread::spawn(move || {
+            let _ = sender.send(crate::quick::run(&line, &python, &wrapper, &file));
+        });
+        Task::perform(
+            async move {
+                receiver
+                    .await
+                    .unwrap_or_else(|_| Outcome::Failed(t!("hizli.durdu").to_string()))
+            },
+            move |outcome| Message::QuickDone(generation, code.clone(), outcome),
         )
     }
 
@@ -6939,6 +7068,56 @@ mod tests {
             "Adsız 1-akis.pdf"
         );
         let _ = std::fs::remove_dir_all(dir);
+    }
+    #[test]
+    fn hizli_dene_runs_one_line_and_keeps_a_short_history() {
+        use crate::quick::Outcome;
+        use crate::snapshot::simulator::Simulator;
+
+        let mut sim = Simulator::new(Kodevi::new(ThemeKind::Gece));
+        sim.apply(Message::SelectBottomTab(BottomTab::HizliDene));
+        assert!(sim.app.bottom_open && sim.app.bottom_tab == BottomTab::HizliDene);
+        let tried = |sim: &mut Simulator, line: &str| -> Outcome {
+            sim.apply(Message::QuickInput(line.into()));
+            sim.apply(Message::QuickRun);
+            assert!(!sim.app.quick.running);
+            assert!(sim.app.quick.input.is_empty());
+            let last = sim.app.quick.history.back().unwrap();
+            assert_eq!(last.code, line.trim());
+            last.outcome.clone()
+        };
+        assert_eq!(tried(&mut sim, "2 + 3 * 4"), Outcome::Printed("14".into()));
+        assert_eq!(
+            tried(&mut sim, " 'ş' * 3 "),
+            Outcome::Printed("'şşş'".into())
+        );
+        assert_eq!(tried(&mut sim, "x = 5"), Outcome::Printed(String::new()));
+        // Nothing is remembered between lines.
+        let Outcome::Error { kind, title, .. } = tried(&mut sim, "x + 1") else {
+            panic!("x should be unknown");
+        };
+        assert_eq!(kind, "NameError");
+        assert!(!title.is_empty());
+        let Outcome::Error { kind, .. } = tried(&mut sim, "print(1") else {
+            panic!("a syntax error");
+        };
+        assert_eq!(kind, "SyntaxError");
+        assert_eq!(tried(&mut sim, "input('ad: ')"), Outcome::WantsInput);
+        assert_eq!(tried(&mut sim, "while True: pass"), Outcome::TimedOut);
+        // Code that deletes files is not run while the tips are on.
+        assert_eq!(
+            tried(&mut sim, "import os; os.remove('yok.txt')"),
+            Outcome::Risky
+        );
+
+        // A line of the history goes back to the box.
+        sim.apply(Message::QuickReuse(0));
+        assert_eq!(sim.app.quick.input, "2 + 3 * 4");
+        sim.apply(Message::QuickClear);
+        assert!(sim.app.quick.history.is_empty());
+        // A late result is dropped.
+        sim.apply(Message::QuickDone(0, "eski".into(), Outcome::TimedOut));
+        assert!(sim.app.quick.history.is_empty());
     }
 }
 

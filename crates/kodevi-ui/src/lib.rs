@@ -20,6 +20,7 @@ pub mod guide;
 pub mod icons;
 mod notebook;
 mod palette;
+mod quick;
 mod recovery;
 mod run;
 pub mod snapshot;

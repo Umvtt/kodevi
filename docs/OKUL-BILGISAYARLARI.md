@@ -68,6 +68,9 @@ adımlarla (`.github/workflows/release.yml`) üretilir.
   (`alistirmalar-cozulen`) durur; cevapların kendisi saklanmaz. Alıştırma
   kontrolleri yalnızca Kontrol et'e basınca, Çalıştır ile aynı sınırlı
   şekilde çalışır ve dosyayı Kodevi'nin `calistir` klasörüne yazar.
+- Hızlı dene satırları da yalnızca Enter'a basınca, aynı sınırlı şekilde
+  çalışır (`calistir/hizli-dene/satir.py`). Denenen satırların listesi
+  diske yazılmaz; Kodevi kapanınca unutulur.
 - Akış diyagramını kaydederken yazılan ad, sınıf ve numara diske
   yazılmaz; Kodevi kapanınca unutulur. Böylece ortak kullanılan
   bilgisayarlarda bir sonraki öğrenci başkasının adını görmez.

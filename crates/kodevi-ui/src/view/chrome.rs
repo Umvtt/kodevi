@@ -334,6 +334,7 @@ pub fn bottom_panel(app: &Kodevi) -> Element<'_, Message> {
         tab(BottomTab::Hatalar, t!("alt-panel.hatalar")),
         tab(BottomTab::Degiskenler, t!("alt-panel.degiskenler")),
         tab(BottomTab::IzTablosu, t!("alt-panel.iz-tablosu")),
+        tab(BottomTab::HizliDene, t!("alt-panel.hizli-dene")),
         Space::new().width(Fill),
     ]
     .extend(super::output::status(app))
@@ -359,6 +360,7 @@ pub fn bottom_panel(app: &Kodevi) -> Element<'_, Message> {
             BottomTab::Hatalar => super::error_card::errors_tab(app),
             BottomTab::Degiskenler => super::error_card::variables_tab(app),
             BottomTab::IzTablosu => super::trace::trace_tab(app),
+            BottomTab::HizliDene => Some(super::quick::quick_tab(app)),
         })
         .flatten();
     if let Some(printed) = printed {
@@ -370,6 +372,8 @@ pub fn bottom_panel(app: &Kodevi) -> Element<'_, Message> {
             BottomTab::Hatalar => (Icon::CircleCheck, t!("alt-panel.hatalar-bos")),
             BottomTab::Degiskenler => (Icon::Variable, t!("alt-panel.degiskenler-bos")),
             BottomTab::IzTablosu => (Icon::StepForward, t!("alt-panel.iz-tablosu-bos")),
+            // Never empty: the tab always has its box.
+            BottomTab::HizliDene => (Icon::Terminal, t!("alt-panel.hizli-dene")),
         };
         let tint = if app.bottom_tab == BottomTab::Hatalar {
             color(p.success)

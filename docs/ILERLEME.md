@@ -562,8 +562,21 @@ it was. Same hard rules; CI must be green before the next push.
       stay one picture. Functions' diagrams are cut the same way.
 
 ### F. Only if all of the above is done
-- [ ] Hızlı dene: a one-line Python box in the bottom panel, in the limited
+- [x] Hızlı dene: a one-line Python box in the bottom panel, in the limited
       runner, with a short history.
+      A fifth bottom-panel tab with a one-line box, Dene and Temizle. Enter
+      runs the line in the limited runner (3 s, memory limit); a value is
+      shown with `repr` like Python's prompt, errors with Kodevi's Turkish
+      title. The last 20 lines stay in a list (memory only); clicking one
+      puts it back in the box. Each line runs alone: variables are not
+      kept (owner question 3). `input()` is refused with a note; a line
+      that deletes files or runs programs is not run while the İpucu
+      tips are on (D-071). New snapshot `hizli-dene`; an app test runs
+      real lines (value, `print`, statement, NameError, SyntaxError,
+      `input()`, endless loop, risky line, reuse, clear). Also fixed: the
+      small flowchart beside the code drew its text over the bottom panel.
+      Not tested: by hand on Windows, and how slow each line feels on an
+      old school PC (every line starts Python again, about 0.1 to 0.5 s).
 - [ ] Ödev paketi: a written proposal only.
 
 ### Questions for the owner (round 2)
@@ -574,6 +587,11 @@ it was. Same hard rules; CI must be green before the next push.
 2. **Time limit per check is 4 seconds.** Fine on a normal PC; an old
    school PC that starts Python slowly may need more. Recommended default:
    4 s, raise it if a correct answer ever times out.
+3. **Hızlı dene forgets variables between lines.** `x = 5` then `x * 2`
+   gives a NameError, unlike Python's own prompt. Keeping them means a
+   long-lived Python process (more to keep safe) or running earlier lines
+   again (their prints and random values repeat). Recommended default:
+   keep it as it is; the empty tab says each line runs alone.
 
 ### Not tested (round 2)
 

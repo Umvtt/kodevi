@@ -69,6 +69,13 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 - [ ] 40 satırlık uzun bir programı PDF olarak dışa aktar: birkaç sayfa olmalı, her sayfanın altında ve bir sonrakinin üstünde aynı numaralı daire olmalı, hiçbir şekil iki sayfaya bölünmemeli.
 - [ ] PDF'i yazdır: sayfalar sırayla ve okunur büyüklükte çıkmalı; alt satırda "Sayfa 1/3" gibi sayfa numarası olmalı.
 
+## Hızlı dene
+
+- [ ] Alt panelde Hızlı dene'yi aç, `2 + 3 * 4` yaz ve Enter'a bas: altında 14 görünmeli, kutu boşalmalı ve yazmaya hazır olmalı.
+- [ ] `"şeker".upper()` ve `print("merhaba")` dene: Türkçe harfler doğru görünmeli.
+- [ ] `int("on iki")` dene: kırmızı, Türkçe bir hata satırı görünmeli. `input()` dene: dosyada Çalıştır ile denemen söylenmeli.
+- [ ] `while True: pass` dene: 3 saniye sonra durduğu söylenmeli, Kodevi donmamalı.
+
 ## Dışa aktarma ve kopyalama
 
 - [ ] Akış diyagramında Dışa aktar → Resim (Normal ve Büyük, bir kez de Saydam arka plan), PDF ve SVG kaydet: dosyalar açılmalı, Türkçe harfler doğru görünmeli.

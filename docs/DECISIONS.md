@@ -1299,3 +1299,28 @@ Round 1 proposal 6, chosen by the owner.
   number in the footer ("Kodevi ile çizildi • Sayfa 2/3").
 - The PDF writer stays hand-written (no new dependency): one image per
   page.
+
+## D-071 Hızlı dene: one line in the limited runner (2026-12-15)
+
+Round 2 F, round 1 proposal 10.
+
+- **Where:** a fifth bottom-panel tab, "Hızlı dene", with a one-line box,
+  Dene and Temizle. Enter runs the line; a line from the list goes back to
+  the box when clicked. The list keeps the last 20 lines, only while
+  Kodevi is open (never written to disk).
+- **How it runs:** every line is a new process in the same limited runner
+  as Çalıştır (memory limit, 3 s, 10 000 characters of output), never
+  without Enter. The line goes into a small script as an ASCII-only
+  string; the script tries it as an expression (its value shown with
+  `repr`, like Python's own prompt, unless it is `None`) and else runs it
+  as statements.
+- **Nothing is remembered between lines.** A real prompt that keeps
+  variables needs a long-lived process or replaying earlier lines; both
+  are more to get wrong. The empty tab says so. Owner question in
+  ILERLEME.
+- `input()` gets no answer: the tab says to use a file and Çalıştır. A
+  line that deletes files or runs programs (the same check as the İpucu
+  before Çalıştır) is not run while those tips are on. Errors show
+  Kodevi's own Turkish title and Python's class name; Hata Defteri does
+  not count them.
+

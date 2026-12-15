@@ -2,6 +2,10 @@
 
 ## Yayımlanmadı
 
+- **Hızlı dene:** Alt paneldeki yeni "Hızlı dene" sekmesinde tek satır
+  Python yazıp Enter'a basınca sonucu hemen görürsün: `2 + 3 * 4` ya da
+  `len("Kodevi")` gibi. Satır, programlar gibi sınırlı çalışır. Son 20
+  satır listede kalır; birine tıklayınca kutuya geri gelir.
 - **Akış önizlemesi taşmıyor:** Kodun yanındaki küçük akış diyagramının
   yazıları artık alttaki panelin üstüne taşmıyor.
 - **Alıştırmalar:** Soldaki yeni Alıştırmalar düğmesi (ya da Ctrl+Shift+L)

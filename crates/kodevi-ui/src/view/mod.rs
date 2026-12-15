@@ -24,6 +24,7 @@ mod mini_chart;
 mod notebook;
 mod output;
 mod panels;
+mod quick;
 mod trace;
 mod update;
 mod welcome;
@@ -35,6 +36,7 @@ use crate::app::{Kodevi, Message, Tab};
 use crate::style::{self, color, metrics};
 
 pub(crate) use output::input_id as output_input_id;
+pub(crate) use quick::input_id as quick_input_id;
 
 /// The whole window.
 pub fn workbench(app: &Kodevi) -> Element<'_, Message> {
