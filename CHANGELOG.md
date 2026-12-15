@@ -2,6 +2,9 @@
 
 ## Yayımlanmadı
 
+- **Resim olarak kaydederken boyut ve saydamlık:** Diyagramı resim olarak
+  kaydederken "Büyük (afiş için)" boyutu ve "Saydam arka plan" seçilebilir.
+  Seçimler hatırlanır.
 - **Kodun yanında akış önizlemesi:** Kod görünümünde sağda küçük bir akış
   diyagramı var. İmlecin bulunduğu adım çerçeveli görünür; bir şekle
   tıklayınca imleç o satıra gider. × düğmesiyle ya da komut listesinden

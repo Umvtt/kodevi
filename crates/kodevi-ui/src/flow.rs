@@ -528,6 +528,8 @@ pub enum FlowMessage {
     ExportOpen,
     ExportFormat(Format),
     ExportHeader(bool),
+    ExportPngSize(crate::export::PngSize),
+    ExportTransparent(bool),
     ExportEdit(ExportField, String),
     /// "Kaydet…": asks where.
     ExportSave,
@@ -545,6 +547,7 @@ pub enum FlowMessage {
 pub struct ExportForm {
     pub format: Format,
     pub with_header: bool,
+    pub png: crate::export::PngOptions,
     pub header: Header,
     /// Waiting for the save dialog or the file.
     pub busy: bool,
@@ -579,6 +582,7 @@ impl ExportForm {
 pub struct ExportPrefs {
     pub format: Format,
     pub with_header: bool,
+    pub png: crate::export::PngOptions,
     pub name: String,
     pub class: String,
     pub number: String,
@@ -589,6 +593,7 @@ impl Default for ExportPrefs {
         Self {
             format: Format::Png,
             with_header: true,
+            png: crate::export::PngOptions::default(),
             name: String::new(),
             class: String::new(),
             number: String::new(),

@@ -202,7 +202,18 @@ root `Cargo.toml` stays as it is.
       Every Kod-mode screenshot changed. Tested with unit tests, the
       simulator and snapshots; the click was tested on the picture's
       maths, not with a real mouse, and not by hand on Windows.
-- [ ] PNG export: size choice (normal / büyük) and a transparent background.
+- [x] PNG export: size choice (normal / büyük) and a transparent background.
+      When "Resim" is picked, the save card shows "Boyut: Normal / Büyük
+      (afiş için)" and "Saydam arka plan". Normal is 2x, Büyük 4x; a
+      picture is never made bigger than 40 million pixels, so a huge
+      diagram comes out smaller instead of failing. A transparent PNG has
+      straight (not premultiplied) colours so edges look clean in other
+      programs. Both choices are remembered (`png_boyutu`, `png_saydam`).
+      "Panoya kopyala" always copies normal size on white, since pasted
+      transparent pictures look wrong in many programs (D-062). Known
+      limit: the header text stays dark, so on a dark page it is hard to
+      read. Tested with unit tests and by viewing the files; not tested by
+      pasting into Word or on Windows.
 - [ ] Golden-picture layout tests for ~20 programs, and a 200-symbol layout
       speed test (under 150 ms, release build).
 

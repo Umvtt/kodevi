@@ -40,6 +40,10 @@ pub struct Settings {
     /// The name, class and number themselves are never saved: school
     /// computers are shared (D-044).
     pub disa_aktar_baslik: Option<bool>,
+    /// The PNG size, when not the normal one ("buyuk").
+    pub png_boyutu: Option<String>,
+    /// PNGs saved without a white background.
+    pub png_saydam: Option<bool>,
     /// The kinds of error (rule ids) the student has already met, so the
     /// first card of a new kind can say that meeting it is normal. Kept on
     /// this computer only.
@@ -109,6 +113,8 @@ mod tests {
             akis_yazi: Some("python".into()),
             disa_aktar: Some("pdf".into()),
             disa_aktar_baslik: Some(false),
+            png_boyutu: Some("buyuk".into()),
+            png_saydam: Some(true),
             tanitim: Some(true),
             onizleme: Some(false),
             gorulen_hatalar: ["sozdizimi/iki-nokta-eksik".to_string()].into(),

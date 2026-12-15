@@ -803,6 +803,16 @@ impl Kodevi {
         if let Some(on) = settings.disa_aktar_baslik {
             prefs.with_header = on;
         }
+        if let Some(size) = settings
+            .png_boyutu
+            .as_deref()
+            .and_then(crate::export::PngSize::from_key)
+        {
+            prefs.png.size = size;
+        }
+        if let Some(on) = settings.png_saydam {
+            prefs.png.transparent = on;
+        }
         self.seen_errors.clone_from(&settings.gorulen_hatalar);
         self.tour_seen = settings.tanitim == Some(true);
         self.preview = settings.onizleme != Some(false);
@@ -1228,7 +1238,7 @@ impl Kodevi {
                 ))));
                 let _ = app.update(Message::Flow(FlowMessage::ExportOpen));
                 let _ = app.update(Message::Flow(FlowMessage::ExportFormat(
-                    crate::export::Format::Pdf,
+                    crate::export::Format::Png,
                 )));
                 let _ = app.update(Message::Flow(FlowMessage::ExportEdit(
                     ExportField::Class,
@@ -3069,6 +3079,9 @@ impl Kodevi {
                 .then(|| crate::flow::format_key(prefs.format).to_string()),
             disa_aktar_baslik: (prefs.with_header != defaults.with_header)
                 .then_some(prefs.with_header),
+            png_boyutu: (prefs.png.size != defaults.png.size)
+                .then(|| prefs.png.size.key().to_string()),
+            png_saydam: prefs.png.transparent.then_some(true),
             gorulen_hatalar: self.seen_errors.clone(),
             tanitim: self.tour_seen.then_some(true),
             onizleme: (!self.preview).then_some(false),
@@ -3900,6 +3913,7 @@ impl Kodevi {
                 self.flow.export = Some(ExportForm {
                     format: prefs.format,
                     with_header: prefs.with_header,
+                    png: prefs.png,
                     header: crate::export::Header {
                         title,
                         name: prefs.name.clone(),
@@ -3914,6 +3928,18 @@ impl Kodevi {
                 if let Some(form) = &mut self.flow.export {
                     form.format = format;
                     self.export_prefs.format = format;
+                }
+            }
+            FlowMessage::ExportPngSize(size) => {
+                if let Some(form) = &mut self.flow.export {
+                    form.png.size = size;
+                    self.export_prefs.png.size = size;
+                }
+            }
+            FlowMessage::ExportTransparent(on) => {
+                if let Some(form) = &mut self.flow.export {
+                    form.png.transparent = on;
+                    self.export_prefs.png.transparent = on;
                 }
             }
             FlowMessage::ExportHeader(on) => {
@@ -4338,7 +4364,7 @@ fn export_in_background(
         .name("kodevi-disa-aktar".to_string())
         .spawn(move || {
             let header = form.with_header.then_some(&form.header);
-            let result = crate::export::export(form.format, &diagram, &layout, header)
+            let result = crate::export::export(form.format, &diagram, &layout, header, form.png)
                 .and_then(|bytes| {
                     kodevi_editor::file::save(&path, &bytes).map_err(|e| e.to_string())
                 })
@@ -4368,10 +4394,14 @@ fn copy_in_background(
         .name("kodevi-kopyala".to_string())
         .spawn(move || {
             let header = form.with_header.then_some(&form.header);
-            let result = crate::export::picture(&diagram, &layout, header).and_then(|picture| {
-                let png = picture.png(false)?;
-                crate::clipboard::copy(&picture, &png)
-            });
+            // The clipboard always gets the normal picture on white: a
+            // see-through one shows black in some programs.
+            let normal = crate::export::PngOptions::default();
+            let result =
+                crate::export::picture(&diagram, &layout, header, normal).and_then(|picture| {
+                    let png = picture.png(false)?;
+                    crate::clipboard::copy(&picture, &png)
+                });
             let _ = sender.send(result);
         });
     if spawned.is_err() {

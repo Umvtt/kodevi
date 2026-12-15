@@ -52,6 +52,47 @@ impl Format {
     }
 }
 
+/// How big a PNG is drawn.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum PngSize {
+    /// Twice the screen size: sharp in a document or when printed.
+    #[default]
+    Normal,
+    /// Four times the screen size, for a poster or a projector.
+    Buyuk,
+}
+
+impl PngSize {
+    pub const ALL: [PngSize; 2] = [PngSize::Normal, PngSize::Buyuk];
+
+    pub fn key(self) -> &'static str {
+        match self {
+            PngSize::Normal => "normal",
+            PngSize::Buyuk => "buyuk",
+        }
+    }
+
+    pub fn from_key(key: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|s| s.key() == key)
+    }
+
+    /// Pixels per diagram pixel.
+    pub fn scale(self) -> f32 {
+        match self {
+            PngSize::Normal => PNG_SCALE,
+            PngSize::Buyuk => 2.0 * PNG_SCALE,
+        }
+    }
+}
+
+/// The PNG choices of the Dışa aktar card.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct PngOptions {
+    pub size: PngSize,
+    /// No white behind the diagram (the symbols keep their fill).
+    pub transparent: bool,
+}
+
 /// The lines above the diagram: its title and, for homework, who drew it.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Header {
@@ -77,6 +118,9 @@ const A4: Size = Size::new(595.0, 842.0);
 const PAGE_SCALE: f32 = 2.5;
 /// PNG pictures are drawn at twice the screen size, sharp when printed.
 const PNG_SCALE: f32 = 2.0;
+/// The most pixels a PNG may have (160 MB while drawn): a huge diagram at
+/// Büyük is drawn smaller rather than run a school PC out of memory.
+const MAX_PIXELS: f32 = 40_000_000.0;
 
 /// Saves `diagram` in `format`. Runs the software renderer, so call it off
 /// the UI thread.
@@ -85,9 +129,10 @@ pub fn export(
     diagram: &Diagram,
     layout: &Layout,
     header: Option<&Header>,
+    options: PngOptions,
 ) -> Result<Vec<u8>, String> {
     match format {
-        Format::Png => png(diagram, layout, header),
+        Format::Png => png(diagram, layout, header, options),
         Format::Pdf => pdf(diagram, layout, header),
         Format::Svg => Ok(svg(diagram, layout, header).into_bytes()),
     }
@@ -105,25 +150,46 @@ fn picture_size(layout: &Layout, header: Option<&Header>) -> Size {
     Size::new(width.ceil(), height.ceil())
 }
 
-fn png(diagram: &Diagram, layout: &Layout, header: Option<&Header>) -> Result<Vec<u8>, String> {
-    picture(diagram, layout, header)?.png(false)
+fn png(
+    diagram: &Diagram,
+    layout: &Layout,
+    header: Option<&Header>,
+    options: PngOptions,
+) -> Result<Vec<u8>, String> {
+    picture(diagram, layout, header, options)?.png(options.transparent)
 }
 
-/// The PNG's pixels: the diagram at 2× on white, with the header if any.
+/// The scale for a picture of `size`: the one asked for, unless that
+/// passes [`MAX_PIXELS`] (never below 1).
+fn png_scale(size: Size, wanted: f32) -> f32 {
+    let room = (MAX_PIXELS / (size.width * size.height).max(1.0)).sqrt();
+    wanted.min(room).max(1.0)
+}
+
+/// The PNG's pixels: the diagram at 2× (or 4×), on white or on nothing,
+/// with the header if any.
 pub fn picture(
     diagram: &Diagram,
     layout: &Layout,
     header: Option<&Header>,
+    options: PngOptions,
 ) -> Result<crate::snapshot::Picture, String> {
     let size = picture_size(layout, header);
     let chart = Size::new(size.width - 2.0 * MARGIN, layout.height);
-    let sheet = sheet(diagram, layout, header, size, MARGIN, chart, 1.0, false);
+    let background = if options.transparent {
+        iced::Color::TRANSPARENT
+    } else {
+        iced::Color::WHITE
+    };
+    let sheet = sheet(
+        diagram, layout, header, size, MARGIN, chart, 1.0, false, background,
+    );
     crate::snapshot::draw(
         sheet,
         &style::iced_theme(THEME),
         size,
-        PNG_SCALE,
-        iced::Color::WHITE,
+        png_scale(size, options.size.scale()),
+        background,
     )
 }
 
@@ -171,6 +237,7 @@ fn pdf(diagram: &Diagram, layout: &Layout, header: Option<&Header>) -> Result<Ve
         chart,
         zoom,
         true,
+        iced::Color::WHITE,
     );
     let picture = crate::snapshot::draw(
         sheet,
@@ -195,6 +262,7 @@ fn sheet<'a>(
     chart: Size,
     zoom: f32,
     footer: bool,
+    background: iced::Color,
 ) -> Element<'a, Message> {
     let p = style::palette(THEME);
     let mut content = column![];
@@ -219,8 +287,8 @@ fn sheet<'a>(
         .padding(margin)
         .width(Length::Fixed(size.width))
         .height(Length::Fixed(size.height))
-        .style(|_| container::Style {
-            background: Some(iced::Color::WHITE.into()),
+        .style(move |_| container::Style {
+            background: Some(background.into()),
             ..container::Style::default()
         })
         .into()
@@ -742,7 +810,14 @@ mod tests {
     fn a_png_has_the_diagram_and_the_header() {
         let (diagram, layout) = sample();
         let header = header();
-        let bytes = export(Format::Png, &diagram, &layout, Some(&header)).unwrap();
+        let bytes = export(
+            Format::Png,
+            &diagram,
+            &layout,
+            Some(&header),
+            PngOptions::default(),
+        )
+        .unwrap();
         let decoder = png::Decoder::new(std::io::Cursor::new(&bytes));
         let reader = decoder.read_info().unwrap();
         let info = reader.info();
@@ -753,9 +828,79 @@ mod tests {
     }
 
     #[test]
+    fn a_big_or_see_through_png() {
+        let (diagram, layout) = sample();
+        let decode = |options: PngOptions| {
+            let bytes = export(Format::Png, &diagram, &layout, None, options).unwrap();
+            let mut reader = png::Decoder::new(std::io::Cursor::new(bytes))
+                .read_info()
+                .unwrap();
+            let mut pixels = vec![0; reader.output_buffer_size().unwrap()];
+            let info = reader.next_frame(&mut pixels).unwrap();
+            pixels.truncate(info.buffer_size());
+            (info, pixels)
+        };
+        let (normal, _) = decode(PngOptions::default());
+        let (big, _) = decode(PngOptions {
+            size: PngSize::Buyuk,
+            transparent: false,
+        });
+        assert_eq!(big.width, normal.width * 2);
+        assert_eq!(big.height, normal.height * 2);
+
+        let (clear, pixels) = decode(PngOptions {
+            size: PngSize::Normal,
+            transparent: true,
+        });
+        assert_eq!(clear.color_type, png::ColorType::Rgba);
+        let px = |x: u32, y: u32| {
+            let i = ((y * clear.width + x) * 4) as usize;
+            [pixels[i], pixels[i + 1], pixels[i + 2], pixels[i + 3]]
+        };
+        // The corner is empty; the symbols keep their own solid fill.
+        assert_eq!(px(0, 0)[3], 0);
+        assert!(pixels.chunks(4).any(|p| p[3] == 255));
+        // Soft edges are stored with straight alpha: a half-covered dark
+        // line keeps its dark colour instead of turning black.
+        assert_eq!(straight_alpha_of([50, 50, 50, 128]), [100, 100, 100, 128]);
+    }
+
+    fn straight_alpha_of(p: [u8; 4]) -> [u8; 4] {
+        let picture = crate::snapshot::Picture {
+            width: 1,
+            height: 1,
+            rgba: p.to_vec(),
+        };
+        let bytes = picture.png(true).unwrap();
+        let mut reader = png::Decoder::new(std::io::Cursor::new(bytes))
+            .read_info()
+            .unwrap();
+        let mut out = vec![0; 4];
+        reader.next_frame(&mut out).unwrap();
+        [out[0], out[1], out[2], out[3]]
+    }
+
+    #[test]
+    fn a_huge_png_is_drawn_smaller_rather_than_too_big() {
+        let small = Size::new(800.0, 600.0);
+        assert_eq!(png_scale(small, 4.0), 4.0);
+        let huge = Size::new(1_500.0, 20_000.0);
+        let scale = png_scale(huge, 4.0);
+        assert!((1.0..4.0).contains(&scale), "{scale}");
+        assert!(huge.width * huge.height * scale * scale <= MAX_PIXELS * 1.001);
+    }
+
+    #[test]
     fn a_pdf_is_one_a4_page_with_the_picture() {
         let (diagram, layout) = sample();
-        let bytes = export(Format::Pdf, &diagram, &layout, Some(&header())).unwrap();
+        let bytes = export(
+            Format::Pdf,
+            &diagram,
+            &layout,
+            Some(&header()),
+            PngOptions::default(),
+        )
+        .unwrap();
         let text = String::from_utf8_lossy(&bytes);
         assert!(text.starts_with("%PDF-1.4"));
         assert!(text.ends_with("%%EOF\n"));
@@ -852,10 +997,17 @@ mod tests {
                 ("dolu", Some(&header())),
                 ("yalin", None),
             ] {
-                let bytes = export(format, &diagram, &layout, header).unwrap();
+                let bytes =
+                    export(format, &diagram, &layout, header, PngOptions::default()).unwrap();
                 let path = folder.join(format!("ornek-{name}.{}", format.extension()));
                 std::fs::write(path, bytes).unwrap();
             }
         }
+        let options = PngOptions {
+            size: PngSize::Buyuk,
+            transparent: true,
+        };
+        let bytes = export(Format::Png, &diagram, &layout, Some(&blank), options).unwrap();
+        std::fs::write(folder.join("ornek-buyuk-saydam.png"), bytes).unwrap();
     }
 }

@@ -1004,13 +1004,43 @@ fn export_view<'a>(app: &'a Kodevi, form: &'a ExportForm) -> Element<'a, Message
             |f| msg(FlowMessage::ExportFormat(f)),
         ),
         muted(app, about).size(m.ui_font_size - 1.0).width(Fill),
+    ]
+    .spacing(m.space(2) + 2.0);
+    if form.format == Format::Png {
+        use crate::export::PngSize;
+        c = c.push(
+            row![
+                text(t!("disa-aktar.boyut"))
+                    .size(m.ui_font_size)
+                    .font(fonts::UI_MEDIUM),
+                choices(
+                    app,
+                    vec![
+                        (t!("disa-aktar.boyut-normal"), PngSize::Normal),
+                        (t!("disa-aktar.boyut-buyuk"), PngSize::Buyuk),
+                    ],
+                    form.png.size,
+                    |s| msg(FlowMessage::ExportPngSize(s)),
+                ),
+            ]
+            .spacing(m.space(2))
+            .align_y(Alignment::Center),
+        );
+        c = c.push(
+            checkbox(form.png.transparent)
+                .label(t!("disa-aktar.saydam"))
+                .size(m.ui_font_size + 2.0)
+                .text_size(m.ui_font_size)
+                .on_toggle(|on| msg(FlowMessage::ExportTransparent(on))),
+        );
+    }
+    c = c.push(
         checkbox(form.with_header)
             .label(t!("disa-aktar.ust-bilgi"))
             .size(m.ui_font_size + 2.0)
             .text_size(m.ui_font_size)
             .on_toggle(|on| msg(FlowMessage::ExportHeader(on))),
-    ]
-    .spacing(m.space(2) + 2.0);
+    );
     if form.with_header {
         let h = &form.header;
         c = c.push(export_field(

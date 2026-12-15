@@ -1129,3 +1129,14 @@ a working program can go back to it.
   a big file never waits for it (D5 numbers in PERFORMANS.md).
 - **Akış mode is unchanged** and still the default view (D-043).
 
+## D-062 PNG size and transparent background (2026-12-15)
+
+- **Two sizes, not a pixel box:** Normal (2x) and Büyük (4x, for posters
+  and projectors). Students don't know pixel sizes; two words are enough.
+- **Never more than 40 million pixels.** A very big diagram at Büyük gets
+  a smaller scale (never under 1x) rather than a file too big to open.
+- **Transparent is off by default** and only for saved files. The
+  clipboard always gets normal size on white, because many programs show
+  pasted transparency as black.
+- **Straight alpha in the PNG,** as the PNG format expects; the renderer's
+  premultiplied pixels are converted first.

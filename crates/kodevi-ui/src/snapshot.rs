@@ -107,6 +107,22 @@ pub(crate) fn draw(
     })
 }
 
+/// The renderer's colours are premultiplied by their alpha; PNG wants
+/// them straight, or the soft edges of a see-through picture turn dark.
+fn straight_alpha(rgba: &[u8]) -> Vec<u8> {
+    rgba.as_chunks::<4>()
+        .0
+        .iter()
+        .flat_map(|&[r, g, b, a]| {
+            let straight = |c: u8| match a {
+                0 | 255 => c,
+                a => ((u16::from(c) * 255 + u16::from(a) / 2) / u16::from(a)).min(255) as u8,
+            };
+            [straight(r), straight(g), straight(b), a]
+        })
+        .collect()
+}
+
 impl Picture {
     /// Saves the picture as a PNG file.
     pub fn save_png(&self, path: &Path) -> Result<(), String> {
@@ -125,7 +141,7 @@ impl Picture {
             encoder.set_color(png::ColorType::Rgba);
             writer = encoder.write_header().map_err(|e| e.to_string())?;
             writer
-                .write_image_data(&self.rgba)
+                .write_image_data(&straight_alpha(&self.rgba))
                 .map_err(|e| e.to_string())?;
         } else {
             encoder.set_color(png::ColorType::Rgb);

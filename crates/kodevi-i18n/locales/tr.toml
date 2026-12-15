@@ -538,6 +538,10 @@ satir-ipucu = "Örnek: liste.append(5)"
 
 # Akış diyagramını PNG, PDF ya da SVG olarak kaydetmek.
 [disa-aktar]
+boyut = "Boyut"
+boyut-normal = "Normal"
+boyut-buyuk = "Büyük (afiş için)"
+saydam = "Saydam arka plan"
 kopyala = "Kopyala"
 kopyala-ipucu = "Resmi panoya kopyalar: Word'de ya da Docs'ta Ctrl+V ile yapıştır."
 kopyalandi = "Akış diyagramı panoya kopyalandı. Word'de ya da Docs'ta Ctrl+V ile yapıştırabilirsin."
