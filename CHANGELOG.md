@@ -2,6 +2,8 @@
 
 ## Yayımlanmadı
 
+- **Daha hızlı yazma:** Kod görünümünde büyük dosyalarda her tuşta akış
+  diyagramı yeniden hesaplanmıyor; yazarken gecikme azaldı.
 - **Kısa tanıtım:** Kodevi ilk açıldığında 3 adımlık kısa bir tanıtım
   gösterir. "Geç" ile hemen kapatılabilir; komut listesinden (F1) yeniden
   açılabilir.

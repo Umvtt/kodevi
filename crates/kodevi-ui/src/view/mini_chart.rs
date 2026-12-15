@@ -1,7 +1,9 @@
 //! A small, read-only picture of a flowchart that fits the space it gets:
 //! the thumbnails in the example gallery.
 
-use iced::widget::canvas::{self, Canvas, Frame, Geometry, Path, Stroke, Text};
+use std::cell::Cell;
+
+use iced::widget::canvas::{self, Cache, Canvas, Frame, Geometry, Path, Stroke, Text};
 use iced::widget::text;
 use iced::{Element, Length, Pixels, Point, Rectangle, Renderer, Size, Theme, Vector, mouse};
 use kodevi_akis::chart::Diagram;
@@ -45,19 +47,40 @@ pub fn fit(layout: &Layout, bounds: Size) -> (f32, Vector) {
     (zoom, offset)
 }
 
+/// The picture is drawn once and kept until the theme changes (the
+/// canvas cache already starts again when its size changes).
+#[derive(Default)]
+pub struct State {
+    cache: Cache,
+    theme: Cell<Option<ThemeKind>>,
+}
+
 impl canvas::Program<Message> for MiniChart<'_> {
-    type State = ();
+    type State = State;
 
     fn draw(
         &self,
-        _: &(),
+        state: &State,
         renderer: &Renderer,
         _: &Theme,
         bounds: Rectangle,
         _: mouse::Cursor,
     ) -> Vec<Geometry> {
+        if state.theme.get() != Some(self.theme) {
+            state.cache.clear();
+            state.theme.set(Some(self.theme));
+        }
+        vec![
+            state
+                .cache
+                .draw(renderer, bounds.size(), |frame| self.paint(frame, bounds)),
+        ]
+    }
+}
+
+impl MiniChart<'_> {
+    fn paint(&self, frame: &mut Frame, bounds: Rectangle) {
         let p = style::palette(self.theme);
-        let mut frame = Frame::new(renderer, bounds.size());
         let (z, offset) = fit(self.layout, bounds.size());
         let at = |x: f32, y: f32| Point::new(offset.x + x * z, offset.y + y * z);
         let wire = Stroke::default()
@@ -80,7 +103,7 @@ impl canvas::Program<Message> for MiniChart<'_> {
                 continue;
             };
             let r = Rectangle::new(at(b.x, b.y), Size::new(b.w * z, b.h * z));
-            paint_shape(&mut frame, p, node.shape, r, z, None);
+            paint_shape(frame, p, node.shape, r, z, None);
             if z < TEXT_FROM {
                 continue;
             }
@@ -102,7 +125,6 @@ impl canvas::Program<Message> for MiniChart<'_> {
                 y += line_h;
             }
         }
-        vec![frame.into_geometry()]
     }
 }
 

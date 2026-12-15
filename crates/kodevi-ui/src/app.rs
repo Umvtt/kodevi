@@ -1291,7 +1291,12 @@ impl Kodevi {
 
     pub fn update(&mut self, message: Message) -> Task<Message> {
         let task = self.update_inner(message);
-        self.refresh_flow();
+        // Only Akış mode shows the flowchart. In Kod mode it is not worked
+        // out on every key: in a 5,000-line file that alone took 17 ms
+        // (docs/PERFORMANS.md). Switching to Akış draws it at once.
+        if self.mode == Mode::Akis {
+            self.refresh_flow();
+        }
         self.refresh_find();
         self.sync_recovery();
         self.sync_state();
@@ -5722,6 +5727,8 @@ mod tests {
         sim.type_text("\ni += 1");
         let text = sim.app.document(doc).unwrap().editor.rope().to_string();
         assert!(text.contains("    print(i)\n    i += 1\n"), "{text}");
+        // Back in Akış mode the chart is drawn again, without the note.
+        sim.apply(Message::Flow(FlowMessage::SetMode(Mode::Akis)));
         assert_eq!(sim.app.document(doc).unwrap().flow.findings(), []);
     }
 
@@ -5899,5 +5906,85 @@ mod tests {
             "Adsız 1-akis.pdf"
         );
         let _ = std::fs::remove_dir_all(dir);
+    }
+}
+
+#[cfg(test)]
+mod speed {
+    use std::time::Instant;
+
+    use super::*;
+
+    /// A program of about 200 flowchart symbols.
+    fn big_program() -> String {
+        (0..29)
+            .map(|i| {
+                format!(
+                    "sayi{i} = int(input(\"Sayı {i}: \"))\ntoplam{i} = 0\n\
+                     for k in range(sayi{i}):\n    if k % 2 == 0:\n        \
+                     toplam{i} = toplam{i} + k\n    else:\n        print(\"tek\", k)\n\
+                     print(\"Toplam:\", toplam{i})\n"
+                )
+            })
+            .collect()
+    }
+
+    /// One whole 1366×768 frame of a 200-symbol flowchart, drawn in
+    /// software with nothing cached: the worst case of a pan.
+    ///
+    /// `cargo test --release -p kodevi-ui app::speed -- --ignored --nocapture`
+    #[test]
+    #[ignore = "timing, run by hand in release mode"]
+    fn flowchart_frame_while_panning() {
+        let mut app = Kodevi::new(ThemeKind::Gece);
+        app.mode = Mode::Akis;
+        let id = app.add_document("buyuk.py".into(), &big_program());
+        app.show_document(id);
+        let _ = app.update(Message::Flow(FlowMessage::Resized(iced::Size::new(
+            962.0, 488.0,
+        ))));
+        let nodes = app
+            .document(id)
+            .and_then(|d| d.flow.current())
+            .map_or(0, |(d, _)| d.nodes.len());
+        let theme = app.theme();
+        let size = iced::Size::new(1366.0, 768.0);
+        // The same frame with an empty program: what the rest of the window
+        // and the renderer's start cost.
+        let mut empty = Kodevi::new(ThemeKind::Gece);
+        empty.mode = Mode::Akis;
+        let _ = empty.update(Message::NewFile);
+        let mut times = Vec::new();
+        for _ in 0..20 {
+            let t = Instant::now();
+            let _ =
+                crate::snapshot::draw(empty.view(), &theme, size, 1.0, theme.palette().background);
+            times.push(t.elapsed());
+        }
+        times.sort();
+        println!("empty program: median {:?}", times[times.len() / 2]);
+        for zoom in [1.0, 0.5, 0.25] {
+            let mut times = Vec::new();
+            for step in 0..20 {
+                let pan = iced::Vector::new(40.0, -(step as f32) * 120.0);
+                let _ = app.update(Message::Flow(FlowMessage::View(zoom, pan)));
+                let t = Instant::now();
+                let _ = crate::snapshot::draw(
+                    app.view(),
+                    &theme,
+                    size,
+                    1.0,
+                    theme.palette().background,
+                );
+                times.push(t.elapsed());
+            }
+            times.sort();
+            println!(
+                "{nodes} symbols at {:.0} %: median {:?}, worst {:?}",
+                zoom * 100.0,
+                times[times.len() / 2],
+                times[times.len() - 1]
+            );
+        }
     }
 }

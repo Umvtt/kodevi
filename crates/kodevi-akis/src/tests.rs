@@ -131,3 +131,55 @@ fn every_example_and_corpus_program_draws() {
     }
     assert!(count >= 20, "only {count} programs found");
 }
+
+/// A program of about `symbols` flowchart symbols: input, a loop with a
+/// decision inside, and plain steps, repeated.
+pub(crate) fn big_program(symbols: usize) -> String {
+    let mut code = String::new();
+    let mut count = 0;
+    let mut i = 0;
+    while count < symbols {
+        code.push_str(&format!(
+            "sayi{i} = int(input(\"Sayı {i}: \"))\n\
+             toplam{i} = 0\n\
+             for k in range(sayi{i}):\n\
+             \x20   if k % 2 == 0:\n\
+             \x20       toplam{i} = toplam{i} + k\n\
+             \x20   else:\n\
+             \x20       print(\"tek\", k)\n\
+             print(\"Toplam:\", toplam{i})\n"
+        ));
+        count += 7;
+        i += 1;
+    }
+    code
+}
+
+#[cfg(test)]
+mod speed {
+    use std::time::Instant;
+
+    use super::big_program;
+    use crate::chart::chart;
+    use crate::layout::{Metrics, Words, layout};
+
+    /// `cargo test --release -p kodevi-akis speed -- --ignored --nocapture`
+    #[test]
+    #[ignore = "timing, run by hand in release mode"]
+    fn chart_and_layout() {
+        for symbols in [200, 1000, 5000] {
+            let code = big_program(symbols);
+            let lines = code.lines().count();
+            let t = Instant::now();
+            let c = chart(&code);
+            let parsed = t.elapsed();
+            let t = Instant::now();
+            for d in &c.diagrams {
+                let _ = layout(d, Words::Turkish, Metrics::default());
+            }
+            let laid = t.elapsed();
+            let nodes: usize = c.diagrams.iter().map(|d| d.nodes.len()).sum();
+            println!("{nodes} symbols, {lines} lines: chart {parsed:?}, layout {laid:?}");
+        }
+    }
+}

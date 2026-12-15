@@ -145,7 +145,13 @@ root `Cargo.toml` stays as it is.
       the next start (D-059). New screen snapshot `tanitim`. Esc on any
       question now does what Vazgeç does (before it only closed the box).
       Not tested by hand on Windows; tested with unit tests and snapshots.
-- [ ] Performance pass against docs/PERFORMANS.md.
+- [x] Performance pass against docs/PERFORMANS.md.
+      New timing tests (run by hand) for working out a flowchart and for a
+      whole flowchart frame. Found and fixed: Kod mode worked out the
+      flowchart after every key (17 ms in a 5,700-line file); now only Akış
+      mode does. Example pictures are cached. Numbers are in PERFORMANS.md.
+      Not measured: cold start, memory and idle CPU in a real Windows
+      window, and old school PCs.
 - [ ] Accessibility pass: contrast, keyboard-only use, focus order, visible
       focus.
 - [ ] CONTRIBUTING.md, issue templates, 5 "good first issue" ideas (below).

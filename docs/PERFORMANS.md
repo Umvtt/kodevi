@@ -15,6 +15,9 @@ Real numbers from old hardware will come from `kodevi --bench` (not built yet).
 | Find in file, every key while the find bar is open | < 16 ms | 1.3 ms in 5,000 lines; 8 ms in 1 MB (10,000 matches, the cap) | same test |
 | Highlighter update after one key (`Document::refresh`) | < 16 ms | before: 25 ms in 1 MB, 275 ms in 10 MB (whole file every key); now incremental: 10 µs in 1 MB, 63 µs in 10 MB, 0.3 ms in 30 MB | `cargo test --release -p kodevi-ui document::speed -- --ignored --nocapture` |
 | Opening a 10 MB file (document only) | — | 400 ms | same test |
+| Flowchart worked out from the code (`chart` + `layout`) | < 16 ms per key | 2 ms for 200 symbols; 4.4 ms for 1,000; 17 ms for 5,000 symbols (5,700 lines) | `cargo test --release -p kodevi-akis speed -- --ignored --nocapture`, Linux VM |
+| Typing in Kod mode, big file | < 16 ms | before 0.1.5: the flowchart was worked out again after every key in Kod mode too (17 ms extra at 5,700 lines); now only in Akış mode, so typing in Kod mode pays nothing for it | same test |
+| Whole 1366×768 frame with a 200-symbol flowchart, software, nothing cached (pan) | 60 fps | 22–26 ms median; the same frame with an empty program takes 20 ms, so the flowchart itself costs about 3–6 ms (the rest is the whole window and starting the renderer, which a real window does once) | `cargo test --release -p kodevi-ui app::speed -- --ignored --nocapture`, Linux VM |
 | Cold start, memory at start, idle CPU | < 2 s, < 80 MB, ≈ 0 % | Not measured yet (no real window in this environment) | — |
 
 Notes:
@@ -23,3 +26,9 @@ Notes:
 - The canvas needs geometry caching and culling in M5 to be safe on weak PCs.
 - An edit that changes how every later line is coloured (typing `'''` near
   the top of a big file) still redoes the rest of the file once.
+- Performance pass (0.1.5 work, 2026-12-15): the flowchart is worked out
+  only in Akış mode; the example pictures on Hoş geldin are drawn once and
+  kept (redrawn only for a new theme). Culling more of the flowchart while
+  panning was not needed: drawing it is a small part of a frame.
+- Still not measured: cold start, memory at start and idle CPU on a real
+  Windows PC, and anything on old hardware.
