@@ -1,0 +1,16 @@
+id = "sozdizimi/try-except-eksik"
+kind = "runtime"
+severity = "hata"
+exception = "SyntaxError"
+priority = 10
+message_regex = "expected 'except' or 'finally' block"
+title = "try bloğunun arkasından except gelmeli"
+ne_oldu = "{satir}. satırda `try` bloğu bitti ama arkasından `except` gelmedi."
+neden = "`try:` ile denediğin satırlar bir hata verirse ne olacağını `except:` bloğu söyler. `try` tek başına kalamaz."
+ne_yapmali = [
+    "`try` bloğunun hemen altına, aynı hizada bir `except ...:` bloğu ekle.",
+    "`except` zaten varsa girintisine bak: `try` ile aynı hizada olmalı.",
+]
+yanlis = "try:\n    sayi = int(input())\nprint(sayi)"
+dogru = "try:\n    sayi = int(input())\nexcept ValueError:\n    print(\"Bir sayı yaz.\")"
+ornek = "try:\n    sayi = int('5')\nprint(sayi)\n"

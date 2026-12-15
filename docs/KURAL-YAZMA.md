@@ -10,6 +10,7 @@ kural ekleyebilirsin.
 ```text
 rules/
   calisma-zamani/   program çalışırken çıkan hatalar için özel kurallar
+  sozdizimi/        Python'un programı hiç okuyamadığı yazım hataları
   genel/            her Python hata türü için genel bir kart
 ```
 
@@ -94,6 +95,15 @@ atlanır: yanlış bir ipucu, genel karttan daha kötüdür.
 | `calisma_klasoru` | `klasor` | Programın çalıştığı klasör. |
 | `cift_uzanti` | `klasor`, `gercek_ad` | `notlar.txt` yerine `notlar.txt.txt` olan dosya. `yol` yakalanmış olmalı. |
 | `golge_yerlesik` | `ad` | `print = 5` gibi Python'un kendi fonksiyonunun üzerine yazılmışsa adı. |
+| `turkce_anahtar` | `ad`, `dogru` | Satır `eğer`, `için` gibi Türkçe bir kelimeyle başlıyorsa kelime ve Python karşılığı. |
+| `anahtar_degisken` | `ad` | `class = 5` gibi Python'un kendi kelimesine değer verilmişse kelime. |
+| `diger_dil_isaret` | `isaret`, `dogru` | Satırda `&&`, `\|\|`, `++`, `--` varsa (metin ve yorum dışında) işaret ve Python karşılığı. |
+| `else_if` | (yok) | Satır `else if` ile başlıyorsa uyar. |
+| `kosul_satiri` | (yok) | Hatalı satır `if`, `elif` ya da `while` ise uyar. |
+| `rakamla_ad` | `ad` | Satır `1inci` gibi rakamla başlayan bir adla başlıyorsa adı. |
+
+Sözdizimi hatalarında henüz bir satır çalışmadığı için `{fonksiyon}`, `{kod}`
+ve `{ifade}` yoktur; `{satir}`, `{mesaj}` ve `{hata}` vardır.
 
 ## Hangi kural seçilir?
 

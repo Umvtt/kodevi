@@ -1,0 +1,16 @@
+id = "sozdizimi/tirnak-kapanmadi"
+kind = "runtime"
+severity = "hata"
+exception = "SyntaxError"
+priority = 10
+message_regex = "unterminated (triple-quoted )?string literal.*"
+title = "Bir metnin tırnağı kapanmamış"
+ne_oldu = "{satir}. satırda bir metne tırnakla başladın ama aynı tırnakla bitirmedin."
+neden = "Metin, açtığın tırnakla başlar ve aynı tırnakla biter. Kapanış tırnağı olmayınca Python metnin nerede bittiğini bilemez."
+ne_yapmali = [
+    "Metnin sonuna, başladığın tırnağın aynısını ekle: `'` ile başladıysan `'`, `\"` ile başladıysan `\"`.",
+    "Metnin içinde kesme işareti varsa (`Ali'nin`), metni `\"` ile yaz.",
+]
+yanlis = "print('Merhaba)"
+dogru = "print('Merhaba')"
+ornek = "print('Merhaba)\n"

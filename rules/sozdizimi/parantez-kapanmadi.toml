@@ -1,0 +1,16 @@
+id = "sozdizimi/parantez-kapanmadi"
+kind = "runtime"
+severity = "hata"
+exception = "SyntaxError"
+priority = 10
+message_regex = "'(?P<acik>[(\\[{])' was never closed"
+title = "Açılan '{acik}' kapanmamış"
+ne_oldu = "{satir}. satırda bir `{acik}` açtın ama kapatmadın."
+neden = "Açılan her parantez kapanmalı. İç içe parantezlerde biri kolayca unutulur."
+ne_yapmali = [
+    "{satir}. satırdaki parantezleri say: açılanların sayısı kapananlarla aynı olmalı.",
+    "Eksik olanı satırın doğru yerine ekle.",
+]
+yanlis = "sayi = int(input(\"Sayı: \")"
+dogru = "sayi = int(input(\"Sayı: \"))"
+ornek = "sayi = int(input('Sayı: ')\nprint(sayi)\n"

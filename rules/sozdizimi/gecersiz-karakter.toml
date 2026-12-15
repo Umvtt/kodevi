@@ -1,0 +1,11 @@
+id = "sozdizimi/gecersiz-karakter"
+kind = "runtime"
+severity = "hata"
+exception = "SyntaxError"
+priority = 10
+message_regex = "invalid character '(?P<karakter>.)' \\(U\\+[0-9A-Fa-f]+\\)"
+title = "{karakter} işareti kodda kullanılamaz"
+ne_oldu = "{satir}. satırda `{karakter}` işareti var. Python bu işareti kodun parçası olarak tanımıyor."
+neden = "Kodda yalnızca harfler, rakamlar ve klavyedeki işaretler (`+ - * / = ( ) : , ' \"`) kullanılır. Özel işaretler yalnızca tırnak içindeki metinde olabilir."
+ne_yapmali = ["`{karakter}` işaretini sil ya da yerine klavyedeki karşılığını yaz (ör. `×` yerine `*`)."]
+ornek = "x = 3 × 4\n"

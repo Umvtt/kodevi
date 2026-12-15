@@ -1,0 +1,13 @@
+id = "sozdizimi/parantez-uyusmuyor"
+kind = "runtime"
+severity = "hata"
+exception = "SyntaxError"
+priority = 10
+message_regex = "closing parenthesis '(?P<kapali>.)' does not match opening parenthesis '(?P<acik>.)'.*"
+title = "'{acik}' ile açılan yer '{kapali}' ile kapanmış"
+ne_oldu = "{satir}. satırda `{acik}` ile açtığın yeri `{kapali}` ile kapattın."
+neden = "Her parantez kendi türüyle kapanır: `(` ile `)`, `[` ile `]`, `{` ile `}`."
+ne_yapmali = ["`{kapali}` işaretini açılışa uyan işaretle değiştir."]
+yanlis = "sayilar = [1, 2, 3)"
+dogru = "sayilar = [1, 2, 3]"
+ornek = "sayilar = [1, 2, 3)\n"

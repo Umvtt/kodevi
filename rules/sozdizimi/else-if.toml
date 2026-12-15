@@ -1,0 +1,14 @@
+id = "sozdizimi/else-if"
+kind = "runtime"
+severity = "hata"
+exception = "SyntaxError"
+priority = 20
+message_regex = "expected ':'"
+detector = "else_if"
+title = "Python'da \"else if\" yerine elif yazılır"
+ne_oldu = "{satir}. satırda `else if` yazdın."
+neden = "Başka dillerde `else if` yazılır; Python bunun için tek bir kelime kullanır: `elif`."
+ne_yapmali = ["`else if` yerine `elif` yaz."]
+yanlis = "if not_ >= 50:\n    print(\"Geçti\")\nelse if not_ >= 30:\n    print(\"Bütünleme\")"
+dogru = "if not_ >= 50:\n    print(\"Geçti\")\nelif not_ >= 30:\n    print(\"Bütünleme\")"
+ornek = "not_ = 40\nif not_ >= 50:\n    print('Geçti')\nelse if not_ >= 30:\n    print('Bütünleme')\n"

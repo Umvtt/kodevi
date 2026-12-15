@@ -1,0 +1,16 @@
+id = "sozdizimi/return-disarida"
+kind = "runtime"
+severity = "hata"
+exception = "SyntaxError"
+priority = 10
+message_regex = "'return' outside function"
+title = "return yalnızca bir fonksiyonun içinde olur"
+ne_oldu = "{satir}. satırda `return` var ama bu satır bir fonksiyonun içinde değil."
+neden = "`return`, bir fonksiyonun sonucunu geri verir. Fonksiyonun dışında geri verilecek bir yer yoktur. Belki satırın girintisi eksik kaldı."
+ne_yapmali = [
+    "Bu satır bir fonksiyona aitse, fonksiyonun diğer satırlarıyla aynı hizaya getir.",
+    "Programı bitirmek istediysen `return` yerine `print` ile sonucu yazdır.",
+]
+yanlis = "def kare(x):\n    sonuc = x * x\nreturn sonuc"
+dogru = "def kare(x):\n    sonuc = x * x\n    return sonuc"
+ornek = "def kare(x):\n    sonuc = x * x\nreturn sonuc\n"

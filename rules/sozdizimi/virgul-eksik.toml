@@ -1,0 +1,16 @@
+id = "sozdizimi/virgul-eksik"
+kind = "runtime"
+severity = "hata"
+exception = "SyntaxError"
+priority = 10
+message_regex = "invalid syntax\\. (Perhaps you forgot a comma|Is this intended to be part of the string)\\?"
+title = "Arada bir virgül eksik olabilir"
+ne_oldu = "{satir}. satırda yan yana iki değer var ama aralarında virgül yok."
+neden = "`print` içinde ya da bir listede değerler virgülle ayrılır. Metinle değişkeni yan yana yazınca Python ne yapacağını bilemez."
+ne_yapmali = [
+    "Değerlerin arasına virgül koy: `print(\"Merhaba\", ad)`.",
+    "Bir sözlükte anahtarla değerin arasına `:` gelir: `{\"ali\": 90}`.",
+]
+yanlis = "print(\"Merhaba\" ad)"
+dogru = "print(\"Merhaba\", ad)"
+ornek = "ad = 'Ali'\nprint('Merhaba' ad)\n"

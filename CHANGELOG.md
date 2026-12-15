@@ -2,6 +2,11 @@
 
 ## Yayımlanmadı
 
+- Hata Yardımcısı artık yazım hatalarını da tek tek anlatıyor: unutulan
+  `:`, kapanmayan parantez ya da tırnak, koşulda tek `=`, `else if`,
+  Word'den gelen kıvrık tırnaklar, `eğer` gibi Türkçe kelimeler, `&&` ve
+  `++` gibi başka dillerin işaretleri ve girinti hataları için ayrı kartlar
+  var.
 - Bir satır gereksiz yere içeride olduğunda ya da girintisi hiçbir bloğa
   uymadığında artık hata kartı çıkıyor. Önceden program sessizce
   duruyordu.

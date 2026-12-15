@@ -1,0 +1,16 @@
+id = "calisma-zamani/bos-listeden-alma"
+kind = "runtime"
+severity = "hata"
+exception = "IndexError"
+priority = 20
+message_regex = "pop from empty (list|deque)"
+title = "Boş bir listeden eleman alınamaz"
+ne_oldu = "{satir}. satırda `pop()` ile bir listeden eleman almak istedin ama liste boştu."
+neden = "`pop()` listenin son elemanını çıkarıp verir. Listede hiç eleman kalmadıysa verecek bir şey yoktur."
+ne_yapmali = [
+    "`pop()` yapmadan önce listenin boş olup olmadığına bak: `if liste:`.",
+    "Döngüdeysen, listeye eleman eklenen yerin gerçekten çalıştığından emin ol.",
+]
+yanlis = "yigin = []\nson = yigin.pop()"
+dogru = "yigin = []\nif yigin:\n    son = yigin.pop()"
+ornek = "yigin = []\nson = yigin.pop()\n"

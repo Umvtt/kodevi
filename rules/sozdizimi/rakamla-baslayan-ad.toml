@@ -1,0 +1,14 @@
+id = "sozdizimi/rakamla-baslayan-ad"
+kind = "runtime"
+severity = "hata"
+exception = "SyntaxError"
+priority = 20
+message_regex = "invalid syntax.*"
+detector = "rakamla_ad"
+title = "'{ad}' rakamla başladığı için ad olamaz"
+ne_oldu = "{satir}. satırda '{ad}' adını kullandın, ama bu ad bir rakamla başlıyor."
+neden = "Değişken adları harfle ya da `_` ile başlar, rakamla başlayamaz. Python rakamı görünce bir sayı bekler."
+ne_yapmali = ["Adı harfle başlat: rakamı sona al ya da yazıyla yaz (`birinci`, `ogrenci1`)."]
+yanlis = "1inci = \"Ali\""
+dogru = "birinci = \"Ali\""
+ornek = "1inci = 'Ali'\n"

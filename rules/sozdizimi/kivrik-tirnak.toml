@@ -1,0 +1,13 @@
+id = "sozdizimi/kivrik-tirnak"
+kind = "runtime"
+severity = "hata"
+exception = "SyntaxError"
+priority = 20
+message_regex = "invalid character '(?P<karakter>[“”‘’«»„])' \\(U\\+[0-9A-Fa-f]+\\)"
+title = "{karakter} Python'un tırnağı değil"
+ne_oldu = "{satir}. satırda `{karakter}` işareti var. Bu, Word'ün ya da telefonun koyduğu kıvrık bir tırnak."
+neden = "Python yalnızca klavyedeki düz tırnakları tanır: `'` ve `\"`. Kod başka bir yerden kopyalanınca tırnaklar değişebilir."
+ne_yapmali = ["Kıvrık tırnakları silip klavyeden düz tırnakla yeniden yaz."]
+yanlis = "print(“Merhaba”)"
+dogru = "print(\"Merhaba\")"
+ornek = "print(“Merhaba”)\n"

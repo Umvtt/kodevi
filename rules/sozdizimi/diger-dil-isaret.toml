@@ -1,0 +1,14 @@
+id = "sozdizimi/diger-dil-isaret"
+kind = "runtime"
+severity = "hata"
+exception = "SyntaxError"
+priority = 20
+message_regex = "invalid syntax.*"
+detector = "diger_dil_isaret"
+title = "Python'da {isaret} yerine {dogru} yazılır"
+ne_oldu = "{satir}. satırda `{isaret}` yazdın."
+neden = "`{isaret}` başka programlama dillerinde kullanılır. Python'da bunun karşılığı `{dogru}`."
+ne_yapmali = ["`{isaret}` yerine `{dogru}` yaz."]
+yanlis = "if x > 0 && x < 10:"
+dogru = "if x > 0 and x < 10:"
+ornek = "x = 5\nif x > 0 && x < 10:\n    print(x)\n"

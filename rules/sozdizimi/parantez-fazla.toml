@@ -1,0 +1,13 @@
+id = "sozdizimi/parantez-fazla"
+kind = "runtime"
+severity = "hata"
+exception = "SyntaxError"
+priority = 10
+message_regex = "unmatched '(?P<kapali>[)\\]}])'"
+title = "Fazladan bir '{kapali}' var"
+ne_oldu = "{satir}. satırda bir `{kapali}` kapattın ama onunla eşleşen bir açılış yok."
+neden = "Kapanan her parantezin önce açılmış olması gerekir. Burada bir tane fazla kapanmış."
+ne_yapmali = ["Parantezleri say ve fazla olan `{kapali}` işaretini sil."]
+yanlis = "print(\"Merhaba\"))"
+dogru = "print(\"Merhaba\")"
+ornek = "print('Merhaba'))\n"

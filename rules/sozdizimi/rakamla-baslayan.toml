@@ -1,0 +1,16 @@
+id = "sozdizimi/rakamla-baslayan"
+kind = "runtime"
+severity = "hata"
+exception = "SyntaxError"
+priority = 10
+message_regex = "invalid (decimal|hexadecimal|octal|binary) literal"
+title = "Bir ad rakamla başlayamaz"
+ne_oldu = "{satir}. satırda bir sayının hemen arkasına harf yazdın."
+neden = "Değişken adları harfle ya da `_` ile başlar, rakamla başlayamaz. Ayrıca Python'da çarpma için sayıyla harfin arasına `*` konur."
+ne_yapmali = [
+    "Değişkenin adını harfle başlat: `1sayi` yerine `sayi1`.",
+    "Çarpmak istediysen `*` yaz: `2x` yerine `2 * x`.",
+]
+yanlis = "2sayi = 10"
+dogru = "sayi2 = 10"
+ornek = "2sayi = 10\n"

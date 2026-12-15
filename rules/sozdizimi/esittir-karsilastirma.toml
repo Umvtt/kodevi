@@ -1,0 +1,13 @@
+id = "sozdizimi/esittir-karsilastirma"
+kind = "runtime"
+severity = "hata"
+exception = "SyntaxError"
+priority = 10
+message_regex = "invalid syntax\\. Maybe you meant '==' or ':=' instead of '='\\?"
+title = "Karşılaştırmak için == yazılır"
+ne_oldu = "{satir}. satırda bir koşulun içinde tek `=` kullandın."
+neden = "Tek `=` bir değişkene değer verir. İki değeri karşılaştırmak için iki eşittir (`==`) gerekir."
+ne_yapmali = ["Koşuldaki `=` işaretini `==` yap."]
+yanlis = "if cevap = 5:"
+dogru = "if cevap == 5:"
+ornek = "cevap = 5\nif cevap = 5:\n    print('Doğru')\n"

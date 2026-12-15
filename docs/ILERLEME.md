@@ -8,14 +8,29 @@ root `Cargo.toml` stays as it is.
 ## Task list
 
 ### A. Repair and keep up to date
-- [ ] Dependabot PR #4 (toml 0.9→1.2, rfd 0.15→0.17, resvg 0.45→0.51): make
+- [x] Dependabot PR #4 (toml 0.9→1.2, rfd 0.15→0.17, resvg 0.45→0.51): make
       the same bumps on main, fix xtask, check tr.toml and the rules still
       parse, Windows CI (rfd file dialogs) passes. The PR is left for the owner.
-- [ ] Note that PR #3 (GitHub Actions bumps) is green and waits for the owner.
+      Done in f3f0c51: xtask needed one change (usvg's `from_data` takes
+      resolvers now); the app icon renders pixel-identical. All 6 CI jobs
+      green, including Windows. No release (the version did not change).
+      PR #4 can be closed by the owner, since main already has it.
+      Not tested: opening and saving files with the new dialogs by hand.
+- [x] Note that PR #3 (GitHub Actions bumps) is green and waits for the owner.
+      Checked 2026-12-15: all checks green, mergeable. Left for the owner.
 
 ### B. Hata Yardımcısı gaps
-- [ ] Grow tests/hata-corpus to 150+ snippets, each naming its rule; fix or
+- [x] Grow tests/hata-corpus to 150+ snippets, each naming its rule; fix or
       add rules where snippets show gaps.
+      Now 168 snippets (was 34). Syntax errors had only the two generic cards,
+      so a new folder `rules/sozdizimi/` has 27 rules (missing colon, `else if`,
+      `=` in a condition, brackets, quotes, indentation, curly quotes, Turkish
+      or other-language words, `&&`/`++`, keywords as names...) and one new
+      runtime rule (`pop()` on an empty list); 5 new detectors (D-049).
+      Found a real bug on the way: "unexpected indent" and "unindent does not
+      match" showed no card at all (Python sends -1 as a column); fixed in
+      877a85f. All snippets pass on Python 3.13, 3.14 and 3.15 (Linux).
+      Not tested: Windows hand testing of the new cards.
 - [ ] "Düzelt": one-click fixes with a before/after preview where the fix is
       certain; one undo restores everything.
 - [ ] First card of a new kind of error: "İlk kez karşılaştın, normal."

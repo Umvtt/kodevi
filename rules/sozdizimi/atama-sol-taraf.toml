@@ -1,0 +1,16 @@
+id = "sozdizimi/atama-sol-taraf"
+kind = "runtime"
+severity = "hata"
+exception = "SyntaxError"
+priority = 10
+message_regex = "cannot assign to (?P<ne>[^.]+?)( here)?(\\..*)?"
+title = "Eşittirin solunda bir değişken adı olmalı"
+ne_oldu = "{satir}. satırda `=` işaretinin soluna bir değişken adı yerine başka bir şey yazdın."
+neden = "`=` sağdaki değeri soldaki değişkene koyar. Solda bir sayı, bir işlem ya da bir fonksiyon çağrısı olamaz."
+ne_yapmali = [
+    "Değişkenin adını sola, değeri sağa yaz: `x = 5`.",
+    "İki şeyi karşılaştırmak istediysen `==` kullan.",
+]
+yanlis = "5 = x"
+dogru = "x = 5"
+ornek = "5 = x\n"

@@ -1,0 +1,14 @@
+id = "sozdizimi/esittir-kosulda"
+kind = "runtime"
+severity = "hata"
+exception = "SyntaxError"
+priority = 20
+message_regex = "cannot assign to .+ here\\. Maybe you meant '==' instead of '='\\?"
+detector = "kosul_satiri"
+title = "Karşılaştırmak için == yazılır"
+ne_oldu = "{satir}. satırdaki koşulda tek `=` kullandın."
+neden = "Tek `=` bir değişkene değer verir. Bir koşulda iki değeri karşılaştırmak için iki eşittir (`==`) gerekir."
+ne_yapmali = ["Koşuldaki `=` işaretini `==` yap."]
+yanlis = "if sayi % 2 = 0:"
+dogru = "if sayi % 2 == 0:"
+ornek = "sayi = 6\nif sayi % 2 = 0:\n    print('çift')\n"

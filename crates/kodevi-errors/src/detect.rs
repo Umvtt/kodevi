@@ -27,6 +27,12 @@ pub const DETECTORS: &[(&str, &[&str])] = &[
     ("calisma_klasoru", &["klasor"]),
     ("cift_uzanti", &["klasor", "gercek_ad"]),
     ("golge_yerlesik", &["ad"]),
+    ("turkce_anahtar", &["ad", "dogru"]),
+    ("anahtar_degisken", &["ad"]),
+    ("diger_dil_isaret", &["isaret", "dogru"]),
+    ("else_if", &[]),
+    ("kosul_satiri", &[]),
+    ("rakamla_ad", &["ad"]),
 ];
 
 pub fn run(name: &str, s: &Situation<'_>) -> Option<HashMap<String, String>> {
@@ -44,6 +50,12 @@ pub fn run(name: &str, s: &Situation<'_>) -> Option<HashMap<String, String>> {
         "calisma_klasoru" => folder(s).map(|f| vec![("klasor", f)]),
         "cift_uzanti" => cift_uzanti(s),
         "golge_yerlesik" => golge_yerlesik(s),
+        "turkce_anahtar" => turkce_anahtar(s),
+        "anahtar_degisken" => anahtar_degisken(s),
+        "diger_dil_isaret" => diger_dil_isaret(s),
+        "else_if" => else_if(s),
+        "kosul_satiri" => kosul_satiri(s),
+        "rakamla_ad" => rakamla_ad(s),
         _ => None,
     }?;
     Some(
@@ -122,11 +134,16 @@ const TURKISH: &[(&str, &str)] = &[
     ("döndür", "return"),
     ("dondur", "return"),
     ("boş", "None"),
+    ("tanımla", "def"),
+    ("tanimla", "def"),
+    ("dene", "try"),
 ];
 
 /// Words from other programming languages.
 const OTHER_LANGUAGES: &[(&str, &str)] = &[
     ("null", "None"),
+    ("true", "True"),
+    ("false", "False"),
     ("nil", "None"),
     ("undefined", "None"),
     ("string", "str"),
@@ -344,4 +361,105 @@ fn golge_yerlesik(s: &Situation<'_>) -> Found {
         .iter()
         .any(|f| f.variables.iter().any(|v| v.name == name))
         .then(|| vec![("ad", name.to_string())])
+}
+
+/// The line Python stopped at, from the student's source: for a syntax
+/// error there is no frame, only the error's own line.
+fn error_line<'a>(s: &Situation<'a>) -> Option<&'a str> {
+    let line = s.frame.map_or(s.error.line, |f| f.line);
+    s.source?
+        .lines()
+        .nth(usize::try_from(line).ok()?.checked_sub(1)?)
+}
+
+/// The first word of the error's line, after its indent.
+fn first_word<'a>(s: &Situation<'a>) -> Option<&'a str> {
+    let line = error_line(s)?.trim_start();
+    let end = line
+        .find(|c: char| !(c.is_alphanumeric() || c == '_'))
+        .unwrap_or(line.len());
+    (end > 0).then(|| &line[..end])
+}
+
+/// `eğer x > 0:`: a Turkish word where a Python keyword starts the line.
+fn turkce_anahtar(s: &Situation<'_>) -> Found {
+    let wrong = first_word(s)?;
+    let (_, right) = TURKISH.iter().find(|(word, _)| *word == wrong)?;
+    Some(vec![
+        ("ad", wrong.to_string()),
+        ("dogru", (*right).to_string()),
+    ])
+}
+
+/// Python's own words that a beginner tries as a variable name.
+const KEYWORDS: &[&str] = &[
+    "and", "as", "assert", "async", "await", "break", "class", "continue", "def", "del", "elif",
+    "else", "except", "finally", "for", "from", "global", "if", "import", "in", "is", "lambda",
+    "nonlocal", "not", "or", "pass", "raise", "return", "try", "while", "with", "yield",
+];
+
+/// `class = 5`: the line assigns to one of Python's own words.
+fn anahtar_degisken(s: &Situation<'_>) -> Found {
+    let word = first_word(s)?;
+    if !KEYWORDS.contains(&word) {
+        return None;
+    }
+    let rest = error_line(s)?.trim_start()[word.len()..].trim_start();
+    (rest.starts_with('=') && !rest.starts_with("==")).then(|| vec![("ad", word.to_string())])
+}
+
+/// Signs from other languages: `&&`, `||`, `++`, `--`.
+const OTHER_SIGNS: &[(&str, &str)] = &[("&&", "and"), ("||", "or"), ("++", "+= 1"), ("--", "-= 1")];
+
+fn diger_dil_isaret(s: &Situation<'_>) -> Found {
+    let line = error_line(s)?;
+    // Signs inside a string or a comment are not code.
+    let code = code_part(line);
+    let (sign, right) = OTHER_SIGNS.iter().find(|(sign, _)| code.contains(sign))?;
+    Some(vec![
+        ("isaret", (*sign).to_string()),
+        ("dogru", (*right).to_string()),
+    ])
+}
+
+/// `else if x:` where Python wants `elif x:`.
+fn else_if(s: &Situation<'_>) -> Found {
+    let rest = error_line(s)?.trim_start().strip_prefix("else")?;
+    let is_else_if = rest.starts_with(char::is_whitespace) && rest.trim_start().starts_with("if");
+    is_else_if.then(Vec::new)
+}
+
+/// The error's line is a condition: `if`, `elif` or `while`.
+fn kosul_satiri(s: &Situation<'_>) -> Found {
+    matches!(first_word(s)?, "if" | "elif" | "while").then(Vec::new)
+}
+
+/// `1inci = 5`: a name that starts with a digit, which Python reads as a
+/// number followed by something else.
+fn rakamla_ad(s: &Situation<'_>) -> Found {
+    let line = error_line(s)?.trim_start();
+    let end = line
+        .find(|c: char| !(c.is_alphanumeric() || c == '_'))
+        .unwrap_or(line.len());
+    let name = &line[..end];
+    let starts_with_digit = name.starts_with(|c: char| c.is_ascii_digit());
+    let has_letter = name.chars().any(char::is_alphabetic);
+    (starts_with_digit && has_letter).then(|| vec![("ad", name.to_string())])
+}
+
+/// The line without its strings and comment, roughly: enough to tell code
+/// signs from text.
+fn code_part(line: &str) -> String {
+    let mut out = String::new();
+    let mut quote: Option<char> = None;
+    for c in line.chars() {
+        match quote {
+            Some(q) if c == q => quote = None,
+            Some(_) => {}
+            None if c == '\'' || c == '"' => quote = Some(c),
+            None if c == '#' => break,
+            None => out.push(c),
+        }
+    }
+    out
 }

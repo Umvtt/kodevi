@@ -1,0 +1,11 @@
+id = "sozdizimi/sekme-bosluk"
+kind = "runtime"
+severity = "hata"
+exception = "TabError"
+priority = 10
+message_regex = "inconsistent use of tabs and spaces in indentation"
+title = "Girintide Tab ve boşluk karışmış"
+ne_oldu = "{satir}. satırın girintisinde hem Tab hem boşluk var."
+neden = "Ekranda aynı görünseler de Python Tab ile boşluğu farklı sayar. Bu genellikle başka bir yerden kod yapıştırınca olur."
+ne_yapmali = ["Bu bloğun satırlarındaki girintiyi silip yeniden yaz. Kodevi Tab'a basınca 4 boşluk koyar."]
+ornek = "x = 1\nif x:\n\ty = 1\n        z = 2\n"

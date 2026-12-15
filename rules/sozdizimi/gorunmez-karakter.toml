@@ -1,0 +1,11 @@
+id = "sozdizimi/gorunmez-karakter"
+kind = "runtime"
+severity = "hata"
+exception = "SyntaxError"
+priority = 10
+message_regex = "invalid non-printable character U\\+[0-9A-Fa-f]+"
+title = "Satırda görünmeyen bir karakter var"
+ne_oldu = "{satir}. satırda ekranda görünmeyen özel bir karakter var."
+neden = "Kod bir web sayfasından ya da belgeden kopyalanınca, boşluk gibi görünen ama boşluk olmayan karakterler gelebilir."
+ne_yapmali = ["{satir}. satırı silip elle yeniden yaz."]
+ornek = "x = 1\u00a0+ 2\n"

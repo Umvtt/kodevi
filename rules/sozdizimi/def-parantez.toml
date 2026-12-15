@@ -1,0 +1,13 @@
+id = "sozdizimi/def-parantez"
+kind = "runtime"
+severity = "hata"
+exception = "SyntaxError"
+priority = 10
+message_regex = "expected '\\('"
+title = "Fonksiyonun adından sonra () gelir"
+ne_oldu = "{satir}. satırda bir fonksiyon tanımladın ama adından sonra parantez yok."
+neden = "`def` ile bir fonksiyon yazarken addan sonra her zaman `( )` gelir. Fonksiyon bir şey almıyorsa bile parantezler boş kalır."
+ne_yapmali = ["Fonksiyonun adından sonra `()` yaz, sonra `:`."]
+yanlis = "def selamla:"
+dogru = "def selamla():"
+ornek = "def selamla:\n    print('Merhaba')\n"

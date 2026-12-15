@@ -1,0 +1,13 @@
+id = "sozdizimi/fstring-parantez"
+kind = "runtime"
+severity = "hata"
+exception = "SyntaxError"
+priority = 10
+message_regex = "f-string: expecting '}'.*"
+title = "f-metinde bir süslü parantez kapanmamış"
+ne_oldu = "{satir}. satırdaki `f\"...\"` metninde bir `{` açtın ama `}` ile kapatmadın."
+neden = "`f\"...\"` metninde değişkenler `{` ve `}` arasına yazılır. İkisi birlikte olmalı."
+ne_yapmali = ["Süslü parantezin içindeki adın hemen arkasına `}` ekle."]
+yanlis = "print(f\"Merhaba {ad\")"
+dogru = "print(f\"Merhaba {ad}\")"
+ornek = "ad = 'Ali'\nprint(f'Merhaba {ad')\n"

@@ -912,3 +912,33 @@ Section 9 asks to copy the diagram as an image, to paste into Word or Docs.
 - Tested: the DIB layout by a unit test everywhere; on Windows a test puts
   a picture on the real clipboard and reads both forms back (CI). Not
   tested by hand: pasting into Word or Docs.
+
+## D-049 Cards for syntax errors (2026-12-15)
+
+Beginners' most common errors stop Python before the first line runs, and
+until now they all got the same two generic cards.
+
+- **New folder `rules/sozdizimi/`:** one rule per message Python gives for a
+  typing mistake. Each matches Python's own message; the messages were
+  checked to be the same on 3.13, 3.14 and 3.15. Where 3.14 changed one
+  ("Is this intended to be part of the string?" for a missing comma) the
+  rule takes both.
+- **Plain "invalid syntax" says nothing**, so three rules look at the line
+  itself through detectors: a Turkish keyword at the start (`eğer`),
+  a Python keyword used as a name (`class = ...`), signs from other
+  languages (`&&`, `||`, `++`, `--`, outside strings and comments), and a
+  name starting with a digit. Each returns nothing when unsure, and the
+  generic card stays.
+- **`=` in a condition:** Python's message differs by what is on the left
+  (`if x = 5` vs `if n % 2 = 0`), so there are two rules; the second needs
+  the line to start with `if`, `elif` or `while`, otherwise it is an
+  assignment problem (`5 = x`).
+- **Curly quotes** (from Word or a phone) get their own card above the
+  general "this character can't be used" card.
+- The generic IndentationError and TabError cards lost their examples: the
+  specific rules now explain every message those examples produced, and
+  generic rules may go without one.
+- Fixed on the way: Python sends -1 as the end column of "unexpected indent"
+  and "unindent does not match"; Kodevi reads columns as unsigned, so the
+  error was dropped and no card appeared. The wrapper now clamps them.
+

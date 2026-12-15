@@ -1,0 +1,14 @@
+id = "sozdizimi/turkce-anahtar"
+kind = "runtime"
+severity = "hata"
+exception = "SyntaxError"
+priority = 30
+message_regex = "invalid syntax.*"
+detector = "turkce_anahtar"
+title = "Python '{ad}' kelimesini bilmiyor"
+ne_oldu = "{satir}. satır '{ad}' ile başlıyor."
+neden = "Python'un kelimeleri İngilizcedir. '{ad}' yerine Python '{dogru}' kelimesini kullanır."
+ne_yapmali = ["'{ad}' yerine '{dogru}' yaz."]
+yanlis = "eğer yas > 18:"
+dogru = "if yas > 18:"
+ornek = "yas = 20\neğer yas > 18:\n    print('Büyük')\n"
