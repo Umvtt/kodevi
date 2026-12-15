@@ -241,43 +241,21 @@ root `Cargo.toml` stays as it is.
 
 ## Questions for the owner
 
-1. **"Trace mode" (B4):** did the spec mean a trace table (iz tablosu: one
-   row per step, a column per variable, as in school exercises), or is
-   Adım adım çalıştır with its variables card enough?
-   Recommended: add an "İz tablosu" tab that fills in while stepping. It
-   reuses the step messages Kodevi already gets, so it needs no new
-   dependency.
-2. **A button for the code picture (C4):** should "Kodu resim olarak
-   kaydet" get a visible button (for example next to Kaydet, or in a
-   right-click menu, which Kodevi does not have yet), or is the command
-   palette enough?
-   Recommended: keep it in the palette for now; add a right-click menu
-   later with copy, paste and this command together.
-3. **Full license texts of the Rust libraries (D1):** MIT and BSD ask that
-   their license text travels with the program. Kodevi now ships the list
-   (THIRD_PARTY_RUST.md) but not the texts. Making them needs a tool like
-   `cargo about` installed in the release workflow.
-   Recommended: add `cargo about` to the release workflow only (not to
-   Kodevi itself) and ship its output as `licenses/rust.html`.
+No open questions from round 1. New ones are under "Round 2" below.
 
-4. **Release 0.1.5:** main now has many changes for students (see
-   CHANGELOG, "Yayımlanmadı"). Releasing means changing `version` in the
-   root Cargo.toml, which publishes a release (D-024), so only the owner
-   does it.
-   Recommended: first try the CI build on a real school-like Windows PC
-   (the checks in "Not tested" below), then release 0.1.5.
-5. **Hand drawing and drawn flowchart → code (proposals 1 and 3):** these
-   go against D-043 (the code is the only truth). Keep D-043?
-   Recommended: yes, keep it; build "Koda uygula" for exercises instead
-   (proposal 4).
-6. **Alıştırmalar and Ödev paketi (proposals 8 and 9):** who writes the
-   exercises: the owner, teachers, or both? This decides the file format.
-   Recommended: start with 10 built-in exercises written by the owner, in
-   the same TOML style as the Hata Yardımcısı rules.
-7. **Screen reader support (proposal 12):** it needs either a new library
-   (AccessKit) or waiting for iced to support it. Allow the dependency?
-   Recommended: wait for iced, and keep the keyboard work from D6 going
-   meanwhile.
+### Answered (owner, 2026-12-15)
+
+1. **Trace mode (B4):** yes, add an "İz tablosu" while stepping (round 2 B).
+2. **A button for the code picture (C4):** the command palette is enough
+   for now.
+3. **Full license texts of the Rust libraries (D1):** yes, `cargo about`
+   in CI and release only, shipped as `licenses/rust.html` (round 2 A).
+4. **Release 0.1.5:** not yet. The owner tests on a real Windows PC first.
+5. **Hand drawing and drawn flowchart → code:** keep D-043. No hand
+   drawing, no `.akis` format, no free drawing → code.
+6. **Alıştırmalar and Ödev paketi:** start with 10 built-in exercises.
+   Drafts are written here; the owner reviews them later (round 2 D).
+7. **Screen reader support:** wait for iced. No AccessKit.
 
 ## Not tested
 
@@ -401,3 +379,61 @@ few days), large (a week or more).
 3. Build Alıştırmalar with "Koda uygula" (proposals 4 and 8): the biggest
    step for using Kodevi in a real lesson.
 4. Then Hata Defteri (7) and the multi-page PDF (6).
+
+## Round 2
+
+Started 2026-12-15 from the owner's round 2 list. Round 1 above stays as
+it was. Same hard rules; CI must be green before the next push.
+
+### A. Make round 1 safe to release
+- [ ] Fresh-eyes review of round 1 (`git log 4243554..HEAD`): Düzelt, Son
+      çalışan sürüme dön, the Kod-mode preview on big files, the first-start
+      tour. Fix what is found, with a test for each fix.
+- [ ] docs/TEST-LISTESI.md: a short Turkish hand-test checklist for a real
+      Windows PC before 0.1.5.
+- [ ] `cargo about` in CI: `licenses/rust.html` in the installer and
+      Portable.zip, linked from Kodevi hakkında, proven by the normal CI run.
+- [ ] README GIF: a documented way to make it again, without making ffmpeg
+      a requirement for builds or CI.
+
+### B. İz tablosu (trace table)
+- [ ] An "İz tablosu" tab next to the variables card while stepping: one row
+      per step (step, line, one column per simple variable), new values
+      highlighted, capped rows. Snapshot and tests.
+
+### C. Hata Defteri
+- [ ] A private, local notebook of the kinds of error met on this PC, built
+      on `gorulen-hatalar`: grouped, counted, last seen, opens the
+      explanation; a gentle weekly line; "Defteri temizle". Snapshot and
+      tests.
+
+### D. Alıştırmalar (exercises) + Koda uygula
+- [ ] Exercise file format (TOML) documented in docs/ALISTIRMA-YAZMA.md.
+- [ ] 10 built-in exercises (drafts for the owner to review).
+- [ ] Alıştırmalar panel: task beside a new file, "Kontrol et" in the
+      limited runner, "İpucu", local progress, kind time-outs.
+- [ ] "Koda uygula": start an exercise in a drawing-only view, then show
+      and run the Python.
+
+### E. Flowchart small wins
+- [ ] Açıklama: a `# comment` line shown as a note beside its step, in both
+      views and in export.
+- [ ] Multi-page PDF: split a tall diagram at a straight part of the main
+      line with numbered Bağlantı circles. Golden tests for the split.
+
+### F. Only if all of the above is done
+- [ ] Hızlı dene: a one-line Python box in the bottom panel, in the limited
+      runner, with a short history.
+- [ ] Ödev paketi: a written proposal only.
+
+### Questions for the owner (round 2)
+
+None yet.
+
+### Not tested (round 2)
+
+(filled in per item)
+
+### What I would do next (round 2)
+
+(filled in at the end)
