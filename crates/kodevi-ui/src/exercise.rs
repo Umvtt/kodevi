@@ -347,7 +347,9 @@ mod tests {
         let level = good.replace("seviye = 1", "seviye = 7");
         assert!(Exercise::parse(&level).unwrap_err().contains("seviye"));
         assert!(Exercise::parse("id = \"x\"").is_err());
-        let windows = Exercise::parse(&good.replace('\n', "\r\n")).unwrap();
+        // On a Windows checkout the file may already have \r\n.
+        let unix = good.replace("\r\n", "\n");
+        let windows = Exercise::parse(&unix.replace('\n', "\r\n")).unwrap();
         assert!(!windows.gorev.contains('\r'));
     }
 
