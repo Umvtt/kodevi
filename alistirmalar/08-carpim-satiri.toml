@@ -1,0 +1,92 @@
+# Kodevi alıştırması. Biçimi: docs/ALISTIRMA-YAZMA.md
+id = "carpim-satiri"
+baslik = "Bir sayının çarpım tablosu"
+seviye = 2
+# Sahibinin gözden geçirmesini bekliyor.
+taslak = true
+gorev = """
+Bir tam sayı al ve onun 1'den 10'a kadar çarpım tablosunu yaz.
+4 girilirse ilk satırlar şöyle olmalı:
+4 x 1 = 4
+4 x 2 = 8
+"""
+ipuclari = [
+    "1'den 10'a kadar giden bir döngü gerekiyor. range(1, 11) 1'den 10'a kadar sayar.",
+    "Döngünün her adımında sayıyı ve sıradaki çarpanı çarp.",
+    "print() içinde virgülle ayrılan parçaların arasına Python bir boşluk koyar; x ve = işaretleri de ayrı parçalar olabilir.",
+]
+
+[[ornek]]
+girdi = ["4"]
+cikti = """
+4 x 1 = 4
+4 x 2 = 8
+4 x 3 = 12
+4 x 4 = 16
+4 x 5 = 20
+4 x 6 = 24
+4 x 7 = 28
+4 x 8 = 32
+4 x 9 = 36
+4 x 10 = 40
+"""
+
+[[ornek]]
+girdi = ["7"]
+cikti = """
+7 x 1 = 7
+7 x 2 = 14
+7 x 3 = 21
+7 x 4 = 28
+7 x 5 = 35
+7 x 6 = 42
+7 x 7 = 49
+7 x 8 = 56
+7 x 9 = 63
+7 x 10 = 70
+"""
+
+[[kontrol]]
+girdi = ["1"]
+cikti = """
+1 x 1 = 1
+1 x 2 = 2
+1 x 3 = 3
+1 x 4 = 4
+1 x 5 = 5
+1 x 6 = 6
+1 x 7 = 7
+1 x 8 = 8
+1 x 9 = 9
+1 x 10 = 10
+"""
+
+[[kontrol]]
+girdi = ["9"]
+cikti = """
+9 x 1 = 9
+9 x 2 = 18
+9 x 3 = 27
+9 x 4 = 36
+9 x 5 = 45
+9 x 6 = 54
+9 x 7 = 63
+9 x 8 = 72
+9 x 9 = 81
+9 x 10 = 90
+"""
+
+[[kontrol]]
+girdi = ["12"]
+cikti = """
+12 x 1 = 12
+12 x 2 = 24
+12 x 3 = 36
+12 x 4 = 48
+12 x 5 = 60
+12 x 6 = 72
+12 x 7 = 84
+12 x 8 = 96
+12 x 9 = 108
+12 x 10 = 120
+"""

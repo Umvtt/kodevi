@@ -1,0 +1,35 @@
+# Kodevi alıştırması. Biçimi: docs/ALISTIRMA-YAZMA.md
+id = "iki-sayi"
+baslik = "İki sayının toplamı"
+seviye = 1
+# Sahibinin gözden geçirmesini bekliyor.
+taslak = true
+gorev = """
+İki tam sayı al ve toplamlarını yaz.
+Örneğin 3 ve 4 girilirse program 7 yazmalı.
+"""
+ipuclari = [
+    "input() bir metin verir. \"3\" ile \"4\" metin olarak toplanırsa \"34\" olur.",
+    "Metni sayıya çevirmek için int() kullanılır.",
+    "Önce iki sayıyı ayrı değişkenlere al, sonra toplamlarını print() ile yaz.",
+]
+
+[[ornek]]
+girdi = ["3", "4"]
+cikti = "7"
+
+[[ornek]]
+girdi = ["10", "25"]
+cikti = "35"
+
+[[kontrol]]
+girdi = ["0", "0"]
+cikti = "0"
+
+[[kontrol]]
+girdi = ["-5", "8"]
+cikti = "3"
+
+[[kontrol]]
+girdi = ["1000", "2345"]
+cikti = "3345"

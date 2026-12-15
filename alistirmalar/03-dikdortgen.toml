@@ -1,0 +1,52 @@
+# Kodevi alıştırması. Biçimi: docs/ALISTIRMA-YAZMA.md
+id = "dikdortgen"
+baslik = "Dikdörtgenin alanı ve çevresi"
+seviye = 1
+# Sahibinin gözden geçirmesini bekliyor.
+taslak = true
+gorev = """
+Bir dikdörtgenin kısa ve uzun kenarını tam sayı olarak al.
+Önce alanı, sonra çevreyi şu biçimde yaz:
+Alan: 12
+Çevre: 14
+"""
+ipuclari = [
+    "Alan, iki kenarın çarpımıdır. Çevre, dört kenarın toplamıdır.",
+    "İki kenarı int() ile sayıya çevirip iki değişkende tut. Alanı ve çevreyi ayrı değişkenlerde hesapla.",
+    "print() içinde bir yazıyı ve bir değişkeni virgülle ayırınca Python araya kendisi bir boşluk koyar.",
+]
+
+[[ornek]]
+girdi = ["3", "4"]
+cikti = """
+Alan: 12
+Çevre: 14
+"""
+
+[[ornek]]
+girdi = ["5", "5"]
+cikti = """
+Alan: 25
+Çevre: 20
+"""
+
+[[kontrol]]
+girdi = ["1", "10"]
+cikti = """
+Alan: 10
+Çevre: 22
+"""
+
+[[kontrol]]
+girdi = ["7", "3"]
+cikti = """
+Alan: 21
+Çevre: 20
+"""
+
+[[kontrol]]
+girdi = ["12", "15"]
+cikti = """
+Alan: 180
+Çevre: 54
+"""

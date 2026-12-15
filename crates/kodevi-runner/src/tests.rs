@@ -38,6 +38,7 @@ fn start_in(dir: &Path, file: &str, code: &str) -> (Run, UnboundedReceiver<Event
         memory_limit: MEMORY_LIMIT,
         busy_after: BUSY_AFTER,
         step: false,
+        check: false,
     })
     .unwrap()
 }
@@ -394,6 +395,7 @@ fn a_program_using_too_much_memory_is_stopped() {
         memory_limit: 200 << 20,
         busy_after: BUSY_AFTER,
         step: false,
+        check: false,
     })
     .unwrap();
     let events = collect(&mut events);
@@ -415,6 +417,7 @@ fn start_quick_busy(name: &str, code: &str) -> (PathBuf, Run, UnboundedReceiver<
         memory_limit: MEMORY_LIMIT,
         busy_after: Duration::from_secs(1),
         step: false,
+        check: false,
     })
     .unwrap();
     (dir, run, events)
@@ -547,6 +550,7 @@ fn start_stepping(name: &str, code: &str) -> (Run, UnboundedReceiver<Event>) {
         memory_limit: MEMORY_LIMIT,
         busy_after: BUSY_AFTER,
         step: true,
+        check: false,
     })
     .unwrap()
 }
@@ -673,5 +677,79 @@ fn turtle_and_tkinter_examples_open_and_close_their_windows() {
             "{name}: {events:?}"
         );
     }
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+/// Runs `code` to its end in check mode, with `input`.
+fn check_in(dir: &Path, code: &str, input: &[&str], limit: Duration) -> Finished {
+    std::fs::create_dir_all(dir).unwrap();
+    let path = dir.join("alistirma.py");
+    std::fs::write(&path, code).unwrap();
+    let wrapper = write_wrapper(&dir.join(".kodevi")).unwrap();
+    let input: Vec<String> = input.iter().map(|s| s.to_string()).collect();
+    run_to_end(
+        &Spec {
+            python: python().path,
+            wrapper,
+            file: path,
+            memory_limit: MEMORY_LIMIT,
+            busy_after: BUSY_AFTER,
+            step: false,
+            check: true,
+        },
+        &input,
+        limit,
+        10_000,
+    )
+    .unwrap()
+}
+
+#[test]
+fn a_check_gives_all_the_input_and_prints_no_prompts() {
+    let dir = folder("kontrol");
+    let code = "a = int(input('Birinci sayı: '))\nb = int(input('İkinci: '))\nprint(a + b)\n";
+    let done = check_in(&dir, code, &["3", "4"], Duration::from_secs(20));
+    assert_eq!(done.output, "7\n");
+    assert_eq!(done.ending, Ending::Finished);
+    assert_eq!((done.inputs_wanted, done.code), (2, Some(0)));
+    assert!(done.error.is_none());
+    assert!(!done.wanted_more_input(2));
+
+    // One line too few: the second input() sees the end of the input.
+    let done = check_in(&dir, code, &["3"], Duration::from_secs(20));
+    assert!(done.wanted_more_input(1), "{done:?}");
+    assert_eq!(done.output, "");
+
+    // Lines the program never reads do no harm.
+    let done = check_in(
+        &dir,
+        "print('tamam')\n",
+        &["1", "2"],
+        Duration::from_secs(20),
+    );
+    assert_eq!(
+        (done.output.as_str(), done.ending),
+        ("tamam\n", Ending::Finished)
+    );
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
+fn a_check_stops_an_endless_loop_and_too_much_output() {
+    let dir = folder("kontrol-sonsuz");
+    let started = Instant::now();
+    let done = check_in(&dir, "while True:\n    pass\n", &[], Duration::from_secs(2));
+    assert_eq!(done.ending, Ending::TimedOut);
+    assert_eq!(done.code, None);
+    assert!(started.elapsed() < Duration::from_secs(10));
+
+    let done = check_in(
+        &dir,
+        "while True:\n    print('a')\n",
+        &[],
+        Duration::from_secs(20),
+    );
+    assert_eq!(done.ending, Ending::TooMuchOutput);
+    assert!(done.output.len() <= 10_000);
     let _ = std::fs::remove_dir_all(dir);
 }

@@ -1,0 +1,35 @@
+# Kodevi alıştırması. Biçimi: docs/ALISTIRMA-YAZMA.md
+id = "selam"
+baslik = "Selam ver"
+seviye = 1
+# Sahibinin gözden geçirmesini bekliyor.
+taslak = true
+gorev = """
+Kullanıcıdan adını iste ve ona selam ver.
+Adı "Deniz" ise program şunu yazmalı: Merhaba, Deniz!
+"""
+ipuclari = [
+    "Adı almak için input() kullanılır. input() kullanıcının yazdığını bir metin olarak verir.",
+    "Adı bir değişkende tut. Sonra print() ile \"Merhaba, \" yazısını, adı ve \"!\" işaretini yan yana yaz.",
+    "Yazıları + ile birleştirebilirsin. Boşluklara ve virgüle dikkat: çıktı tam olarak örnektekiyle aynı olmalı.",
+]
+
+[[ornek]]
+girdi = ["Deniz"]
+cikti = "Merhaba, Deniz!"
+
+[[ornek]]
+girdi = ["Ece"]
+cikti = "Merhaba, Ece!"
+
+[[kontrol]]
+girdi = ["Mert"]
+cikti = "Merhaba, Mert!"
+
+[[kontrol]]
+girdi = ["Zeynep Nur"]
+cikti = "Merhaba, Zeynep Nur!"
+
+[[kontrol]]
+girdi = ["Can"]
+cikti = "Merhaba, Can!"

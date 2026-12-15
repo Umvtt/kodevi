@@ -1,0 +1,66 @@
+# Kodevi alıştırması. Biçimi: docs/ALISTIRMA-YAZMA.md
+id = "geri-sayim"
+baslik = "Geri sayım"
+seviye = 2
+# Sahibinin gözden geçirmesini bekliyor.
+taslak = true
+gorev = """
+Bir tam sayı al. O sayıdan 1'e kadar her sayıyı ayrı bir satıra yaz, en sonda Başla! yaz.
+3 girilirse çıktı:
+3
+2
+1
+Başla!
+"""
+ipuclari = [
+    "Aynı işi birçok kez yapmak için döngü kullanılır: while ya da for.",
+    "while ile: sayı 0'dan büyük olduğu sürece onu yaz ve 1 azalt.",
+    "Başla! yazısı döngünün içinde değil, döngü bittikten sonra bir kez yazılmalı. Girintiye dikkat.",
+]
+
+[[ornek]]
+girdi = ["3"]
+cikti = """
+3
+2
+1
+Başla!
+"""
+
+[[ornek]]
+girdi = ["1"]
+cikti = """
+1
+Başla!
+"""
+
+[[kontrol]]
+girdi = ["5"]
+cikti = """
+5
+4
+3
+2
+1
+Başla!
+"""
+
+[[kontrol]]
+girdi = ["0"]
+cikti = "Başla!"
+
+[[kontrol]]
+girdi = ["10"]
+cikti = """
+10
+9
+8
+7
+6
+5
+4
+3
+2
+1
+Başla!
+"""

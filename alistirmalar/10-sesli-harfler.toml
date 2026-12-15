@@ -1,0 +1,44 @@
+# Kodevi alıştırması. Biçimi: docs/ALISTIRMA-YAZMA.md
+id = "sesli-harfler"
+baslik = "Sesli harfleri say"
+seviye = 3
+# Sahibinin gözden geçirmesini bekliyor.
+taslak = true
+gorev = """
+Küçük harflerle yazılmış bir kelime al ve içindeki sesli harfleri say.
+Türkçedeki sesli harfler: a, e, ı, i, o, ö, u, ü
+"bilgisayar" girilirse 4 yazmalı.
+"""
+ipuclari = [
+    "Bir yazının harflerine tek tek bakmak için for döngüsü kullanabilirsin: döngü her adımda sıradaki harfi verir.",
+    "Sesli harfleri tek bir yazıda topla. Bir harfin o yazıda olup olmadığını in ile sorabilirsin.",
+    "Sayacı döngüden önce 0 yap; her sesli harfte 1 artır ve döngü bitince yaz.",
+]
+
+[[ornek]]
+girdi = ["bilgisayar"]
+cikti = "4"
+
+[[ornek]]
+girdi = ["okul"]
+cikti = "2"
+
+[[kontrol]]
+girdi = ["ışık"]
+cikti = "2"
+
+[[kontrol]]
+girdi = ["göğüs"]
+cikti = "2"
+
+[[kontrol]]
+girdi = ["tren"]
+cikti = "1"
+
+[[kontrol]]
+girdi = ["ağaç"]
+cikti = "2"
+
+[[kontrol]]
+girdi = ["ütü"]
+cikti = "2"

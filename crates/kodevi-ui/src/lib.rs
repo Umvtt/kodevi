@@ -10,6 +10,7 @@ mod code_image;
 mod code_view;
 mod document;
 pub mod examples;
+pub mod exercise;
 pub mod export;
 mod files;
 mod find;

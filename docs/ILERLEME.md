@@ -478,8 +478,24 @@ it was. Same hard rules; CI must be green before the next push.
       so between midnight and 03:00 in Türkiye "bugün" is the day before.
 
 ### D. Alıştırmalar (exercises) + Koda uygula
-- [ ] Exercise file format (TOML) documented in docs/ALISTIRMA-YAZMA.md.
-- [ ] 10 built-in exercises (drafts for the owner to review).
+- [x] Exercise file format (TOML) documented in docs/ALISTIRMA-YAZMA.md.
+      One file per exercise in `alistirmalar/`: id, baslik, seviye,
+      taslak, gorev, optional baslangic, 2 or 3 ipuclari, `[[ornek]]` (shown)
+      and `[[kontrol]]` (hidden) cases with girdi lines and cikti. The
+      checker gives all input at once, prints no `input()` prompts during a
+      check, compares without trailing spaces, and stops a case after 4 s
+      or 20 000 characters (D-067). Runner gained `run_to_end` and a
+      `check` mode; both have tests with real Python.
+- [x] 10 built-in exercises (drafts for the owner to review).
+      **Drafts, waiting for the owner:** 01 Selam ver, 02 İki sayının
+      toplamı, 03 Dikdörtgenin alanı ve çevresi, 04 Tek mi, çift mi?,
+      05 Notun durumu, 06 Üç sayının en büyüğü, 07 Geri sayım, 08 Bir
+      sayının çarpım tablosu, 09 Rakamların toplamı, 10 Sesli harfleri
+      say. Each has 2 samples, 3 to 9 hidden checks (boundaries included)
+      and 3 hints. A test runs each example answer in
+      `alistirmalar/ornek-cozumler/` through the real checker, and another
+      makes sure no hint contains a line of the answer (it caught two).
+      Not tested: on Windows (CI will run the same tests there).
 - [ ] Alıştırmalar panel: task beside a new file, "Kontrol et" in the
       limited runner, "İpucu", local progress, kind time-outs.
 - [ ] "Koda uygula": start an exercise in a drawing-only view, then show

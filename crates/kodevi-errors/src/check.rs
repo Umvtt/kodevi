@@ -193,6 +193,7 @@ pub fn run_program(
         memory_limit: MEMORY_LIMIT,
         busy_after: BUSY_AFTER,
         step: false,
+        check: false,
     })?;
     // Every answer goes in at once; after the last one `input()` sees the
     // end of the input.

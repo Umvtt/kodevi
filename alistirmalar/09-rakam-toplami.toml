@@ -1,0 +1,39 @@
+# Kodevi alıştırması. Biçimi: docs/ALISTIRMA-YAZMA.md
+id = "rakam-toplami"
+baslik = "Rakamların toplamı"
+seviye = 3
+# Sahibinin gözden geçirmesini bekliyor.
+taslak = true
+gorev = """
+Pozitif bir tam sayı al ve rakamlarının toplamını yaz.
+2025 girilirse 2 + 0 + 2 + 5 = 9 olduğu için 9 yazmalı.
+"""
+ipuclari = [
+    "Bir sayının son rakamı, 10'a bölümünden kalandır: 2025 % 10 değeri 5'tir.",
+    "Son rakamı attıktan sonra kalan sayı // ile bulunur: 2025 // 10 değeri 202'dir.",
+    "Bu iki adımı sayı 0 olana kadar bir döngüde tekrarla ve her rakamı bir toplama ekle.",
+]
+
+[[ornek]]
+girdi = ["2025"]
+cikti = "9"
+
+[[ornek]]
+girdi = ["7"]
+cikti = "7"
+
+[[kontrol]]
+girdi = ["100"]
+cikti = "1"
+
+[[kontrol]]
+girdi = ["99999"]
+cikti = "45"
+
+[[kontrol]]
+girdi = ["1234567"]
+cikti = "28"
+
+[[kontrol]]
+girdi = ["10"]
+cikti = "1"

@@ -118,6 +118,8 @@ def main():
     nonce = sys.argv[1]
     path = os.path.abspath(sys.argv[2])
     stepping = {"on": len(sys.argv) > 3 and sys.argv[3] == "adim"}
+    # Alıştırma kontrolü: no prompts, so only the answers are compared.
+    checking = len(sys.argv) > 3 and sys.argv[3] == "kontrol"
     control = "\x1e" + nonce
 
     def send(kind, **data):
@@ -131,7 +133,7 @@ def main():
         os.write(2, line.encode("ascii"))
 
     def kodevi_input(prompt=""):
-        if prompt != "":
+        if prompt != "" and not checking:
             sys.stdout.write(str(prompt))
         sys.stdout.flush()
         send("input")

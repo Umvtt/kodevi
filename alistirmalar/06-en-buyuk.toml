@@ -1,0 +1,43 @@
+# Kodevi alıştırması. Biçimi: docs/ALISTIRMA-YAZMA.md
+id = "en-buyuk"
+baslik = "Üç sayının en büyüğü"
+seviye = 2
+# Sahibinin gözden geçirmesini bekliyor.
+taslak = true
+gorev = """
+Üç tam sayı al ve en büyüğünü yaz.
+max() kullanmadan, if ile çöz.
+"""
+ipuclari = [
+    "Şimdiye kadarki en büyük sayıyı bir değişkende tutabilirsin.",
+    "İlk sayıyı en büyük say. Sonra diğer iki sayıya tek tek bak: daha büyükse onu en büyük yap.",
+    "Sayılardan ikisi ya da üçü aynı olabilir; bu durumda da doğru sayıyı yazıyor mu?",
+]
+
+[[ornek]]
+girdi = ["3", "9", "5"]
+cikti = "9"
+
+[[ornek]]
+girdi = ["12", "4", "7"]
+cikti = "12"
+
+[[kontrol]]
+girdi = ["1", "2", "3"]
+cikti = "3"
+
+[[kontrol]]
+girdi = ["-4", "-2", "-9"]
+cikti = "-2"
+
+[[kontrol]]
+girdi = ["5", "5", "5"]
+cikti = "5"
+
+[[kontrol]]
+girdi = ["8", "8", "1"]
+cikti = "8"
+
+[[kontrol]]
+girdi = ["0", "-1", "0"]
+cikti = "0"

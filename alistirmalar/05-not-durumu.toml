@@ -1,0 +1,63 @@
+# Kodevi alıştırması. Biçimi: docs/ALISTIRMA-YAZMA.md
+id = "not-durumu"
+baslik = "Notun durumu"
+seviye = 2
+# Sahibinin gözden geçirmesini bekliyor.
+taslak = true
+gorev = """
+0 ile 100 arasında bir not al ve durumunu yaz:
+85 ve üstü: Pekiyi
+70 ile 84 arası: İyi
+55 ile 69 arası: Orta
+45 ile 54 arası: Geçer
+45'in altı: Geçmez
+"""
+ipuclari = [
+    "Birden çok durum için if, elif ve else birlikte kullanılır.",
+    "En yüksek sınırdan başla: önce 85 ve üstüne bak, sonra 70 ve üstüne, böyle aşağı in.",
+    "Sınırdaki notları dene: 85, 84, 70, 69, 55, 54, 45 ve 44 doğru durumu veriyor mu?",
+]
+
+[[ornek]]
+girdi = ["90"]
+cikti = "Pekiyi"
+
+[[ornek]]
+girdi = ["60"]
+cikti = "Orta"
+
+[[kontrol]]
+girdi = ["85"]
+cikti = "Pekiyi"
+
+[[kontrol]]
+girdi = ["84"]
+cikti = "İyi"
+
+[[kontrol]]
+girdi = ["70"]
+cikti = "İyi"
+
+[[kontrol]]
+girdi = ["55"]
+cikti = "Orta"
+
+[[kontrol]]
+girdi = ["54"]
+cikti = "Geçer"
+
+[[kontrol]]
+girdi = ["45"]
+cikti = "Geçer"
+
+[[kontrol]]
+girdi = ["44"]
+cikti = "Geçmez"
+
+[[kontrol]]
+girdi = ["0"]
+cikti = "Geçmez"
+
+[[kontrol]]
+girdi = ["100"]
+cikti = "Pekiyi"

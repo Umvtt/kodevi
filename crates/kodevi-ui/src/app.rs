@@ -2918,6 +2918,7 @@ impl Kodevi {
             memory_limit: kodevi_runner::MEMORY_LIMIT,
             busy_after: kodevi_runner::BUSY_AFTER,
             step: self.stepping,
+            check: false,
         };
         match kodevi_runner::Run::start(&spec) {
             Ok((run, events)) => {

@@ -1210,3 +1210,32 @@ when they were last seen. This changes two points of D-051:
   day turns at 03:00, which only moves "bugün"/"dün".
 - **At most 400 kinds**, oldest dropped, which only matters for a damaged
   file (there are about 160 rules).
+
+## D-067 Alıştırma format and checks (2026-12-15)
+
+The owner asked for exercises with hidden checks, written as files.
+
+- **One TOML file per exercise** in `alistirmalar/`, built into Kodevi with
+  `include_str!` (docs/ALISTIRMA-YAZMA.md). Unknown fields are refused, so
+  a typo is not silently ignored. Teachers' own exercise files are not
+  loaded yet; that belongs to the Ödev paketi proposal.
+- **Checks run only in the limited runner** (the same process, memory limit
+  and Job Object as Çalıştır), and only on Kontrol et.
+- **All input is given at once** and then closed, so an extra `input()`
+  raises `EOFError` instead of waiting forever; Kodevi reports that kindly
+  as "asked for more input than the task gives".
+- **`input()` prints no prompt during a check** (a `kontrol` argument to
+  the wrapper), so students may write `input("Sayı: ")` or `input()` and
+  only their answers are compared. Removing the prompt from the output
+  afterwards was not reliable: stdout and the wrapper's stderr message
+  arrive on two threads in no fixed order.
+- **Compared without trailing spaces or trailing empty lines**; case,
+  leading spaces and punctuation count.
+- **4 seconds and 20 000 characters per case**, then the case stops as a
+  likely endless loop.
+- **A hidden check that fails shows its input, never its expected output.**
+- **Example answers live in `alistirmalar/ornek-cozumler/`** for the tests
+  only (each must pass; no hint may contain one of its lines); they are not
+  built into Kodevi.
+- The 10 built-in exercises are **drafts** (`taslak = true`) until the
+  owner looks them over; names in them are made up.

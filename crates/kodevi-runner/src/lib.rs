@@ -242,6 +242,9 @@ pub struct Spec {
     /// Adım adım çalıştır: stop before every line of the file and send
     /// [`Event::Step`].
     pub step: bool,
+    /// Alıştırma kontrolü: `input()` prints no prompt, so only the
+    /// program's answers are compared. Not with [`Spec::step`].
+    pub check: bool,
 }
 
 /// A running program. Dropping it stops the program.
@@ -277,6 +280,8 @@ impl Run {
             .stderr(Stdio::piped());
         if spec.step {
             command.arg("adim");
+        } else if spec.check {
+            command.arg("kontrol");
         }
         let control = format!("{RECORD}{nonce}");
         if let Some(folder) = spec.file.parent() {
@@ -738,6 +743,9 @@ fn message(json: &str) -> Option<Event> {
         _ => None,
     }
 }
+
+mod to_end;
+pub use to_end::{Ending, Finished, run_to_end};
 
 #[cfg(test)]
 mod tests;
