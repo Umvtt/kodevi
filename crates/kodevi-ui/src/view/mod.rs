@@ -17,6 +17,7 @@ mod chrome;
 mod code;
 mod dialogs;
 pub(crate) mod error_card;
+mod exercises;
 pub(crate) mod flow;
 pub(crate) mod guide;
 mod mini_chart;

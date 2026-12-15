@@ -189,6 +189,20 @@ const FILES: [(&str, &str); 10] = [
     ),
 ];
 
+/// The exercise open in the Alıştırmalar panel, beside its file.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Open {
+    pub id: String,
+    /// The file the student writes the answer in, by `Document::id`.
+    pub doc: u64,
+    /// How many hints are shown.
+    pub hints: usize,
+    /// Kontrol et is running.
+    pub checking: bool,
+    /// The last Kontrol et, or why it could not start.
+    pub result: Option<Result<Report, String>>,
+}
+
 /// Which case: the n-th sample or the n-th hidden check (from 1).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct CaseRef {

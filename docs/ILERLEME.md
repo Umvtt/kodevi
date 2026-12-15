@@ -496,8 +496,25 @@ it was. Same hard rules; CI must be green before the next push.
       `alistirmalar/ornek-cozumler/` through the real checker, and another
       makes sure no hint contains a line of the answer (it caught two).
       Not tested: on Windows (CI will run the same tests there).
-- [ ] Alıştırmalar panel: task beside a new file, "Kontrol et" in the
+- [x] Alıştırmalar panel: task beside a new file, "Kontrol et" in the
       limited runner, "İpucu", local progress, kind time-outs.
+      A new activity-bar button (graduation cap, Lucide) and Ctrl+Shift+L,
+      also in the command palette. The list groups the exercises by level
+      and marks solved ones; choosing one opens `<id>.py` as a new file and
+      shows the task, the samples, Kontrol et and İpucu (one hint at a
+      time). Kontrol et saves the text to the run folder and checks it on a
+      background thread; the same "risky code" note as Çalıştır comes
+      first. A failed sample shows the input, the expected and the actual
+      output; a failed hidden check shows only its input and a tip to try
+      unusual inputs. Endless loops, too much output, too much memory, an
+      extra `input()` and a crash each get their own kind sentence. Solved
+      ids are kept in `ayarlar.toml` as `alistirmalar-cozulen`. Going back
+      to the list and in again keeps the same file. New snapshots
+      `alistirmalar` and `alistirma`; every screen was redrawn for the new
+      button, and the README GIF with `cargo xtask gif`. A test drives the
+      panel with real Python: a wrong answer, then a right one.
+      Not tested: by hand on Windows; on a slow school PC the 4-second
+      limit may need to be longer (see questions).
 - [ ] "Koda uygula": start an exercise in a drawing-only view, then show
       and run the Python.
 
@@ -514,7 +531,12 @@ it was. Same hard rules; CI must be green before the next push.
 
 ### Questions for the owner (round 2)
 
-None yet.
+1. **The 10 exercises are drafts.** Are the topics, wording and level right
+   for the class? Recommended default: keep them as they are and change
+   any you don't like in `alistirmalar/`.
+2. **Time limit per check is 4 seconds.** Fine on a normal PC; an old
+   school PC that starts Python slowly may need more. Recommended default:
+   4 s, raise it if a correct answer ever times out.
 
 ### Not tested (round 2)
 

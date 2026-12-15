@@ -23,6 +23,7 @@ pub fn view(app: &Kodevi, panel: Panel) -> Element<'_, Message> {
         Panel::Hatalar => (t!("etkinlik.hatalar"), super::notebook::panel(app)),
         Panel::Ayarlar => (t!("etkinlik.ayarlar"), settings(app)),
         Panel::Rehber => (t!("etkinlik.rehber"), super::guide::view(app)),
+        Panel::Alistirmalar => (t!("etkinlik.alistirmalar"), super::exercises::panel(app)),
     };
     let header = container(
         text(title)

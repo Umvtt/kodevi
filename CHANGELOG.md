@@ -2,6 +2,11 @@
 
 ## Yayımlanmadı
 
+- **Alıştırmalar:** Soldaki yeni Alıştırmalar düğmesi (ya da Ctrl+Shift+L)
+  10 küçük alıştırma açar. Görev panelde durur, cevap yandaki yeni dosyaya
+  yazılır. "Kontrol et" cevabı örneklerle ve gizli kontrollerle sınar,
+  geçmeyen durumu nazikçe açıklar; "İpucu" adım adım yardım eder. Hangi
+  alıştırmaların bittiği yalnızca bu bilgisayarda saklanır.
 - **Hata Defteri:** Hatalar panelinde, bu bilgisayarda karşılaştığın hata
   türleri kaç kez ve en son ne zaman görüldükleriyle listelenir. Birine
   tıklayınca nedenini, ne yapabileceğini ve küçük bir örneği gösterir.

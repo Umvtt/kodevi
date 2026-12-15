@@ -53,6 +53,9 @@ pub struct Settings {
     /// days it was first and last met. Kept on this computer only.
     #[serde(skip_serializing_if = "std::collections::BTreeMap::is_empty")]
     pub hata_defteri: crate::notebook::Notebook,
+    /// Alıştırmalar whose every check passed on this computer, by id.
+    #[serde(skip_serializing_if = "std::collections::BTreeSet::is_empty")]
+    pub alistirmalar_cozulen: std::collections::BTreeSet<String>,
     /// The short tour at the first start was finished or skipped.
     pub tanitim: Option<bool>,
     /// `false` when the student hid the flowchart preview beside the code.
@@ -122,6 +125,7 @@ mod tests {
             tanitim: Some(true),
             onizleme: Some(false),
             gorulen_hatalar: ["sozdizimi/iki-nokta-eksik".to_string()].into(),
+            alistirmalar_cozulen: ["tek-cift".to_string()].into(),
             hata_defteri: [(
                 "sozdizimi/iki-nokta-eksik".to_string(),
                 crate::notebook::Entry {

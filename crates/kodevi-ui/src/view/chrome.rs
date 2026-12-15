@@ -108,6 +108,13 @@ pub fn activity_bar(app: &Kodevi) -> Element<'_, Message> {
             t!("etkinlik.rehber-ipucu"),
             "Ctrl+Shift+R"
         ),
+        item(
+            Panel::Alistirmalar,
+            Icon::GraduationCap,
+            t!("etkinlik.alistirmalar"),
+            t!("etkinlik.alistirmalar"),
+            "Ctrl+Shift+L"
+        ),
         Space::new().height(Fill),
         item(
             Panel::Ayarlar,

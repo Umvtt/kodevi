@@ -265,6 +265,12 @@ pub fn commands(app: &Kodevi) -> Vec<Entry> {
             Message::TogglePanel(Panel::Rehber),
         ),
         entry(
+            t!("komut.alistirmalar"),
+            "Ctrl Shift L",
+            "ödev görev soru pratik kontrol",
+            Message::TogglePanel(Panel::Alistirmalar),
+        ),
+        entry(
             t!("komut.hakkinda"),
             "",
             "sürüm lisans versiyon teşekkür",

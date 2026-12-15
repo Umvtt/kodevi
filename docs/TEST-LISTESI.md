@@ -51,6 +51,12 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 - [ ] Ayarlar'da Gece, Gündüz ve Yüksek kontrast temalarını dene: her yazı okunur olmalı.
 - [ ] Yalnız klavyeyle bir kaydetme kartını doldur: Tab alanlar arasında gezmeli, Enter vurgulu düğmeye basmalı.
 
+## Alıştırmalar
+
+- [ ] Ctrl+Shift+L ile Alıştırmalar'ı aç, "Tek mi, çift mi?"yi seç: yeni bir dosya açılmalı, görev solda durmalı.
+- [ ] Yanlış bir cevapla Kontrol et'e bas: hangi örneğin geçmediği, beklenen ve gelen çıktı görünmeli. Doğru cevapla ✓ çıkmalı; Kodevi kapanıp açılınca ✓ kalmalı.
+- [ ] Cevaba `while True: pass` yazıp Kontrol et'e bas: birkaç saniye sonra "bitmedi" açıklaması çıkmalı, bilgisayar yavaşlamamalı.
+
 ## Dışa aktarma ve kopyalama
 
 - [ ] Akış diyagramında Dışa aktar → Resim (Normal ve Büyük, bir kez de Saydam arka plan), PDF ve SVG kaydet: dosyalar açılmalı, Türkçe harfler doğru görünmeli.

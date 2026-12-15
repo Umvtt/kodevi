@@ -42,6 +42,7 @@ pub enum Icon {
     FastForward,
     BookOpen,
     ChevronLeft,
+    GraduationCap,
 }
 
 impl Icon {
@@ -84,6 +85,7 @@ impl Icon {
             Icon::FastForward => include_bytes!("../../../assets/icons/fast-forward.svg"),
             Icon::BookOpen => include_bytes!("../../../assets/icons/book-open.svg"),
             Icon::ChevronLeft => include_bytes!("../../../assets/icons/chevron-left.svg"),
+            Icon::GraduationCap => include_bytes!("../../../assets/icons/graduation-cap.svg"),
         }
     }
 }

@@ -33,6 +33,7 @@ pub enum Panel {
     Ayarlar,
     /// Python Rehberi.
     Rehber,
+    Alistirmalar,
 }
 
 /// An open tab in the editor area.
@@ -106,6 +107,10 @@ pub enum Screen {
     Rehber,
     /// The Rehber's card over `range` in the code.
     RehberKart,
+    /// The Alıştırmalar panel: the list, three solved.
+    Alistirmalar,
+    /// One exercise beside its file, a sample that did not pass, a hint.
+    Alistirma,
     /// Sunum modu after a run, for the projector.
     Sunum,
     /// "Kodevi hakkında".
@@ -180,7 +185,7 @@ pub const PREVIEW_MAX_LINES: usize = 20_000;
 const STARTUP_CHECK_DELAY: Duration = Duration::from_secs(3);
 
 impl Screen {
-    pub const ALL: [Screen; 27] = [
+    pub const ALL: [Screen; 29] = [
         Screen::Hosgeldin,
         Screen::Kod,
         Screen::Ara,
@@ -205,6 +210,8 @@ impl Screen {
         Screen::SonCalisan,
         Screen::Rehber,
         Screen::RehberKart,
+        Screen::Alistirmalar,
+        Screen::Alistirma,
         Screen::Sunum,
         Screen::Hakkinda,
         Screen::Tanitim,
@@ -237,6 +244,8 @@ impl Screen {
             Screen::SonCalisan => "son-calisan",
             Screen::Rehber => "rehber",
             Screen::RehberKart => "rehber-kart",
+            Screen::Alistirmalar => "alistirmalar",
+            Screen::Alistirma => "alistirma",
             Screen::Sunum => "sunum",
             Screen::Hakkinda => "hakkinda",
             Screen::Tanitim => "tanitim",
@@ -332,6 +341,14 @@ pub struct Kodevi {
     pub(crate) notebook_open: Option<String>,
     /// "Defteri temizle" was pressed once and waits for the second press.
     pub(crate) notebook_clearing: bool,
+    /// The exercise open in the Alıştırmalar panel.
+    pub(crate) exercise: Option<crate::exercise::Open>,
+    /// The panel shows the list, though an exercise is still open.
+    pub(crate) exercise_list: bool,
+    /// Alıştırmalar solved on this computer, by id.
+    pub(crate) solved: std::collections::BTreeSet<String>,
+    /// Tells a late Kontrol et result from the current one.
+    exercise_generation: u64,
     /// Recently opened or saved files, newest first.
     pub(crate) recent: Vec<PathBuf>,
     /// What was last written to the settings and session files.
@@ -705,6 +722,15 @@ pub enum Message {
     /// "Defteri temizle": the first press asks, the second clears.
     NotebookClear,
     NotebookKeep,
+    /// Opens an exercise beside a new file (or shows its file again).
+    ExerciseOpen(String),
+    /// Back to the list of exercises.
+    ExerciseList,
+    /// Shows the next hint.
+    ExerciseHint,
+    /// Kontrol et: runs the answer against every case.
+    ExerciseCheck,
+    ExerciseChecked(u64, Result<crate::exercise::Report, String>),
     /// "Kodu resim olarak kopyala".
     CodeImageCopy,
     CodeImageCopied(Result<(), String>),
@@ -846,6 +872,7 @@ impl Kodevi {
         }
         self.seen_errors.clone_from(&settings.gorulen_hatalar);
         self.notebook.clone_from(&settings.hata_defteri);
+        self.solved.clone_from(&settings.alistirmalar_cozulen);
         self.tour_seen = settings.tanitim == Some(true);
         self.preview = settings.onizleme != Some(false);
         self.settings_written = settings;
@@ -910,6 +937,10 @@ impl Kodevi {
             notebook: crate::notebook::Notebook::new(),
             notebook_open: None,
             notebook_clearing: false,
+            exercise: None,
+            exercise_list: false,
+            solved: std::collections::BTreeSet::new(),
+            exercise_generation: 0,
             restore: None,
             guide_query: String::new(),
             guide_entry: None,
@@ -1075,6 +1106,42 @@ impl Kodevi {
                     "Traceback (most recent call last):\n  File \"not-hesaplama.py\", line 4, in <module>\n    sinav2 = float(input(\"2. sınav notu: \"))\nValueError: could not convert string to float: 'doksan'\n",
                 );
                 app.output.status = crate::run::Status::Failed(Duration::from_millis(4_180));
+            }
+            Screen::Alistirmalar => {
+                app.panel = Some(Panel::Alistirmalar);
+                for id in ["selam", "iki-sayi", "dikdortgen"] {
+                    app.solved.insert(id.into());
+                }
+            }
+            Screen::Alistirma => {
+                use crate::exercise::{CaseRef, Problem, ProblemKind, Report};
+                app.mode = crate::flow::Mode::Kod;
+                app.solved.insert("selam".into());
+                let _ = app.update(Message::ExerciseOpen("tek-cift".into()));
+                let _ = app.update(Message::ExerciseHint);
+                let code = "sayi = int(input(\"Sayı: \"))\nif sayi % 2 == 1:\n    print(\"Çift\")\nelse:\n    print(\"Tek\")\n";
+                if let Some(doc) = app.active_document_mut() {
+                    let config = doc.editor.config;
+                    *doc = Document::new(doc.id, doc.name.clone(), code);
+                    doc.editor.config = config;
+                }
+                if let Some(open) = &mut app.exercise {
+                    open.result = Some(Ok(Report {
+                        passed: 0,
+                        total: 6,
+                        problem: Some(Problem {
+                            case: CaseRef {
+                                sample: true,
+                                number: 1,
+                            },
+                            input: vec!["4".into()],
+                            kind: ProblemKind::Wrong {
+                                expected: Some("Çift".into()),
+                                got: "Tek".into(),
+                            },
+                        }),
+                    }));
+                }
             }
             Screen::HataDefteri => {
                 use crate::notebook::{Day, Entry};
@@ -2106,6 +2173,27 @@ impl Kodevi {
                 }
             }
             Message::NotebookKeep => self.notebook_clearing = false,
+            Message::ExerciseOpen(id) => self.open_exercise(&id),
+            Message::ExerciseList => self.exercise_list = true,
+            Message::ExerciseHint => {
+                if let Some(open) = &mut self.exercise
+                    && let Some(exercise) = crate::exercise::find(&open.id)
+                {
+                    open.hints = (open.hints + 1).min(exercise.ipuclari.len());
+                }
+            }
+            Message::ExerciseCheck => return self.check_exercise(),
+            Message::ExerciseChecked(generation, result) => {
+                if generation == self.exercise_generation
+                    && let Some(open) = &mut self.exercise
+                {
+                    if result.as_ref().is_ok_and(crate::exercise::Report::solved) {
+                        self.solved.insert(open.id.clone());
+                    }
+                    open.checking = false;
+                    open.result = Some(result);
+                }
+            }
             Message::TraceCopy => {
                 if self.trace.is_empty() {
                     return Task::none();
@@ -3270,6 +3358,7 @@ impl Kodevi {
             png_saydam: prefs.png.transparent.then_some(true),
             gorulen_hatalar: self.seen_errors.clone(),
             hata_defteri: self.notebook.clone(),
+            alistirmalar_cozulen: self.solved.clone(),
             tanitim: self.tour_seen.then_some(true),
             onizleme: (!self.preview).then_some(false),
         }
@@ -3407,6 +3496,105 @@ impl Kodevi {
             }
             open
         });
+    }
+
+    /// Opens `id` in the Alıştırmalar panel with a new file beside it, or
+    /// shows its file again if it is still open.
+    fn open_exercise(&mut self, id: &str) {
+        let Some(exercise) = crate::exercise::find(id) else {
+            return;
+        };
+        self.panel = Some(Panel::Alistirmalar);
+        self.exercise_list = false;
+        if let Some(open) = &self.exercise
+            && open.id == id
+            && self.document(open.doc).is_some()
+        {
+            let doc = open.doc;
+            self.show_document(doc);
+            return;
+        }
+        let doc = self.add_document(format!("{id}.py"), &exercise.starting_code());
+        self.exercise_generation += 1;
+        self.exercise = Some(crate::exercise::Open {
+            id: id.to_string(),
+            doc,
+            hints: 0,
+            checking: false,
+            result: None,
+        });
+    }
+
+    /// Kontrol et: the exercise's file, saved to the run folder, against
+    /// every case, off the UI thread.
+    fn check_exercise(&mut self) -> Task<Message> {
+        use iced::futures::channel::oneshot;
+        let Some(open) = &self.exercise else {
+            return Task::none();
+        };
+        let Some(exercise) = crate::exercise::find(&open.id) else {
+            return Task::none();
+        };
+        let Some(doc) = self.document(open.doc) else {
+            return Task::none();
+        };
+        if open.checking {
+            return Task::none();
+        }
+        let id = doc.id;
+        let source = doc.editor.rope().to_string();
+        // The same İpucu as Çalıştır before code that touches files.
+        if self.risk_tips
+            && !self.risk_ok.contains(&id)
+            && let Some(risk) = kodevi_python::risky::find(&source).into_iter().next()
+        {
+            self.show_document(id);
+            self.risk_tip = Some(RiskTip { doc: id, risk });
+            self.bottom_open = true;
+            self.bottom_tab = BottomTab::Cikti;
+            return Task::none();
+        }
+        let folder = self.run_folder();
+        let app_folder = std::env::current_exe()
+            .ok()
+            .and_then(|exe| exe.parent().map(PathBuf::from));
+        let prepared = (|| {
+            let python = kodevi_runner::find_python(app_folder.as_deref())
+                .ok_or_else(|| t!("calistir.python-yok").to_string())?;
+            let wrapper = kodevi_runner::write_wrapper(&folder)
+                .map_err(|e| t!("calistir.baslamadi", hata = e))?;
+            let file = folder.join("alistirma").join(format!("{}.py", exercise.id));
+            std::fs::create_dir_all(folder.join("alistirma"))
+                .and_then(|()| std::fs::write(&file, &source))
+                .map_err(|e| t!("calistir.baslamadi", hata = e))?;
+            Ok::<_, String>((python.path, wrapper, file))
+        })();
+        self.exercise_generation += 1;
+        let generation = self.exercise_generation;
+        let Some(open) = &mut self.exercise else {
+            return Task::none();
+        };
+        open.result = None;
+        let (python, wrapper, file) = match prepared {
+            Ok(ready) => ready,
+            Err(why) => {
+                open.result = Some(Err(why));
+                return Task::none();
+            }
+        };
+        open.checking = true;
+        let (sender, receiver) = oneshot::channel();
+        std::thread::spawn(move || {
+            let _ = sender.send(crate::exercise::check(exercise, &python, &wrapper, &file));
+        });
+        Task::perform(
+            async move {
+                receiver
+                    .await
+                    .unwrap_or_else(|_| Err(t!("alistirma.durdu").to_string()))
+            },
+            move |result| Message::ExerciseChecked(generation, result),
+        )
     }
 
     fn add_document(&mut self, name: String, text: &str) -> u64 {
@@ -3756,6 +3944,7 @@ pub(crate) fn shortcut(event: keyboard::Event) -> Option<Message> {
             'f' => Panel::Ara,
             'm' => Panel::Hatalar,
             'r' => Panel::Rehber,
+            'l' => Panel::Alistirmalar,
             _ => return None,
         };
         return Some(Message::TogglePanel(panel));
@@ -5350,6 +5539,83 @@ mod tests {
         let text = String::from_utf8(state::to_bytes(&settings)).unwrap();
         assert!(text.contains("gorulen-hatalar"), "{text}");
         assert!(!state::to_bytes(&Settings::default()).starts_with(b"gorulen"));
+    }
+
+    #[test]
+    fn an_exercise_opens_beside_a_new_file_and_kontrol_et_marks_it_solved() {
+        use crate::exercise::ProblemKind;
+        use crate::snapshot::simulator::Simulator;
+        use iced::keyboard::Modifiers;
+
+        let mut sim = Simulator::new(Kodevi::new(ThemeKind::Gece));
+        sim.key(
+            iced::keyboard::Key::Character("l".into()),
+            Modifiers::CTRL | Modifiers::SHIFT,
+            None,
+        );
+        assert_eq!(sim.app.panel, Some(Panel::Alistirmalar));
+        sim.apply(Message::ExerciseOpen("iki-sayi".into()));
+        let doc = sim.app.exercise.as_ref().unwrap().doc;
+        assert_eq!(sim.app.active_document().unwrap().id, doc);
+        assert_eq!(sim.app.active_document().unwrap().name, "iki-sayi.py");
+
+        // Hints stop at the last one.
+        for _ in 0..5 {
+            sim.apply(Message::ExerciseHint);
+        }
+        assert_eq!(sim.app.exercise.as_ref().unwrap().hints, 3);
+
+        let write = |sim: &mut Simulator, code: &str| {
+            let doc = sim.app.active_document_mut().unwrap();
+            let config = doc.editor.config;
+            *doc = Document::new(doc.id, doc.name.clone(), code);
+            doc.editor.config = config;
+        };
+        write(
+            &mut sim,
+            "a = input('a: ')\nb = input('b: ')\nprint(a + b)\n",
+        );
+        sim.apply(Message::ExerciseCheck);
+        let open = sim.app.exercise.as_ref().unwrap();
+        assert!(!open.checking);
+        let report = open.result.clone().unwrap().unwrap();
+        assert!(matches!(
+            report.problem.unwrap().kind,
+            ProblemKind::Wrong { .. }
+        ));
+        assert!(sim.app.solved.is_empty());
+
+        write(
+            &mut sim,
+            "a = int(input('a: '))\nb = int(input('b: '))\nprint(a + b)\n",
+        );
+        sim.apply(Message::ExerciseCheck);
+        let report = sim.app.exercise.as_ref().unwrap().result.clone().unwrap();
+        assert!(report.unwrap().solved());
+        assert!(sim.app.solved.contains("iki-sayi"));
+        let text = String::from_utf8(state::to_bytes(&sim.app.settings())).unwrap();
+        assert!(
+            text.contains("alistirmalar-cozulen = [\"iki-sayi\"]"),
+            "{text}"
+        );
+
+        // Back to the list and in again: the same file, not a new one.
+        let tabs = sim.app.tabs.len();
+        sim.apply(Message::ExerciseList);
+        assert!(sim.app.exercise_list);
+        sim.apply(Message::ShowWelcome);
+        sim.apply(Message::ExerciseOpen("iki-sayi".into()));
+        assert!(!sim.app.exercise_list);
+        assert_eq!(sim.app.tabs.len(), tabs);
+        assert_eq!(sim.app.exercise.as_ref().unwrap().doc, doc);
+        assert_eq!(sim.app.active_document().unwrap().id, doc);
+        // Another exercise gets its own file.
+        sim.apply(Message::ExerciseOpen("selam".into()));
+        assert_eq!(sim.app.tabs.len(), tabs + 1);
+
+        // A late result from an older Kontrol et is dropped.
+        sim.apply(Message::ExerciseChecked(0, Err("eski".into())));
+        assert!(sim.app.exercise.as_ref().unwrap().result.is_none());
     }
 
     #[test]
