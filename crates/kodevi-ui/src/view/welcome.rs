@@ -14,9 +14,14 @@ use crate::style::{self, color, metrics};
 const LOGO_SVG: &[u8] = include_bytes!("../../../../assets/logo/kodevi.svg");
 /// The page never grows wider than this, so lines stay easy to read.
 const MAX_WIDTH: f32 = 960.0;
-/// Every tile on the page (actions, examples) has this height, so the grid
-/// lines up in rows and columns.
+/// Every action tile has this height, so the grid lines up in rows and
+/// columns.
 const TILE_HEIGHT: f32 = 76.0;
+/// Example tiles are taller: they show a small picture of the example's
+/// flowchart on the right.
+const EXAMPLE_HEIGHT: f32 = 96.0;
+/// The width of that picture.
+const THUMBNAIL_WIDTH: f32 = 72.0;
 /// The three cards at the bottom share one height: enough for the roadmap,
 /// and more when the cards are narrow and the tip wraps onto more lines.
 const INFO_HEIGHT: f32 = 212.0;
@@ -367,7 +372,9 @@ fn examples(app: &Kodevi, columns: usize) -> Element<'_, Message> {
                                 .size(m.ui_font_size)
                                 .style(style::text_color(color(p.muted_text))),
                         ]
-                        .spacing(2),
+                        .spacing(2)
+                        .width(Fill),
+                        thumbnail(app, index),
                     ]
                     .spacing(m.space(3))
                     .align_y(Alignment::Center),
@@ -383,7 +390,25 @@ fn examples(app: &Kodevi, columns: usize) -> Element<'_, Message> {
             .into()
         })
         .collect();
-    grid(items, columns, Length::Fixed(TILE_HEIGHT))
+    grid(items, columns, Length::Fixed(EXAMPLE_HEIGHT))
+}
+
+/// A small picture of an example's flowchart (the main program).
+fn thumbnail(app: &Kodevi, index: usize) -> Element<'_, Message> {
+    let m = metrics();
+    let picture: Element<'_, Message> = match crate::examples::flowchart(index) {
+        Some((diagram, layout)) => super::mini_chart::MiniChart {
+            diagram,
+            layout,
+            theme: app.theme,
+        }
+        .view(Length::Fixed(THUMBNAIL_WIDTH), Fill),
+        None => Space::new().width(THUMBNAIL_WIDTH).into(),
+    };
+    container(picture)
+        .padding([m.space(2), 0.0])
+        .height(Fill)
+        .into()
 }
 
 /// The three cards at the bottom: what Kodevi will do, the theme choice and

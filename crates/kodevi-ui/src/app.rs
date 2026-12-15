@@ -104,6 +104,8 @@ pub enum Screen {
     Sunum,
     /// "Kodevi hakkında".
     Hakkinda,
+    /// The first-start tour, step one.
+    Tanitim,
 }
 
 /// Where the automatic update stands. Shown in the status bar, in the
@@ -151,14 +153,19 @@ pub enum Confirm {
     LastWorking,
     /// "Kodevi hakkında": version, license, credits.
     About,
+    /// The short tour at the first start: step 0, 1 or 2 of [`TOUR_STEPS`].
+    Tour(u8),
 }
+
+/// How many steps the first-start tour has (kept short on purpose).
+pub const TOUR_STEPS: u8 = 3;
 
 /// How long Kodevi waits after starting before the automatic check, so the
 /// check never slows down the first seconds.
 const STARTUP_CHECK_DELAY: Duration = Duration::from_secs(3);
 
 impl Screen {
-    pub const ALL: [Screen; 24] = [
+    pub const ALL: [Screen; 25] = [
         Screen::Hosgeldin,
         Screen::Kod,
         Screen::Ara,
@@ -183,6 +190,7 @@ impl Screen {
         Screen::RehberKart,
         Screen::Sunum,
         Screen::Hakkinda,
+        Screen::Tanitim,
     ];
 
     /// The name used on the command line.
@@ -212,6 +220,7 @@ impl Screen {
             Screen::RehberKart => "rehber-kart",
             Screen::Sunum => "sunum",
             Screen::Hakkinda => "hakkinda",
+            Screen::Tanitim => "tanitim",
         }
     }
 
@@ -302,6 +311,10 @@ pub struct Kodevi {
     pub(crate) recent: Vec<PathBuf>,
     /// What was last written to the settings and session files.
     settings_written: Settings,
+    /// Whether the student has finished or skipped the first-start tour.
+    /// Starts true, so tests and snapshots never see it; the saved
+    /// settings decide at a real start.
+    tour_seen: bool,
     session_written: Session,
     /// The files of the last session are still loading; the session file
     /// must not be overwritten with an empty list meanwhile.
@@ -634,6 +647,10 @@ pub enum Message {
     CodeImageSaved(Result<PathBuf, String>),
     /// Opens "Kodevi hakkında".
     AboutOpen,
+    /// The first-start tour: shown again from the command palette.
+    TourStart,
+    TourNext,
+    TourBack,
     /// Copies the repository link from "Kodevi hakkında".
     AboutCopyLink,
     /// "Kodu resim olarak kopyala".
@@ -701,6 +718,10 @@ impl Kodevi {
                 app.recovery = Some(session);
             }
             app.offer_recovery(found);
+            // Copies to recover come first; the tour waits for next time.
+            if !app.tour_seen && app.confirm.is_none() {
+                app.confirm = Some(Confirm::Tour(0));
+            }
         }
         // Nothing to reopen: start straight on an empty program, shown as
         // a flowchart (D-043). Hoş geldin is one click away on the logo.
@@ -762,6 +783,7 @@ impl Kodevi {
             prefs.with_header = on;
         }
         self.seen_errors.clone_from(&settings.gorulen_hatalar);
+        self.tour_seen = settings.tanitim == Some(true);
         self.settings_written = settings;
         let session: Session = state::load(&state::session_path(root));
         self.recent = session.son.clone();
@@ -829,6 +851,7 @@ impl Kodevi {
             code_image: None,
             recent: Vec::new(),
             settings_written: Settings::default(),
+            tour_seen: true,
             session_written: Session::default(),
             session_loading: false,
             quitting: false,
@@ -1109,6 +1132,13 @@ impl Kodevi {
             Screen::Hakkinda => {
                 app.panel = Some(Panel::Ayarlar);
                 let _ = app.update(Message::AboutOpen);
+            }
+            Screen::Tanitim => {
+                // A first start: an empty program shown as a flowchart.
+                let _ = app.update(Message::NewFileIn(Mode::Akis));
+                app.tabs.retain(|t| *t != Tab::Welcome);
+                app.active_tab = app.tabs.len().saturating_sub(1);
+                let _ = app.update(Message::TourStart);
             }
             Screen::Sunum => {
                 use crate::run::Kind;
@@ -1417,7 +1447,8 @@ impl Kodevi {
                     | Confirm::OpenLarge
                     | Confirm::DiskChanged
                     | Confirm::LastWorking
-                    | Confirm::About,
+                    | Confirm::About
+                    | Confirm::Tour(_),
                 )
                 | None => {}
             },
@@ -1429,6 +1460,8 @@ impl Kodevi {
                 Some(Confirm::Recover) => self.recovery_found = None,
                 Some(Confirm::OpenLarge) => self.large_pending = None,
                 Some(Confirm::LastWorking) => self.restore = None,
+                // Geç, Esc or a click outside: the tour is not shown again.
+                Some(Confirm::Tour(_)) => self.tour_seen = true,
                 _ => {}
             },
             Message::RecoverRestore => self.restore_recovered(),
@@ -1658,8 +1691,9 @@ impl Kodevi {
             }
             Message::DismissNotice => self.notice = None,
             Message::Escape => {
-                if self.confirm.take().is_some() {
-                    return Task::none();
+                // The same as Vazgeç or a click outside the question.
+                if self.confirm.is_some() {
+                    return self.update_inner(Message::ConfirmCancel);
                 }
                 if let Some(crash) = &mut self.crash
                     && crash.open
@@ -1801,6 +1835,25 @@ impl Kodevi {
             Message::AboutOpen => {
                 self.palette = None;
                 self.confirm = Some(Confirm::About);
+            }
+            Message::TourStart => {
+                self.palette = None;
+                self.confirm = Some(Confirm::Tour(0));
+            }
+            Message::TourNext => {
+                if let Some(Confirm::Tour(step)) = self.confirm {
+                    if step + 1 < TOUR_STEPS {
+                        self.confirm = Some(Confirm::Tour(step + 1));
+                    } else {
+                        self.confirm = None;
+                        self.tour_seen = true;
+                    }
+                }
+            }
+            Message::TourBack => {
+                if let Some(Confirm::Tour(step)) = self.confirm {
+                    self.confirm = Some(Confirm::Tour(step.saturating_sub(1)));
+                }
             }
             Message::AboutCopyLink => {
                 self.notice = Some(Notice::info(t!("hakkinda.kopyalandi")));
@@ -2909,6 +2962,7 @@ impl Kodevi {
             disa_aktar_baslik: (prefs.with_header != defaults.with_header)
                 .then_some(prefs.with_header),
             gorulen_hatalar: self.seen_errors.clone(),
+            tanitim: self.tour_seen.then_some(true),
         }
     }
 
@@ -5263,6 +5317,34 @@ mod tests {
         assert!(app.presenting.is_none());
         assert_eq!(app.code_size, normal);
         assert_eq!(app.panel, Some(Panel::Dosyalar));
+    }
+
+    #[test]
+    fn the_tour_has_three_steps_and_is_shown_until_finished_or_skipped() {
+        let mut app = Kodevi::new(ThemeKind::Gece);
+        app.tour_seen = false;
+        assert_eq!(app.settings().tanitim, None);
+        let _ = app.update(Message::TourStart);
+        assert_eq!(app.confirm, Some(Confirm::Tour(0)));
+        let _ = app.update(Message::TourBack);
+        assert_eq!(app.confirm, Some(Confirm::Tour(0)));
+        let _ = app.update(Message::TourNext);
+        let _ = app.update(Message::TourNext);
+        assert_eq!(app.confirm, Some(Confirm::Tour(2)));
+        let _ = app.update(Message::TourBack);
+        assert_eq!(app.confirm, Some(Confirm::Tour(1)));
+        assert!(!app.tour_seen);
+        let _ = app.update(Message::TourNext);
+        let _ = app.update(Message::TourNext);
+        assert_eq!(app.confirm, None);
+        assert_eq!(app.settings().tanitim, Some(true));
+
+        // Geç (or Esc, or a click outside) ends it at once.
+        app.tour_seen = false;
+        let _ = app.update(Message::TourStart);
+        let _ = app.update(Message::Escape);
+        assert_eq!(app.confirm, None);
+        assert!(app.tour_seen);
     }
 
     #[test]

@@ -2,6 +2,11 @@
 
 ## Yayımlanmadı
 
+- **Kısa tanıtım:** Kodevi ilk açıldığında 3 adımlık kısa bir tanıtım
+  gösterir. "Geç" ile hemen kapatılabilir; komut listesinden (F1) yeniden
+  açılabilir.
+- **Örneklerin akış diyagramı:** Hoş geldin sayfasındaki her örneğin
+  yanında akış diyagramının küçük bir resmi var.
 - **Pencereli iki yeni örnek:** "Renkli yıldız" turtle ile çizim yapar,
   "Tıklama sayacı" tkinter ile düğmeli bir pencere açar.
 - **Kodevi hakkında:** Ayarlar'ın en altında. Sürümü, lisansı, kaynak

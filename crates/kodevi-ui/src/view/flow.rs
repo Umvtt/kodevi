@@ -1455,7 +1455,7 @@ pub(crate) fn shape_tint(p: &Palette, shape: Shape) -> Color {
 }
 
 /// The outline of a symbol in a rectangle.
-fn shape_path(shape: Shape, x: f32, y: f32, w: f32, h: f32, scale: f32) -> Path {
+pub(crate) fn shape_path(shape: Shape, x: f32, y: f32, w: f32, h: f32, scale: f32) -> Path {
     match outline(shape, x, y, w, h, scale) {
         Outline::Rounded { radius } => {
             Path::rounded_rectangle(Point::new(x, y), Size::new(w, h), radius.into())
@@ -1471,7 +1471,7 @@ fn shape_path(shape: Shape, x: f32, y: f32, w: f32, h: f32, scale: f32) -> Path 
 }
 
 /// Draws one symbol's outline and fill (and a subprogram's side bars).
-fn paint_shape(
+pub(crate) fn paint_shape(
     frame: &mut Frame,
     p: &Palette,
     shape: Shape,

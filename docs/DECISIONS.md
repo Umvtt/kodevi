@@ -1081,3 +1081,19 @@ a working program can go back to it.
   few lines put before the program that make every Tk window close itself
   after 6 s. The bundled Python must have a working Tk (the test fails
   otherwise); another Python without tkinter skips the test.
+
+## D-059 Example pictures and the first-start tour (2026-12-15)
+
+- **Example pictures:** each example tile on Hoş geldin shows its main
+  program's flowchart, scaled to fit (words left out when too small to
+  read). Clicking the tile opens the example as before, in the mode the
+  student uses (Akış by default, D-043), so no second button.
+- **Tour:** three steps at most, as a box over the first program; Geç, Esc
+  and a click outside all end it. Finished or skipped, it is saved in the
+  settings (`tanitim = true`) and never shown again; the command list can
+  show it again. Students updating from 0.1.4 also see it once, since
+  older settings do not have the value.
+- **Recovery comes first:** when Kodevi offers copies to recover at the
+  same start, the tour waits for the next start.
+- **Esc on any question equals Vazgeç**, so each question cleans up the
+  same way however it is closed.

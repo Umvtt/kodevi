@@ -6,7 +6,7 @@ use iced::widget::{
 use iced::{Alignment, Color, Element, Fill, Length};
 use kodevi_i18n::t;
 
-use crate::app::{Confirm, Kodevi, Message};
+use crate::app::{Confirm, Kodevi, Message, TOUR_STEPS};
 use crate::document::Document;
 use crate::fonts;
 use crate::icons::{Icon, icon};
@@ -261,6 +261,32 @@ pub fn confirm(app: &Kodevi) -> Option<Element<'_, Message>> {
                 ),
             ],
         ),
+        Confirm::Tour(step) => {
+            let (title, body) = match step {
+                0 => (t!("tanitim.bir-baslik"), t!("tanitim.bir-metin")),
+                1 => (t!("tanitim.iki-baslik"), t!("tanitim.iki-metin")),
+                _ => (t!("tanitim.uc-baslik"), t!("tanitim.uc-metin")),
+            };
+            let last = step + 1 >= TOUR_STEPS;
+            let mut buttons = row![
+                action(t!("tanitim.gec"), ButtonKind::Ghost, Message::ConfirmCancel),
+                Space::new().width(Fill),
+            ];
+            if step > 0 {
+                buttons = buttons.push(action(
+                    t!("tanitim.geri"),
+                    ButtonKind::Secondary,
+                    Message::TourBack,
+                ));
+            }
+            let next = if last {
+                t!("tanitim.basla")
+            } else {
+                t!("tanitim.ileri")
+            };
+            buttons = buttons.push(action(next, ButtonKind::Primary, Message::TourNext));
+            (title.to_string(), body.to_string(), buttons)
+        }
         Confirm::Recover => {
             let files = app
                 .recovery_found
@@ -320,6 +346,9 @@ pub fn confirm(app: &Kodevi) -> Option<Element<'_, Message>> {
     if question == Confirm::About {
         content = content.push(about(app));
         width = ABOUT_WIDTH;
+    }
+    if let Confirm::Tour(step) = question {
+        content = content.push(tour_dots(app, step));
     }
     let card = container(
         content
@@ -448,3 +477,20 @@ fn about(app: &Kodevi) -> Element<'_, Message> {
 
 /// The credits list scrolls beyond this height.
 const CREDITS_HEIGHT: f32 = 200.0;
+
+/// One dot per tour step, the current one filled.
+fn tour_dots(app: &Kodevi, step: u8) -> Element<'_, Message> {
+    let m = metrics();
+    let p = style::palette(app.theme);
+    let dots = (0..TOUR_STEPS).map(|i| {
+        let fill = if i == step {
+            color(p.accent)
+        } else {
+            color(p.muted_text)
+        };
+        container(Space::new().width(8.0).height(8.0))
+            .style(style::surface(fill, None, 4.0))
+            .into()
+    });
+    row(dots).spacing(m.space(2)).into()
+}

@@ -19,6 +19,7 @@ mod dialogs;
 pub(crate) mod error_card;
 pub(crate) mod flow;
 pub(crate) mod guide;
+mod mini_chart;
 mod output;
 mod panels;
 mod update;

@@ -220,6 +220,12 @@ pub fn commands(app: &Kodevi) -> Vec<Entry> {
             Message::AboutOpen,
         ),
         entry(
+            t!("komut.tanitim"),
+            "",
+            "yardım başlangıç ilk nasıl öğren",
+            Message::TourStart,
+        ),
+        entry(
             t!("komut.sunum"),
             "F11",
             "projeksiyon tahta büyüt sınıf",

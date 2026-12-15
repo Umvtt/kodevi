@@ -74,3 +74,40 @@ pub fn sorted_by_file_name() -> Vec<usize> {
     });
     order
 }
+
+/// The main program of each example as a laid-out flowchart, for the
+/// gallery's pictures. Worked out once: the examples never change.
+pub fn flowchart(
+    index: usize,
+) -> Option<&'static (kodevi_akis::chart::Diagram, kodevi_akis::layout::Layout)> {
+    use kodevi_akis::layout::{Metrics, Words, layout};
+    static CHARTS: std::sync::OnceLock<
+        Vec<Option<(kodevi_akis::chart::Diagram, kodevi_akis::layout::Layout)>>,
+    > = std::sync::OnceLock::new();
+    CHARTS
+        .get_or_init(|| {
+            all()
+                .iter()
+                .map(|example| {
+                    let chart = kodevi_akis::chart::chart(example.code);
+                    let diagram = chart.diagrams.into_iter().find(|d| d.function.is_none())?;
+                    let laid = layout(&diagram, Words::Turkish, Metrics::default());
+                    Some((diagram, laid))
+                })
+                .collect()
+        })
+        .get(index)?
+        .as_ref()
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn every_example_has_a_flowchart_to_show() {
+        for index in 0..super::all().len() {
+            let (diagram, layout) = super::flowchart(index).expect("a main program");
+            assert!(!diagram.nodes.is_empty(), "example {index}");
+            assert!(layout.width > 0.0 && layout.height > 0.0, "example {index}");
+        }
+    }
+}

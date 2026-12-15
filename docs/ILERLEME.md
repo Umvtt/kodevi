@@ -133,8 +133,18 @@ root `Cargo.toml` stays as it is.
       here: this Linux machine's Python has no tkinter, so the test skipped
       locally; it runs only in Windows CI. Not checked by hand that the
       windows look right or that clicking works.
-- [ ] Example gallery shows each example's flowchart; first-launch
+- [x] Example gallery shows each example's flowchart; first-launch
       onboarding (3 short steps at most, skippable).
+      Each example tile on Hoş geldin now has a small picture of the
+      example's flowchart (main program) on the right. The first start
+      shows a 3-step tour (Akış/Kod, Çalıştır and Hata Yardımcısı, F1 and
+      Rehber) with Geç, Geri and İleri; Esc or a click outside also skips
+      it. It is shown once, saved as `tanitim = true` in the settings, and
+      can be opened again from the command list ("Kısa tanıtımı göster").
+      If copies to recover are offered at that start, the tour waits for
+      the next start (D-059). New screen snapshot `tanitim`. Esc on any
+      question now does what Vazgeç does (before it only closed the box).
+      Not tested by hand on Windows; tested with unit tests and snapshots.
 - [ ] Performance pass against docs/PERFORMANS.md.
 - [ ] Accessibility pass: contrast, keyboard-only use, focus order, visible
       focus.

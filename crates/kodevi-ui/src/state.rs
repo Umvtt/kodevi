@@ -45,6 +45,8 @@ pub struct Settings {
     /// this computer only.
     #[serde(skip_serializing_if = "std::collections::BTreeSet::is_empty")]
     pub gorulen_hatalar: std::collections::BTreeSet<String>,
+    /// The short tour at the first start was finished or skipped.
+    pub tanitim: Option<bool>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -105,6 +107,7 @@ mod tests {
             akis_yazi: Some("python".into()),
             disa_aktar: Some("pdf".into()),
             disa_aktar_baslik: Some(false),
+            tanitim: Some(true),
             gorulen_hatalar: ["sozdizimi/iki-nokta-eksik".to_string()].into(),
         };
         let mut session = Session {
