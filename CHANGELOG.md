@@ -2,6 +2,8 @@
 
 ## Yayımlanmadı
 
+- **Akış önizlemesi taşmıyor:** Kodun yanındaki küçük akış diyagramının
+  yazıları artık alttaki panelin üstüne taşmıyor.
 - **Alıştırmalar:** Soldaki yeni Alıştırmalar düğmesi (ya da Ctrl+Shift+L)
   10 küçük alıştırma açar. Görev panelde durur, cevap yandaki yeni dosyaya
   yazılır. "Kontrol et" cevabı örneklerle ve gizli kontrollerle sınar,

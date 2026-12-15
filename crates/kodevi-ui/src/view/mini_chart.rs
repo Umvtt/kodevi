@@ -277,6 +277,12 @@ impl MiniChart<'_> {
             let total = b.lines.len() as f32 * line_h;
             let mut y = r.y + r.height / 2.0 - total / 2.0 + line_h / 2.0;
             for line in &b.lines {
+                // Text is not cut at the canvas edge: a line that would
+                // stick out (over the bottom panel) is left out.
+                if y - line_h / 2.0 < 0.0 || y + line_h / 2.0 > bounds.height {
+                    y += line_h;
+                    continue;
+                }
                 frame.fill_text(Text {
                     content: line.clone(),
                     position: Point::new(r.x + r.width / 2.0, y),
