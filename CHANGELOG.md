@@ -2,6 +2,10 @@
 
 ## Yayımlanmadı
 
+- **Daha güvenli Düzelt ve sürümler:** Kod değiştikten sonra eski düzeltme
+  artık önerilmez. Çok uzun dosyalarda kodun yanındaki önizleme kapanır ve
+  nedenini söyler. Aynı dosyanın sürümleri, adı büyük ya da küçük harfle
+  açılsa da kaybolmaz.
 - **Resim olarak kaydederken boyut ve saydamlık:** Diyagramı resim olarak
   kaydederken "Büyük (afiş için)" boyutu ve "Saydam arka plan" seçilebilir.
   Seçimler hatırlanır.

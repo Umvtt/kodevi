@@ -386,9 +386,27 @@ Started 2026-12-15 from the owner's round 2 list. Round 1 above stays as
 it was. Same hard rules; CI must be green before the next push.
 
 ### A. Make round 1 safe to release
-- [ ] Fresh-eyes review of round 1 (`git log 4243554..HEAD`): Düzelt, Son
+- [x] Fresh-eyes review of round 1 (`git log 4243554..HEAD`): Düzelt, Son
       çalışan sürüme dön, the Kod-mode preview on big files, the first-start
       tour. Fix what is found, with a test for each fix.
+      Found and fixed (each with a test):
+      - Düzelt: after the student edited the file, Uygula silently did
+        nothing. Now the button is hidden once the text changed, and a late
+        press says why. A fix never touched the wrong line: it is applied
+        only while the text is exactly as it was when the program ran.
+      - Son çalışan sürüme dön: the same file opened with other letter case
+        (Windows ignores case, `Ödev.py` vs `ödev.py`) lost its history and
+        started over. Now one history. Turkish letters and spaces in names
+        were already fine (folders are named by a hash), now tested.
+      - Son çalışan sürüme dön: files over 1 MB get no versions, so 20 copies
+        of a huge file can't fill the disk; two long texts that differ
+        almost everywhere get no line preview instead of a ~36 MB table.
+      - Kod-mode preview: files over 20,000 lines get no preview (it took
+        about 0.25 s per refresh at 57,000 lines here, more on a school PC);
+        the panel says so (D-063).
+      - First-start tour: no bug found. It waits when recovery copies are
+        offered and shows again only until finished or skipped.
+      Not tested: on Windows by hand, with a really slow PC.
 - [ ] docs/TEST-LISTESI.md: a short Turkish hand-test checklist for a real
       Windows PC before 0.1.5.
 - [ ] `cargo about` in CI: `licenses/rust.html` in the installer and

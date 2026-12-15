@@ -95,9 +95,23 @@ fn preview<'a>(app: &'a Kodevi, doc: &'a Document) -> Option<Element<'a, Message
     if !app.preview_shown() {
         return None;
     }
-    let chart = doc.flow.chart.as_ref()?;
     let m = metrics();
     let p = style::palette(app.theme);
+    if doc.editor.len_lines() > crate::app::PREVIEW_MAX_LINES {
+        let note = text(t!("onizleme.cok-uzun"))
+            .size(m.ui_font_size - 1.0)
+            .style(style::text_color(color(p.muted_text)));
+        return Some(panel(
+            app,
+            column![
+                preview_header(app, t!("onizleme.ana-program").to_string()),
+                container(note).padding([0.0, m.space(2)]),
+            ]
+            .height(Fill)
+            .into(),
+        ));
+    }
+    let chart = doc.flow.chart.as_ref()?;
     let line = doc.editor.line_of(doc.editor.selections().primary().head);
     let (diagram_index, node) = match chart.node_at_line(line) {
         Some((d, n)) => (d, Some(n)),
@@ -109,27 +123,8 @@ fn preview<'a>(app: &'a Kodevi, doc: &'a Document) -> Option<Element<'a, Message
         Some(name) => format!("{name}()"),
         None => t!("onizleme.ana-program").to_string(),
     };
-    let close = tooltip(
-        button(icon(Icon::Close, m.icon_small - 2.0, color(p.muted_text)))
-            .padding(m.space(1))
-            .style(style::icon_button(app.theme))
-            .on_press(Message::PreviewToggle),
-        container(text(t!("onizleme.gizle")).size(m.ui_font_size))
-            .padding([m.space(1), m.space(2)])
-            .style(style::floating(app.theme)),
-        tooltip::Position::Bottom,
-    );
-    let header = row![
-        icon(Icon::Workflow, m.icon_small - 2.0, color(p.accent_text)),
-        text(title)
-            .size(m.ui_font_size)
-            .wrapping(text::Wrapping::None),
-        Space::new().width(Fill),
-        close,
-    ]
-    .spacing(m.space(2))
-    .align_y(Alignment::Center)
-    .padding([m.space(1), m.space(2)]);
+    let header = preview_header(app, title);
+
     let key = {
         use std::hash::{Hash, Hasher};
         let mut h = std::collections::hash_map::DefaultHasher::new();
@@ -154,11 +149,43 @@ fn preview<'a>(app: &'a Kodevi, doc: &'a Document) -> Option<Element<'a, Message
             .padding([0.0, m.space(2)]),
         );
     }
-    Some(
-        container(c.push(picture))
-            .width(Length::Fixed(PREVIEW_WIDTH))
-            .height(Fill)
-            .style(style::surface(color(p.editor), None, 0.0))
-            .into(),
-    )
+    Some(panel(app, c.push(picture).into()))
+}
+
+/// The preview's frame: a fixed width beside the code.
+fn panel<'a>(app: &'a Kodevi, content: Element<'a, Message>) -> Element<'a, Message> {
+    let p = style::palette(app.theme);
+    container(content)
+        .width(Length::Fixed(PREVIEW_WIDTH))
+        .height(Fill)
+        .style(style::surface(color(p.editor), None, 0.0))
+        .into()
+}
+
+/// The preview's top line: the diagram's name and the × that hides it.
+fn preview_header(app: &Kodevi, title: String) -> Element<'_, Message> {
+    let m = metrics();
+    let p = style::palette(app.theme);
+    let close = tooltip(
+        button(icon(Icon::Close, m.icon_small - 2.0, color(p.muted_text)))
+            .padding(m.space(1))
+            .style(style::icon_button(app.theme))
+            .on_press(Message::PreviewToggle),
+        container(text(t!("onizleme.gizle")).size(m.ui_font_size))
+            .padding([m.space(1), m.space(2)])
+            .style(style::floating(app.theme)),
+        tooltip::Position::Bottom,
+    );
+    row![
+        icon(Icon::Workflow, m.icon_small - 2.0, color(p.accent_text)),
+        text(title)
+            .size(m.ui_font_size)
+            .wrapping(text::Wrapping::None),
+        Space::new().width(Fill),
+        close,
+    ]
+    .spacing(m.space(2))
+    .align_y(Alignment::Center)
+    .padding([m.space(1), m.space(2)])
+    .into()
 }

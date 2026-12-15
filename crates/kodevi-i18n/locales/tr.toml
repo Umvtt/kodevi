@@ -274,6 +274,7 @@ dugme = "Kodevi hakkında"
 ana-program = "Ana program"
 gizle = "Önizlemeyi gizle (F1 ile yeniden açılır)"
 eski = "Kodda bir yazım hatası var. Son doğru hâli gösteriliyor."
+cok-uzun = "Bu dosya önizleme için çok uzun. Akışı görmek için Akış diyagramı moduna geç."
 
 [tanitim]
 bir-baslik = "Kodevi'ye hoş geldin"
@@ -400,6 +401,7 @@ duzelt-sonra = "Düzeltince"
 uygula = "Uygula"
 vazgec = "Vazgeç"
 duzeltildi = "{satir}. satır düzeltildi. Geri almak istersen Ctrl+Z."
+duzeltme-eski = "Kod değiştiği için bu düzeltme artık uymuyor. Programı yeniden çalıştırınca yeni bir öneri gelir."
 
 # Akış diyagramındaki şekillerin yazıları. Ders kitaplarındaki gibi:
 # "Oku: ad", "Yaz: toplam", "toplam ← toplam + i".

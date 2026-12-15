@@ -114,7 +114,11 @@ fn card<'a>(app: &'a Kodevi, crash: &'a Crash, error: &'a PythonError) -> Elemen
     }
     // Düzelt's preview replaces the explanation until it is applied or
     // dropped, so the change and its buttons fit without scrolling.
-    if let Some(fix) = crash.fix.as_ref().filter(|_| crash.fix_open) {
+    if let Some(fix) = crash
+        .fix
+        .as_ref()
+        .filter(|_| crash.fix_open && app.crash_fix_ready())
+    {
         let buttons = row![
             small(
                 app,
@@ -196,7 +200,7 @@ fn card<'a>(app: &'a Kodevi, crash: &'a Crash, error: &'a PythonError) -> Elemen
     .padding([m.space(1) + 2.0, m.space(2)])
     .style(style::button(app.theme, ButtonKind::Ghost))
     .on_press(Message::CrashToggleRaw);
-    let buttons = if crash.fix.is_some() {
+    let buttons = if crash.fix.is_some() && app.crash_fix_ready() {
         row![
             small(
                 t!("hata-karti.duzelt"),

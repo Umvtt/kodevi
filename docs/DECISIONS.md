@@ -1140,3 +1140,15 @@ a working program can go back to it.
   pasted transparency as black.
 - **Straight alpha in the PNG,** as the PNG format expects; the renderer's
   premultiplied pixels are converted first.
+
+## D-063 Limits found in the round 1 review (2026-12-15)
+
+- **Kod-mode preview: none above 20,000 lines.** Working the flowchart out
+  for 57,000 lines took about 0.25 s here, and the preview would repeat
+  that during every pause in typing. The panel says the file is too long
+  and points to Akış mode, which the student opens on purpose.
+- **Son çalışan sürüme dön: no versions above 1 MB**, and no line preview
+  when the comparison table would pass a million cells (~4 MB). A versions
+  list is matched to its file ignoring letter case, like the folder name
+  already was, because Windows paths ignore case.
+- **Düzelt is offered only while the text is unchanged since the run.**

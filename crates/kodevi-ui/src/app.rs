@@ -164,6 +164,10 @@ pub const TOUR_STEPS: u8 = 3;
 /// every change; larger ones after [`PREVIEW_DELAY`].
 pub const PREVIEW_NOW_LINES: usize = 1_500;
 pub const PREVIEW_DELAY: Duration = Duration::from_millis(300);
+/// Files longer than this get no Kod-mode preview: working out their
+/// flowchart takes long enough (about 0.25 s for 57,000 lines on a fast
+/// computer) to make typing stutter on a school PC.
+pub const PREVIEW_MAX_LINES: usize = 20_000;
 
 /// How long Kodevi waits after starting before the automatic check, so the
 /// check never slows down the first seconds.
@@ -1353,7 +1357,9 @@ impl Kodevi {
         let Some(doc) = self.active_document() else {
             return Task::none();
         };
-        if doc.flow.is_current(doc.editor.revision(), words) {
+        if doc.editor.len_lines() > PREVIEW_MAX_LINES
+            || doc.flow.is_current(doc.editor.revision(), words)
+        {
             return Task::none();
         }
         if doc.editor.len_lines() <= PREVIEW_NOW_LINES {
@@ -1724,8 +1730,9 @@ impl Kodevi {
             }
             Message::CrashGoToLine => return self.crash_go_to_line(true),
             Message::CrashFixPreview => {
+                let ready = self.crash_fix_ready();
                 if let Some(crash) = &mut self.crash {
-                    crash.fix_open = crash.fix.is_some();
+                    crash.fix_open = ready;
                 }
             }
             Message::CrashFixCancel => {
@@ -1940,7 +1947,10 @@ impl Kodevi {
             }
             Message::PreviewRefresh => {
                 self.preview_pending = false;
-                if self.preview_shown() {
+                let short = self
+                    .active_document()
+                    .is_some_and(|d| d.editor.len_lines() <= PREVIEW_MAX_LINES);
+                if self.preview_shown() && short {
                     self.refresh_flow();
                 }
             }
@@ -2579,9 +2589,30 @@ impl Kodevi {
         crate::code_view::focus_editor()
     }
 
+    /// Whether the crash has a "Düzelt" fix that still fits: its file is
+    /// open and unchanged since the program ran. After any edit the line
+    /// numbers may have moved, so the fix is no longer offered.
+    pub(crate) fn crash_fix_ready(&self) -> bool {
+        let Some(crash) = self.crash.as_ref() else {
+            return false;
+        };
+        let (Some((id, revision)), Some(_)) = (crash.doc, crash.fix.as_ref()) else {
+            return false;
+        };
+        self.document(id)
+            .is_some_and(|d| d.editor.revision() == revision)
+    }
+
     /// "Düzelt" → Uygula: replaces the failing line with the fix as one
     /// undo step, if the line is still as it was.
     fn apply_crash_fix(&mut self) -> Task<Message> {
+        if !self.crash_fix_ready() {
+            if let Some(crash) = &mut self.crash {
+                crash.fix_open = false;
+            }
+            self.notice = Some(Notice::info(t!("hata-karti.duzeltme-eski")));
+            return Task::none();
+        }
         let Some(crash) = self.crash.as_ref() else {
             return Task::none();
         };
@@ -5112,6 +5143,25 @@ mod tests {
         let doc = sim.app.active_document().unwrap();
         assert_eq!(doc.editor.rope().to_string(), before);
 
+        // After an edit the line numbers may have moved: the fix is not
+        // offered any more, and a late Uygula changes nothing and says why.
+        sim.key(Key::Named(key::Named::F5), Modifiers::empty(), None);
+        assert!(sim.app.crash_fix_ready());
+        let _ = sim.app.update(Message::CrashFixPreview);
+        sim.key(Key::Named(key::Named::Home), Modifiers::CTRL, None);
+        sim.type_text("y = 1\n");
+        assert!(!sim.app.crash_fix_ready());
+        let edited = sim.app.active_document().unwrap().editor.rope().to_string();
+        let _ = sim.app.update(Message::CrashFixApply);
+        let doc = sim.app.active_document().unwrap();
+        assert_eq!(doc.editor.rope().to_string(), edited);
+        assert!(!sim.app.crash.as_ref().unwrap().fix_open);
+        assert_eq!(
+            sim.app.notice.as_ref().map(|n| n.text.clone()),
+            Some(t!("hata-karti.duzeltme-eski").to_string())
+        );
+        let _ = sim.app.view();
+
         // An error without a certain fix gets no Düzelt.
         sim.ctrl("a");
         sim.type_text("print(1 / 0)");
@@ -5582,6 +5632,24 @@ mod tests {
         let _ = app.update(Message::PreviewRefresh);
         assert!(current(&app));
         assert!(!app.preview_pending);
+    }
+
+    #[test]
+    fn a_very_long_files_preview_stays_off() {
+        let mut app = Kodevi::new(ThemeKind::Gece);
+        let huge = "x = 1\n".repeat(PREVIEW_MAX_LINES + 10);
+        let id = app.add_document("cok-buyuk.py".into(), &huge);
+        let _ = app.update(Message::Flow(FlowMessage::SetMode(Mode::Kod)));
+        let doc = app.document_mut(id).unwrap();
+        doc.editor.replace_text(0..0, "y = 2\n", 0);
+        doc.refresh();
+        let _ = app.update(Message::DismissNotice);
+        assert!(!app.preview_pending, "no timer for a file this long");
+        let _ = app.update(Message::PreviewRefresh);
+        let doc = app.document(id).unwrap();
+        assert!(!doc.flow.is_current(doc.editor.revision(), app.words));
+        // The panel says why instead of showing an old drawing.
+        let _ = app.view();
     }
 
     #[test]

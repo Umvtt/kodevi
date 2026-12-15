@@ -18,6 +18,10 @@ use serde::{Deserialize, Serialize};
 /// Versions kept per file.
 pub const LIMIT: usize = 20;
 
+/// Files larger than this (in bytes) get no versions, so twenty copies of
+/// a huge file never fill a school computer's disk.
+pub const MAX_BYTES: usize = 1_000_000;
+
 const FOLDER: &str = "surumler";
 const INDEX: &str = "liste.toml";
 
@@ -56,10 +60,16 @@ fn folder(root: &Path, file: &Path) -> PathBuf {
     root.join(FOLDER).join(format!("{:016x}", key(file)))
 }
 
+/// The path as the versions compare it: Windows paths ignore case, so
+/// `C:\Okul\Ders.py` and `c:\okul\ders.py` are one file.
+fn normal(file: &Path) -> String {
+    file.to_string_lossy().to_lowercase()
+}
+
 /// FNV-1a of the path: stable between Kodevi versions, unlike std's hasher.
 fn key(file: &Path) -> u64 {
     let mut hash: u64 = 0xcbf2_9ce4_8422_2325;
-    for byte in file.to_string_lossy().to_lowercase().bytes() {
+    for byte in normal(file).bytes() {
         hash ^= u64::from(byte);
         hash = hash.wrapping_mul(0x0100_0000_01b3);
     }
@@ -71,7 +81,7 @@ fn read_index(dir: &Path, file: &Path) -> Index {
         .ok()
         .and_then(|text| toml::from_str::<Index>(&text).ok())
         .unwrap_or_default();
-    if index.dosya == file {
+    if normal(&index.dosya) == normal(file) {
         index
     } else {
         Index::default()
@@ -98,6 +108,12 @@ fn now() -> u64 {
 /// Keeps `text` as the newest version of `file`, run now, and returns its
 /// number. Running the same text again keeps no second copy.
 pub fn record(root: &Path, file: &Path, text: &str) -> io::Result<u64> {
+    if text.len() > MAX_BYTES {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidInput,
+            "file too large to keep versions of",
+        ));
+    }
     let dir = folder(root, file);
     fs::create_dir_all(&dir)?;
     let mut index = read_index(&dir, file);
@@ -172,6 +188,10 @@ pub enum Line {
 /// Longest texts compared line by line; longer ones get no preview lines.
 const DIFF_LIMIT: usize = 3000;
 
+/// Most cells of the comparison table (about 4 MB). Two long texts that
+/// differ almost everywhere get no preview lines rather than a huge table.
+const TABLE_LIMIT: usize = 1_000_000;
+
 /// The lines that change from `current` to `new`, each with up to one line
 /// around it, and how many lines change in all (a line changed in place
 /// counts once). Texts too long to compare
@@ -191,6 +211,9 @@ pub fn changes(current: &str, new: &str) -> (Vec<Line>, usize) {
         .take_while(|(x, y)| x == y)
         .count();
     let (x, y) = (&a[start..a.len() - end], &b[start..b.len() - end]);
+    if (x.len() + 1).saturating_mul(y.len() + 1) > TABLE_LIMIT {
+        return (Vec::new(), x.len().max(y.len()));
+    }
     // Longest common subsequence of the middle.
     let mut table = vec![vec![0u32; y.len() + 1]; x.len() + 1];
     for i in (0..x.len()).rev() {
@@ -306,6 +329,44 @@ mod tests {
         mark_worked(&root, &path, no).unwrap();
         assert_eq!(last_working(&root, &path, "").unwrap().text, "x = 2\n");
         let _ = fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn turkish_letters_spaces_and_case_keep_one_history() {
+        let root = crate::recovery::tests::temp_root("surumler-ad");
+        let path = PathBuf::from("C:/Okul Ödevleri/Çarpım tablosu.py");
+        let no = record(&root, &path, "x = 1\n").unwrap();
+        mark_worked(&root, &path, no).unwrap();
+        // The same file opened with other letter case on Windows.
+        let other = PathBuf::from("c:/okul ödevleri/çarpım TABLOSU.py");
+        assert_eq!(last_working(&root, &other, "").unwrap().text, "x = 1\n");
+        let two = record(&root, &other, "x = 2\n").unwrap();
+        assert_eq!(two, no + 1, "the history went on, it did not start over");
+        let _ = fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn a_huge_file_gets_no_versions() {
+        let root = crate::recovery::tests::temp_root("surumler-buyuk");
+        let path = file("buyuk");
+        let text = "x = 1\n".repeat(MAX_BYTES / 6 + 1);
+        assert!(record(&root, &path, &text).is_err());
+        assert!(!folder(&root, &path).exists());
+        let _ = fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn two_long_different_texts_skip_the_line_preview() {
+        let a: String = (0..2000).map(|i| format!("a{i}\n")).collect();
+        let b: String = (0..2000).map(|i| format!("b{i}\n")).collect();
+        let (lines, changed) = changes(&a, &b);
+        assert!(lines.is_empty());
+        assert_eq!(changed, 2000);
+        // Long texts with a small change still get their preview.
+        let c = a.replacen("a1000\n", "x\n", 1);
+        let (lines, changed) = changes(&a, &c);
+        assert_eq!(changed, 1);
+        assert_eq!(lines.len(), 4);
     }
 
     #[test]
