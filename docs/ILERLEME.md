@@ -231,10 +231,13 @@ root `Cargo.toml` stays as it is.
       runs in release on every CI run: 0.29 ms for 205 symbols here.
 
 ### F. Needs the owner: proposals only (not built)
-- [ ] Proposals written below for: hand drawing, the `.akis` format, drawn
+- [x] Proposals written below for: hand drawing, the `.akis` format, drawn
       flowchart → code, "Koda uygula", Bağlantı/Açıklama symbols, multi-page
       PDF; Hata Defteri, Alıştırmalar, Ödev paketi, Hızlı dene, more
       languages, screen reader support; release 0.1.5.
+      Written only; nothing in this section was built. Each proposal ends
+      with what I recommend and what the owner has to decide. Questions 4
+      to 7 below come from them.
 
 ## Questions for the owner
 
@@ -257,9 +260,37 @@ root `Cargo.toml` stays as it is.
    Recommended: add `cargo about` to the release workflow only (not to
    Kodevi itself) and ship its output as `licenses/rust.html`.
 
+4. **Release 0.1.5:** main now has many changes for students (see
+   CHANGELOG, "Yayımlanmadı"). Releasing means changing `version` in the
+   root Cargo.toml, which publishes a release (D-024), so only the owner
+   does it.
+   Recommended: first try the CI build on a real school-like Windows PC
+   (the checks in "Not tested" below), then release 0.1.5.
+5. **Hand drawing and drawn flowchart → code (proposals 1 and 3):** these
+   go against D-043 (the code is the only truth). Keep D-043?
+   Recommended: yes, keep it; build "Koda uygula" for exercises instead
+   (proposal 4).
+6. **Alıştırmalar and Ödev paketi (proposals 8 and 9):** who writes the
+   exercises: the owner, teachers, or both? This decides the file format.
+   Recommended: start with 10 built-in exercises written by the owner, in
+   the same TOML style as the Hata Yardımcısı rules.
+7. **Screen reader support (proposal 12):** it needs either a new library
+   (AccessKit) or waiting for iced to support it. Allow the dependency?
+   Recommended: wait for iced, and keep the keyboard work from D6 going
+   meanwhile.
+
 ## Not tested
 
-(filled in per item)
+Collected from the items above. These need a real Windows PC or a person:
+
+- Real hand testing on Windows 10 and 11 (the CI only builds and runs the
+  tests there), on an old or slow school PC, and at 125 % and 150 % scaling.
+- Pasting a copied flowchart or a PNG into Word, and printing the PDF.
+- Real mouse clicks on the small preview beside the code (tested only on
+  the picture's maths).
+- A screen reader (Kodevi has no screen reader support yet).
+- The GitHub issue forms and how GitHub shows the README and the GIF.
+- The update check against a real release (CI has its own end-to-end test).
 
 ## Good first issue ideas
 
@@ -289,8 +320,84 @@ Not opened as issues; the owner can copy them when ready.
 
 ## Proposals (section F)
 
-(filled in with section F)
+Nothing here is built. "Cost" is a rough size: small (a day), medium (a
+few days), large (a week or more).
+
+### Flowchart
+
+1. **Hand drawing** (draw symbols freely and connect them). This is what
+   flowchart tools like Flowgorithm do, but it breaks D-043: a drawing
+   with free arrows can be impossible to turn into Python (an arrow
+   jumping into the middle of a loop). Kodevi's "+" points already let a
+   student build a diagram step by step and always get working code.
+   Cost: large, and it needs a second editor and a file format.
+   Recommended: don't build it. If teachers ask for it, the closest safe
+   step is proposal 4.
+2. **The `.akis` format.** Only needed if diagrams can hold things code
+   can't (hand drawing, free layout, comments placed anywhere). D-043 says
+   no `.akis`; a `.py` file is enough today. Cost: medium.
+   Recommended: no, unless proposal 1 is chosen.
+3. **Drawn flowchart → code.** Kodevi already does this in the safe way:
+   every "+" and every edit writes Python lines. A converter for free
+   drawings would have to reject many drawings with errors that confuse
+   beginners. Recommended: no (same reason as proposal 1).
+4. **"Koda uygula"** for exercises: the student draws the answer with the
+   "+" points in a locked "drawing only" view (code hidden), then presses
+   Koda uygula to see and run the Python. Good for lessons that teach the
+   flowchart before Python. Builds on existing parts; no new dependency.
+   Cost: medium. Recommended: yes, together with Alıştırmalar (8).
+5. **Bağlantı (connector) and Açıklama (comment) symbols.** Bağlantı
+   circles are only needed when a diagram is split over pages (6).
+   Açıklama could show a `# comment` line next to its step. Cost: small
+   each. Recommended: Açıklama yes (comments are already in the code);
+   Bağlantı only with 6.
+6. **Multi-page PDF.** Today a tall diagram is shrunk onto one A4 page
+   (D-044). Splitting it at a straight part of the main line and adding
+   numbered Bağlantı circles at the cut keeps it readable. Cost: medium.
+   Recommended: yes, after 0.1.5; most homework fits one page.
+
+### Learning
+
+7. **Hata Defteri** (error notebook): a list of the kinds of error met on
+   this computer, each opening the card that explains it. It can be built
+   on the `gorulen-hatalar` list from D-051, which already keeps only rule
+   ids on this PC. Must never be sent anywhere, and needs a "Defteri
+   temizle" button for shared computers. Cost: small to medium.
+   Recommended: yes.
+8. **Alıştırmalar** (exercises): short tasks with sample inputs and the
+   output to expect; Kodevi runs the student's program on them in the
+   limited runner and says which ones pass. Cost: medium to large.
+   Recommended: yes, with built-in exercises first (see question 6).
+9. **Ödev paketi** (homework package): one file a teacher hands out with
+   the task, a start file and the checks, and the student's file to hand
+   back. Needs a file format and thought about cheating and privacy (no
+   names inside unless the student types them). Cost: large.
+   Recommended: after Alıştırmalar, using the same exercise format.
+10. **Hızlı dene** (quick try): a one-line Python box (like a REPL) for
+    trying `len("merhaba")` without a file. Must run in the same limited
+    runner. Cost: medium. Recommended: maybe; the Python Rehberi
+    already shows small examples with their real output.
+
+### Reach
+
+11. **More languages** (English first). Every text is already in
+    `tr.toml` through `t!`, so the work is a second catalog, a language
+    choice in Ayarlar, and translating the Hata Yardımcısı rules and the
+    flowchart words ("Oku", "Yaz", "Evet", "Hayır"). Cost: medium, mostly
+    translation. Recommended: later; Kodevi's point is Turkish first.
+12. **Screen reader support.** As far as I know, iced 0.14 does not tell
+    screen readers what is on screen, so Kodevi can't be read aloud yet.
+    Options: wait for iced to add it, or add AccessKit ourselves (a new
+    dependency, which needs the owner's OK). The keyboard work in D6 is
+    the part that helps today. Recommended: wait (question 7).
+13. **Release 0.1.5.** The owner decides (question 4).
 
 ## What I would do next
 
-(filled in at the end)
+1. Test the current main on a real Windows PC, ideally a slow school one,
+   with the checks in "Not tested", then release 0.1.5 (owner).
+2. Answer questions 1 to 7; the recommended defaults are written next to
+   each.
+3. Build Alıştırmalar with "Koda uygula" (proposals 4 and 8): the biggest
+   step for using Kodevi in a real lesson.
+4. Then Hata Defteri (7) and the multi-page PDF (6).
