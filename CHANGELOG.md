@@ -2,6 +2,11 @@
 
 ## Yayımlanmadı
 
+- **Kodu resim olarak kaydet:** komut listesinde (F1) "Kodu resim olarak
+  kaydet" ve "Kodu resim olarak kopyala" var. Renkli, satır numaralı bir
+  PNG yapar; bir yer seçtiysen yalnızca o satırları alır.
+- **Sunum modu:** F11'e basınca yalnızca kod ve çıktı kalır, ikisi de
+  büyür; projeksiyonda arka sıralardan okunur. F11 ya da Esc ile çıkılır.
 - **Python Rehberi:** soldaki Rehber düğmesi (ya da Ctrl+Shift+R) 112
   Python kelimesini, fonksiyonunu ve modülünü Türkçe anlatan bir rehber
   açar. İnternet gerekmez. Her maddede kısa bir örnek ve çıktısı var.

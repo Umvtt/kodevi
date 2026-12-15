@@ -5,6 +5,7 @@
 
 pub mod app;
 mod clipboard;
+mod code_image;
 mod code_view;
 mod document;
 pub mod examples;

@@ -63,7 +63,12 @@ pub fn workbench(app: &Kodevi) -> Element<'_, Message> {
         main = main.push(chrome::bottom_panel(app));
     }
 
-    let mut body = row![chrome::activity_bar(app)];
+    // Sunum modu leaves only the code and its output, larger.
+    let presenting = app.presenting.is_some();
+    let mut body = row![];
+    if !presenting {
+        body = body.push(chrome::activity_bar(app));
+    }
     if let Some(panel) = app.panel {
         body = body.push(panels::view(app, panel));
     }
@@ -71,10 +76,18 @@ pub fn workbench(app: &Kodevi) -> Element<'_, Message> {
         container(main)
             .width(Fill)
             .height(Fill)
-            .padding(iced::Padding::ZERO.right(m.space(2))),
+            .padding(if presenting {
+                iced::Padding::from(m.space(2))
+            } else {
+                iced::Padding::ZERO.right(m.space(2))
+            }),
     );
 
-    let window = container(column![body.height(Fill), chrome::status_bar(app)])
+    let mut window = column![body.height(Fill)];
+    if !presenting {
+        window = window.push(chrome::status_bar(app));
+    }
+    let window = container(window)
         .width(Fill)
         .height(Fill)
         .style(style::surface(color(p.background), None, 0.0));

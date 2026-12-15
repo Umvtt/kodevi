@@ -100,6 +100,8 @@ pub enum Screen {
     Rehber,
     /// The Rehber's card over `range` in the code.
     RehberKart,
+    /// Sunum modu after a run, for the projector.
+    Sunum,
 }
 
 /// Where the automatic update stands. Shown in the status bar, in the
@@ -152,7 +154,7 @@ pub enum Confirm {
 const STARTUP_CHECK_DELAY: Duration = Duration::from_secs(3);
 
 impl Screen {
-    pub const ALL: [Screen; 22] = [
+    pub const ALL: [Screen; 23] = [
         Screen::Hosgeldin,
         Screen::Kod,
         Screen::Ara,
@@ -175,6 +177,7 @@ impl Screen {
         Screen::SonCalisan,
         Screen::Rehber,
         Screen::RehberKart,
+        Screen::Sunum,
     ];
 
     /// The name used on the command line.
@@ -202,12 +205,24 @@ impl Screen {
             Screen::SonCalisan => "son-calisan",
             Screen::Rehber => "rehber",
             Screen::RehberKart => "rehber-kart",
+            Screen::Sunum => "sunum",
         }
     }
 
     pub fn from_key(key: &str) -> Option<Self> {
         Self::ALL.into_iter().find(|s| s.key() == key)
     }
+}
+
+/// The smallest code size in Sunum modu: readable from the back of a
+/// classroom on a projector.
+const PRESENTING_CODE_SIZE: f32 = 24.0;
+
+/// What Sunum modu goes back to when it ends.
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct Presenting {
+    code_size: f32,
+    panel: Option<Panel>,
 }
 
 /// A program with a classic mistake: the counter never grows.
@@ -250,6 +265,10 @@ pub struct Kodevi {
     pub(crate) guide_entry: Option<usize>,
     /// The Rehber card shown over a word the mouse rests on.
     pub(crate) hover: Option<Hover>,
+    /// Set while Sunum modu is on: what to go back to when it ends.
+    pub(crate) presenting: Option<Presenting>,
+    /// The code picture waiting for its file name.
+    code_image: Option<crate::code_image::Snippet>,
     pub(crate) update: UpdateState,
     /// Whether the "new version ready" card is on screen.
     pub(crate) update_prompt: bool,
@@ -601,6 +620,15 @@ pub enum Message {
     GuideBack,
     /// "Örneği kopyala".
     GuideCopy(String),
+    /// Sunum modu on or off (F11).
+    TogglePresentation,
+    /// "Kodu resim olarak kaydet": asks where to save the picture.
+    CodeImageSave,
+    CodeImagePath(Option<PathBuf>),
+    CodeImageSaved(Result<PathBuf, String>),
+    /// "Kodu resim olarak kopyala".
+    CodeImageCopy,
+    CodeImageCopied(Result<(), String>),
     CodeSize(SizeChange),
     ThemeSelected(ThemeKind),
     NextTheme,
@@ -787,6 +815,8 @@ impl Kodevi {
             guide_query: String::new(),
             guide_entry: None,
             hover: None,
+            presenting: None,
+            code_image: None,
             recent: Vec::new(),
             settings_written: Settings::default(),
             session_written: Session::default(),
@@ -1065,6 +1095,21 @@ impl Kodevi {
                         Action::Hover(Some((line + column + 2, iced::Point::new(570.0, 222.0)))),
                     ));
                 }
+            }
+            Screen::Sunum => {
+                use crate::run::Kind;
+                let _ = app.update(Message::OpenExample(1));
+                app.output.start();
+                app.output.push(Kind::Out, "1. sınav notu: ");
+                app.output.typed("85");
+                app.output.push(Kind::Out, "2. sınav notu: ");
+                app.output.typed("90");
+                app.output.push(Kind::Out, "Proje notu: ");
+                app.output.typed("78");
+                app.output.push(Kind::Out, "Ortalaman: 84.33 (İyi)\n");
+                app.output.status = crate::run::Status::Finished(Duration::from_millis(6_240));
+                let _ = app.update(Message::TogglePresentation);
+                app.notice = None;
             }
             Screen::Ara => {
                 app.panel = Some(Panel::Ara);
@@ -1613,6 +1658,11 @@ impl Kodevi {
                 if self.bar.take().is_some() {
                     return crate::code_view::focus_editor();
                 }
+                if self.presenting.is_some()
+                    && !(self.mode == Mode::Akis && self.active_document().is_some())
+                {
+                    return self.update_inner(Message::TogglePresentation);
+                }
                 if self.mode == Mode::Akis && self.active_document().is_some() {
                     if self.flow.form.take().is_some() {
                         self.flow.ask_delete = false;
@@ -1711,6 +1761,98 @@ impl Kodevi {
             Message::GuideCopy(code) => {
                 self.notice = Some(Notice::info(t!("rehber.kopyalandi")));
                 return iced::clipboard::write(code);
+            }
+            Message::TogglePresentation => {
+                if let Some(before) = self.presenting.take() {
+                    self.code_size = before.code_size;
+                    if self.panel.is_none() {
+                        self.panel = before.panel;
+                    }
+                    self.notice = None;
+                } else {
+                    self.presenting = Some(Presenting {
+                        code_size: self.code_size,
+                        panel: self.panel.take(),
+                    });
+                    let m = style::metrics();
+                    self.code_size = self
+                        .code_size
+                        .max(PRESENTING_CODE_SIZE)
+                        .min(m.code_font_max);
+                    self.notice = Some(Notice::info(t!("sunum.acik")));
+                }
+                self.hover = None;
+            }
+            Message::CodeImageSave => {
+                let Some(snippet) = self.code_snippet() else {
+                    return Task::none();
+                };
+                if !files::HAS_DIALOGS {
+                    self.notice = Some(Notice::error(t!("dosya.pencere-yok")));
+                    return Task::none();
+                }
+                let folder = self
+                    .active_document()
+                    .and_then(|doc| doc.path.as_ref())
+                    .and_then(|p| p.parent().map(Path::to_path_buf))
+                    .or_else(|| self.last_folder.clone());
+                let name = snippet.file_name();
+                self.code_image = Some(snippet);
+                return Task::perform(
+                    files::pick_export_path(
+                        t!("kod-resmi.pencere-baslik"),
+                        name,
+                        folder,
+                        t!("disa-aktar.png-dosyasi"),
+                        "png",
+                    ),
+                    Message::CodeImagePath,
+                );
+            }
+            Message::CodeImagePath(path) => {
+                let snippet = self.code_image.take();
+                if let (Some(path), Some(snippet)) = (path, snippet) {
+                    return in_background(
+                        "kodevi-kod-resmi",
+                        move || {
+                            crate::code_image::png(&snippet)
+                                .and_then(|bytes| {
+                                    kodevi_editor::file::save(&path, &bytes)
+                                        .map_err(|e| e.to_string())
+                                })
+                                .map(|_| path)
+                        },
+                        Message::CodeImageSaved,
+                    );
+                }
+            }
+            Message::CodeImageSaved(result) => {
+                self.notice = Some(match result {
+                    Ok(path) => {
+                        Notice::info(t!("kod-resmi.kaydedildi", ad = files::display_name(&path)))
+                    }
+                    Err(reason) => Notice::error(t!("kod-resmi.olmadi", neden = reason)),
+                });
+            }
+            Message::CodeImageCopy => {
+                let Some(snippet) = self.code_snippet() else {
+                    return Task::none();
+                };
+                return in_background(
+                    "kodevi-kod-kopyala",
+                    move || {
+                        let picture = crate::code_image::picture(&snippet)?;
+                        let png = picture.png(false)?;
+                        crate::clipboard::copy(&picture, &png)
+                    },
+                    Message::CodeImageCopied,
+                );
+            }
+            Message::CodeImageCopied(result) => {
+                self.notice = Some(match result {
+                    Ok(()) => Notice::info(t!("kod-resmi.kopyalandi")),
+                    Err(reason) => Notice::error(t!("disa-aktar.kopyalanamadi", neden = reason)),
+                });
             }
             Message::CodeSize(change) => {
                 let m = style::metrics();
@@ -2698,6 +2840,27 @@ impl Kodevi {
         self.recent = session.son;
     }
 
+    /// The code for a picture: the selected lines, or the whole file. Says
+    /// so and gives nothing when it is too long for one picture.
+    fn code_snippet(&mut self) -> Option<crate::code_image::Snippet> {
+        let doc = self.active_document()?;
+        let snippet = crate::code_image::Snippet::from_editor(&doc.name, &doc.editor);
+        if snippet.line_count() > crate::code_image::MAX_LINES {
+            self.notice = Some(Notice::error(t!(
+                "kod-resmi.cok-uzun",
+                sinir = crate::code_image::MAX_LINES
+            )));
+            return None;
+        }
+        Some(snippet)
+    }
+
+    /// The code size outside Sunum modu, which is the one kept in the
+    /// settings.
+    fn normal_code_size(&self) -> f32 {
+        self.presenting.map_or(self.code_size, |p| p.code_size)
+    }
+
     /// The settings as they should be on disk now. Values equal to the
     /// default are left out.
     fn settings(&self) -> Settings {
@@ -2707,8 +2870,8 @@ impl Kodevi {
         let defaults = ExportPrefs::default();
         Settings {
             tema: self.theme_chosen.then(|| self.theme.key().to_string()),
-            kod_boyutu: (self.code_size != style::metrics().code_font_size)
-                .then_some(self.code_size),
+            kod_boyutu: (self.normal_code_size() != style::metrics().code_font_size)
+                .then_some(self.normal_code_size()),
             girinti: (config.indent != default.indent).then(|| match config.indent {
                 kodevi_editor::Indent::Tab => "sekme".to_string(),
                 kodevi_editor::Indent::Spaces(n) => n.to_string(),
@@ -3120,6 +3283,9 @@ pub(crate) fn shortcut(event: keyboard::Event) -> Option<Message> {
     };
     if key == Key::Named(key::Named::F1) {
         return Some(Message::PaletteOpen);
+    }
+    if key == Key::Named(key::Named::F11) && modifiers.is_empty() {
+        return Some(Message::TogglePresentation);
     }
     if key == Key::Named(key::Named::F10) && modifiers.is_empty() {
         return Some(Message::Step);
@@ -3593,7 +3759,13 @@ impl Kodevi {
                     crate::export::Format::Svg => (t!("disa-aktar.svg-dosyasi"), "svg"),
                 };
                 return Task::perform(
-                    files::pick_export_path(name, folder, kind, extension),
+                    files::pick_export_path(
+                        t!("disa-aktar.pencere-baslik"),
+                        name,
+                        folder,
+                        kind,
+                        extension,
+                    ),
                     |path| Message::Flow(FlowMessage::ExportPath(path)),
                 );
             }
@@ -3915,6 +4087,27 @@ fn export_name(document: &str, function: Option<&str>, format: crate::export::Fo
         Some(function) => format!("{stem}-{function}-akis.{}", format.extension()),
         None => format!("{stem}-akis.{}", format.extension()),
     }
+}
+
+/// Runs `work` on a worker thread named `name`: drawing a picture can take a
+/// moment on a weak computer.
+fn in_background<T: Send + 'static>(
+    name: &str,
+    work: impl FnOnce() -> Result<T, String> + Send + 'static,
+    done: fn(Result<T, String>) -> Message,
+) -> Task<Message> {
+    let (sender, receiver) = iced::futures::channel::oneshot::channel();
+    let spawned = std::thread::Builder::new()
+        .name(name.to_string())
+        .spawn(move || {
+            let _ = sender.send(work());
+        });
+    if spawned.is_err() {
+        return Task::done(done(Err("no worker thread".to_string())));
+    }
+    Task::perform(receiver, move |result| {
+        done(result.unwrap_or_else(|_| Err("the work stopped".to_string())))
+    })
 }
 
 /// Draws and writes the export on a worker thread: the PDF of a big
@@ -5019,6 +5212,34 @@ mod tests {
         assert_eq!(doc.editor.rope().to_string(), "if x:\n    ş");
         assert!(doc.is_modified());
         assert!(app.title().starts_with("● adsız-2.py"));
+    }
+
+    #[test]
+    fn presentation_mode_is_one_key_and_leaves_the_settings_alone() {
+        let mut app = Kodevi::new(ThemeKind::Gece);
+        app.panel = Some(Panel::Dosyalar);
+        let normal = app.code_size;
+        let message = shortcut(keyboard::Event::KeyPressed {
+            key: Key::Named(key::Named::F11),
+            modified_key: Key::Named(key::Named::F11),
+            physical_key: keyboard::key::Physical::Unidentified(
+                keyboard::key::NativeCode::Unidentified,
+            ),
+            location: keyboard::Location::Standard,
+            modifiers: keyboard::Modifiers::empty(),
+            text: None,
+            repeat: false,
+        });
+        assert!(matches!(message, Some(Message::TogglePresentation)));
+        let _ = app.update(Message::TogglePresentation);
+        assert!(app.presenting.is_some());
+        assert!(app.code_size >= PRESENTING_CODE_SIZE);
+        assert_eq!(app.panel, None);
+        assert_eq!(app.settings().kod_boyutu, None);
+        let _ = app.update(Message::Escape);
+        assert!(app.presenting.is_none());
+        assert_eq!(app.code_size, normal);
+        assert_eq!(app.panel, Some(Panel::Dosyalar));
     }
 
     #[test]

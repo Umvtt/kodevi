@@ -72,9 +72,23 @@ root `Cargo.toml` stays as it is.
       `rehber`, `rehber-kart`). A test runs every example and checks its
       printed output. Turtle examples are not run (they open a window). Not
       tested by hand on Windows.
-- [ ] Sunum modu: projector mode with one shortcut.
-- [ ] Kodu resim olarak kaydet: code → PNG with colours and line numbers,
+- [x] Sunum modu: projector mode with one shortcut.
+      F11 (or the command palette) hides the activity bar, side panel and
+      status bar, makes the code at least 24 px and the output 20 px. F11,
+      Esc or the "Sunumdan çık" button goes back; the normal code size is
+      what stays in the settings (D-054, screen `sunum`). The window does
+      not go full screen. Not tested on a real projector or by hand on
+      Windows.
+- [x] Kodu resim olarak kaydet: code → PNG with colours and line numbers,
       plus Kopyala.
+      Two commands in the palette: "Kodu resim olarak kaydet" and "Kodu
+      resim olarak kopyala". The selected lines (whole lines, with their
+      real line numbers) or the whole file, on the light theme at 2×, with
+      the file name above; at most 200 lines (D-055). Tests check the size,
+      that the code is drawn and the PNG header. Copying uses the same
+      Windows clipboard code as the flowchart; not tested by hand on
+      Windows or pasted into Word here. There is no button for it yet,
+      only the command palette (see the question below).
 - [ ] "Kodevi hakkında" page: version, MIT license, open-source credits,
       repository link.
 - [ ] A calm, short success message when a program ends without error.
@@ -113,6 +127,12 @@ root `Cargo.toml` stays as it is.
    Recommended: add an "İz tablosu" tab that fills in while stepping. It
    reuses the step messages Kodevi already gets, so it needs no new
    dependency.
+2. **A button for the code picture (C4):** should "Kodu resim olarak
+   kaydet" get a visible button (for example next to Kaydet, or in a
+   right-click menu, which Kodevi does not have yet), or is the command
+   palette enough?
+   Recommended: keep it in the palette for now; add a right-click menu
+   later with copy, paste and this command together.
 
 ## Not tested
 

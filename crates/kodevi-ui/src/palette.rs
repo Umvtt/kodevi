@@ -91,6 +91,18 @@ pub fn commands(app: &Kodevi) -> Vec<Entry> {
                 "sürüm geri dön önceki eski hatasız",
                 Message::LastWorkingPreview,
             ),
+            entry(
+                t!("komut.kod-resmi-kaydet"),
+                "",
+                "png fotoğraf görüntü paylaş ödev",
+                Message::CodeImageSave,
+            ),
+            entry(
+                t!("komut.kod-resmi-kopyala"),
+                "",
+                "png fotoğraf görüntü pano yapıştır",
+                Message::CodeImageCopy,
+            ),
             entry(t!("komut.geri-al"), "Ctrl Z", "", edit(Command::Undo)),
             entry(t!("komut.yinele"), "Ctrl Y", "", edit(Command::Redo)),
             entry(
@@ -200,6 +212,12 @@ pub fn commands(app: &Kodevi) -> Vec<Entry> {
             "Ctrl Shift R",
             "python yardım başvuru sözlük",
             Message::TogglePanel(Panel::Rehber),
+        ),
+        entry(
+            t!("komut.sunum"),
+            "F11",
+            "projeksiyon tahta büyüt sınıf",
+            Message::TogglePresentation,
         ),
         entry(
             t!("komut.ayarlar"),

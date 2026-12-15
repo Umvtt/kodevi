@@ -239,35 +239,52 @@ pub fn tab_bar(app: &Kodevi) -> Element<'_, Message> {
     if has_file {
         top = top.push(super::flow::mode_switch(app));
     }
-    top.push(tabs)
-        .push(action(
-            Icon::Save,
-            t!("ust.kaydet"),
-            t!("ust.kaydet-ipucu"),
-            ButtonKind::Secondary,
-            Message::Save,
-        ))
-        .push(if app.running.is_some() {
-            action(
-                Icon::Square,
-                t!("ust.durdur"),
-                t!("ust.durdur-ipucu"),
-                ButtonKind::Primary,
-                Message::Stop,
-            )
-        } else {
-            action(
-                Icon::Play,
-                t!("ust.calistir"),
-                t!("ust.calistir-ipucu"),
-                ButtonKind::Primary,
-                Message::Run,
-            )
-        })
+    top = top.push(tabs);
+    if app.presenting.is_some() {
+        let content = row![
+            icon(Icon::Close, m.icon_small, color(p.text)),
+            text(t!("sunum.cik"))
+                .size(m.ui_font_size)
+                .font(fonts::UI_MEDIUM),
+        ]
         .spacing(m.space(2))
-        .align_y(Alignment::Center)
-        .height(Length::Fixed(m.title_bar_height + m.space(2)))
-        .into()
+        .align_y(Alignment::Center);
+        top = top.push(
+            button(container(content).height(Fill).align_y(Alignment::Center))
+                .padding([0.0, m.space(3)])
+                .height(Length::Fixed(m.row_height + m.space(1)))
+                .style(style::button(app.theme, ButtonKind::Ghost))
+                .on_press(Message::TogglePresentation),
+        );
+    }
+    top.push(action(
+        Icon::Save,
+        t!("ust.kaydet"),
+        t!("ust.kaydet-ipucu"),
+        ButtonKind::Secondary,
+        Message::Save,
+    ))
+    .push(if app.running.is_some() {
+        action(
+            Icon::Square,
+            t!("ust.durdur"),
+            t!("ust.durdur-ipucu"),
+            ButtonKind::Primary,
+            Message::Stop,
+        )
+    } else {
+        action(
+            Icon::Play,
+            t!("ust.calistir"),
+            t!("ust.calistir-ipucu"),
+            ButtonKind::Primary,
+            Message::Run,
+        )
+    })
+    .spacing(m.space(2))
+    .align_y(Alignment::Center)
+    .height(Length::Fixed(m.title_bar_height + m.space(2)))
+    .into()
 }
 
 /// Output, problems and variables. Program running arrives in milestone M2,

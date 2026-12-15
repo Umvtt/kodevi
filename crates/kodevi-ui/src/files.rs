@@ -146,12 +146,13 @@ pub async fn pick_save_path(name: String, folder: Option<PathBuf>) -> Option<Pat
 /// Asks where to save an exported flowchart (`name` ends in the
 /// extension of the format).
 pub async fn pick_export_path(
+    title: &'static str,
     name: String,
     folder: Option<PathBuf>,
     kind: &'static str,
     extension: &'static str,
 ) -> Option<PathBuf> {
-    dialogs::pick_export_path(name, folder, kind, extension).await
+    dialogs::pick_export_path(title, name, folder, kind, extension).await
 }
 
 /// Asks for a folder to show in the file panel.
@@ -200,6 +201,7 @@ mod dialogs {
     }
 
     pub async fn pick_export_path(
+        title: &'static str,
         name: String,
         folder: Option<PathBuf>,
         kind: &'static str,
@@ -207,7 +209,7 @@ mod dialogs {
     ) -> Option<PathBuf> {
         let dialog = AsyncFileDialog::new()
             .add_filter(kind, &[extension])
-            .set_title(t!("disa-aktar.pencere-baslik"))
+            .set_title(title)
             .set_file_name(name);
         match folder {
             Some(folder) => dialog.set_directory(folder),
@@ -245,6 +247,7 @@ mod dialogs {
     }
 
     pub async fn pick_export_path(
+        _title: &'static str,
         _name: String,
         _folder: Option<PathBuf>,
         _kind: &'static str,

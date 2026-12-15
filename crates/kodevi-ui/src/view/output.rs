@@ -87,7 +87,11 @@ pub fn view(app: &Kodevi) -> Option<Element<'_, Message>> {
         return None;
     }
 
-    let size = m.ui_font_size + 1.0;
+    let size = if app.presenting.is_some() {
+        PRESENTING_SIZE
+    } else {
+        m.ui_font_size + 1.0
+    };
     let mut spans: Vec<iced::advanced::text::Span<'_, (), iced::Font>> = Vec::new();
     if output.dropped {
         spans.push(
@@ -243,3 +247,6 @@ fn risk_tip<'a>(app: &'a Kodevi, tip: &'a RiskTip) -> Element<'a, Message> {
     .width(Fill)
     .into()
 }
+
+/// Program output in Sunum modu: readable on a projector.
+const PRESENTING_SIZE: f32 = 20.0;

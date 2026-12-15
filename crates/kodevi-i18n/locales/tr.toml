@@ -196,6 +196,9 @@ satir-ipucu = "1 ile {sayi} arası"
 
 [komut]
 rehber = "Python Rehberi"
+kod-resmi-kaydet = "Kodu resim olarak kaydet"
+kod-resmi-kopyala = "Kodu resim olarak kopyala"
+sunum = "Sunum modu"
 son-calisan = "Son çalışan sürüme dön"
 calistir = "Çalıştır"
 adim-adim = "Adım adım çalıştır"
@@ -238,6 +241,17 @@ benimki = "Benimkini tut"
 diskteki = "Diskteki hâli aç"
 yeniden-yuklendi = "{ad} başka bir programda değişti; yeni hâli açıldı."
 silindi = "{ad} diskte bulunamadı (silinmiş ya da taşınmış olabilir). Kaydedersen yeniden oluşturulur."
+
+[kod-resmi]
+pencere-baslik = "Kodu resim olarak kaydet"
+kaydedildi = "Kodun resmi kaydedildi: {ad}"
+olmadi = "Kodun resmi kaydedilemedi: {neden}"
+kopyalandi = "Kodun resmi panoya kopyalandı. Word'de ya da Docs'ta Ctrl+V ile yapıştırabilirsin."
+cok-uzun = "Tek resim için çok uzun. En fazla {sinir} satırı seçip yeniden dene."
+
+[sunum]
+acik = "Sunum modu açık: kod ve çıktı büyük. Çıkmak için F11 ya da Esc."
+cik = "Sunumdan çık"
 
 [rehber]
 yer-tutucu = "Ara: print, döngü, liste…"

@@ -1021,3 +1021,31 @@ a working program can go back to it.
 - **Shortcut Ctrl+Shift+R** opens and closes the panel; it is also in the
   command palette.
 
+## D-054 Sunum modu (2026-12-15)
+
+- **One key, F11**, which no other Kodevi command uses; also in the
+  command palette. Esc and a "Sunumdan çık" button in the top bar end it,
+  so nobody gets stuck in front of a class.
+- **What changes:** the activity bar, side panel and status bar are hidden;
+  code is at least 24 px (Ctrl+= still works), output text is 20 px.
+  Everything else (tabs, Kaydet, Çalıştır, the Çıktı panel) stays, so the
+  teacher can run the program in front of the class.
+- **Not full screen.** Changing the window mode differs between Windows
+  versions and could not be tested here; the student can maximize the
+  window as usual.
+- **Settings are not touched:** the code size saved is the one from before
+  Sunum modu, and the side panel comes back when it ends.
+
+## D-055 Kodu resim olarak kaydet (2026-12-15)
+
+- **Same renderer as the flowchart export** (`snapshot::draw`), on the
+  light theme at 2×, so pictures print well and look like the editor. No
+  new dependency.
+- **What goes in:** the lines the selection touches, whole, with their real
+  numbers; with no selection, the whole file. The file name is written
+  above. Tabs become four spaces.
+- **At most 200 lines** in one picture; longer code gets a message asking
+  to select fewer lines, instead of a huge picture that is slow to draw.
+- **Where:** the command palette for now ("Kodu resim olarak kaydet",
+  "Kodu resim olarak kopyala"). Drawing runs on a worker thread.
+
