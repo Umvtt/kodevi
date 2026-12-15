@@ -1,0 +1,70 @@
+# 0.1.5'ten önce elle deneme listesi
+
+Bu liste, Kodevi 0.1.5 yayımlanmadan önce gerçek bir Windows bilgisayarda
+elle denemek içindir. Her satırda neyi yapacağın ve neye bakacağın yazıyor.
+Mümkünse eski ya da yavaş bir okul bilgisayarı da kullan.
+
+Kurulum dosyası için GitHub'da ana dalın son "CI" çalışmasını aç;
+"Installer and auto-update, end to end (Windows)" işinin ürettiği dosyalar
+orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
+
+## Kurulum ve ilk açılış
+
+- [ ] Kurulum dosyasını yönetici olmayan bir hesapla çalıştır: yönetici izni istemeden kurulmalı.
+- [ ] Başlat menüsünde "Kodevi" ve "Kodevi'yi kaldır" görünmeli.
+- [ ] Kodevi'yi ilk kez aç: üç adımlık tanıtım çıkmalı; İleri, Geri ve Geç çalışmalı.
+- [ ] Kodevi'yi kapatıp yeniden aç: tanıtım bir daha çıkmamalı.
+- [ ] Açılış iki saniyeden kısa sürmeli; yazılar ve Türkçe harfler (ğ, ş, ı, İ) düzgün görünmeli.
+- [ ] Ekran ölçeğini %125 ve %150 yapıp Kodevi'yi aç: yazılar keskin, düğmeler taşmamış olmalı.
+
+## Akış diyagramı ve kod
+
+- [ ] Üstteki Akış diyagramı / Kod düğmeleri ve Ctrl+Shift+A ile geç: ikisi aynı programı göstermeli, imleç yerinde kalmalı.
+- [ ] Bir oktaki "+" ile Girdi, Çıktı, İşlem, Karar ve Döngü ekle: Kod modunda doğru satırlar çıkmalı.
+- [ ] Bir "+" ile bir Hazır kalıp ekle: tamamı tek seferde gelmeli, Ctrl+Z ile tek adımda geri gitmeli.
+- [ ] Kod modunda sağdaki küçük akış önizlemesi imleçle birlikte değişmeli; bir şekle tıklayınca imleç o satıra gitmeli.
+- [ ] Önizlemedeki × ile kapat, F1'den "önizleme" yazıp yeniden aç; Kodevi'yi yeniden açınca seçim hatırlanmalı.
+
+## Çalıştırma ve adım adım
+
+- [ ] Örneklerden "1'den n'ye toplam"ı F5 ile çalıştır, bir sayı gir: sonuç Çıktı'da görünmeli, kısa bir başarı mesajı çıkmalı.
+- [ ] Aynı örneği F10 ile adım adım çalıştır: sıradaki şekil yanmalı, değişkenler kartı güncellenmeli.
+- [ ] `while True: pass` yaz ve çalıştır: "Uzun süredir çalışıyor" uyarısı çıkmalı, Durdur programı durdurmalı.
+
+## Hata kartı ve Düzelt
+
+- [ ] `if x > 5` (iki nokta olmadan) yazıp çalıştır: Türkçe hata kartı çıkmalı, ilk kez görülen hatada "İlk kez karşılaştın, normal." yazmalı.
+- [ ] Karttaki Düzelt'e bas: önce/sonra görünmeli; Uygula satırı düzeltmeli, Ctrl+Z geri almalı.
+- [ ] Hata kartı açıkken kodu biraz değiştir: Düzelt artık görünmemeli.
+- [ ] `print(1 / 0)` çalıştır: kartta Düzelt olmamalı, Satıra git doğru satıra gitmeli.
+
+## Son çalışan sürüme dön
+
+- [ ] Bir dosyayı adı Türkçe harfli ve boşluklu olacak şekilde kaydet (örneğin "Çarpım tablosu.py"), hatasız çalıştır.
+- [ ] Dosyayı bozup çalıştır, sonra F1'den "Son çalışan sürüme dön"ü seç: değişen satırlar gösterilmeli, O sürüme dön eski hâli getirmeli, Ctrl+Z geri almalı.
+
+## Yardım ve görünüm
+
+- [ ] Kodda `print` ya da `range` üzerinde fareyi bekle: Python Rehberi kartı çıkmalı.
+- [ ] Ctrl+Shift+R ile Python Rehberi'ni aç, "liste" ara: sonuçlar Türkçe olmalı.
+- [ ] F11 ile Sunum modunu aç ve kapat: yazılar büyümeli, projeksiyonda okunmalı.
+- [ ] Ayarlar'da Gece, Gündüz ve Yüksek kontrast temalarını dene: her yazı okunur olmalı.
+- [ ] Yalnız klavyeyle bir kaydetme kartını doldur: Tab alanlar arasında gezmeli, Enter vurgulu düğmeye basmalı.
+
+## Dışa aktarma ve kopyalama
+
+- [ ] Akış diyagramında Dışa aktar → Resim (Normal ve Büyük, bir kez de Saydam arka plan), PDF ve SVG kaydet: dosyalar açılmalı, Türkçe harfler doğru görünmeli.
+- [ ] PDF'i yazıcıdan A4 bastır (ya da PDF'e yazdır): diyagram sayfaya sığmalı, başlık alanları doğru olmalı.
+- [ ] Akış diyagramında Kopyala'ya bas, Word'e yapıştır: resim beyaz zeminli ve net görünmeli.
+- [ ] F1'den "Kodu resim olarak kopyala"yı seç, Word'e yapıştır: renkler ve satır numaraları görünmeli.
+
+## Pencere açan örnekler
+
+- [ ] "Renkli yıldız" (turtle) örneğini çalıştır: bir pencerede yıldız çizilmeli; pencereyi kapatınca program bitmeli.
+- [ ] "Tıklama sayacı" (tkinter) örneğini çalıştır: düğme her basışta sayıyı artırmalı.
+
+## Güncelleme ve kaldırma
+
+- [ ] Alttaki çubukta, sürümün yanındaki yenile simgesine (Güncellemeleri denetle) bas: "Kodevi güncel." ya da yeni sürüm haberi çıkmalı; internet yokken kibar bir mesaj çıkmalı.
+- [ ] Başlat menüsündeki "Kodevi'yi kaldır" ile kaldır: Kodevi silinmeli, kaydettiğin .py dosyaları yerinde kalmalı.
+- [ ] Taşınabilir (Portable.zip) sürümü bir klasöre aç ve çalıştır: kurulum istemeden açılmalı.

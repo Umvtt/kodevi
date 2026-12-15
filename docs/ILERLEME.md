@@ -407,8 +407,12 @@ it was. Same hard rules; CI must be green before the next push.
       - First-start tour: no bug found. It waits when recovery copies are
         offered and shows again only until finished or skipped.
       Not tested: on Windows by hand, with a really slow PC.
-- [ ] docs/TEST-LISTESI.md: a short Turkish hand-test checklist for a real
+- [x] docs/TEST-LISTESI.md: a short Turkish hand-test checklist for a real
       Windows PC before 0.1.5.
+      34 checkbox lines in 9 groups, each saying what to do and what to look
+      for, covering every point in the owner's list plus 125 %/150 % scaling
+      and the portable zip. Names and shortcuts were checked against
+      tr.toml; the list itself has not been tried on Windows.
 - [ ] `cargo about` in CI: `licenses/rust.html` in the installer and
       Portable.zip, linked from Kodevi hakkında, proven by the normal CI run.
 - [ ] README GIF: a documented way to make it again, without making ffmpeg
