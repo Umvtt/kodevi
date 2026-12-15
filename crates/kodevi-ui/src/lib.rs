@@ -43,6 +43,13 @@ pub fn theme_name(kind: ThemeKind) -> &'static str {
     }
 }
 
+/// The reason shown when something inside Kodevi failed that the student
+/// cannot fix (a worker thread that could not start, a picture that could
+/// not be drawn). Students never see English internal messages.
+pub(crate) fn internal_problem() -> String {
+    t!("uygulama.ic-sorun").to_string()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -69,11 +76,4 @@ mod tests {
             }
         }
     }
-}
-
-/// The reason shown when something inside Kodevi failed that the student
-/// cannot fix (a worker thread that could not start, a picture that could
-/// not be drawn). Students never see English internal messages.
-pub(crate) fn internal_problem() -> String {
-    t!("uygulama.ic-sorun").to_string()
 }
