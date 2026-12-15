@@ -427,8 +427,15 @@ it was. Same hard rules; CI must be green before the next push.
       250 KB, 10 licenses, no Kodevi crate in it). Not tested: the button
       on a real Windows PC (it needs an installed Kodevi), and the release
       job itself (no release was made, as asked).
-- [ ] README GIF: a documented way to make it again, without making ffmpeg
+- [x] README GIF: a documented way to make it again, without making ffmpeg
       a requirement for builds or CI.
+      `cargo xtask gif` copies the seven Gündüz snapshots (hosgeldin, akis,
+      akis-ekle, akis-adim, kod, hata, duzelt) and runs the same ffmpeg
+      command as round 1. Only this command needs ffmpeg; it says how to
+      get it when it is missing. Written in docs/MIMARI.md. A test checks
+      the seven frames are real snapshot screens with committed pictures.
+      Tried here on Linux: it made a GIF byte for byte the same as the one
+      in the repository. Not tested: on Windows.
 
 ### B. İz tablosu (trace table)
 - [ ] An "İz tablosu" tab next to the variables card while stepping: one row

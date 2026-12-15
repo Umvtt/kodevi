@@ -30,3 +30,7 @@ Geliştirici araçları `xtask` içindedir:
 - `cargo xtask check`: CI'daki tüm denetimleri çalıştırır.
 - `cargo xtask icon`: logodan PNG ve `.ico` üretir.
 - `cargo xtask snapshots`: her ekranı her temada PNG olarak çizer.
+- `cargo xtask gif`: README'deki tanıtım GIF'ini, `docs/ekran-goruntuleri`
+  içindeki yedi Gündüz ekran görüntüsünden yeniden yapar. Yalnızca bu komut
+  ffmpeg ister; derleme ve CI istemez. Ekranlar değiştiyse önce
+  `cargo xtask snapshots`, sonra `cargo xtask gif` çalıştırılır.

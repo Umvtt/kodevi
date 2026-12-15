@@ -21,7 +21,8 @@ fn main() -> ExitCode {
         "snapshots" => snapshots(),
         "notices" => notices(false),
         "notices-check" => notices(true),
-        _ => Err("usage: cargo xtask <check|icon|snapshots|notices|notices-check>".to_string()),
+        "gif" => gif(),
+        _ => Err("usage: cargo xtask <check|icon|snapshots|notices|notices-check|gif>".to_string()),
     };
     match result {
         Ok(()) => ExitCode::SUCCESS,
@@ -173,6 +174,75 @@ fn rust_notices(tree: &str) -> String {
     }
     out.push_str(&format!("\n{} libraries.\n", rows.len()));
     out
+}
+
+/// The README's GIF: these snapshot pictures (Gündüz theme, 1366×768,
+/// 100 %) shown one after another, 2.5 seconds each.
+const GIF_FRAMES: [&str; 7] = [
+    "hosgeldin",
+    "akis",
+    "akis-ekle",
+    "akis-adim",
+    "kod",
+    "hata",
+    "duzelt",
+];
+const GIF: &str = "docs/ekran-goruntuleri/kodevi-tanitim.gif";
+
+/// Makes the README GIF again from the snapshot pictures in
+/// docs/ekran-goruntuleri (run `cargo xtask snapshots` first when the screens
+/// changed). Needs ffmpeg on PATH; nothing else in the build or CI does.
+fn gif() -> Result<(), String> {
+    if !tool_installed_with("ffmpeg", "-version") {
+        return Err("ffmpeg is not installed: only `cargo xtask gif` needs it \
+                    (https://ffmpeg.org/download.html, or `winget install ffmpeg`)"
+            .to_string());
+    }
+    let docs = root().join("docs/ekran-goruntuleri");
+    let work = root().join("target/gif");
+    std::fs::create_dir_all(&work).map_err(|e| e.to_string())?;
+    for (i, screen) in GIF_FRAMES.iter().enumerate() {
+        let from = docs.join(format!("{screen}-gunduz-1366x768-100.png"));
+        std::fs::copy(&from, work.join(format!("f{i}.png")))
+            .map_err(|e| format!("{}: {e}", from.display()))?;
+    }
+    let status = Command::new("ffmpeg")
+        .args(gif_ffmpeg_args())
+        .arg(root().join(GIF))
+        .current_dir(&work)
+        .status()
+        .map_err(|e| format!("ffmpeg: {e}"))?;
+    if !status.success() {
+        return Err("ffmpeg failed".to_string());
+    }
+    println!("wrote {GIF}");
+    Ok(())
+}
+
+/// ffmpeg's arguments before the output path: frames f0.png…f6.png at 0.4
+/// per second, 1024 pixels wide, one 128-color palette for all frames, no
+/// dithering (flat UI colors stay flat), looping forever.
+fn gif_ffmpeg_args() -> [&'static str; 11] {
+    [
+        "-loglevel",
+        "error",
+        "-y",
+        "-framerate",
+        "0.4",
+        "-i",
+        "f%d.png",
+        "-vf",
+        "scale=1024:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128[p];[b][p]paletteuse=dither=none",
+        "-loop",
+        "0",
+    ]
+}
+
+fn tool_installed_with(name: &str, flag: &str) -> bool {
+    Command::new(name)
+        .arg(flag)
+        .output()
+        .is_ok_and(|o| o.status.success())
 }
 
 fn tool_installed(name: &str) -> bool {
@@ -332,7 +402,23 @@ fn snapshots() -> Result<(), String> {
 
 #[cfg(test)]
 mod tests {
-    use super::rust_notices;
+    use super::{GIF_FRAMES, SCREENS, gif_ffmpeg_args, root, rust_notices};
+
+    #[test]
+    fn every_gif_frame_is_a_snapshot_in_the_repository() {
+        for screen in GIF_FRAMES {
+            assert!(SCREENS.contains(&screen), "{screen}");
+            let png = root().join(format!(
+                "docs/ekran-goruntuleri/{screen}-gunduz-1366x768-100.png"
+            ));
+            assert!(png.is_file(), "{}", png.display());
+        }
+        let args = gif_ffmpeg_args();
+        // Seven frames f0..f6 at 2.5 s each, looping forever.
+        assert_eq!(GIF_FRAMES.len(), 7);
+        assert!(args.windows(2).any(|w| w == ["-framerate", "0.4"]));
+        assert!(args.ends_with(&["-loop", "0"]));
+    }
 
     #[test]
     fn the_rust_list_skips_kodevis_own_crates_and_repeats() {
