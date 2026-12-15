@@ -1286,7 +1286,7 @@ Round 1 proposal 6, chosen by the owner.
 
 - **When:** only when one A4 page would draw the diagram below 60 % and
   the diagram is no wider than an upright page allows at 60 %. Otherwise
-  the PDF stays one page as before (D-031 look), and PNG and SVG are always
+  the PDF stays one page as before (D-044 look), and PNG and SVG are always
   one picture.
 - **Where to cut:** only at a height where the main line (under Başla) is
   the one thing drawn: no symbol, note, label, dot or other line. So a

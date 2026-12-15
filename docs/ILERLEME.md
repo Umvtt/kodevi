@@ -577,7 +577,14 @@ it was. Same hard rules; CI must be green before the next push.
       small flowchart beside the code drew its text over the bottom panel.
       Not tested: by hand on Windows, and how slow each line feels on an
       old school PC (every line starts Python again, about 0.1 to 0.5 s).
-- [ ] Ödev paketi: a written proposal only.
+- [x] Ödev paketi: a written proposal only.
+      In docs/ODEV-PAKETI.md: one ZIP file a teacher hands out (the
+      exercise format plus a start file), the same file handed back with
+      the student's code and the last Kontrol et result, and a teacher
+      table that checks a folder of hand-ins in the limited runner. Covers
+      privacy (no names unless typed, as with the PDF header), why checks
+      cannot really be hidden offline, safe ZIP reading, and cost (large).
+      Three owner questions are in that file. Nothing built.
 
 ### Questions for the owner (round 2)
 
@@ -593,10 +600,43 @@ it was. Same hard rules; CI must be green before the next push.
    again (their prints and random values repeat). Recommended default:
    keep it as it is; the empty tab says each line runs alone.
 
+### Done in round 2 (commits on main)
+
+- A1 to A4: `074dad4`, `27a2f44`, `04ba9f1`, `cdd0a5d` (plus `15ce1ce`).
+- B İz tablosu: `0b8777b` (D-065).
+- C Hata Defteri: `90e5925` (D-066).
+- D Alıştırmalar: `c28640a` format, checker and 10 drafts (D-067; its
+  Windows test fixed in `25d1353`),
+  `718b6b8` panel, `a01ad1f` Koda uygula (D-068).
+- E Açıklama notes: `735b80b` (D-069); multi-page PDF: `98d1836` (D-070).
+- Fix, side flowchart text over the bottom panel: `640e517`.
+- F Hızlı dene: `6d59ce9` (D-071); Ödev paketi proposal: this commit.
+
+No version change and no release: `version` in Cargo.toml is still 0.1.4.
+
 ### Not tested (round 2)
 
-(filled in per item)
+Each item above has its own "Not tested" note. Together:
+
+- Nothing was tried by hand on Windows; Windows was covered only by CI
+  (unit tests, snapshots and the installer test). docs/TEST-LISTESI.md has
+  a short list to try on a real school PC (new sections: İz tablosu, Hata
+  Defteri, Alıştırmalar, Açıklama notları, Çok sayfalı PDF, Hızlı dene).
+- Speed on an old school PC: Kontrol et (one Python start per case) and
+  Hızlı dene (one per line).
+- The multi-page PDF was checked with pdftoppm only, not printed and not
+  opened in Adobe Reader or Edge.
+- The 10 exercises were solved by tests with model answers, not by a
+  student.
 
 ### What I would do next (round 2)
 
-(filled in at the end)
+1. Try docs/TEST-LISTESI.md on a real Windows PC (best: a school PC), then
+   decide on releasing 0.1.5.
+2. Review the 10 draft exercises and drop `taslak = true` from the ones
+   that are fine.
+3. Answer the questions above and in docs/ODEV-PAKETI.md; if Ödev paketi
+   is a yes, build it on the exercise format.
+4. Small leftovers from the notes: a comment above `else:` has no place to
+   go; old `break`/`continue` lines can cross other symbols; a very wide
+   diagram is still one shrunk PDF page.
