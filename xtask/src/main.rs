@@ -100,8 +100,12 @@ fn tool_installed(name: &str) -> bool {
 fn icon() -> Result<(), String> {
     let logo = root().join("assets/logo");
     let svg = std::fs::read(logo.join("kodevi.svg")).map_err(|e| e.to_string())?;
-    let tree = resvg::usvg::Tree::from_data(&svg, &resvg::usvg::Options::default())
-        .map_err(|e| e.to_string())?;
+    let tree = resvg::usvg::Tree::from_data(
+        &svg,
+        &resvg::usvg::Options::default(),
+        &resvg::usvg::Resolvers::default(),
+    )
+    .map_err(|e| e.to_string())?;
 
     let mut entries = Vec::new();
     for size in ICON_SIZES {
