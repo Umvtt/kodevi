@@ -1,6 +1,8 @@
 //! The question box (save before closing?) and the notice card.
 
-use iced::widget::{Space, button, column, container, mouse_area, opaque, row, text, tooltip};
+use iced::widget::{
+    Space, button, column, container, mouse_area, opaque, row, scrollable, text, tooltip,
+};
 use iced::{Alignment, Color, Element, Fill, Length};
 use kodevi_i18n::t;
 
@@ -9,9 +11,92 @@ use crate::document::Document;
 use crate::fonts;
 use crate::icons::{Icon, icon};
 use crate::style::{self, ButtonKind, color, metrics};
+use crate::versions::Line;
 
 const BOX_WIDTH: f32 = 440.0;
 const NOTICE_WIDTH: f32 = 380.0;
+/// The question box when it shows lines of code.
+const PREVIEW_WIDTH: f32 = 560.0;
+/// Preview lines shown before the list scrolls.
+const PREVIEW_ROWS: f32 = 9.0;
+
+/// "5 dakika önce": how long ago a time (seconds since 1970) was.
+fn ago(time: u64) -> String {
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| d.as_secs());
+    let seconds = now.saturating_sub(time);
+    match seconds {
+        0..60 => t!("surum.az-once").to_string(),
+        60..3600 => t!("surum.dakika-once", sayi = seconds / 60),
+        3600..86_400 => t!("surum.saat-once", sayi = seconds / 3600),
+        _ => t!("surum.gun-once", sayi = seconds / 86_400),
+    }
+}
+
+/// The lines that change, red for those that go and green for those that
+/// come back, with one line around each change.
+fn version_preview<'a>(app: &Kodevi, lines: &'a [Line]) -> Element<'a, Message> {
+    let m = metrics();
+    let p = style::palette(app.theme);
+    let mut list = column![].spacing(2.0);
+    let mut last: Option<u32> = None;
+    for line in lines {
+        let (mark, number, code, tint) = match line {
+            Line::Same(n, code) => (" ", *n, code, None),
+            Line::Removed(n, code) => ("−", *n, code, Some(color(p.error))),
+            Line::Added(n, code) => ("+", *n, code, Some(color(p.success))),
+        };
+        // A gap between changes far apart.
+        if let (Some(previous), Line::Same(..) | Line::Added(..)) = (last, line)
+            && number > previous + 1
+        {
+            list = list.push(
+                text("⋯")
+                    .size(m.ui_font_size)
+                    .style(style::text_color(color(p.muted_text))),
+            );
+        }
+        if !matches!(line, Line::Removed(..)) {
+            last = Some(number);
+        }
+        let shown = code.replace('\t', "    ");
+        let fg = tint.unwrap_or(color(p.text));
+        let row = row![
+            text(format!("{number:>3}"))
+                .size(m.code_font_size - 1.0)
+                .font(fonts::CODE)
+                .style(style::text_color(color(p.muted_text))),
+            text(mark)
+                .size(m.code_font_size - 1.0)
+                .font(fonts::CODE)
+                .style(style::text_color(fg)),
+            text(shown)
+                .size(m.code_font_size - 1.0)
+                .font(fonts::CODE)
+                .wrapping(iced::widget::text::Wrapping::None)
+                .style(style::text_color(fg)),
+        ]
+        .spacing(m.space(2));
+        let row = container(row).padding([1.0, m.space(2)]).width(Fill);
+        let row = match tint {
+            Some(tint) => row.style(style::surface(Color { a: 0.12, ..tint }, None, 0.0)),
+            None => row,
+        };
+        list = list.push(row);
+    }
+    let height = (m.code_font_size + 6.0) * PREVIEW_ROWS;
+    container(scrollable(list).height(Length::Shrink))
+        .max_height(height)
+        .padding(m.space(2))
+        .width(Fill)
+        .style(style::surface(
+            color(p.editor),
+            Some(color(p.border)),
+            m.radius_small,
+        ))
+        .into()
+}
 
 /// The question box over a dimmed window. Nothing behind it can be clicked
 /// until it is answered.
@@ -142,6 +227,28 @@ pub fn confirm(app: &Kodevi) -> Option<Element<'_, Message>> {
                 ],
             )
         }
+        Confirm::LastWorking => {
+            let restore = app.restore.as_ref()?;
+            let name = app.document(restore.doc).map_or("", |d| d.name.as_str());
+            (
+                t!("surum.baslik").to_string(),
+                t!(
+                    "surum.metin",
+                    ad = name,
+                    zaman = ago(restore.version.time),
+                    sayi = restore.changed
+                ),
+                row![
+                    action(
+                        t!("surum.uygula"),
+                        ButtonKind::Primary,
+                        Message::LastWorkingApply
+                    ),
+                    Space::new().width(Fill),
+                    action(t!("onay.iptal"), ButtonKind::Ghost, Message::ConfirmCancel),
+                ],
+            )
+        }
         Confirm::Recover => {
             let files = app
                 .recovery_found
@@ -180,22 +287,31 @@ pub fn confirm(app: &Kodevi) -> Option<Element<'_, Message>> {
         }
     };
 
+    let mut content = column![
+        text(title)
+            .size(m.ui_font_size + 3.0)
+            .font(fonts::UI_SEMIBOLD),
+        text(body)
+            .size(m.ui_font_size)
+            .line_height(m.ui_line_height)
+            .style(style::text_color(color(p.muted_text))),
+    ]
+    .spacing(m.space(3));
+    let mut width = BOX_WIDTH;
+    if question == Confirm::LastWorking
+        && let Some(restore) = &app.restore
+        && !restore.lines.is_empty()
+    {
+        content = content.push(version_preview(app, &restore.lines));
+        width = PREVIEW_WIDTH;
+    }
     let card = container(
-        column![
-            text(title)
-                .size(m.ui_font_size + 3.0)
-                .font(fonts::UI_SEMIBOLD),
-            text(body)
-                .size(m.ui_font_size)
-                .line_height(m.ui_line_height)
-                .style(style::text_color(color(p.muted_text))),
-            Space::new().height(m.space(1)),
-            buttons.spacing(m.space(2)).align_y(Alignment::Center),
-        ]
-        .spacing(m.space(3)),
+        content
+            .push(Space::new().height(m.space(1)))
+            .push(buttons.spacing(m.space(2)).align_y(Alignment::Center)),
     )
     .padding(m.space(5))
-    .width(Length::Fixed(BOX_WIDTH))
+    .width(Length::Fixed(width))
     .style(style::floating(app.theme));
 
     let backdrop = container(card)

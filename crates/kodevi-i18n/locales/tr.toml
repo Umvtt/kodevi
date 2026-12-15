@@ -193,6 +193,7 @@ satira-git = "Satıra git"
 satir-ipucu = "1 ile {sayi} arası"
 
 [komut]
+son-calisan = "Son çalışan sürüme dön"
 calistir = "Çalıştır"
 adim-adim = "Adım adım çalıştır"
 klasor-ac = "Klasör aç"
@@ -234,6 +235,17 @@ benimki = "Benimkini tut"
 diskteki = "Diskteki hâli aç"
 yeniden-yuklendi = "{ad} başka bir programda değişti; yeni hâli açıldı."
 silindi = "{ad} diskte bulunamadı (silinmiş ya da taşınmış olabilir). Kaydedersen yeniden oluşturulur."
+
+[surum]
+baslik = "Son çalışan sürüme dön"
+metin = "{ad} en son {zaman} hatasız çalıştı. O sürüme dönersen {sayi} satır değişir. Fikrini değiştirirsen Ctrl+Z ile geri alabilirsin."
+uygula = "O sürüme dön"
+yok = "Bu dosyanın hatasız çalışmış eski bir sürümü yok. Dosya her çalıştığında Kodevi son 20 sürümü saklar."
+donuldu = "Son çalışan sürüme dönüldü. Geri almak için Ctrl+Z."
+az-once = "az önce"
+dakika-once = "{sayi} dakika önce"
+saat-once = "{sayi} saat önce"
+gun-once = "{sayi} gün önce"
 
 [kurtarma]
 baslik = "Kaydedilmemiş çalışman kurtarıldı"
@@ -284,6 +296,7 @@ kurulu-surum = "Kurulu sürüm: {surum}"
 uygulanamadi = "Güncelleme şu an uygulanamadı. Kodevi'yi kapatıp yeniden açtığında tekrar denenecek."
 
 [hata-karti]
+son-calisan = "Son çalışan sürüme dön"
 konum = "{dosya}, {satir}. satır"
 hata = "Hata"
 uyari = "Uyarı"

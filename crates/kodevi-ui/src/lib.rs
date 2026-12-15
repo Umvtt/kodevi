@@ -23,6 +23,7 @@ pub mod style;
 mod templates;
 mod tree;
 pub mod uninstall;
+pub mod versions;
 mod view;
 
 use kodevi_i18n::t;

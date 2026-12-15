@@ -35,13 +35,33 @@ pub fn status(app: &Kodevi) -> Option<Element<'static, Message>> {
         Status::Stopped => (t!("calistir.durduruldu").to_string(), p.muted_text),
         Status::OutOfMemory => (t!("calistir.bellek").to_string(), p.error),
     };
-    Some(
-        text(label)
-            .size(m.ui_font_size)
-            .font(fonts::UI_MEDIUM)
-            .style(style::text_color(color(tint)))
-            .into(),
-    )
+    let label = text(label)
+        .size(m.ui_font_size)
+        .font(fonts::UI_MEDIUM)
+        .style(style::text_color(color(tint)));
+    // A failed run of a file that once worked: going back is one click.
+    if matches!(app.output.status, Status::Failed(_))
+        && app.crash.as_ref().is_some_and(|c| c.last_working)
+    {
+        let back = button(
+            row![
+                icon(Icon::Undo, m.icon_small, color(p.text)),
+                text(t!("hata-karti.son-calisan")).size(m.ui_font_size),
+            ]
+            .spacing(m.space(1))
+            .align_y(Alignment::Center),
+        )
+        .padding([m.space(1), m.space(2)])
+        .style(style::button(app.theme, ButtonKind::Secondary))
+        .on_press(Message::LastWorkingPreview);
+        return Some(
+            row![back, label]
+                .spacing(m.space(3))
+                .align_y(Alignment::Center)
+                .into(),
+        );
+    }
+    Some(label.into())
 }
 
 /// The tab's content, or `None` while nothing has run yet.

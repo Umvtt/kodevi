@@ -979,3 +979,29 @@ normal.
 - **Repeats get nothing.** No counter, no "again?" text: a second card looks
   like any other card.
 
+## D-052 Son çalışan sürüme dön (2026-12-15)
+
+Kodevi keeps the last versions of each file that ran, so a student who broke
+a working program can go back to it.
+
+- **What is kept:** the text of a saved file each time it runs, in
+  `surumler/<key>/` in the data folder (`<no>.py` copies and `liste.toml`).
+  The key is FNV-1a of the lowercased path, stable between Kodevi versions;
+  the index also stores the path, so two paths with the same key never mix.
+  Running the same text again keeps no second copy. 20 versions per file;
+  the oldest go first.
+- **Only runs, not saves:** a version that never ran tells nothing about
+  working, and saving often would push the working ones out.
+- **Unsaved files get none:** examples and new files run from a copy and
+  have no lasting name to keep versions under.
+- **"Worked"** means the same as the green Bitti status: exit code 0, not
+  stopped, no memory limit, no Python error.
+- **Restore** replaces the whole text as one undo step, after a box that
+  shows the changed lines with one line around each change (a simple line
+  diff, skipped over 3000 lines). Offered next to "Hata ile bitti" in the
+  Çıktı panel's header when the file has a working version, and in the
+  command palette. Not on the error card: it is full already, and a fourth
+  button pushed the card past the screen at 1366×768. Nothing is offered when the text
+  already is that version.
+- **Stays on this computer.** Nothing is sent; no new dependency.
+

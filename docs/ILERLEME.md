@@ -55,9 +55,14 @@ root `Cargo.toml` stays as it is.
       instead of guessing.
 
 ### C. Extras
-- [ ] Son çalışan sürüme dön: last 20 versions of each file in the app data
+- [x] Son çalışan sürüme dön: last 20 versions of each file in the app data
       folder, versions that ran without error marked, one-click restore with
       preview and undo.
+      Each run of a saved file keeps its text in `surumler/` (20 per file,
+      same text kept once); a clean run marks it. The Çıktı header (after a
+      failed run) and the command palette offer it; a box shows the changed lines, Uygula is one
+      Ctrl+Z (D-052, screen `son-calisan`). Unsaved files (examples, new
+      files) get no versions. Not tested by hand on Windows.
 - [ ] Python Rehberi: offline Turkish mini reference (~100 keywords and
       built-ins), searchable, reused in hover cards.
 - [ ] Sunum modu: projector mode with one shortcut.

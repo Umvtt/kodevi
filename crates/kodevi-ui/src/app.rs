@@ -2,7 +2,7 @@
 //! Drawing lives in [`crate::view`].
 
 use std::collections::{HashMap, HashSet};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
 use iced::keyboard::{self, Key, key};
@@ -92,6 +92,8 @@ pub enum Screen {
     Hata,
     /// A missing colon: the error card with Düzelt's preview open.
     Duzelt,
+    /// "Son çalışan sürüme dön" with its preview of what changes.
+    SonCalisan,
 }
 
 /// Where the automatic update stands. Shown in the status bar, in the
@@ -135,6 +137,8 @@ pub enum Confirm {
     DiskChanged,
     /// Ayarlar → Kodevi'yi kaldır.
     Uninstall,
+    /// "Son çalışan sürüme dön": the preview in [`Kodevi::restore`].
+    LastWorking,
 }
 
 /// How long Kodevi waits after starting before the automatic check, so the
@@ -142,7 +146,7 @@ pub enum Confirm {
 const STARTUP_CHECK_DELAY: Duration = Duration::from_secs(3);
 
 impl Screen {
-    pub const ALL: [Screen; 19] = [
+    pub const ALL: [Screen; 20] = [
         Screen::Hosgeldin,
         Screen::Kod,
         Screen::Ara,
@@ -162,6 +166,7 @@ impl Screen {
         Screen::Cikti,
         Screen::Hata,
         Screen::Duzelt,
+        Screen::SonCalisan,
     ];
 
     /// The name used on the command line.
@@ -186,6 +191,7 @@ impl Screen {
             Screen::Cikti => "cikti",
             Screen::Hata => "hata",
             Screen::Duzelt => "duzelt",
+            Screen::SonCalisan => "son-calisan",
         }
     }
 
@@ -198,6 +204,10 @@ impl Screen {
 const SAYAC: &str = "sayi = int(input(\"Kaça kadar sayayım? \"))\ni = 1\nwhile i <= sayi:\n    print(i)\nprint(\"Bitti\")\n";
 
 /// A program with a missing colon, for Düzelt's picture.
+/// [`NOT_KONTROL`] as it last ran without an error, and after a few edits
+/// that broke it.
+const NOT_KONTROL_CALISAN: &str = "not_ = int(input(\"Notun: \"))\nif not_ >= 50:\n    print(\"Geçtin, tebrikler!\")\nelse:\n    print(\"Bir dahakine olur.\")\n";
+const NOT_KONTROL_BOZUK: &str = "not_ = int(input(\"Notun: \"))\nif not_ >= 50:\n    print(\"Geçtin, tebrikler!\"\nelse\n    print(\"Bir dahakine olur.\")\n";
 const NOT_KONTROL: &str = "not_ = int(input(\"Notun: \"))\nif not_ >= 50\n    print(\"Geçtin, tebrikler!\")\nelse:\n    print(\"Bir dahakine olur.\")\n";
 
 /// The whole app state.
@@ -237,6 +247,8 @@ pub struct Kodevi {
     /// This window's recovery copies; `None` in tests and snapshots, or when
     /// the data folder cannot be written.
     recovery: Option<Recovery>,
+    /// The version offered by [`Confirm::LastWorking`].
+    pub(crate) restore: Option<Restore>,
     /// The revision of each document whose copy was last handed over.
     recovery_sent: HashMap<u64, u64>,
     /// Copies left by an earlier Kodevi, waiting for the student's answer.
@@ -330,6 +342,20 @@ struct RunTarget {
     /// The document's revision when it started, to know whether the
     /// crash's lines still match the text.
     revision: u64,
+    /// The version kept of the text that ran (see [`crate::versions`]).
+    version: Option<u64>,
+}
+
+/// A version to go back to, with the preview of what changes.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct Restore {
+    pub doc: u64,
+    /// The document's revision when the preview was made.
+    pub revision: u64,
+    pub version: crate::versions::Version,
+    pub lines: Vec<crate::versions::Line>,
+    /// Lines that change in all.
+    pub changed: usize,
 }
 
 /// A crash and its card.
@@ -348,6 +374,8 @@ pub(crate) struct Crash {
     pub fix_open: bool,
     /// The first time the student meets this kind of error.
     pub first: bool,
+    /// The file has a version that ran without an error.
+    pub last_working: bool,
 }
 
 /// See [`Kodevi::instance`].
@@ -460,6 +488,10 @@ pub enum Message {
     CrashFixCancel,
     /// The preview's Uygula: change the line, as one undo step.
     CrashFixApply,
+    /// "Son çalışan sürüme dön": show what would change.
+    LastWorkingPreview,
+    /// Its Uygula: put that version in the editor, as one undo step.
+    LastWorkingApply,
     /// The window came to the front: look for files changed on disk.
     WindowFocused,
     DiskChecked(Vec<(u64, DiskChange)>),
@@ -675,6 +707,7 @@ impl Kodevi {
             recovery_found: None,
             data_root: None,
             seen_errors: std::collections::BTreeSet::new(),
+            restore: None,
             recent: Vec::new(),
             settings_written: Settings::default(),
             session_written: Session::default(),
@@ -874,8 +907,10 @@ impl Kodevi {
                     doc: id,
                     file: PathBuf::from(file),
                     revision: app.documents[0].editor.revision(),
+                    version: None,
                 });
                 app.crashed(&error);
+
                 app.output.error = Some(error);
             }
             Screen::Duzelt => {
@@ -909,10 +944,29 @@ impl Kodevi {
                     doc: id,
                     file: PathBuf::from("not-kontrol.py"),
                     revision: app.document(id).map_or(0, |d| d.editor.revision()),
+                    version: None,
                 });
                 app.crashed(&error);
                 app.output.error = Some(error);
                 let _ = app.update(Message::CrashFixPreview);
+            }
+            Screen::SonCalisan => {
+                app.panel = None;
+                let id = app.add_document("not-kontrol.py".into(), NOT_KONTROL_BOZUK);
+                app.show_document(id);
+                app.offer_version(
+                    id,
+                    crate::versions::Version {
+                        no: 3,
+                        // Ten minutes ago, so the picture says the same
+                        // every day.
+                        time: std::time::SystemTime::now()
+                            .duration_since(std::time::UNIX_EPOCH)
+                            .map_or(0, |d| d.as_secs())
+                            .saturating_sub(600),
+                        text: NOT_KONTROL_CALISAN.into(),
+                    },
+                );
             }
             Screen::Ara => {
                 app.panel = Some(Panel::Ara);
@@ -988,6 +1042,7 @@ impl Kodevi {
                     doc: id,
                     file: PathBuf::from("faktoriyel.py"),
                     revision: app.documents[0].editor.revision(),
+                    version: None,
                 });
                 app.stepping = true;
                 let variable = |name: &str, value: &str| Variable {
@@ -1188,7 +1243,13 @@ impl Kodevi {
                 Some(Confirm::CloseTab(id)) => self.close_document(id),
                 Some(Confirm::Quit) => return self.quit(),
                 Some(Confirm::Uninstall) => return self.uninstall(),
-                Some(Confirm::Recover | Confirm::OpenLarge | Confirm::DiskChanged) | None => {}
+                Some(
+                    Confirm::Recover
+                    | Confirm::OpenLarge
+                    | Confirm::DiskChanged
+                    | Confirm::LastWorking,
+                )
+                | None => {}
             },
             // For the recovery question this means "later": the copies stay
             // and are offered again at the next start.
@@ -1197,6 +1258,7 @@ impl Kodevi {
                 Some(Confirm::DiskChanged) => self.answer_disk_change(false),
                 Some(Confirm::Recover) => self.recovery_found = None,
                 Some(Confirm::OpenLarge) => self.large_pending = None,
+                Some(Confirm::LastWorking) => self.restore = None,
                 _ => {}
             },
             Message::RecoverRestore => self.restore_recovered(),
@@ -1388,6 +1450,8 @@ impl Kodevi {
                 }
             }
             Message::CrashFixApply => return self.apply_crash_fix(),
+            Message::LastWorkingPreview => self.preview_last_working(),
+            Message::LastWorkingApply => return self.apply_last_working(),
             Message::CrashToggleRaw => {
                 if let Some(crash) = &mut self.crash {
                     crash.raw = !crash.raw;
@@ -1955,6 +2019,7 @@ impl Kodevi {
                 .flatten()
         });
         let first = self.seen_errors.insert(card.rule.clone());
+        let last_working = self.last_working(target.doc).is_some();
         self.crash = Some(Crash {
             card,
             doc,
@@ -1963,8 +2028,93 @@ impl Kodevi {
             fix,
             fix_open: false,
             first,
+            last_working,
         });
         let _ = self.crash_go_to_line(false);
+    }
+
+    /// Keeps the text of a saved file about to run as its newest version.
+    /// Copies of unsaved files (examples, new files) are not kept.
+    fn record_version(&self, doc: u64, file: &Path) -> Option<u64> {
+        let root = self.data_root.as_ref()?;
+        let doc = self.document(doc)?;
+        if doc.path.as_deref() != Some(file) {
+            return None;
+        }
+        crate::versions::record(root, file, &doc.editor.rope().to_string()).ok()
+    }
+
+    /// The run ended without an error: its version is one that worked.
+    fn mark_version_worked(&self) {
+        if let (Some(root), Some(target)) = (&self.data_root, &self.run_target)
+            && let Some(no) = target.version
+        {
+            let _ = crate::versions::mark_worked(root, &target.file, no);
+        }
+    }
+
+    /// The newest version of a saved document that ran without an error and
+    /// differs from its text now.
+    fn last_working(&self, doc: u64) -> Option<crate::versions::Version> {
+        let root = self.data_root.as_ref()?;
+        let doc = self.document(doc)?;
+        let path = doc.path.as_ref()?;
+        crate::versions::last_working(root, path, &doc.editor.rope().to_string())
+    }
+
+    /// "Son çalışan sürüme dön": asks with a preview of the change, or says
+    /// there is nothing to go back to.
+    fn preview_last_working(&mut self) {
+        let Some(id) = self.active_document().map(|d| d.id) else {
+            return;
+        };
+        match self.last_working(id) {
+            Some(version) => self.offer_version(id, version),
+            None => {
+                self.notice = Some(Notice::info(t!("surum.yok")));
+            }
+        }
+    }
+
+    /// Opens [`Confirm::LastWorking`] for `version` of document `id`.
+    pub(crate) fn offer_version(&mut self, id: u64, version: crate::versions::Version) {
+        let Some(doc) = self.document(id) else {
+            return;
+        };
+        let (lines, changed) =
+            crate::versions::changes(&doc.editor.rope().to_string(), &version.text);
+        self.restore = Some(Restore {
+            doc: id,
+            revision: doc.editor.revision(),
+            version,
+            lines,
+            changed,
+        });
+        self.confirm = Some(Confirm::LastWorking);
+    }
+
+    /// The preview's Uygula: the whole text becomes that version, as one
+    /// undo step, if the text did not change meanwhile.
+    fn apply_last_working(&mut self) -> Task<Message> {
+        if self.confirm == Some(Confirm::LastWorking) {
+            self.confirm = None;
+        }
+        let Some(restore) = self.restore.take() else {
+            return Task::none();
+        };
+        let Some(doc) = self.document_mut(restore.doc) else {
+            return Task::none();
+        };
+        if doc.editor.revision() != restore.revision {
+            return Task::none();
+        }
+        doc.editor.replace_all_text(&restore.version.text);
+        if let Some(crash) = &mut self.crash {
+            crash.open = false;
+            crash.fix_open = false;
+        }
+        self.notice = Some(Notice::info(t!("surum.donuldu")));
+        crate::code_view::focus_editor()
     }
 
     /// "Düzelt" → Uygula: replaces the failing line with the fix as one
@@ -2099,10 +2249,12 @@ impl Kodevi {
     fn start_run(&mut self, doc: u64, file: PathBuf) -> Task<Message> {
         self.running = None;
         self.crash = None;
+        let version = self.record_version(doc, &file);
         self.run_target = Some(RunTarget {
             doc,
             file: file.clone(),
             revision: self.document(doc).map_or(0, |d| d.editor.revision()),
+            version,
         });
         self.run_generation += 1;
         let generation = self.run_generation;
@@ -2266,6 +2418,7 @@ impl Kodevi {
                 } else if exit.stopped {
                     Status::Stopped
                 } else if exit.code == Some(0) && self.output.error.is_none() {
+                    self.mark_version_worked();
                     Status::Finished(exit.elapsed)
                 } else {
                     Status::Failed(exit.elapsed)
@@ -4424,6 +4577,54 @@ mod tests {
         let text = String::from_utf8(state::to_bytes(&settings)).unwrap();
         assert!(text.contains("gorulen-hatalar"), "{text}");
         assert!(!state::to_bytes(&Settings::default()).starts_with(b"gorulen"));
+    }
+
+    #[test]
+    fn going_back_to_the_last_working_version_is_one_undo_step() {
+        use crate::snapshot::simulator::Simulator;
+
+        let root = crate::recovery::tests::temp_root("son-calisan");
+        let file = root.join("ders.py");
+        std::fs::write(&file, "print('tamam')\n").unwrap();
+        let mut app = Kodevi::new(ThemeKind::Gece);
+        app.data_root = Some(root.clone());
+        let mut sim = Simulator::new(app);
+        sim.apply(Message::OpenRecent(file.clone()));
+        sim.kod_modu();
+        // Nothing has run yet, so there is nothing to go back to.
+        sim.apply(Message::LastWorkingPreview);
+        assert_eq!(sim.app.confirm, None);
+        assert_eq!(
+            sim.app.notice.as_ref().map(|n| n.text.as_str()),
+            Some(t!("surum.yok"))
+        );
+        sim.apply(Message::Run);
+        assert!(
+            matches!(sim.app.output.status, crate::run::Status::Finished(_)),
+            "{:?}",
+            sim.app.output.status
+        );
+
+        sim.ctrl("a");
+        sim.type_text("x = = 1");
+        sim.apply(Message::Run);
+        let crash = sim.app.crash.clone().expect("a syntax error");
+        assert!(crash.last_working);
+        let _ = sim.app.view();
+
+        sim.apply(Message::LastWorkingPreview);
+        assert_eq!(sim.app.confirm, Some(Confirm::LastWorking));
+        let restore = sim.app.restore.clone().unwrap();
+        assert_eq!(restore.changed, 1);
+        let _ = sim.app.view();
+        sim.apply(Message::LastWorkingApply);
+        assert_eq!(sim.app.confirm, None);
+        let text = |sim: &Simulator| sim.app.documents[0].editor.rope().to_string();
+        assert_eq!(text(&sim), "print('tamam')\n");
+        let id = sim.app.documents[0].id;
+        sim.apply(Message::Editor(id, Action::Command(Command::Undo)));
+        assert_eq!(text(&sim), "x = = 1");
+        let _ = std::fs::remove_dir_all(root);
     }
 
     #[test]

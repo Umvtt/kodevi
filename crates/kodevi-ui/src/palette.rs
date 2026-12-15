@@ -85,6 +85,12 @@ pub fn commands(app: &Kodevi) -> Vec<Entry> {
                 "",
                 Message::SaveAs,
             ),
+            entry(
+                t!("komut.son-calisan"),
+                "",
+                "sürüm geri dön önceki eski hatasız",
+                Message::LastWorkingPreview,
+            ),
             entry(t!("komut.geri-al"), "Ctrl Z", "", edit(Command::Undo)),
             entry(t!("komut.yinele"), "Ctrl Y", "", edit(Command::Redo)),
             entry(
