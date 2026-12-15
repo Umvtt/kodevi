@@ -214,6 +214,12 @@ pub fn commands(app: &Kodevi) -> Vec<Entry> {
             Message::TogglePanel(Panel::Rehber),
         ),
         entry(
+            t!("komut.hakkinda"),
+            "",
+            "sürüm lisans versiyon teşekkür",
+            Message::AboutOpen,
+        ),
+        entry(
             t!("komut.sunum"),
             "F11",
             "projeksiyon tahta büyüt sınıf",

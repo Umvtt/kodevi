@@ -1049,3 +1049,15 @@ a working program can go back to it.
 - **Where:** the command palette for now ("Kodu resim olarak kaydet",
   "Kodu resim olarak kopyala"). Drawing runs on a worker thread.
 
+## D-056 Kodevi hakkında (2026-12-15)
+
+- **A box, not a screen:** opened from a button at the bottom of Ayarlar
+  and from the command palette; Esc, Kapat or a click outside closes it.
+- **The link is copied, not opened.** Opening a browser would be a new way
+  for Kodevi to reach the internet; the only network request stays the
+  update check (docs/AG-ISTEKLERI.md).
+- **Credits come from THIRD_PARTY_NOTICES.md**, read when Kodevi is built,
+  so the file and the app always list the same works. Notes in brackets
+  are left out and the few English words (icons, BSD-style, public
+  domain) are shown in Turkish; license names stay as they are.
+

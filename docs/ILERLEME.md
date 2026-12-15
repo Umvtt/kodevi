@@ -89,9 +89,17 @@ root `Cargo.toml` stays as it is.
       Windows clipboard code as the flowchart; not tested by hand on
       Windows or pasted into Word here. There is no button for it yet,
       only the command palette (see the question below).
-- [ ] "Kodevi hakkında" page: version, MIT license, open-source credits,
+- [x] "Kodevi hakkında" page: version, MIT license, open-source credits,
       repository link.
-- [ ] A calm, short success message when a program ends without error.
+      A box opened from a button at the bottom of Ayarlar and from the
+      command palette: version, one line on the MIT license, the repository
+      link with "Bağlantıyı kopyala" (copied, not opened: Kodevi opens no
+      web pages), and the credits read from THIRD_PARTY_NOTICES.md at build
+      time, with its few English words in Turkish (D-056, screen
+      `hakkinda`). Not tested by hand on Windows.
+- [x] A calm, short success message when a program ends without error.
+      Already there: the Çıktı header shows "Program bitti • 1,2 sn" in
+      green (screen `sunum` shows it). Nothing added, no confetti.
 
 ### D. Polish and release readiness
 - [ ] THIRD_PARTY_NOTICES.md checked against the real dependency tree.

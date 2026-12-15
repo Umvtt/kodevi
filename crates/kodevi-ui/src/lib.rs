@@ -3,6 +3,7 @@
 //! Keep this crate thin: logic lives in the UI-free crates, so the toolkit
 //! could be swapped (see docs/DECISIONS.md).
 
+pub(crate) mod about;
 pub mod app;
 mod clipboard;
 mod code_image;

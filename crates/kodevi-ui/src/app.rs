@@ -102,6 +102,8 @@ pub enum Screen {
     RehberKart,
     /// Sunum modu after a run, for the projector.
     Sunum,
+    /// "Kodevi hakkında".
+    Hakkinda,
 }
 
 /// Where the automatic update stands. Shown in the status bar, in the
@@ -147,6 +149,8 @@ pub enum Confirm {
     Uninstall,
     /// "Son çalışan sürüme dön": the preview in [`Kodevi::restore`].
     LastWorking,
+    /// "Kodevi hakkında": version, license, credits.
+    About,
 }
 
 /// How long Kodevi waits after starting before the automatic check, so the
@@ -154,7 +158,7 @@ pub enum Confirm {
 const STARTUP_CHECK_DELAY: Duration = Duration::from_secs(3);
 
 impl Screen {
-    pub const ALL: [Screen; 23] = [
+    pub const ALL: [Screen; 24] = [
         Screen::Hosgeldin,
         Screen::Kod,
         Screen::Ara,
@@ -178,6 +182,7 @@ impl Screen {
         Screen::Rehber,
         Screen::RehberKart,
         Screen::Sunum,
+        Screen::Hakkinda,
     ];
 
     /// The name used on the command line.
@@ -206,6 +211,7 @@ impl Screen {
             Screen::Rehber => "rehber",
             Screen::RehberKart => "rehber-kart",
             Screen::Sunum => "sunum",
+            Screen::Hakkinda => "hakkinda",
         }
     }
 
@@ -626,6 +632,10 @@ pub enum Message {
     CodeImageSave,
     CodeImagePath(Option<PathBuf>),
     CodeImageSaved(Result<PathBuf, String>),
+    /// Opens "Kodevi hakkında".
+    AboutOpen,
+    /// Copies the repository link from "Kodevi hakkında".
+    AboutCopyLink,
     /// "Kodu resim olarak kopyala".
     CodeImageCopy,
     CodeImageCopied(Result<(), String>),
@@ -1096,6 +1106,10 @@ impl Kodevi {
                     ));
                 }
             }
+            Screen::Hakkinda => {
+                app.panel = Some(Panel::Ayarlar);
+                let _ = app.update(Message::AboutOpen);
+            }
             Screen::Sunum => {
                 use crate::run::Kind;
                 let _ = app.update(Message::OpenExample(1));
@@ -1402,7 +1416,8 @@ impl Kodevi {
                     Confirm::Recover
                     | Confirm::OpenLarge
                     | Confirm::DiskChanged
-                    | Confirm::LastWorking,
+                    | Confirm::LastWorking
+                    | Confirm::About,
                 )
                 | None => {}
             },
@@ -1782,6 +1797,14 @@ impl Kodevi {
                     self.notice = Some(Notice::info(t!("sunum.acik")));
                 }
                 self.hover = None;
+            }
+            Message::AboutOpen => {
+                self.palette = None;
+                self.confirm = Some(Confirm::About);
+            }
+            Message::AboutCopyLink => {
+                self.notice = Some(Notice::info(t!("hakkinda.kopyalandi")));
+                return iced::clipboard::write(env!("CARGO_PKG_REPOSITORY").to_string());
             }
             Message::CodeImageSave => {
                 let Some(snippet) = self.code_snippet() else {

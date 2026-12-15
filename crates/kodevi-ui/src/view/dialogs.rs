@@ -249,6 +249,18 @@ pub fn confirm(app: &Kodevi) -> Option<Element<'_, Message>> {
                 ],
             )
         }
+        Confirm::About => (
+            t!("hakkinda.baslik").to_string(),
+            t!("hakkinda.metin", surum = env!("CARGO_PKG_VERSION")),
+            row![
+                Space::new().width(Fill),
+                action(
+                    t!("hakkinda.kapat"),
+                    ButtonKind::Primary,
+                    Message::ConfirmCancel
+                ),
+            ],
+        ),
         Confirm::Recover => {
             let files = app
                 .recovery_found
@@ -304,6 +316,10 @@ pub fn confirm(app: &Kodevi) -> Option<Element<'_, Message>> {
     {
         content = content.push(version_preview(app, &restore.lines));
         width = PREVIEW_WIDTH;
+    }
+    if question == Confirm::About {
+        content = content.push(about(app));
+        width = ABOUT_WIDTH;
     }
     let card = container(
         content
@@ -375,3 +391,60 @@ pub fn notice(app: &Kodevi) -> Option<Element<'_, Message>> {
             .into(),
     )
 }
+
+/// "Kodevi hakkında" is wide enough for the credits on one line each.
+const ABOUT_WIDTH: f32 = 520.0;
+
+/// The repository link and the open-source credits under the license line.
+fn about(app: &Kodevi) -> Element<'_, Message> {
+    let m = metrics();
+    let p = style::palette(app.theme);
+    let heading = |label: &'static str| text(label).size(m.ui_font_size).font(fonts::UI_SEMIBOLD);
+    let link = row![
+        text(env!("CARGO_PKG_REPOSITORY"))
+            .size(m.ui_font_size)
+            .font(fonts::CODE)
+            .style(style::text_color(color(p.accent_text))),
+        Space::new().width(Fill),
+        button(text(t!("hakkinda.baglanti-kopyala")).size(m.ui_font_size))
+            .padding([m.space(1), m.space(3)])
+            .style(style::button(app.theme, ButtonKind::Secondary))
+            .on_press(Message::AboutCopyLink),
+    ]
+    .spacing(m.space(2))
+    .align_y(Alignment::Center);
+
+    let credits = crate::about::credits().into_iter().map(|(part, license)| {
+        row![
+            text(part).size(m.ui_font_size).width(Fill),
+            text(license)
+                .size(m.ui_font_size)
+                .style(style::text_color(color(p.muted_text))),
+        ]
+        .spacing(m.space(3))
+        .into()
+    });
+    let credits = scrollable(
+        column(credits)
+            .spacing(m.space(2))
+            .padding(iced::Padding::ZERO.right(m.space(3))),
+    )
+    .height(Length::Fixed(CREDITS_HEIGHT));
+
+    column![
+        heading(t!("hakkinda.kaynak-kodu")),
+        link,
+        Space::new().height(m.space(1)),
+        heading(t!("hakkinda.tesekkurler")),
+        credits,
+        text(t!("hakkinda.rust"))
+            .size(m.ui_font_size)
+            .line_height(m.ui_line_height)
+            .style(style::text_color(color(p.muted_text))),
+    ]
+    .spacing(m.space(2))
+    .into()
+}
+
+/// The credits list scrolls beyond this height.
+const CREDITS_HEIGHT: f32 = 200.0;

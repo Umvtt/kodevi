@@ -435,6 +435,10 @@ fn settings(app: &Kodevi) -> Element<'_, Message> {
             risk_tips,
             Space::new().height(m.space(3)),
             super::update::settings_group(app),
+            button(text(t!("hakkinda.dugme")).size(m.ui_font_size))
+                .padding([m.space(2), m.space(3)])
+                .style(style::button(app.theme, ButtonKind::Secondary))
+                .on_press(Message::AboutOpen),
         ]
         .extend(app.can_uninstall.then(|| {
             column![

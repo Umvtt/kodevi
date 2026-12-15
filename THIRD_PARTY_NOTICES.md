@@ -20,6 +20,7 @@ build. Its license texts are in `python/licenses` (in the source tree:
 `runtime/licenses`).
 
 The Rust libraries Kodevi is built from are all under licenses that
-`deny.toml` allows (MIT, Apache-2.0, BSD, ISC, Zlib and similar). A full,
-generated list (with `cargo about`) and the same list inside the app under
-"Hakkında → Açık kaynak lisansları" arrive in milestone M7.
+`deny.toml` allows (MIT, Apache-2.0, BSD, ISC, Zlib and similar). The
+table above is also shown inside the app, under Ayarlar → Kodevi hakkında
+(read from this file when Kodevi is built). A full, generated list of the
+Rust libraries (with `cargo about`) is not made yet.

@@ -2,6 +2,9 @@
 
 ## Yayımlanmadı
 
+- **Kodevi hakkında:** Ayarlar'ın en altında. Sürümü, lisansı, kaynak
+  kodunun adresini ve Kodevi'de kullanılan açık kaynak çalışmaları
+  gösterir.
 - **Kodu resim olarak kaydet:** komut listesinde (F1) "Kodu resim olarak
   kaydet" ve "Kodu resim olarak kopyala" var. Renkli, satır numaralı bir
   PNG yapar; bir yer seçtiysen yalnızca o satırları alır.
