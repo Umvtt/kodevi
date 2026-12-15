@@ -257,14 +257,24 @@ pub(crate) mod simulator {
                 match action {
                     Action::Output(message) => self.apply(message),
                     Action::Widget(mut operation) => {
-                        let mut ui = UserInterface::build(
-                            self.app.view(),
-                            self.size,
-                            std::mem::take(&mut self.cache),
-                            &mut self.renderer,
-                        );
-                        ui.operate(&self.renderer, operation.as_mut());
-                        self.cache = ui.into_cache();
+                        // An operation can come in steps (focus_next first
+                        // counts the fields), as the running program runs it.
+                        loop {
+                            let mut ui = UserInterface::build(
+                                self.app.view(),
+                                self.size,
+                                std::mem::take(&mut self.cache),
+                                &mut self.renderer,
+                            );
+                            ui.operate(&self.renderer, operation.as_mut());
+                            self.cache = ui.into_cache();
+                            match operation.finish() {
+                                iced::advanced::widget::operation::Outcome::Chain(next) => {
+                                    operation = next;
+                                }
+                                _ => break,
+                            }
+                        }
                     }
                     _ => {}
                 }

@@ -1482,7 +1482,13 @@ pub(crate) fn paint_shape(
     let tint = shape_tint(p, shape);
     let path = shape_path(shape, r.x, r.y, r.width, r.height, scale);
     frame.fill(&path, color(p.editor));
-    frame.fill(&path, Color { a: 0.16, ..tint });
+    frame.fill(
+        &path,
+        Color {
+            a: kodevi_theme::SHAPE_FILL_ALPHA,
+            ..tint
+        },
+    );
     let (line, width) = outline.unwrap_or((tint, (1.5 * scale).max(1.0)));
     frame.stroke(&path, Stroke::default().with_color(line).with_width(width));
     if shape == Shape::Subprogram {
@@ -1726,7 +1732,7 @@ impl ChartView<'_> {
                 frame.fill(
                     &path,
                     Color {
-                        a: 0.18,
+                        a: kodevi_theme::STEP_FILL_ALPHA,
                         ..color(p.success)
                     },
                 );
@@ -1761,7 +1767,7 @@ impl ChartView<'_> {
                 frame.fill(
                     &path,
                     Color {
-                        a: 0.14,
+                        a: kodevi_theme::CRASH_FILL_ALPHA,
                         ..color(p.error)
                     },
                 );
@@ -1794,7 +1800,13 @@ impl ChartView<'_> {
                 frame.fill_text(Text {
                     content: line.clone(),
                     position: Point::new(cx, y),
-                    color: color(if is_note { p.muted_text } else { p.text }),
+                    // On a lit or marked symbol the quieter color is too
+                    // faint (kodevi-theme's contrast check).
+                    color: color(if is_note && !active && !crashed {
+                        p.muted_text
+                    } else {
+                        p.text
+                    }),
                     size: Pixels(TEXT_SIZE * z),
                     font: fonts::CODE,
                     align_x: text::Alignment::Center,

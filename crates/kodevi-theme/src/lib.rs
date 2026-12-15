@@ -11,7 +11,10 @@ use serde::Deserialize;
 
 mod contrast;
 
-pub use contrast::{ContrastProblem, check_contrast, contrast_ratio};
+pub use contrast::{
+    CRASH_FILL_ALPHA, ContrastProblem, SHAPE_FILL_ALPHA, STEP_FILL_ALPHA, check_contrast,
+    contrast_ratio, mix,
+};
 
 /// The three built-in themes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

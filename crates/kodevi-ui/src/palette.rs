@@ -4,12 +4,14 @@
 
 use iced::widget::{Id, column, container, mouse_area, opaque, row, scrollable, text, text_input};
 use iced::{Alignment, Color, Element, Fill, Length, Task};
+use kodevi_akis::layout::Words;
 use kodevi_editor::search::fold;
 use kodevi_i18n::t;
 use kodevi_theme::ThemeKind;
 
 use crate::app::{Kodevi, Message, Panel, SizeChange};
 use crate::code_view::{Action, Command};
+use crate::flow::{FlowMessage, Mode};
 use crate::fonts;
 use crate::style::{self, color, metrics};
 
@@ -72,6 +74,13 @@ pub fn commands(app: &Kodevi) -> Vec<Entry> {
         let edit = |c: Command| Message::Editor(id, Action::Command(c));
         list.extend([
             entry(t!("komut.calistir"), "F5", "baslat", Message::Run),
+            entry(t!("komut.durdur"), "Shift F5", "bitir kes", Message::Stop),
+            entry(
+                t!("komut.gorunum"),
+                "Ctrl Shift A",
+                "akış diyagramı kod görünüm mod",
+                Message::Flow(FlowMessage::ToggleMode),
+            ),
             entry(
                 t!("komut.adim-adim"),
                 "F10",
@@ -168,6 +177,26 @@ pub fn commands(app: &Kodevi) -> Vec<Entry> {
                 Message::CloseActiveTab,
             ),
         ]);
+        if app.mode == Mode::Akis {
+            let (label, words) = match app.words {
+                Words::Turkish => (t!("komut.akis-python"), Words::Python),
+                Words::Python => (t!("komut.akis-turkce"), Words::Turkish),
+            };
+            list.extend([
+                entry(
+                    t!("komut.disa-aktar"),
+                    "",
+                    "png pdf svg resim kaydet ödev",
+                    Message::Flow(FlowMessage::ExportOpen),
+                ),
+                entry(
+                    label,
+                    "",
+                    "akış yazı dil",
+                    Message::Flow(FlowMessage::SetWords(words)),
+                ),
+            ]);
+        }
     }
     list.extend([
         entry(t!("komut.sonraki-sekme"), "Ctrl Tab", "", Message::NextTab),
@@ -208,6 +237,18 @@ pub fn commands(app: &Kodevi) -> Vec<Entry> {
             Message::TogglePanel(Panel::Ara),
         ),
         entry(
+            t!("komut.hatalar"),
+            "Ctrl Shift M",
+            "panel hata",
+            Message::TogglePanel(Panel::Hatalar),
+        ),
+        entry(
+            t!("komut.hosgeldin"),
+            "",
+            "başlangıç örnek",
+            Message::ShowWelcome,
+        ),
+        entry(
             t!("komut.rehber"),
             "Ctrl Shift R",
             "python yardım başvuru sözlük",
@@ -244,6 +285,14 @@ pub fn commands(app: &Kodevi) -> Vec<Entry> {
             Message::ToggleBottomPanel,
         ),
     ]);
+    if app.can_update() {
+        list.push(entry(
+            t!("komut.guncelleme"),
+            "",
+            "yeni sürüm indir",
+            Message::CheckUpdates,
+        ));
+    }
     list
 }
 

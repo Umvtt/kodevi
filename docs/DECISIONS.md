@@ -1097,3 +1097,20 @@ a working program can go back to it.
   same start, the tour waits for the next start.
 - **Esc on any question equals Vazgeç**, so each question cleans up the
   same way however it is closed.
+
+## D-060 Keyboard-only use and flowchart contrast (2026-12-15)
+
+- **Buttons stay mouse-only, their actions do not.** iced 0.14 buttons
+  cannot take the keyboard focus, and building our own focusable button
+  would touch every screen. Instead every button's action is in the
+  command list (F1) or has a shortcut, and the theme test lists the
+  colours so they stay readable.
+- **Tab moves between text fields** (focus_next / focus_previous) only
+  when no widget used the key, so the code editor keeps Tab and Shift+Tab
+  for indenting.
+- **Enter answers a question with its highlighted button.** Where the
+  highlighted button is the safe one (Vazgeç, Kapat), Enter does that.
+- **Flowchart colours are part of the contrast test:** symbol tint
+  against the canvas ≥ 3:1 (a graphic), text on any fill ≥ 4.5:1. Notes
+  on a lit symbol use the normal text colour.
+

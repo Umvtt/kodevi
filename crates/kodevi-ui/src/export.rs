@@ -512,8 +512,9 @@ pub fn svg(diagram: &Diagram, layout: &Layout, header: Option<&Header>) -> Strin
         let _ = writeln!(out, "{shape} fill=\"{paper}\"/>");
         let _ = writeln!(
             out,
-            "{shape} fill=\"{}\" fill-opacity=\"0.16\" stroke=\"{}\" stroke-width=\"1.5\"/>",
+            "{shape} fill=\"{}\" fill-opacity=\"{}\" stroke=\"{}\" stroke-width=\"1.5\"/>",
             hex(tint),
+            kodevi_theme::SHAPE_FILL_ALPHA,
             hex(tint)
         );
         if node.shape == Shape::Subprogram {

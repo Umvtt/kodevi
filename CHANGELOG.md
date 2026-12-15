@@ -2,6 +2,12 @@
 
 ## Yayımlanmadı
 
+- **Klavyeyle daha kolay kullanım:** Sorularda Enter vurgulu düğmeye
+  basar. Akış formlarında Tab ve Shift+Tab alanlar arasında gezer. Komut
+  listesine (F1) Durdur, Akış/Kod, Dışa aktar, Hatalar, Hoş geldin ve
+  Güncellemeleri denetle eklendi.
+- **Daha okunur akış diyagramı:** Çalışan veya hata veren adımın üstündeki
+  açıklama yazısı artık daha koyu ve okunur.
 - **Daha hızlı yazma:** Kod görünümünde büyük dosyalarda her tuşta akış
   diyagramı yeniden hesaplanmıyor; yazarken gecikme azaldı.
 - **Kısa tanıtım:** Kodevi ilk açıldığında 3 adımlık kısa bir tanıtım

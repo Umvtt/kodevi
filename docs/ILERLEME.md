@@ -152,8 +152,22 @@ root `Cargo.toml` stays as it is.
       mode does. Example pictures are cached. Numbers are in PERFORMANS.md.
       Not measured: cold start, memory and idle CPU in a real Windows
       window, and old school PCs.
-- [ ] Accessibility pass: contrast, keyboard-only use, focus order, visible
+- [x] Accessibility pass: contrast, keyboard-only use, focus order, visible
       focus.
+      Contrast: the theme test now also checks the flowchart symbols in all
+      three themes (each symbol's colour against the canvas ≥ 3:1, text on
+      its fill ≥ 4.5:1, text on the lit "running" and "error" symbols
+      ≥ 4.5:1). It found grey notes on lit symbols at 3.6–4.5:1; they are
+      now drawn in the normal text colour. Keyboard: Enter answers every
+      question with its highlighted button; Tab and Shift+Tab move between
+      the fields of the flowchart forms (the code editor keeps Tab for
+      indenting); F1 gained Durdur, Akış/Kod, Dışa aktar, Python/Türkçe
+      sözcükler, Hatalar, Hoş geldin and Güncellemeleri denetle, so every
+      button's action can be reached without a mouse. Visible focus: text
+      fields show a focus ring. Limit: iced buttons cannot take the
+      keyboard focus, so Tab does not walk through buttons; their actions
+      are in F1 or have a shortcut (D-060). Not tested by hand or with a
+      screen reader; tested with unit tests and the simulator.
 - [ ] CONTRIBUTING.md, issue templates, 5 "good first issue" ideas (below).
 - [ ] README: screenshots and a short feature list.
 

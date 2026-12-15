@@ -9,6 +9,27 @@ pub const MIN_TEXT_CONTRAST: f64 = 4.5;
 /// WCAG AA for non-text parts that carry meaning (focus ring, icons).
 pub const MIN_UI_CONTRAST: f64 = 3.0;
 
+/// How strongly a flowchart symbol is filled with its color, over the
+/// editor background. The words in the symbol sit on that mix.
+pub const SHAPE_FILL_ALPHA: f32 = 0.16;
+/// The extra green over the symbol about to run in Adım adım çalıştır.
+pub const STEP_FILL_ALPHA: f32 = 0.18;
+/// The extra red over the symbol where the program stopped with an error.
+pub const CRASH_FILL_ALPHA: f32 = 0.14;
+
+/// `top` drawn over `bottom` with opacity `alpha`.
+pub fn mix(bottom: Color, top: Color, alpha: f32) -> Color {
+    let channel = |b: u8, t: u8| {
+        let value = f32::from(b) * (1.0 - alpha) + f32::from(t) * alpha;
+        value.round().clamp(0.0, 255.0) as u8
+    };
+    Color {
+        r: channel(bottom.r, top.r),
+        g: channel(bottom.g, top.g),
+        b: channel(bottom.b, top.b),
+    }
+}
+
 /// The contrast ratio between two colors, from 1 (same) to 21 (black on white).
 pub fn contrast_ratio(a: Color, b: Color) -> f64 {
     let (la, lb) = (relative_luminance(a), relative_luminance(b));
@@ -97,6 +118,37 @@ pub fn check_contrast(tokens: &Tokens) -> Vec<ContrastProblem> {
             p.accent,
             MIN_TEXT_CONTRAST,
         );
+
+        // Flowchart symbols: the outline must stand out from the editor, and
+        // the words (and the quieter note under them) must be readable on
+        // the fill, also when the symbol is lit while stepping or marked
+        // with an error.
+        for (shape_name, tint) in [
+            ("shape Başla/Bitir (success)", p.success),
+            ("shape Girdi/Çıktı (info)", p.info),
+            ("shape Karar (warning)", p.warning),
+            ("shape Döngü (accent)", p.accent),
+            ("shape Alt program (syntax.function)", p.syntax.function),
+            ("shape İşlem (muted_text)", p.muted_text),
+        ] {
+            check(shape_name, tint, "editor", p.editor, MIN_UI_CONTRAST);
+            let fill = mix(p.editor, tint, SHAPE_FILL_ALPHA);
+            check("text", p.text, shape_name, fill, MIN_TEXT_CONTRAST);
+            check(
+                "muted_text",
+                p.muted_text,
+                shape_name,
+                fill,
+                MIN_TEXT_CONTRAST,
+            );
+            // A lit or marked symbol draws its note in the text color too.
+            for (lit_name, lit) in [
+                ("stepping symbol", mix(fill, p.success, STEP_FILL_ALPHA)),
+                ("error symbol", mix(fill, p.error, CRASH_FILL_ALPHA)),
+            ] {
+                check("text", p.text, lit_name, lit, MIN_TEXT_CONTRAST);
+            }
+        }
 
         // Code is drawn on the editor, on the current line and on selections.
         let s = &p.syntax;

@@ -651,6 +651,11 @@ pub enum Message {
     TourStart,
     TourNext,
     TourBack,
+    /// Enter while a question is shown: its highlighted (primary) button.
+    ConfirmEnter,
+    /// Tab and Shift+Tab: the next or previous text field.
+    FocusNext,
+    FocusPrevious,
     /// Copies the repository link from "Kodevi hakkında".
     AboutCopyLink,
     /// "Kodu resim olarak kopyala".
@@ -1841,6 +1846,25 @@ impl Kodevi {
                 self.palette = None;
                 self.confirm = Some(Confirm::About);
             }
+            Message::ConfirmEnter => {
+                let primary = match self.confirm {
+                    Some(Confirm::CloseTab(_)) => Message::ConfirmSave,
+                    Some(Confirm::OpenLarge) => Message::OpenLargeAnyway,
+                    Some(Confirm::DiskChanged) => Message::DiskKeepMine,
+                    Some(Confirm::LastWorking) => Message::LastWorkingApply,
+                    Some(Confirm::Recover) => Message::RecoverRestore,
+                    Some(Confirm::Tour(_)) => Message::TourNext,
+                    // Here the highlighted button is the safe one: Vazgeç
+                    // or Kapat.
+                    Some(Confirm::Quit | Confirm::Uninstall | Confirm::About) => {
+                        Message::ConfirmCancel
+                    }
+                    None => return Task::none(),
+                };
+                return self.update_inner(primary);
+            }
+            Message::FocusNext => return iced::widget::operation::focus_next(),
+            Message::FocusPrevious => return iced::widget::operation::focus_previous(),
             Message::TourStart => {
                 self.palette = None;
                 self.confirm = Some(Confirm::Tour(0));
@@ -3308,8 +3332,23 @@ impl Kodevi {
         } else {
             Subscription::none()
         };
+        // Enter answers a question with its highlighted button, so every
+        // question can be answered without the mouse (Esc is Vazgeç).
+        let confirm_keys = if self.confirm.is_some() {
+            iced::event::listen_with(|event, _, _| match event {
+                iced::Event::Keyboard(keyboard::Event::KeyPressed {
+                    key: Key::Named(key::Named::Enter),
+                    modifiers,
+                    ..
+                }) if modifiers.is_empty() => Some(Message::ConfirmEnter),
+                _ => None,
+            })
+        } else {
+            Subscription::none()
+        };
         Subscription::batch([
             palette_keys,
+            confirm_keys,
             keyboard::listen().filter_map(shortcut),
             window::close_requests().map(Message::CloseRequested),
             iced::event::listen_with(|event, _, _| match event {
@@ -3384,6 +3423,15 @@ pub(crate) fn shortcut(event: keyboard::Event) -> Option<Message> {
             Message::FindPrevious
         } else {
             Message::FindNext
+        });
+    }
+    if key == Key::Named(key::Named::Tab) && !modifiers.command() && !modifiers.alt() {
+        // Tab moves between the text fields of a form (the flowchart's
+        // symbol and picture forms); the code editor keeps its own Tab.
+        return Some(if modifiers.shift() {
+            Message::FocusPrevious
+        } else {
+            Message::FocusNext
         });
     }
     if modifiers.is_empty() {
@@ -4153,6 +4201,11 @@ impl Kodevi {
         let chart = doc.flow.chart.as_ref()?;
         let (diagram, node) = chart.node_at_line(line)?;
         (diagram == doc.flow.diagram).then_some(node)
+    }
+
+    /// Whether Kodevi was installed with its updater (not a test build).
+    pub(crate) fn can_update(&self) -> bool {
+        self.updater.is_some()
     }
 
     /// Adım adım çalıştır on this document.
@@ -5350,6 +5403,91 @@ mod tests {
         let _ = app.update(Message::Escape);
         assert_eq!(app.confirm, None);
         assert!(app.tour_seen);
+    }
+
+    #[test]
+    fn tab_moves_between_the_fields_of_a_form() {
+        use crate::flow::FlowMessage as F;
+        use crate::snapshot::simulator::Simulator;
+        use iced::keyboard::{Key, Modifiers, key};
+
+        let mut sim = Simulator::new(Kodevi::new(ThemeKind::Gece));
+        sim.apply(Message::OpenExample(0));
+        sim.apply(Message::Flow(F::ExportOpen));
+        sim.apply(Message::Flow(F::ExportHeader(true)));
+        let header = |sim: &Simulator| {
+            let h = &sim.app.flow.export.as_ref().expect("the card").header;
+            [
+                h.title.clone(),
+                h.name.clone(),
+                h.class.clone(),
+                h.number.clone(),
+                h.date.clone(),
+            ]
+        };
+        let tab = |sim: &mut Simulator, modifiers| {
+            sim.key(Key::Named(key::Named::Tab), modifiers, None);
+        };
+        // Which field the typed text went into.
+        let typed_into = |sim: &mut Simulator, text: &str| {
+            let before = header(sim);
+            sim.type_text(text);
+            let after = header(sim);
+            let changed: Vec<usize> = (0..5).filter(|&i| before[i] != after[i]).collect();
+            assert_eq!(changed.len(), 1, "{before:?} → {after:?}");
+            assert!(after[changed[0]].ends_with(text), "{after:?}");
+            changed[0]
+        };
+
+        // The card's fields come in order: Başlık, Ad, Sınıf, No, Tarih.
+        // Tab until the first field has the focus.
+        let mut first = None;
+        for _ in 0..12 {
+            tab(&mut sim, Modifiers::empty());
+            let before = header(&sim);
+            sim.type_text("x");
+            if header(&sim) != before {
+                first = Some(());
+                break;
+            }
+        }
+        assert!(first.is_some(), "Tab reaches a field of the card");
+        let a = typed_into(&mut sim, "y");
+        tab(&mut sim, Modifiers::empty());
+        let b = typed_into(&mut sim, "z");
+        assert_eq!(b, a + 1, "Tab goes to the next field");
+        tab(&mut sim, Modifiers::SHIFT);
+        let c = typed_into(&mut sim, "w");
+        assert_eq!(c, a, "Shift+Tab goes back");
+
+        // In the code editor Tab still indents.
+        let mut sim = Simulator::new(Kodevi::new(ThemeKind::Gece));
+        sim.ctrl("n");
+        sim.kod_modu();
+        sim.type_text("x");
+        tab(&mut sim, Modifiers::empty());
+        sim.type_text("y");
+        let id = sim.app.documents[0].id;
+        let code = sim.app.document(id).unwrap().editor.rope().to_string();
+        assert!(
+            code.starts_with('x') && code.ends_with('y') && code.len() > 2,
+            "{code:?}"
+        );
+    }
+
+    #[test]
+    fn enter_answers_a_question_with_its_highlighted_button() {
+        let mut app = Kodevi::new(ThemeKind::Gece);
+        let _ = app.update(Message::TourStart);
+        let _ = app.update(Message::ConfirmEnter);
+        assert_eq!(app.confirm, Some(Confirm::Tour(1)));
+        // For quitting and uninstalling the highlighted button is Vazgeç.
+        app.confirm = Some(Confirm::Uninstall);
+        let _ = app.update(Message::ConfirmEnter);
+        assert_eq!(app.confirm, None);
+        app.confirm = Some(Confirm::About);
+        let _ = app.update(Message::ConfirmEnter);
+        assert_eq!(app.confirm, None);
     }
 
     #[test]
