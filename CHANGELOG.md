@@ -2,6 +2,9 @@
 
 ## Yayımlanmadı
 
+- **Lisans metinleri:** Kodevi hakkında penceresindeki "Lisans metinlerini
+  aç" düğmesi, Kodevi'de kullanılan Rust kütüphanelerinin lisanslarını
+  tarayıcıda açar. Sayfa Kodevi'nin klasöründe durur, internete bağlanmaz.
 - **Daha güvenli Düzelt ve sürümler:** Kod değiştikten sonra eski düzeltme
   artık önerilmez. Çok uzun dosyalarda kodun yanındaki önizleme kapanır ve
   nedenini söyler. Aynı dosyanın sürümleri, adı büyük ya da küçük harfle

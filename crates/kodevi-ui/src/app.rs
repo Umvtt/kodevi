@@ -678,6 +678,8 @@ pub enum Message {
     FocusPrevious,
     /// Copies the repository link from "Kodevi hakkında".
     AboutCopyLink,
+    /// Opens `licenses/rust.html` next to kodevi.exe.
+    AboutOpenLicenses,
     /// "Kodu resim olarak kopyala".
     CodeImageCopy,
     CodeImageCopied(Result<(), String>),
@@ -1981,6 +1983,16 @@ impl Kodevi {
             Message::TourBack => {
                 if let Some(Confirm::Tour(step)) = self.confirm {
                     self.confirm = Some(Confirm::Tour(step.saturating_sub(1)));
+                }
+            }
+            Message::AboutOpenLicenses => {
+                if let Some(path) = crate::about::rust_licenses()
+                    && let Err(error) = crate::about::open(path)
+                {
+                    self.notice = Some(Notice::error(t!(
+                        "hakkinda.acilamadi",
+                        hata = error.to_string()
+                    )));
                 }
             }
             Message::AboutCopyLink => {

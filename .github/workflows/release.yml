@@ -103,9 +103,18 @@ jobs:
       - name: Bundled Python (pinned, SHA-256 checked)
         shell: pwsh
         run: ./runtime/fetch-python.ps1 -OutDir python-paketi
+      # Only CI uses cargo-about; it is not a dependency of Kodevi (D-064).
+      - name: Install cargo-about (pinned, CI only)
+        run: cargo install --locked cargo-about --version 0.9.3 --features cli
+      - name: Rust license page (licenses/rust.html)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force target/licenses | Out-Null
+          cargo about generate -m crates/kodevi-app/Cargo.toml --locked packaging/about.hbs -o target/licenses/rust.html
+          if ($LASTEXITCODE -ne 0) { throw "cargo about failed" }
       - name: Pack
         shell: pwsh
-        run: ./packaging/pack.ps1 -Version $env:KODEVI_VERSION -Exe target/release/kodevi.exe -OutDir Releases -ReleaseNotes surum-notlari.md -Python python-paketi
+        run: ./packaging/pack.ps1 -Version $env:KODEVI_VERSION -Exe target/release/kodevi.exe -OutDir Releases -ReleaseNotes surum-notlari.md -Python python-paketi -RustLicenses target/licenses/rust.html
       - name: Upload as a draft release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

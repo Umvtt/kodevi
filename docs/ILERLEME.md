@@ -413,8 +413,20 @@ it was. Same hard rules; CI must be green before the next push.
       for, covering every point in the owner's list plus 125 %/150 % scaling
       and the portable zip. Names and shortcuts were checked against
       tr.toml; the list itself has not been tried on Windows.
-- [ ] `cargo about` in CI: `licenses/rust.html` in the installer and
+- [x] `cargo about` in CI: `licenses/rust.html` in the installer and
       Portable.zip, linked from Kodevi hakkında, proven by the normal CI run.
+      cargo-about 0.9.3 is installed only inside the CI installer job and
+      the release job (`cargo install --locked`), never for normal builds.
+      about.toml uses deny.toml's allow-list (a test keeps the two equal)
+      and only what is built into kodevi.exe for Windows. pack.ps1 takes
+      `-RustLicenses`; the Windows end-to-end test fails unless the page is
+      in the installed program and in Portable.zip. Kodevi hakkında shows
+      "Lisans metinlerini aç" when the page is next to kodevi.exe and opens
+      it with Windows' own program for .html files (D-064).
+      Tried here: the page is made on Linux for the Windows target (about
+      250 KB, 10 licenses, no Kodevi crate in it). Not tested: the button
+      on a real Windows PC (it needs an installed Kodevi), and the release
+      job itself (no release was made, as asked).
 - [ ] README GIF: a documented way to make it again, without making ffmpeg
       a requirement for builds or CI.
 

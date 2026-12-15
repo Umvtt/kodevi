@@ -73,7 +73,8 @@ function Build-And-Pack([string]$version) {
     cargo build --release -p kodevi-app
     if ($LASTEXITCODE -ne 0) { throw "cargo build failed" }
     & (Join-Path $PSScriptRoot 'pack.ps1') -Version $version `
-        -Exe (Join-Path $root 'target/release/kodevi.exe') -OutDir $releases
+        -Exe (Join-Path $root 'target/release/kodevi.exe') -OutDir $releases `
+        -RustLicenses $rustLicenses
 }
 
 # Runs the installed kodevi.exe without a window and returns its exit code
@@ -151,6 +152,10 @@ try {
     }
 
     # 1 ------------------------------------------------------------------
+    # The Rust license page is made by `cargo about` before this script
+    # (CI does it, see ci.yml); it ships in Setup.exe and Portable.zip.
+    $rustLicenses = Join-Path $root 'target/licenses/rust.html'
+    Assert (Test-Path $rustLicenses -PathType Leaf) "target/licenses/rust.html exists (make it with cargo about first)"
     Build-And-Pack $versionA
     Copy-Item (Join-Path $releases 'Kodevi-win-Setup.exe') $artifacts
     Copy-Item (Join-Path $releases 'Kodevi-win-Portable.zip') $artifacts
@@ -166,6 +171,19 @@ try {
     Assert ($result.Output -match "installed $([regex]::Escape($versionA))") "--surum reports the installed version"
     $shortcut = Join-Path ([Environment]::GetFolderPath('Programs')) 'Kodevi.lnk'
     Assert (Test-Path $shortcut) "Start menu shortcut exists"
+    $installedLicenses = Join-Path (Split-Path $exe) 'licenses/rust.html'
+    Assert (Test-Path $installedLicenses -PathType Leaf) "the installer ships licenses/rust.html"
+    Assert ((Get-Item $installedLicenses).Length -eq (Get-Item $rustLicenses).Length) "the shipped license page is the one cargo about made"
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $zip = [IO.Compression.ZipFile]::OpenRead((Join-Path $artifacts 'Kodevi-win-Portable.zip'))
+    try {
+        $names = @($zip.Entries | ForEach-Object { $_.FullName -replace '\\', '/' })
+    }
+    finally {
+        $zip.Dispose()
+    }
+    $inZip = @($names | Where-Object { $_ -match '(^|/)licenses/rust\.html$' })
+    Assert ($inZip.Count -gt 0) "Portable.zip carries licenses/rust.html (entries: $($names -join ', '))"
     # Written by Kodevi's install hook; the name is spelled with a char code
     # so this file stays ASCII for any PowerShell.
     $uninstaller = Join-Path ([Environment]::GetFolderPath('Programs')) "Kodevi'yi kald$([char]0x0131)r.lnk"

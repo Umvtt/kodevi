@@ -1152,3 +1152,23 @@ a working program can go back to it.
   list is matched to its file ignoring letter case, like the folder name
   already was, because Windows paths ignore case.
 - **Düzelt is offered only while the text is unchanged since the run.**
+
+## D-064 Rust license texts with cargo about (2026-12-15)
+
+- **`licenses/rust.html` is made by cargo-about 0.9.3 in CI only.** It is
+  installed with `cargo install --locked` inside the Windows installer job
+  and the release job, so building Kodevi needs nothing new and Kodevi
+  gains no dependency.
+- **Same licenses as cargo-deny.** about.toml's `accepted` list is
+  deny.toml's allow-list, checked by a test; a new license must be added
+  to both on purpose.
+- **Only what ships.** The page covers the Rust crates built into
+  kodevi.exe for x86_64-pc-windows-msvc: not build tools, tests or Kodevi's
+  own crates (those are under Kodevi's MIT license).
+- **Proven by the normal CI run, not by a release.** The Windows end-to-end
+  test packs with `-RustLicenses` and fails if the page is missing from the
+  installed program or from Portable.zip.
+- **The page stays local.** It is plain HTML with no scripts and nothing
+  loaded from the internet (a test checks the template). Kodevi hakkında
+  opens it with the program Windows uses for .html files; the button is
+  hidden in builds that don't have the page next to kodevi.exe.

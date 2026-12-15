@@ -460,7 +460,7 @@ fn about(app: &Kodevi) -> Element<'_, Message> {
     )
     .height(Length::Fixed(CREDITS_HEIGHT));
 
-    column![
+    let mut c = column![
         heading(t!("hakkinda.kaynak-kodu")),
         link,
         Space::new().height(m.space(1)),
@@ -471,8 +471,16 @@ fn about(app: &Kodevi) -> Element<'_, Message> {
             .line_height(m.ui_line_height)
             .style(style::text_color(color(p.muted_text))),
     ]
-    .spacing(m.space(2))
-    .into()
+    .spacing(m.space(2));
+    if crate::about::rust_licenses().is_some() {
+        c = c.push(
+            button(text(t!("hakkinda.lisanslar-ac")).size(m.ui_font_size))
+                .padding([m.space(1), m.space(3)])
+                .style(style::button(app.theme, ButtonKind::Secondary))
+                .on_press(Message::AboutOpenLicenses),
+        );
+    }
+    c.into()
 }
 
 /// The credits list scrolls beyond this height.

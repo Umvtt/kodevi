@@ -16,7 +16,7 @@
     version as the `velopack` crate in Cargo.toml.
 
 .EXAMPLE
-    ./packaging/pack.ps1 -Version 0.1.0 -Exe target/release/kodevi.exe -OutDir Releases
+    ./packaging/pack.ps1 -Version 0.1.0 -Exe target/release/kodevi.exe -OutDir Releases -RustLicenses target/licenses/rust.html
 #>
 param(
     [Parameter(Mandatory)][string]$Version,
@@ -24,7 +24,10 @@ param(
     [Parameter(Mandatory)][string]$OutDir,
     [string]$ReleaseNotes,
     # The trimmed Python from runtime/fetch-python.ps1; shipped as `python`.
-    [string]$Python
+    [string]$Python,
+    # The full license texts of the Rust libraries, made by `cargo about`
+    # (about.toml); shipped as licenses/rust.html.
+    [string]$RustLicenses
 )
 
 $ErrorActionPreference = 'Stop'
@@ -51,6 +54,12 @@ New-Item -ItemType Directory -Path $licenses | Out-Null
 Copy-Item (Join-Path $root 'assets/fonts/OFL-IBMPlexSans.txt') $licenses
 Copy-Item (Join-Path $root 'assets/fonts/OFL-JetBrainsMono.txt') $licenses
 Copy-Item (Join-Path $root 'assets/icons/LICENSE-lucide.txt') $licenses
+if ($RustLicenses) {
+    if (-not (Test-Path $RustLicenses -PathType Leaf)) {
+        throw "Rust license page not found: $RustLicenses (make it with cargo about first)"
+    }
+    Copy-Item $RustLicenses (Join-Path $licenses 'rust.html')
+}
 
 $vpkArgs = @(
     'pack',
