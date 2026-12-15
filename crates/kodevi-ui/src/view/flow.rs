@@ -14,7 +14,7 @@ use std::cell::Cell;
 use std::hash::{Hash, Hasher};
 use std::time::{Duration, Instant};
 
-use iced::widget::canvas::{self, Cache, Canvas, Frame, Geometry, Path, Stroke, Text};
+use iced::widget::canvas::{self, Cache, Canvas, Frame, Geometry, LineDash, Path, Stroke, Text};
 use iced::widget::{
     Space, button, checkbox, column, container, row, scrollable, text, text_input, tooltip,
 };
@@ -1738,6 +1738,60 @@ impl ChartView<'_> {
                 font: fonts::UI_MEDIUM,
                 ..Text::default()
             });
+        }
+
+        // Açıklama notes: the `#` comment in an open bracket, joined to its
+        // symbol by a dashed line.
+        for note in &self.layout.notes {
+            let r = Rectangle::new(
+                self.to_screen(note.x, note.y),
+                Size::new(note.w * z, note.h * z),
+            );
+            if !r.intersects(&visible) {
+                continue;
+            }
+            let [a, b] = note.link;
+            let (a, b) = (self.to_screen(a.0, a.1), self.to_screen(b.0, b.1));
+            frame.stroke(
+                &Path::line(a, b),
+                Stroke {
+                    line_dash: LineDash {
+                        segments: &[4.0 * z, 3.0 * z],
+                        offset: 0,
+                    },
+                    ..Stroke::default()
+                        .with_color(wire_color)
+                        .with_width(line_width * 0.8)
+                },
+            );
+            let bracket = note.bracket().map(|(x, y)| self.to_screen(x, y));
+            frame.stroke(
+                &Path::new(|p| {
+                    p.move_to(bracket[0]);
+                    for point in &bracket[1..] {
+                        p.line_to(*point);
+                    }
+                }),
+                Stroke::default()
+                    .with_color(wire_color)
+                    .with_width(line_width),
+            );
+            for (line, x, y) in note.line_starts(18.0) {
+                let at = self.to_screen(x, y);
+                if at.y - 9.0 * z < 0.0 || at.y + 9.0 * z > bounds.height {
+                    continue;
+                }
+                frame.fill_text(Text {
+                    content: line.to_string(),
+                    position: at,
+                    color: color(p.muted_text),
+                    size: Pixels(TEXT_SIZE * z),
+                    font: fonts::CODE,
+                    align_y: alignment::Vertical::Center,
+                    shaping: iced::widget::text::Shaping::Advanced,
+                    ..Text::default()
+                });
+            }
         }
 
         for b in &self.layout.boxes {

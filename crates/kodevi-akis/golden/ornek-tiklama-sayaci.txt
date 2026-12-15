@@ -1,5 +1,5 @@
 # ornek-tiklama-sayaci: placed flowchart, Türkçe words. Written by the golden test; see crates/kodevi-akis/src/golden.rs.
-== Ana program (256 x 938)
+== Ana program (432 x 938)
 box 0 Terminal at 78,24 size 100x36: Başla
 box 1 Process at 59,94 size 138x38: import tkinter
 box 2 Process at 68,166 size 120x38: sayi ← 0
@@ -31,6 +31,7 @@ slot 6 at 128,593
 slot 7 at 128,717
 slot 8 at 128,789
 slot 9 at 128,861
+note 0 right at 204,24 size 204x62: tkinter ile düğmesi olan ↵ küçük bir pencere yapar. ↵ Düğmeye her tıklayışınd…
 == tiklandi() (280 x 314)
 box 0 Terminal at 53,24 size 174x36: Başla: tiklandi()
 box 1 Process at 67,94 size 146x38: sayi ← sayi + 1

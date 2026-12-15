@@ -62,3 +62,4 @@ slot 14 at 152,879
 dot 152,774
 dot 400,760
 dot 648,746
+note 0 right at 228,24 size 188x62: İki sınav ve bir proje ↵ notundan ortalamayı ve ↵ harf notunu hesaplar.

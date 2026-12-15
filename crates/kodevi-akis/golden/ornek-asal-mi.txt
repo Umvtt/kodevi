@@ -26,6 +26,7 @@ slot 2 at 392,259
 slot 3 at 392,331
 slot 6 at 130,395
 dot 130,378
+note 0 right at 206,24 size 188x44: Girilen sayının asal ↵ olup olmadığını bulur.
 == asal_mi(sayi) (408 x 800)
 box 0 Terminal at 76,24 size 196x36: Başla: asal_mi(sayi)
 box 1 Decision at 97,94 size 154x60: sayi < 2 ?

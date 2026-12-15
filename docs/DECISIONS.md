@@ -1255,3 +1255,27 @@ Round 1 proposal 4, chosen by the owner with Alıştırmalar.
 - **"Koda uygula"** opens the code and runs it at once (Çalıştır), so the
   student sees the Python their flowchart wrote and what it does.
 - Kontrol et works in both states.
+
+## D-069 Açıklama notes beside the steps (2026-12-15)
+
+Round 1 proposal 5, chosen by the owner.
+
+- **Which comment:** the one after the code on a step's own line, else the
+  comment lines right above it with the same indentation (no empty line
+  between). Each comment line goes beside one step only. The comment lines
+  at the very top of the file describe the program and go beside Başla; a
+  comment above a `def` goes beside that function's Başla.
+- **What is left out:** a line that looks like code turned off with `#`
+  (`print(x)`, `x = 1`, `if a > b:`, `import math`), `#!` and `coding:`
+  lines, and lines with no letters (rows of dashes). The guess is simple on
+  purpose; a sentence that looks like code is rare.
+- **Where:** right of the symbol; left of a decision or loop head, whose
+  way out is on the right; under `break` and `continue`, whose lines go
+  sideways and after which nothing runs. The layout gives the note room, so
+  nothing moves on top of it; the golden rules check that no symbol,
+  label, "+" button, note or line is on a note.
+- **Look:** the textbook Açıklama symbol, an open bracket joined by a
+  dashed line, in the quiet text color, at most three lines of 24
+  characters (longer text ends with "…").
+- Always shown, in both word modes and in every export. No switch for now;
+  a student who does not want a note deletes the comment.

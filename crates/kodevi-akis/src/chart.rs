@@ -13,7 +13,7 @@ use crate::label::{
     self, InputShape, NumberKind, annotation_free, assignment, call_args, called_function,
     for_parts, input_shape, mentions_input, one_line, range_args, turkish_expr,
 };
-use crate::parse::{Kind, Problem, Program, Stmt, parse};
+use crate::parse::{Comment, Kind, Problem, Program, Stmt, parse, width};
 
 /// The flowchart symbols Turkish schools teach.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -72,6 +72,9 @@ pub struct Node {
     pub target: Option<Target>,
     /// For an Alt program: the function's name, to open its diagram.
     pub calls: Option<String>,
+    /// Açıklama: the `#` comment at the end of the step's line or on the
+    /// lines just above it, drawn as a note beside the symbol.
+    pub comment: Option<String>,
 }
 
 /// Where a symbol's statement is in the code.
@@ -205,6 +208,66 @@ impl Chart {
     }
 }
 
+/// The longest comment kept for a note.
+const NOTE_CHARS: usize = 200;
+
+/// The comment lines at the very top of the file, before any code or empty
+/// line.
+fn header_end(comments: &[Option<Comment>]) -> usize {
+    comments
+        .iter()
+        .take_while(|c| c.as_ref().is_some_and(|c| c.full_line && c.indent == 0))
+        .count()
+}
+
+/// A comment worth showing as a note: words, not a line of code turned
+/// off with `#`, a `#!` line, a `coding:` line or a row of dashes.
+pub fn is_note(text: &str) -> bool {
+    if !text.chars().any(char::is_alphabetic)
+        || text.starts_with('!')
+        || text.contains("coding:")
+        || text.contains("coding=")
+        || text.starts_with("type:")
+        || text.starts_with("noqa")
+    {
+        return false;
+    }
+    !looks_like_code(text)
+}
+
+/// `print(x)`, `x = 1`, `toplam += i`, `if a > b:`, `import math`.
+fn looks_like_code(text: &str) -> bool {
+    let text = text.trim();
+    let first = text
+        .split(|c: char| !label::is_name_char(c))
+        .next()
+        .unwrap_or("");
+    if first.is_empty() {
+        return false;
+    }
+    let rest = text[first.len()..].trim_start();
+    match first {
+        "if" | "elif" | "else" | "for" | "while" | "def" | "class" | "try" | "except"
+        | "finally" | "with" | "match" | "case" => return text.ends_with(':'),
+        "import" => {
+            return !rest.is_empty()
+                && rest
+                    .split(',')
+                    .all(|m| m.trim().chars().all(|c| label::is_name_char(c) || c == '.'));
+        }
+        "from" => return rest.contains(" import "),
+        "break" | "continue" | "pass" => return rest.is_empty(),
+        _ => {}
+    }
+    let call = rest.starts_with('(') && text.ends_with(')');
+    let assign = ["=", "+=", "-=", "*=", "/=", "//=", "%="]
+        .iter()
+        .any(|op| rest.starts_with(op) && !rest.starts_with("=="));
+    let member = (rest.starts_with('.') || rest.starts_with('['))
+        && rest[1..].starts_with(|c: char| label::is_name_char(c) || c == '\'' || c == '"');
+    call || assign || member
+}
+
 /// Reads `source` and draws its flowcharts.
 pub fn chart(source: &str) -> Chart {
     let program = parse(source);
@@ -217,6 +280,9 @@ pub fn build(program: &Program) -> Chart {
     collect_functions(&program.body, &mut functions);
     let mut builder = Builder {
         functions: &functions,
+        comments: &program.comments,
+        header_end: header_end(&program.comments),
+        used: HashSet::new(),
         indent_unit: indent_unit.clone(),
         program_end: program.lines,
         pending: Vec::new(),
@@ -267,6 +333,12 @@ pub fn build(program: &Program) -> Chart {
 
 struct Builder<'a> {
     functions: &'a HashSet<String>,
+    comments: &'a [Option<Comment>],
+    /// The comment lines at the top of the file: they describe the whole
+    /// program and go beside Başla.
+    header_end: usize,
+    /// Comment lines already shown beside a symbol.
+    used: HashSet<usize>,
     indent_unit: String,
     program_end: usize,
     /// `def` statements still to draw, with their class.
@@ -287,6 +359,10 @@ impl Builder<'_> {
     ) -> Diagram {
         self.nodes.clear();
         self.slots.clear();
+        let start_comment = match def {
+            Some(d) => self.comment_above(d.first, d.indent),
+            None => self.comment_lines(0..self.header_end),
+        };
         let start = self.push(Node {
             shape: Shape::Terminal,
             role: Role::Start,
@@ -298,6 +374,7 @@ impl Builder<'_> {
             note: None,
             target: None,
             calls: None,
+            comment: start_comment,
         });
         let end_slot = end_line.unwrap_or(self.program_end);
         let body_flow = self.body(body, indent, end_slot, def.map(|d| d.indent_text.as_str()));
@@ -311,6 +388,7 @@ impl Builder<'_> {
                 note: None,
                 target: None,
                 calls: None,
+                comment: None,
             });
             items.push(Flow::Node(end));
         }
@@ -328,9 +406,67 @@ impl Builder<'_> {
         }
     }
 
-    fn push(&mut self, node: Node) -> usize {
+    fn push(&mut self, mut node: Node) -> usize {
+        if let Some(target) = node.target.as_ref().filter(|_| node.comment.is_none()) {
+            node.comment = self
+                .comment_after(target.first, target.last)
+                .or_else(|| self.comment_above(target.first, width(&target.indent)));
+        }
         self.nodes.push(node);
         self.nodes.len() - 1
+    }
+
+    /// A comment written after the code on the statement's own lines.
+    fn comment_after(&mut self, first: usize, last: usize) -> Option<String> {
+        let lines = (first..=last)
+            .filter(|&l| {
+                self.comments
+                    .get(l)
+                    .is_some_and(|c| c.as_ref().is_some_and(|c| !c.full_line))
+            })
+            .collect();
+        self.comment_text(lines)
+    }
+
+    /// The comment lines right above `line` (no empty line between) with
+    /// the statement's own indentation.
+    fn comment_above(&mut self, line: usize, indent: usize) -> Option<String> {
+        let mut top = line;
+        while top > self.header_end
+            && self.comments.get(top - 1).is_some_and(|c| {
+                c.as_ref()
+                    .is_some_and(|c| c.full_line && c.indent == indent)
+            })
+        {
+            top -= 1;
+        }
+        self.comment_lines(top..line)
+    }
+
+    fn comment_lines(&mut self, lines: std::ops::Range<usize>) -> Option<String> {
+        self.comment_text(lines.collect())
+    }
+
+    /// The notes of `lines`, each line shown beside one symbol only.
+    fn comment_text(&mut self, lines: Vec<usize>) -> Option<String> {
+        let comments = self.comments;
+        let lines: Vec<usize> = lines
+            .into_iter()
+            .filter(|l| !self.used.contains(l))
+            .collect();
+        let words: Vec<&str> = lines
+            .iter()
+            .filter_map(|&l| comments.get(l)?.as_ref())
+            .map(|c| c.text.as_str())
+            .filter(|text| is_note(text))
+            .collect();
+        self.used.extend(lines);
+        let text = words.join(" ");
+        if text.is_empty() {
+            return None;
+        }
+        // The note shows three short lines at most; more is cut anyway.
+        Some(text.chars().take(NOTE_CHARS).collect())
     }
 
     fn slot(&mut self, slot: Slot) -> Option<usize> {
@@ -392,6 +528,7 @@ impl Builder<'_> {
                         note: None,
                         target: Some(target(stmt, stmt.end, alone)),
                         calls: None,
+                        comment: None,
                     });
                     let body = self.child_body(stmt);
                     Flow::Seq {
@@ -411,6 +548,7 @@ impl Builder<'_> {
                         note: None,
                         target: Some(target(stmt, stmt.end, alone)),
                         calls: None,
+                        comment: None,
                     });
                     let body = self.child_body(stmt);
                     Flow::Seq {
@@ -517,6 +655,7 @@ impl Builder<'_> {
             note: None,
             target: Some(target(head, end, alone && head.kind == Kind::If)),
             calls: None,
+            comment: None,
         });
         let yes = self.child_body(head);
         let no = match clauses.get(1) {
@@ -575,6 +714,7 @@ impl Builder<'_> {
                     alone && index == 0,
                 )),
                 calls: None,
+                comment: None,
             });
             let no = flow.take().unwrap_or(Flow::Seq {
                 items: Vec::new(),
@@ -627,6 +767,7 @@ impl Builder<'_> {
             note: None,
             target: Some(target(head, end, alone)),
             calls: None,
+            comment: None,
         });
         let body = self.child_body(head);
         let flow = Flow::Loop {
@@ -663,6 +804,7 @@ impl Builder<'_> {
             note: None,
             target: Some(target(head, end, alone)),
             calls: None,
+            comment: None,
         });
         let body = self.child_body(head);
         let handlers: Vec<&Stmt> = clauses.iter().filter(|s| s.kind == Kind::Except).collect();
@@ -698,6 +840,7 @@ impl Builder<'_> {
                 note: None,
                 target: Some(target(handler, handler.end, false)),
                 calls: None,
+                comment: None,
             });
             let yes = self.child_body(handler);
             chain = Flow::If {
@@ -732,6 +875,7 @@ impl Builder<'_> {
             note: None,
             target: Some(target(stmt, stmt.end, alone)),
             calls: None,
+            comment: None,
         };
         match first_word {
             "return" => {

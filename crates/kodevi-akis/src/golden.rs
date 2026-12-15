@@ -109,6 +109,35 @@ fn describe(diagram: &Diagram, l: &Layout, out: &mut String) {
     for &(x, y) in &l.dots {
         let _ = writeln!(out, "dot {},{}", n(x), n(y));
     }
+    for note in &l.notes {
+        let _ = writeln!(
+            out,
+            "note {} {} at {},{} size {}x{}: {}",
+            note.node,
+            format!("{:?}", note.side).to_lowercase(),
+            n(note.x),
+            n(note.y),
+            n(note.w),
+            n(note.h),
+            note.lines.join(" ↵ ")
+        );
+    }
+}
+
+/// Whether the straight line from `a` to `b` passes through the inside of
+/// the rectangle (touching its border is fine).
+fn crosses(a: (f32, f32), b: (f32, f32), x: f32, y: f32, w: f32, h: f32) -> bool {
+    const EPS: f32 = 0.5;
+    let (x0, x1) = (x + EPS, x + w - EPS);
+    let (y0, y1) = (y + EPS, y + h - EPS);
+    // Lines are horizontal or vertical.
+    if (a.1 - b.1).abs() < 0.01 {
+        let (l, r) = (a.0.min(b.0), a.0.max(b.0));
+        a.1 > y0 && a.1 < y1 && r > x0 && l < x1
+    } else {
+        let (t, d) = (a.1.min(b.1), a.1.max(b.1));
+        a.0 > x0 && a.0 < x1 && d > y0 && t < y1
+    }
 }
 
 /// Rules every layout must follow, whatever the words.
@@ -157,6 +186,69 @@ fn check_rules(name: &str, diagram: &Diagram, l: &Layout) {
     }
     for s in &l.slots {
         assert!(inside(s.x, s.y), "{at}: a + button is outside");
+    }
+    for (i, note) in l.notes.iter().enumerate() {
+        let who = format!("{at}: the note of symbol {}", note.node);
+        assert!(
+            inside(note.x, note.y) && inside(note.x + note.w, note.y + note.h),
+            "{who} sticks out of the picture"
+        );
+        let overlaps = |x: f32, y: f32, w: f32, h: f32| {
+            let ow = (note.x + note.w).min(x + w) - note.x.max(x);
+            let oh = (note.y + note.h).min(y + h) - note.y.max(y);
+            ow > EPS && oh > EPS
+        };
+        for b in &l.boxes {
+            assert!(
+                !overlaps(b.x, b.y, b.w, b.h),
+                "{who} covers symbol {}",
+                b.node
+            );
+        }
+        for other in &l.notes[i + 1..] {
+            assert!(
+                !overlaps(other.x, other.y, other.w, other.h),
+                "{who} covers the note of symbol {}",
+                other.node
+            );
+        }
+        for w in &l.wires {
+            for pair in w.points.windows(2) {
+                assert!(
+                    !crosses(pair[0], pair[1], note.x, note.y, note.w, note.h),
+                    "{who} ({},{} {}x{}) is crossed by the line {:?}",
+                    note.x,
+                    note.y,
+                    note.w,
+                    note.h,
+                    pair
+                );
+            }
+        }
+        for s in &l.slots {
+            assert!(
+                !(s.x > note.x && s.x < note.x + note.w && s.y > note.y && s.y < note.y + note.h),
+                "{who} covers a + button"
+            );
+        }
+        for other in &l.notes {
+            if other.node != note.node {
+                assert!(
+                    !crosses(other.link[0], other.link[1], note.x, note.y, note.w, note.h),
+                    "{who} is crossed by another note's line"
+                );
+            }
+        }
+        for label in &l.labels {
+            assert!(
+                !(label.x >= note.x
+                    && label.x < note.x + note.w
+                    && label.y >= note.y
+                    && label.y < note.y + note.h),
+                "{who} covers the label {}",
+                label.text
+            );
+        }
     }
 }
 

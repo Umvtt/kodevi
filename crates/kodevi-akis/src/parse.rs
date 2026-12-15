@@ -110,6 +110,17 @@ pub enum ProblemKind {
     Indent,
 }
 
+/// A `#` comment, for the Açıklama notes beside the flowchart's symbols.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Comment {
+    /// The words after `#`, trimmed.
+    pub text: String,
+    /// Alone on its line (not after code).
+    pub full_line: bool,
+    /// Width of the line's indentation, in columns.
+    pub indent: usize,
+}
+
 /// A whole file read into statements.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Program {
@@ -117,11 +128,13 @@ pub struct Program {
     pub problems: Vec<Problem>,
     /// The number of physical lines.
     pub lines: usize,
+    /// One entry per physical line: its comment, if it has one.
+    pub comments: Vec<Option<Comment>>,
 }
 
 /// Reads `source` into statements.
 pub fn parse(source: &str) -> Program {
-    let (logical, mut problems) = logical_lines(source);
+    let (logical, mut problems, comments) = logical_lines(source);
     let mut statements = Vec::new();
     for line in logical {
         split_statement(line, &mut statements, &mut problems);
@@ -135,6 +148,7 @@ pub fn parse(source: &str) -> Program {
         body,
         problems,
         lines: source.split('\n').count(),
+        comments,
     }
 }
 
@@ -165,9 +179,10 @@ struct Flat {
     inline_stmts: Vec<Flat>,
 }
 
-fn logical_lines(source: &str) -> (Vec<Logical>, Vec<Problem>) {
+fn logical_lines(source: &str) -> (Vec<Logical>, Vec<Problem>, Vec<Option<Comment>>) {
     let mut out = Vec::new();
     let mut problems = Vec::new();
+    let mut comments = vec![None; source.split('\n').count()];
     let mut current: Option<Logical> = None;
     // Open brackets, each with the line it was opened on.
     let mut brackets: Vec<usize> = Vec::new();
@@ -179,6 +194,13 @@ fn logical_lines(source: &str) -> (Vec<Logical>, Vec<Problem>) {
         let continuing = current.is_some();
         if !continuing {
             let code = line.trim_start();
+            if let Some(comment) = code.strip_prefix('#') {
+                comments[number] = Some(Comment {
+                    text: comment.trim().to_string(),
+                    full_line: true,
+                    indent: width(&line[..line.len() - code.len()]),
+                });
+            }
             if code.is_empty() || code.starts_with('#') {
                 continue;
             }
@@ -227,6 +249,11 @@ fn logical_lines(source: &str) -> (Vec<Logical>, Vec<Problem>) {
             match c {
                 '#' => {
                     end = i;
+                    comments[number] = Some(Comment {
+                        text: line[start + i + 1..].trim().to_string(),
+                        full_line: false,
+                        indent: logical.indent,
+                    });
                     break;
                 }
                 '"' | '\'' => {
@@ -282,7 +309,7 @@ fn logical_lines(source: &str) -> (Vec<Logical>, Vec<Problem>) {
         });
         out.push(open);
     }
-    (out, problems)
+    (out, problems, comments)
 }
 
 /// Splits a logical line at its `;` and after a header's `:`.
@@ -564,7 +591,7 @@ fn soft_keyword_header(text: &str) -> bool {
 }
 
 /// Width of indentation in columns, tabs to the next multiple of 8.
-fn width(indent: &str) -> usize {
+pub(crate) fn width(indent: &str) -> usize {
     indent.chars().fold(0, |w, c| match c {
         '\t' => (w / 8 + 1) * 8,
         _ => w + 1,

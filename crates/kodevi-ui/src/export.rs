@@ -560,6 +560,38 @@ pub fn svg(diagram: &Diagram, layout: &Layout, header: Option<&Header>) -> Strin
             escape(label.text)
         );
     }
+    for note in &layout.notes {
+        let [a, b] = note.link;
+        let (ax, ay) = at(a.0, a.1);
+        let (bx, by) = at(b.0, b.1);
+        let _ = writeln!(
+            out,
+            "<line x1=\"{ax}\" y1=\"{ay}\" x2=\"{bx}\" y2=\"{by}\" stroke=\"{wire}\" \
+             stroke-width=\"1.2\" stroke-dasharray=\"4 3\"/>"
+        );
+        let points: Vec<String> = note
+            .bracket()
+            .iter()
+            .map(|&(x, y)| {
+                let (x, y) = at(x, y);
+                format!("{x},{y}")
+            })
+            .collect();
+        let _ = writeln!(
+            out,
+            "<polyline points=\"{}\" fill=\"none\" stroke=\"{wire}\" stroke-width=\"1.5\"/>",
+            points.join(" ")
+        );
+        for (line, x, y) in note.line_starts(18.0) {
+            let (x, y) = at(x, y);
+            let _ = writeln!(
+                out,
+                "<text class=\"k\" x=\"{x}\" y=\"{y}\" dominant-baseline=\"central\" \
+                 fill=\"{wire}\">{}</text>",
+                escape(line)
+            );
+        }
+    }
     let paper = hex(color(p.editor));
     for b in &layout.boxes {
         let node = &diagram.nodes[b.node];
@@ -934,6 +966,31 @@ mod tests {
     }
 
     #[test]
+    fn notes_are_in_the_svg_and_the_png() {
+        let c = chart("toplam = 0  # başlangıç <0>\nprint(toplam)\n");
+        let layout = layout(&c.diagrams[0], Words::Turkish, Metrics::default());
+        assert_eq!(layout.notes.len(), 1);
+        let svg = svg(&c.diagrams[0], &layout, None);
+        assert!(svg.contains(">başlangıç &lt;0&gt;</text>"), "{svg}");
+        assert!(svg.contains("stroke-dasharray=\"4 3\""));
+        assert_eq!(svg.matches("<text").count(), svg.matches("</text>").count());
+        // The PNG is drawn by the same canvas as the screen: the note's
+        // place is not white.
+        let picture = picture(&c.diagrams[0], &layout, None, PngOptions::default()).unwrap();
+        let note = &layout.notes[0];
+        let scale = picture.width as f32 / picture_size(&layout, None).width;
+        let inked = (0..note.w as u32)
+            .flat_map(|dx| (0..note.h as u32).map(move |dy| (dx, dy)))
+            .filter(|&(dx, dy)| {
+                let x = ((MARGIN + note.x + dx as f32) * scale) as usize;
+                let y = ((MARGIN + note.y + dy as f32) * scale) as usize;
+                picture.rgba[(y * picture.width as usize + x) * 4] < 200
+            })
+            .count();
+        assert!(inked > 30, "only {inked} dark pixels where the note is");
+    }
+
+    #[test]
     fn a_wide_diagram_lies_down_on_the_page() {
         let wide = Layout {
             width: 1400.0,
@@ -1009,5 +1066,14 @@ mod tests {
         };
         let bytes = export(Format::Png, &diagram, &layout, Some(&blank), options).unwrap();
         std::fs::write(folder.join("ornek-buyuk-saydam.png"), bytes).unwrap();
+        // Açıklama notes on every kind of symbol.
+        let source = include_str!("../../kodevi-akis/golden/programlar/aciklama.py");
+        let c = chart(&source.replace("\r\n", "\n"));
+        let laid = kodevi_akis::layout::layout(&c.diagrams[0], Words::Turkish, Metrics::default());
+        for format in Format::ALL {
+            let bytes = export(format, &c.diagrams[0], &laid, None, PngOptions::default()).unwrap();
+            let path = folder.join(format!("aciklama.{}", format.extension()));
+            std::fs::write(path, bytes).unwrap();
+        }
     }
 }

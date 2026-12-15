@@ -62,3 +62,4 @@ slot 15 at 174,1023
 dot 174,335
 dot 872,863
 dot 174,944
+note 0 right at 250,24 size 204x62: Bilgisayar 1 ile 100 ↵ arasında bir sayı tutar, ↵ sen tahmin edersin.

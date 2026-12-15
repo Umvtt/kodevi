@@ -1,5 +1,5 @@
 # ornek-kaplumbaga-yildiz: placed flowchart, Türkçe words. Written by the golden test; see crates/kodevi-akis/src/golden.rs.
-== Ana program (341 x 1082)
+== Ana program (446 x 1082)
 box 0 Terminal at 116,24 size 100x36: Başla
 box 1 Process at 101,94 size 130x38: import turtle
 box 2 Process at 62,166 size 208x38: kalem ← turtle.Turtle()
@@ -45,3 +45,4 @@ slot 10 at 166,861
 slot 11 at 166,933
 slot 12 at 166,1005
 dot 166,497
+note 0 right at 242,24 size 180x62: Kaplumbağa ile renkli ↵ bir yıldız çizer. Bir ↵ pencere açılır;…

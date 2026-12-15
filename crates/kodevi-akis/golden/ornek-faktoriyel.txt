@@ -1,5 +1,5 @@
 # ornek-faktoriyel: placed flowchart, Türkçe words. Written by the golden test; see crates/kodevi-akis/src/golden.rs.
-== Ana program (296 x 436)
+== Ana program (452 x 436)
 box 0 Terminal at 98,24 size 100x36: Başla
 box 1 Io at 40,94 size 216x72: Oku: sayi (tam sayı) (note: "Faktöriyeli alınacak ↵ sayı: ")
 box 2 Io at 36,200 size 224x54: Yaz: "Döngüyle:", ↵ faktoriyel_dongu(sayi)
@@ -13,6 +13,7 @@ slot 0 at 148,77
 slot 1 at 148,183
 slot 2 at 148,271
 slot 3 at 148,359
+note 0 right at 224,24 size 204x62: Bir sayının ↵ faktöriyelini hem ↵ döngüyle hem de kendini…
 == faktoriyel_dongu(n) (314 x 490)
 box 0 Terminal at 24,24 size 244x36: Başla: faktoriyel_dongu(n)
 box 1 Process at 86,94 size 120x38: sonuc ← 1

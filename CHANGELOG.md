@@ -10,6 +10,10 @@
 - **Koda uygula:** Bir alıştırmayı "Akış diyagramıyla çöz" ile açınca kod
   gizli kalır; çözüm yalnızca akış diyagramıyla kurulur. "Koda uygula"
   diyagramın yazdığı Python kodunu gösterir ve çalıştırır.
+- **Açıklama notları:** Koddaki `# yorum` satırları akış diyagramında kendi
+  adımlarının yanında not olarak görünür; dışa aktarılan PNG, PDF ve SVG
+  dosyalarında da yer alır. Dosyanın başındaki yorum "Başla"nın yanına
+  gelir.
 - **Hata Defteri:** Hatalar panelinde, bu bilgisayarda karşılaştığın hata
   türleri kaç kez ve en son ne zaman görüldükleriyle listelenir. Birine
   tıklayınca nedenini, ne yapabileceğini ve küçük bir örneği gösterir.

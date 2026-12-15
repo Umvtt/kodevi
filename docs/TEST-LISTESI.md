@@ -56,6 +56,13 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 - [ ] Ctrl+Shift+L ile Alıştırmalar'ı aç, "Tek mi, çift mi?"yi seç: yeni bir dosya açılmalı, görev solda durmalı.
 - [ ] Yanlış bir cevapla Kontrol et'e bas: hangi örneğin geçmediği, beklenen ve gelen çıktı görünmeli. Doğru cevapla ✓ çıkmalı; Kodevi kapanıp açılınca ✓ kalmalı.
 - [ ] Cevaba `while True: pass` yazıp Kontrol et'e bas: birkaç saniye sonra "bitmedi" açıklaması çıkmalı, bilgisayar yavaşlamamalı.
+- [ ] Bir alıştırmada "Akış diyagramıyla çöz"e bas: Kod düğmesi kod göstermemeli, yan kartta Python kodu görünmemeli. "Koda uygula"ya basınca kod açılıp çalışmalı.
+
+## Açıklama notları
+
+- [ ] Bir satırın sonuna `# not` yaz: akış diyagramında o adımın yanında köşeli bir parantez içinde "not" görünmeli; Türkçe/Python düğmesiyle kaybolmamalı.
+- [ ] `# print(x)` gibi kapatılmış bir kod satırı not olarak görünmemeli.
+- [ ] Akış diyagramını PDF ve PNG olarak dışa aktar: notlar dosyada da görünmeli.
 
 ## Dışa aktarma ve kopyalama
 

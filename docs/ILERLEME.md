@@ -528,8 +528,22 @@ it was. Same hard rules; CI must be green before the next push.
       picked; with a new exercise file that does not happen.
 
 ### E. Flowchart small wins
-- [ ] Açıklama: a `# comment` line shown as a note beside its step, in both
+- [x] Açıklama: a `# comment` line shown as a note beside its step, in both
       views and in export.
+      A comment at the end of a step's line, or on the lines right above it
+      with the same indentation, is drawn beside the step in an open
+      bracket with a dashed line, in Türkçe and Python words, on screen and
+      in PNG, PDF and SVG. The comment lines at the top of the file go
+      beside Başla; a comment above a `def` goes beside the function's
+      Başla. Code turned off with `#` (`# print(x)`) and `#!`/`coding:`
+      lines are left out. Notes go right; decisions and loop heads get
+      theirs on the left (their way out is on the right); `break` and
+      `continue` get theirs below. Golden program `ek-aciklama` and new
+      golden rules: a note never covers a symbol, another note, a label or
+      a "+" button and no line crosses it (D-069). Not tested: by hand on
+      Windows. A comment above `else:` has no symbol to go beside and is
+      not shown. Lines of `break`/`continue` that already cross other
+      symbols (older layout) can still cross things beside them.
 - [ ] Multi-page PDF: split a tall diagram at a straight part of the main
       line with numbered Bağlantı circles. Golden tests for the split.
 

@@ -1,0 +1,97 @@
+# ek-aciklama: placed flowchart, Türkçe words. Written by the golden test; see crates/kodevi-akis/src/golden.rs.
+== Ana program (996 x 1107)
+box 0 Terminal at 303,24 size 100x36: Başla
+box 1 Io at 249,94 size 208x54: Oku: sayi (tam sayı) (note: "Sayı: ")
+box 2 Process at 293,182 size 120x38: toplam ← 0
+box 3 Loop at 280,276 size 146x40: i = 1 … sayi
+box 4 Decision at 258,350 size 190x60: i mod 2 = 0 ?
+box 5 Process at 264,444 size 178x38: toplam ← toplam + i
+box 6 Decision at 602,410 size 120x60: i = 7 ?
+box 7 Jump at 601,504 size 122x38: Döngüden çık
+box 8 Jump at 768,504 size 178x38: Döngünün başına dön
+box 9 Decision at 253,747 size 200x60: toplam > 100 ?
+box 10 Process at 257,841 size 192x38: toplam ← toplam - 100
+box 11 Io at 241,975 size 224x38: Yaz: "Toplam:", toplam
+box 12 Terminal at 303,1047 size 100x36: Bitir
+wire arrow 353,60 353,94
+wire arrow 353,148 353,182
+wire 353,220 353,254
+wire arrow 353,254 353,276
+wire 353,663 353,677 28,677
+wire arrow 28,677 28,263 353,263
+wire 768,523 28,523
+wire 426,296 968,296 968,691 353,691
+wire 723,523 968,523
+wire arrow 353,316 353,350
+wire arrow 448,380 662,380 662,410
+wire 353,516 353,629
+wire arrow 353,410 353,444
+wire 353,482 353,516
+wire 722,440 857,440 857,470
+wire arrow 662,470 662,504
+wire arrow 857,470 857,504
+wire 353,629 353,663
+wire 353,691 353,725
+wire arrow 353,725 353,747
+wire 353,913 353,927 33,927
+wire arrow 33,927 33,734 353,734
+wire 453,777 646,777 646,941 353,941
+wire arrow 353,807 353,841
+wire 353,879 353,913
+wire arrow 353,941 353,975
+wire 353,1013 353,1047
+label Bitti at 432,278
+label Hayır at 454,362
+label Evet at 365,411
+label Hayır at 728,422
+label Evet at 674,471
+label Evet at 365,808
+label Hayır at 459,759
+slot 10 at 353,77
+slot 11 at 353,165
+slot 12 at 353,237
+slot 6 at 353,333
+slot 0 at 353,427
+slot 1 at 353,499
+slot 2 at 662,487
+slot 4 at 857,487
+slot 7 at 353,646
+slot 13 at 353,708
+slot 8 at 353,824
+slot 9 at 353,896
+slot 14 at 353,958
+slot 15 at 353,1030
+dot 353,263
+dot 28,523
+dot 968,523
+dot 353,734
+note 0 right at 429,24 size 180x62: Açıklama notları: her ↵ yorum kendi adımının ↵ yanında görünür.
+note 1 right at 477,99 size 180x44: Kullanıcıdan bir sayı ↵ alınır
+note 2 right at 439,188 size 180x26: toplam burada tutulur
+note 3 left at 50,283 size 204x26: 1'den sayıya kadar döner
+note 4 left at 52,367 size 180x26: çift sayılar toplanır
+note 5 right at 468,450 size 87x26: i eklenir
+note 7 below at 591,555 size 141x26: yedi gelince dur
+note 9 left at 55,755 size 172x44: toplam büyükse uyar, ↵ değilse yaz
+note 10 right at 475,847 size 149x26: yüzer yüzer azalt
+note 11 right at 485,981 size 118x26: sonucu göster
+== buyuk(a, b) (611 x 400)
+box 0 Terminal at 207,24 size 182x36: Başla: buyuk(a, b)
+box 1 Decision at 238,94 size 120x60: a > b ?
+box 2 Terminal at 242,188 size 112x36: Döndür: a
+box 3 Terminal at 242,306 size 112x36: Döndür: b
+wire arrow 298,60 298,94
+wire 358,124 406,124 406,154
+wire arrow 406,188 406,272 298,272
+wire arrow 298,154 298,188
+wire 406,154 406,188
+wire arrow 298,272 298,306
+label Hayır at 364,106
+label Evet at 310,155
+slot 3 at 298,77
+slot 0 at 298,171
+slot 2 at 406,171
+slot 4 at 298,289
+note 0 right at 415,24 size 172x44: İki sayının büyüğünü ↵ verir
+note 1 left at 24,111 size 188x26: a daha büyükse onu ver
+note 3 right at 380,311 size 71x26: yoksa b

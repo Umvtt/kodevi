@@ -1,5 +1,5 @@
 # ornek-carpim-tablosu: placed flowchart, Türkçe words. Written by the golden test; see crates/kodevi-akis/src/golden.rs.
-== Ana program (409 x 630)
+== Ana program (500 x 630)
 box 0 Terminal at 154,24 size 100x36: Başla
 box 1 Loop at 123,116 size 162x40: satir = 1 … 10
 box 2 Loop at 123,212 size 162x40: sutun = 1 … 10
@@ -32,3 +32,4 @@ slot 4 at 204,491
 slot 6 at 204,553
 dot 204,103
 dot 204,199
+note 0 right at 280,24 size 196x44: 1'den 10'a kadar çarpım ↵ tablosunu yazdırır.

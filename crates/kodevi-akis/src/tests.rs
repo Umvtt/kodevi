@@ -183,3 +183,76 @@ mod speed {
         }
     }
 }
+
+/// The Açıklama notes of the main diagram: (Turkish words, note).
+fn notes(source: &str) -> Vec<(String, String)> {
+    let c = chart(source);
+    c.diagrams[0]
+        .nodes
+        .iter()
+        .filter_map(|n| Some((n.turkish.clone(), n.comment.clone()?)))
+        .collect()
+}
+
+#[test]
+fn a_comment_becomes_a_note_beside_its_step() {
+    let source = "# Toplamı bulur.\n\n# sayı istenir\nn = int(input())\ntoplam = 0  # başlangıç\n# print(toplam)\nprint(toplam)\n\n# boş satırdan sonra\n\nx = 1\n";
+    assert_eq!(
+        notes(source),
+        [
+            ("Başla".to_string(), "Toplamı bulur.".to_string()),
+            ("Oku: n (tam sayı)".to_string(), "sayı istenir".to_string()),
+            ("toplam ← 0".to_string(), "başlangıç".to_string()),
+        ]
+    );
+}
+
+#[test]
+fn a_comment_belongs_to_one_step_with_its_own_indentation() {
+    // `a = 1; b = 2  # ikisi` shares one comment: only the first gets it.
+    // A comment indented like the loop's body is not the next step's.
+    let source = "a = 1; b = 2  # ikisi\nfor i in range(3):\n    print(i)\n    # döngünün sonu\nprint('son')\n";
+    assert_eq!(notes(source), [("a ← 1".to_string(), "ikisi".to_string())]);
+}
+
+#[test]
+fn a_function_comment_goes_beside_its_start() {
+    let c = chart("# toplar\ndef topla(a, b):\n    return a + b  # sonuç\n");
+    let f = &c.diagrams[1];
+    // The comment above a `def` at the top of the file is the file's
+    // description, beside the main Başla.
+    assert_eq!(c.diagrams[0].nodes[0].comment.as_deref(), Some("toplar"));
+    assert_eq!(f.nodes[0].comment, None);
+    assert_eq!(f.nodes[1].comment.as_deref(), Some("sonuç"));
+    let c = chart("x = 1\n\n# toplar\ndef topla(a, b):\n    return a + b\n");
+    assert_eq!(c.diagrams[1].nodes[0].comment.as_deref(), Some("toplar"));
+}
+
+#[test]
+fn code_turned_off_with_a_hash_is_not_a_note() {
+    for code in [
+        "print(x)",
+        "x = 1",
+        "toplam += i",
+        "if a > b:",
+        "import math",
+        "from math import pi",
+        "liste[0] = 3",
+        "ad.upper()",
+        "break",
+        "----------",
+        "!/usr/bin/env python3",
+        "-*- coding: utf-8 -*-",
+    ] {
+        assert!(!crate::chart::is_note(code), "{code}");
+    }
+    for words in [
+        "for döngüsü burada başlar",
+        "Toplam bulunur.",
+        "a ile b karşılaştırılır",
+        "TODO: düzelt",
+        "kullanıcıya selam ver (iki kez)",
+    ] {
+        assert!(crate::chart::is_note(words), "{words}");
+    }
+}

@@ -1,5 +1,5 @@
 # dogru-hata-yakalama: placed flowchart, Türkçe words. Written by the golden test; see crates/kodevi-akis/src/golden.rs.
-== Ana program (398 x 880)
+== Ana program (442 x 880)
 box 0 Terminal at 120,24 size 100x36: Başla
 box 1 Decision at 81,116 size 178x60: Hep tekrarla
 box 2 Process at 110,210 size 120x38: Dene
@@ -41,3 +41,4 @@ slot 9 at 170,803
 dot 170,103
 dot 370,389
 dot 170,652
+note 0 right at 246,29 size 172x26: girdi: abc girdi: 12

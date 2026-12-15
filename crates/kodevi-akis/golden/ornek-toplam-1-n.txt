@@ -1,5 +1,5 @@
 # ornek-toplam-1-n: placed flowchart, Türkçe words. Written by the golden test; see crates/kodevi-akis/src/golden.rs.
-== Ana program (320 x 632)
+== Ana program (432 x 632)
 box 0 Terminal at 102,24 size 100x36: Başla
 box 1 Io at 28,94 size 248x54: Oku: n (tam sayı) (note: "Kaça kadar toplayalım? ")
 box 2 Process at 92,182 size 120x38: toplam ← 0
@@ -27,3 +27,4 @@ slot 1 at 152,405
 slot 5 at 152,467
 slot 6 at 152,555
 dot 152,263
+note 0 right at 228,24 size 180x62: 1'den n'ye kadar olan ↵ sayıların toplamını ↵ bulur.

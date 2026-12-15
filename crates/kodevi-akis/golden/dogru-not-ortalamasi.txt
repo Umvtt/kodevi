@@ -1,5 +1,5 @@
 # dogru-not-ortalamasi: placed flowchart, Türkçe words. Written by the golden test; see crates/kodevi-akis/src/golden.rs.
-== Ana program (356 x 648)
+== Ana program (443 x 648)
 box 0 Terminal at 128,24 size 100x36: Başla
 box 1 Process at 118,94 size 120x38: notlar ← []
 box 2 Loop at 108,188 size 140x40: i = 0 … 2
@@ -27,3 +27,4 @@ slot 4 at 178,395
 slot 5 at 178,483
 slot 6 at 178,571
 dot 178,175
+note 0 right at 254,24 size 165x44: girdi: 70 girdi: 85 ↵ girdi: 90

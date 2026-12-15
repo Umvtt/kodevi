@@ -61,6 +61,65 @@ impl NodeBox {
     }
 }
 
+/// An Açıklama note beside a symbol: the step's `#` comment in an open
+/// bracket, joined to the symbol by a dashed line.
+#[derive(Debug, Clone, PartialEq)]
+pub struct NoteBox {
+    pub node: usize,
+    pub x: f32,
+    pub y: f32,
+    pub w: f32,
+    pub h: f32,
+    pub lines: Vec<String>,
+    /// Where the note is; its bracket is on the side that faces the symbol.
+    pub side: NoteSide,
+    /// The dashed line, from the symbol's edge to the bracket.
+    pub link: [(f32, f32); 2],
+}
+
+impl NoteBox {
+    /// The note's bracket: an open box on the side that faces the symbol,
+    /// as four points of one line.
+    pub fn bracket(&self) -> [(f32, f32); 4] {
+        let (x, y, w, h, b) = (self.x, self.y, self.w, self.h, NOTE_BRACKET);
+        match self.side {
+            NoteSide::Right => [(x + b, y), (x, y), (x, y + h), (x + b, y + h)],
+            NoteSide::Left => [
+                (x + w - b, y),
+                (x + w, y),
+                (x + w, y + h),
+                (x + w - b, y + h),
+            ],
+            NoteSide::Below => [(x, y + b), (x, y), (x + w, y), (x + w, y + b)],
+        }
+    }
+
+    /// The middle of each text line, at its left end.
+    pub fn line_starts(&self, line_height: f32) -> impl Iterator<Item = (&str, f32, f32)> {
+        let x = self.x + NOTE_PAD;
+        let top = self.y + NOTE_PAD / 2.0 + line_height / 2.0;
+        self.lines
+            .iter()
+            .enumerate()
+            .map(move |(i, l)| (l.as_str(), x, top + i as f32 * line_height))
+    }
+}
+
+/// The length of a note bracket's ends.
+pub const NOTE_BRACKET: f32 = 8.0;
+
+/// Where a note is, from its symbol.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum NoteSide {
+    /// The usual place.
+    Right,
+    /// Decisions and loops: their way out is on the right.
+    Left,
+    /// `break` and `continue`: their lines go sideways, and nothing comes
+    /// after them.
+    Below,
+}
+
 /// A line made of straight pieces.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Wire {
@@ -142,6 +201,8 @@ pub struct Layout {
     pub slots: Vec<SlotPoint>,
     /// Where lines join.
     pub dots: Vec<(f32, f32)>,
+    /// Açıklama notes, in node order.
+    pub notes: Vec<NoteBox>,
     pub width: f32,
     pub height: f32,
 }
@@ -178,6 +239,13 @@ const DECISION_CHARS: usize = 18;
 const MAX_LINES: usize = 4;
 /// How far a parallelogram leans.
 pub const SKEW: f32 = 12.0;
+/// The widest line of an Açıklama note, in characters, and its most lines.
+const NOTE_CHARS: usize = 24;
+const NOTE_LINES: usize = 3;
+/// The dashed line between a symbol and its note.
+const NOTE_GAP: f32 = 26.0;
+/// Room inside a note's bracket.
+pub const NOTE_PAD: f32 = 8.0;
 
 pub fn layout(diagram: &Diagram, words: Words, metrics: Metrics) -> Layout {
     let mut ctx = Ctx {
@@ -191,8 +259,11 @@ pub fn layout(diagram: &Diagram, words: Words, metrics: Metrics) -> Layout {
     out.shift(dx, MARGIN);
     let mut boxes = out.boxes;
     boxes.sort_by_key(|b| b.node);
+    let mut notes = out.notes;
+    notes.sort_by_key(|n| n.node);
     Layout {
         boxes,
+        notes,
         wires: out.wires,
         labels: out.labels,
         slots: out.slots,
@@ -209,6 +280,7 @@ struct Out {
     labels: Vec<WireLabel>,
     slots: Vec<SlotPoint>,
     dots: Vec<(f32, f32)>,
+    notes: Vec<NoteBox>,
 }
 
 impl Out {
@@ -235,6 +307,14 @@ impl Out {
             d.0 += dx;
             d.1 += dy;
         }
+        for n in &mut self.notes {
+            n.x += dx;
+            n.y += dy;
+            for p in &mut n.link {
+                p.0 += dx;
+                p.1 += dy;
+            }
+        }
     }
 
     fn append(&mut self, mut other: Out, dx: f32, dy: f32) {
@@ -244,6 +324,7 @@ impl Out {
         self.labels.extend(other.labels);
         self.slots.extend(other.slots);
         self.dots.extend(other.dots);
+        self.notes.extend(other.notes);
     }
 
     fn wire(&mut self, points: Vec<(f32, f32)>, arrow: bool) {
@@ -360,6 +441,54 @@ impl Ctx<'_> {
         }
     }
 
+    /// The Açıklama note of the symbol `b`, on its `side`.
+    fn note(&self, b: &NodeBox, side: NoteSide) -> Option<NoteBox> {
+        let text = self.diagram.nodes[b.node].comment.as_deref()?;
+        let m = self.metrics;
+        let lines = crate::label::wrap(text, NOTE_CHARS, NOTE_LINES);
+        let chars = lines.iter().map(|l| l.chars().count()).max().unwrap_or(0) as f32;
+        let w = (chars * m.char_width + 2.0 * NOTE_PAD).ceil();
+        let h = (lines.len() as f32 * m.line_height + NOTE_PAD).ceil();
+        let mid = b.y + b.h / 2.0;
+        // Beside the middle of the symbol; a note taller than the symbol
+        // starts at its top and reaches into the gap below it.
+        let y = if h <= b.h { mid - h / 2.0 } else { b.y };
+        let shape = self.diagram.nodes[b.node].shape;
+        // The edge of the outline at the symbol's middle.
+        let inset = if shape == Shape::Io { SKEW / 2.0 } else { 0.0 };
+        let (x, y, link) = match side {
+            NoteSide::Left => {
+                let edge = b.x + inset;
+                let x = edge - NOTE_GAP - w;
+                (x, y, [(edge, mid), (x + w, mid)])
+            }
+            NoteSide::Right => {
+                let edge = b.x + b.w - inset;
+                let x = edge + NOTE_GAP;
+                (x, y, [(edge, mid), (x, mid)])
+            }
+            NoteSide::Below => {
+                let center = b.x + b.w / 2.0;
+                let top = b.y + b.h + NOTE_GAP / 2.0;
+                (
+                    (center - w / 2.0).round(),
+                    top,
+                    [(center, b.y + b.h), (center, top)],
+                )
+            }
+        };
+        Some(NoteBox {
+            node: b.node,
+            x,
+            y,
+            w,
+            h,
+            lines,
+            side,
+            link,
+        })
+    }
+
     fn node(&mut self, n: usize) -> Frag {
         let b = self.node_box(n);
         let (w, h) = (b.w, b.h);
@@ -367,6 +496,19 @@ impl Ctx<'_> {
         frag.left = w / 2.0;
         frag.right = w / 2.0;
         frag.height = h;
+        let side = if self.diagram.nodes[n].shape == Shape::Jump {
+            NoteSide::Below
+        } else {
+            NoteSide::Right
+        };
+        if let Some(note) = self.note(&b, side) {
+            frag.left = frag.left.max(-note.x);
+            frag.right = frag.right.max(note.x + note.w);
+            if side == NoteSide::Below {
+                frag.height = note.y + note.h;
+            }
+            frag.out.notes.push(note);
+        }
         frag.starts_with_node = true;
         match self.diagram.nodes[n].role {
             Role::Return | Role::Raise => frag.exits = false,
@@ -442,6 +584,10 @@ impl Ctx<'_> {
         let (wd, hd) = (d.w, d.h);
         let mut frag = Frag::empty();
         frag.starts_with_node = true;
+        // The Hayır line leaves to the right, so the note goes left.
+        let note = self.note(&d, NoteSide::Left);
+        let note_left = note.as_ref().map_or(0.0, |n| -n.x);
+        frag.out.notes.extend(note);
         frag.out.boxes.push(d);
 
         let mut yes = self.flow(yes);
@@ -481,7 +627,7 @@ impl Ctx<'_> {
         }
         frag.exits = yes.exits || no.exits;
         frag.height = if frag.exits { merge } else { bottom };
-        frag.left = yes.left.max(wd / 2.0);
+        frag.left = yes.left.max(wd / 2.0).max(note_left);
         frag.right = (x_no + no.right.max(4.0)).max(wd / 2.0 + 60.0);
         frag.take_jumps(&mut yes, 0.0, hd);
         frag.take_jumps(&mut no, x_no, hd);
@@ -495,6 +641,11 @@ impl Ctx<'_> {
         let (wh, hh) = (h.w, h.h);
         h.y = LOOP_TOP;
         let mut frag = Frag::empty();
+        // The way out is on the right, so the note goes left, between the
+        // head and the line back to it.
+        let note = self.note(&h, NoteSide::Left);
+        let note_left = note.as_ref().map_or(0.0, |n| -n.x);
+        frag.out.notes.extend(note);
         frag.out.boxes.push(h);
         frag.out.wire(vec![(0.0, 0.0), (0.0, LOOP_TOP)], true);
         let join = LOOP_TOP / 2.0 - 2.0;
@@ -502,7 +653,7 @@ impl Ctx<'_> {
         let mut inner = self.flow(body);
         let top = LOOP_TOP + hh;
         let body_bottom = top + inner.height;
-        let x_l = -(inner.left.max(wh / 2.0) + LANE);
+        let x_l = -(inner.left.max(wh / 2.0).max(note_left) + LANE);
         let x_r = inner.right.max(wh / 2.0 + 48.0) + LANE;
         let breaks: Vec<(f32, f32)> = inner.breaks.drain(..).map(|(x, y)| (x, y + top)).collect();
         let continues: Vec<(f32, f32)> = inner
