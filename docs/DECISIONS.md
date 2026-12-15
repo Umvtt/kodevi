@@ -1239,3 +1239,19 @@ The owner asked for exercises with hidden checks, written as files.
   built into Kodevi.
 - The 10 built-in exercises are **drafts** (`taslak = true`) until the
   owner looks them over; names in them are made up.
+
+## D-068 Koda uygula (2026-12-15)
+
+Round 1 proposal 4, chosen by the owner with Alıştırmalar.
+
+- **"Akış diyagramıyla çöz"** on an open exercise closes Kod mode for that
+  one file: the switch, Ctrl+Shift+A and "Kodda göster" give a note
+  instead, and a Kod-mode tab brought back to the front goes back to Akış.
+  Other files work as before.
+- **The Python is hidden in the side card too** (no "Python kodu" preview,
+  no "Python olarak düzenle", no Python symbol in the "+" chooser). The
+  symbols are still the same "+" forms that write Python lines (D-043: no
+  hand drawing), and the Türkçe/Python words switch stays.
+- **"Koda uygula"** opens the code and runs it at once (Çalıştır), so the
+  student sees the Python their flowchart wrote and what it does.
+- Kontrol et works in both states.

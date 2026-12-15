@@ -199,6 +199,9 @@ pub struct Open {
     pub hints: usize,
     /// Kontrol et is running.
     pub checking: bool,
+    /// Solving with the flowchart only: Kod mode stays closed for this
+    /// file until Koda uygula.
+    pub drawing: bool,
     /// The last Kontrol et, or why it could not start.
     pub result: Option<Result<Report, String>>,
 }

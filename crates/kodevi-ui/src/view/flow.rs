@@ -738,7 +738,11 @@ fn help<'a>(app: &'a Kodevi, doc: &'a Document) -> Element<'a, Message> {
 fn chooser(app: &Kodevi) -> Element<'_, Message> {
     let m = metrics();
     let mut list = column![].spacing(m.space(2));
-    for kind in FormKind::ALL {
+    // Solving an exercise with the flowchart only: no Python symbol.
+    let kinds = FormKind::ALL
+        .into_iter()
+        .filter(|kind| !(app.drawing_locked() && *kind == FormKind::Kod));
+    for kind in kinds {
         let (shape, name, about) = kind_words(kind);
         list = list.push(
             button(
@@ -911,13 +915,16 @@ fn role_words(role: Role) -> (&'static str, &'static str) {
 fn node_info<'a>(app: &'a Kodevi, node: &'a Node) -> Element<'a, Message> {
     let m = metrics();
     let (name, about) = role_words(node.role);
+    let hidden = app.drawing_locked();
     let mut parts = column![
         heading(app, Some(node.shape), name.to_string()),
         muted(app, about),
-        code_box(app, &node.python),
     ]
     .spacing(m.space(3));
-    if node.target.is_some() {
+    if !hidden {
+        parts = parts.push(code_box(app, &node.python));
+    }
+    if node.target.is_some() && !hidden {
         parts = parts.push(muted(app, t!("akis.kodda-degistir")));
         parts = parts.push(secondary(
             app,
@@ -1409,13 +1416,16 @@ fn form_view<'a>(app: &'a Kodevi, form: &'a Form) -> Element<'a, Message> {
         );
     }
     let target_kind = node.and_then(|n| n.target.as_ref()).map(|t| t.kind);
-    parts = parts.push(
-        column![
-            muted(app, t!("akis.python-kodu")).size(m.ui_font_size - 1.0),
-            code_box(app, &form.preview(target_kind)),
-        ]
-        .spacing(m.space(1)),
-    );
+    let hidden = app.drawing_locked();
+    if !hidden {
+        parts = parts.push(
+            column![
+                muted(app, t!("akis.python-kodu")).size(m.ui_font_size - 1.0),
+                code_box(app, &form.preview(target_kind)),
+            ]
+            .spacing(m.space(1)),
+        );
+    }
     let apply = if form.editing {
         t!("akis.degistir")
     } else {
@@ -1436,19 +1446,24 @@ fn form_view<'a>(app: &'a Kodevi, form: &'a Form) -> Element<'a, Message> {
     );
     if form.editing {
         let mut more = column![].spacing(m.space(2));
-        more = more.push(
-            row![
-                secondary(app, Icon::Trash, t!("akis.sil"), msg(FlowMessage::Delete)),
-                secondary(
-                    app,
-                    Icon::Code,
-                    t!("akis.kodda-goster"),
-                    msg(FlowMessage::ShowInCode)
-                ),
-            ]
-            .spacing(m.space(2)),
-        );
-        if form.kind != FormKind::Kod
+        let mut actions = row![secondary(
+            app,
+            Icon::Trash,
+            t!("akis.sil"),
+            msg(FlowMessage::Delete)
+        )]
+        .spacing(m.space(2));
+        if !hidden {
+            actions = actions.push(secondary(
+                app,
+                Icon::Code,
+                t!("akis.kodda-goster"),
+                msg(FlowMessage::ShowInCode),
+            ));
+        }
+        more = more.push(actions);
+        if !hidden
+            && form.kind != FormKind::Kod
             && !node.is_some_and(|n| n.target.as_ref().is_some_and(|t| t.kind.is_compound()))
         {
             more = more.push(

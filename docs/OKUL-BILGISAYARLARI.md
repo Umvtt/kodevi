@@ -64,6 +64,10 @@ adımlarla (`.github/workflows/release.yml`) üretilir.
   türlerinin adı, kaç kez görüldüğü ve hangi gün (kod ya da dosya adı
   yok). Ortak bir bilgisayarda öğrenciler aynı defteri görür; Hatalar
   panelindeki "Defteri temizle" düğmesi defteri siler.
+- Bitirilen alıştırmaların adları da `ayarlar.toml` içinde
+  (`alistirmalar-cozulen`) durur; cevapların kendisi saklanmaz. Alıştırma
+  kontrolleri yalnızca Kontrol et'e basınca, Çalıştır ile aynı sınırlı
+  şekilde çalışır ve dosyayı Kodevi'nin `calistir` klasörüne yazar.
 - Akış diyagramını kaydederken yazılan ad, sınıf ve numara diske
   yazılmaz; Kodevi kapanınca unutulur. Böylece ortak kullanılan
   bilgisayarlarda bir sonraki öğrenci başkasının adını görmez.

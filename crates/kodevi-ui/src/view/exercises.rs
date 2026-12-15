@@ -251,7 +251,52 @@ fn one<'a>(app: &'a Kodevi, exercise: &'static Exercise, open: &'a Open) -> Elem
     .style(style::button(app.theme, ButtonKind::Secondary))
     .on_press_maybe((open.hints < total_hints).then_some(Message::ExerciseHint));
     c = c.push(Space::new().height(m.space(1)));
+    if open.drawing {
+        c = c.push(
+            container(
+                column![
+                    text(t!("alistirma.akis-acik"))
+                        .size(m.ui_font_size)
+                        .line_height(m.ui_line_height),
+                    button(
+                        row![
+                            icon(Icon::Code, m.icon_small, color(p.on_accent)),
+                            text(t!("alistirma.koda-uygula")).size(m.ui_font_size),
+                        ]
+                        .spacing(m.space(1))
+                        .align_y(Alignment::Center),
+                    )
+                    .padding([m.space(1), m.space(3)])
+                    .style(style::button(app.theme, ButtonKind::Primary))
+                    .on_press(Message::ExerciseApply),
+                ]
+                .spacing(m.space(2)),
+            )
+            .padding(m.space(2))
+            .width(Fill)
+            .style(style::surface(
+                color(p.editor),
+                Some(color(p.accent)),
+                m.radius_small,
+            )),
+        );
+    }
     c = c.push(row![check, hint].spacing(m.space(2)).wrap());
+    if !open.drawing {
+        c = c.push(
+            button(
+                row![
+                    icon(Icon::Workflow, m.icon_small, color(p.muted_text)),
+                    text(t!("alistirma.akisla")).size(m.ui_font_size),
+                ]
+                .spacing(m.space(1))
+                .align_y(Alignment::Center),
+            )
+            .padding([m.space(1), m.space(1)])
+            .style(style::row_button(app.theme, false))
+            .on_press(Message::ExerciseDraw),
+        );
+    }
 
     for (i, words) in exercise.ipuclari.iter().take(open.hints).enumerate() {
         c = c.push(

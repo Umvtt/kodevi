@@ -515,8 +515,17 @@ it was. Same hard rules; CI must be green before the next push.
       panel with real Python: a wrong answer, then a right one.
       Not tested: by hand on Windows; on a slow school PC the 4-second
       limit may need to be longer (see questions).
-- [ ] "Koda uygula": start an exercise in a drawing-only view, then show
+- [x] "Koda uygula": start an exercise in a drawing-only view, then show
       and run the Python.
+      "Akış diyagramıyla çöz" on an open exercise locks that file in Akış
+      mode: the Kod switch, Ctrl+Shift+A and "Kodda göster" give a note,
+      the side card hides the Python preview and "Python olarak düzenle",
+      and the "+" chooser has no Python symbol. "Koda uygula" opens the
+      code and runs it. Other files are not affected (D-068). New snapshot
+      `alistirma-akis`; a test covers the lock, another tab and the run.
+      Not tested: by hand on Windows. A symbol that only exists as code
+      (for example one pasted earlier) still opens the Python form when
+      picked; with a new exercise file that does not happen.
 
 ### E. Flowchart small wins
 - [ ] Açıklama: a `# comment` line shown as a note beside its step, in both

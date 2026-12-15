@@ -7,6 +7,9 @@
   yazılır. "Kontrol et" cevabı örneklerle ve gizli kontrollerle sınar,
   geçmeyen durumu nazikçe açıklar; "İpucu" adım adım yardım eder. Hangi
   alıştırmaların bittiği yalnızca bu bilgisayarda saklanır.
+- **Koda uygula:** Bir alıştırmayı "Akış diyagramıyla çöz" ile açınca kod
+  gizli kalır; çözüm yalnızca akış diyagramıyla kurulur. "Koda uygula"
+  diyagramın yazdığı Python kodunu gösterir ve çalıştırır.
 - **Hata Defteri:** Hatalar panelinde, bu bilgisayarda karşılaştığın hata
   türleri kaç kez ve en son ne zaman görüldükleriyle listelenir. Birine
   tıklayınca nedenini, ne yapabileceğini ve küçük bir örneği gösterir.

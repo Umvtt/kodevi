@@ -111,6 +111,8 @@ pub enum Screen {
     Alistirmalar,
     /// One exercise beside its file, a sample that did not pass, a hint.
     Alistirma,
+    /// An exercise solved with the flowchart only, before Koda uygula.
+    AlistirmaAkis,
     /// Sunum modu after a run, for the projector.
     Sunum,
     /// "Kodevi hakkında".
@@ -185,7 +187,7 @@ pub const PREVIEW_MAX_LINES: usize = 20_000;
 const STARTUP_CHECK_DELAY: Duration = Duration::from_secs(3);
 
 impl Screen {
-    pub const ALL: [Screen; 29] = [
+    pub const ALL: [Screen; 30] = [
         Screen::Hosgeldin,
         Screen::Kod,
         Screen::Ara,
@@ -212,6 +214,7 @@ impl Screen {
         Screen::RehberKart,
         Screen::Alistirmalar,
         Screen::Alistirma,
+        Screen::AlistirmaAkis,
         Screen::Sunum,
         Screen::Hakkinda,
         Screen::Tanitim,
@@ -246,6 +249,7 @@ impl Screen {
             Screen::RehberKart => "rehber-kart",
             Screen::Alistirmalar => "alistirmalar",
             Screen::Alistirma => "alistirma",
+            Screen::AlistirmaAkis => "alistirma-akis",
             Screen::Sunum => "sunum",
             Screen::Hakkinda => "hakkinda",
             Screen::Tanitim => "tanitim",
@@ -730,6 +734,10 @@ pub enum Message {
     ExerciseHint,
     /// Kontrol et: runs the answer against every case.
     ExerciseCheck,
+    /// Solve with the flowchart only: Kod mode is closed for the file.
+    ExerciseDraw,
+    /// Koda uygula: show the Python the flowchart wrote and run it.
+    ExerciseApply,
     ExerciseChecked(u64, Result<crate::exercise::Report, String>),
     /// "Kodu resim olarak kopyala".
     CodeImageCopy,
@@ -1143,6 +1151,16 @@ impl Kodevi {
                     }));
                 }
             }
+            Screen::AlistirmaAkis => {
+                let _ = app.update(Message::ExerciseOpen("tek-cift".into()));
+                let code = "sayi = int(input(\"Sayı: \"))\nif sayi % 2 == 0:\n    print(\"Çift\")\nelse:\n    print(\"Tek\")\n";
+                if let Some(doc) = app.active_document_mut() {
+                    let config = doc.editor.config;
+                    *doc = Document::new(doc.id, doc.name.clone(), code);
+                    doc.editor.config = config;
+                }
+                let _ = app.update(Message::ExerciseDraw);
+            }
             Screen::HataDefteri => {
                 use crate::notebook::{Day, Entry};
                 let _ = app.update(Message::OpenExample(0));
@@ -1498,6 +1516,11 @@ impl Kodevi {
 
     pub fn update(&mut self, message: Message) -> Task<Message> {
         let task = self.update_inner(message);
+        // An exercise solved with the flowchart keeps its code hidden, even
+        // when its tab comes back to the front in Kod mode.
+        if self.mode == Mode::Kod && self.drawing_locked() {
+            self.mode = Mode::Akis;
+        }
         // Only Akış mode shows the flowchart. In Kod mode it is not worked
         // out on every key: in a 5,000-line file that alone took 17 ms
         // (docs/PERFORMANS.md). Switching to Akış draws it at once.
@@ -2183,6 +2206,25 @@ impl Kodevi {
                 }
             }
             Message::ExerciseCheck => return self.check_exercise(),
+            Message::ExerciseDraw => {
+                if let Some(open) = &mut self.exercise {
+                    open.drawing = true;
+                    let doc = open.doc;
+                    self.show_document(doc);
+                    return self.set_mode(Mode::Akis);
+                }
+            }
+            Message::ExerciseApply => {
+                if let Some(open) = &mut self.exercise
+                    && open.drawing
+                {
+                    open.drawing = false;
+                    let doc = open.doc;
+                    self.show_document(doc);
+                    let shown = self.set_mode(Mode::Kod);
+                    return Task::batch([shown, self.update_inner(Message::Run)]);
+                }
+            }
             Message::ExerciseChecked(generation, result) => {
                 if generation == self.exercise_generation
                     && let Some(open) = &mut self.exercise
@@ -3498,6 +3540,14 @@ impl Kodevi {
         });
     }
 
+    /// The file in front is an exercise being solved with the flowchart
+    /// only, so Kod mode stays closed for it.
+    pub(crate) fn drawing_locked(&self) -> bool {
+        self.exercise.as_ref().is_some_and(|open| {
+            open.drawing && self.active_document().is_some_and(|doc| doc.id == open.doc)
+        })
+    }
+
     /// Opens `id` in the Alıştırmalar panel with a new file beside it, or
     /// shows its file again if it is still open.
     fn open_exercise(&mut self, id: &str) {
@@ -3521,6 +3571,7 @@ impl Kodevi {
             doc,
             hints: 0,
             checking: false,
+            drawing: false,
             result: None,
         });
     }
@@ -4447,6 +4498,10 @@ impl Kodevi {
     /// picked symbol's line in the code, the cursor's symbol in the chart.
     fn set_mode(&mut self, mode: Mode) -> Task<Message> {
         if self.mode == mode {
+            return Task::none();
+        }
+        if mode == Mode::Kod && self.drawing_locked() {
+            self.notice = Some(Notice::info(t!("alistirma.kilitli")));
             return Task::none();
         }
         self.mode = mode;
@@ -5616,6 +5671,57 @@ mod tests {
         // A late result from an older Kontrol et is dropped.
         sim.apply(Message::ExerciseChecked(0, Err("eski".into())));
         assert!(sim.app.exercise.as_ref().unwrap().result.is_none());
+    }
+
+    #[test]
+    fn koda_uygula_keeps_the_code_hidden_until_pressed_then_runs_it() {
+        use crate::snapshot::simulator::Simulator;
+
+        let mut sim = Simulator::new(Kodevi::new(ThemeKind::Gece));
+        sim.apply(Message::ExerciseOpen("selam".into()));
+        sim.apply(Message::Flow(FlowMessage::SetMode(Mode::Kod)));
+        assert_eq!(sim.app.mode, Mode::Kod);
+        let doc = sim.app.exercise.as_ref().unwrap().doc;
+        sim.apply(Message::ExerciseDraw);
+        assert_eq!(sim.app.mode, Mode::Akis);
+        assert!(sim.app.drawing_locked());
+
+        // Neither the switch nor the shortcut opens the code.
+        sim.apply(Message::Flow(FlowMessage::SetMode(Mode::Kod)));
+        assert_eq!(sim.app.mode, Mode::Akis);
+        assert!(sim.app.notice.is_some());
+        sim.apply(Message::Flow(FlowMessage::ToggleMode));
+        assert_eq!(sim.app.mode, Mode::Akis);
+
+        // Another tab may use Kod mode; coming back hides the code again.
+        sim.apply(Message::ShowWelcome);
+        sim.apply(Message::Flow(FlowMessage::SetMode(Mode::Kod)));
+        assert_eq!(sim.app.mode, Mode::Kod);
+        let index = sim
+            .app
+            .tabs
+            .iter()
+            .position(|t| *t == Tab::Document(doc))
+            .unwrap();
+        sim.apply(Message::SelectTab(index));
+        assert_eq!(sim.app.mode, Mode::Akis);
+
+        // Koda uygula: the code shows and runs.
+        let doc = sim.app.active_document_mut().unwrap();
+        let config = doc.editor.config;
+        *doc = Document::new(doc.id, doc.name.clone(), "print('Merhaba, Deniz!')\n");
+        doc.editor.config = config;
+        sim.apply(Message::ExerciseApply);
+        assert_eq!(sim.app.mode, Mode::Kod);
+        assert!(!sim.app.drawing_locked());
+        assert!(!sim.app.exercise.as_ref().unwrap().drawing);
+        let printed: String = sim
+            .app
+            .output
+            .all_lines()
+            .flat_map(|line| line.pieces.iter().map(|(_, piece)| piece.as_str()))
+            .collect();
+        assert!(printed.contains("Merhaba, Deniz!"), "{printed}");
     }
 
     #[test]
