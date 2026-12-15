@@ -100,6 +100,26 @@ fn card<'a>(app: &'a Kodevi, crash: &'a Crash, error: &'a PythonError) -> Elemen
     .align_y(Alignment::Start);
 
     let mut body = column![header].spacing(m.space(3));
+    // Düzelt's preview replaces the explanation until it is applied or
+    // dropped, so the change and its buttons fit without scrolling.
+    if let Some(fix) = crash.fix.as_ref().filter(|_| crash.fix_open) {
+        let buttons = row![
+            small(
+                app,
+                t!("hata-karti.uygula"),
+                ButtonKind::Primary,
+                Message::CrashFixApply
+            ),
+            small(
+                app,
+                t!("hata-karti.vazgec"),
+                ButtonKind::Secondary,
+                Message::CrashFixCancel
+            ),
+        ]
+        .spacing(m.space(2));
+        return frame(app, body.push(fix_preview(app, fix)).push(buttons));
+    }
     body = body.push(section(app, t!("hata-karti.ne-oldu"), &c.ne_oldu));
     if !c.neden.is_empty() {
         body = body.push(section(app, t!("hata-karti.neden"), &c.neden));
@@ -147,12 +167,7 @@ fn card<'a>(app: &'a Kodevi, crash: &'a Crash, error: &'a PythonError) -> Elemen
         );
     }
 
-    let small = |label: &'static str, kind: ButtonKind, message: Message| {
-        button(text(label).size(m.ui_font_size))
-            .padding([m.space(1) + 2.0, m.space(3)])
-            .style(style::button(app.theme, kind))
-            .on_press(message)
-    };
+    let small = |label, kind, message| small(app, label, kind, message);
     let raw_icon = if crash.raw {
         Icon::ChevronDown
     } else {
@@ -169,7 +184,25 @@ fn card<'a>(app: &'a Kodevi, crash: &'a Crash, error: &'a PythonError) -> Elemen
     .padding([m.space(1) + 2.0, m.space(2)])
     .style(style::button(app.theme, ButtonKind::Ghost))
     .on_press(Message::CrashToggleRaw);
-    body = body.push(
+    let buttons = if crash.fix.is_some() {
+        row![
+            small(
+                t!("hata-karti.duzelt"),
+                ButtonKind::Primary,
+                Message::CrashFixPreview
+            ),
+            small(
+                t!("hata-karti.satira-git"),
+                ButtonKind::Secondary,
+                Message::CrashGoToLine
+            ),
+            small(
+                t!("hata-karti.kopyala"),
+                ButtonKind::Secondary,
+                Message::CrashCopyReport
+            ),
+        ]
+    } else {
         row![
             small(
                 t!("hata-karti.satira-git"),
@@ -181,11 +214,14 @@ fn card<'a>(app: &'a Kodevi, crash: &'a Crash, error: &'a PythonError) -> Elemen
                 ButtonKind::Secondary,
                 Message::CrashCopyReport
             ),
-            Space::new().width(Fill),
-            raw,
         ]
-        .spacing(m.space(2))
-        .align_y(Alignment::Center),
+    };
+    body = body.push(
+        buttons
+            .push(Space::new().width(Fill))
+            .push(raw)
+            .spacing(m.space(2))
+            .align_y(Alignment::Center),
     );
     if crash.raw {
         body = body.push(
@@ -211,11 +247,31 @@ fn card<'a>(app: &'a Kodevi, crash: &'a Crash, error: &'a PythonError) -> Elemen
         );
     }
 
+    frame(app, body)
+}
+
+/// The card's floating frame around its `body`.
+fn frame<'a>(app: &Kodevi, body: iced::widget::Column<'a, Message>) -> Element<'a, Message> {
+    let m = metrics();
     container(scrollable(body.padding([m.space(3), m.space(4)])).height(Length::Shrink))
         .max_width(CARD_WIDTH)
         .max_height(m.row_height * 16.0)
         .style(style::floating(app.theme))
         .into()
+}
+
+/// One of the card's small buttons.
+fn small<'a>(
+    app: &Kodevi,
+    label: &'static str,
+    kind: ButtonKind,
+    message: Message,
+) -> iced::widget::Button<'a, Message> {
+    let m = metrics();
+    button(text(label).size(m.ui_font_size))
+        .padding([m.space(1) + 2.0, m.space(3)])
+        .style(style::button(app.theme, kind))
+        .on_press(message)
 }
 
 fn severity(app: &Kodevi, severity: Severity) -> (Icon, iced::Color, &'static str) {
@@ -274,7 +330,7 @@ fn marked<'a>(app: &Kodevi, body: &'a str) -> Element<'a, Message> {
 fn example<'a>(
     app: &Kodevi,
     label: &'static str,
-    code: &'a str,
+    code: impl iced::widget::text::IntoFragment<'a>,
     tint: iced::Color,
 ) -> Element<'a, Message> {
     let m = metrics();
@@ -295,6 +351,22 @@ fn example<'a>(
     .padding(m.space(2))
     .width(Fill)
     .style(style::surface(color(p.editor), Some(tint), m.radius_small))
+    .into()
+}
+
+/// "Düzelt": the failing line now and after the fix, one above the other.
+fn fix_preview<'a>(app: &Kodevi, fix: &'a kodevi_errors::Fix) -> Element<'a, Message> {
+    let m = metrics();
+    let p = style::palette(app.theme);
+    let shown = |line: &str| line.replace('\t', "    ");
+    let now = format!("{}  {}", fix.line, shown(&fix.before));
+    let then = format!("{}  {}", fix.line, shown(&fix.after));
+    column![
+        heading(app, t!("hata-karti.duzelt-baslik")),
+        example(app, t!("hata-karti.duzelt-simdi"), now, color(p.error)),
+        example(app, t!("hata-karti.duzelt-sonra"), then, color(p.success)),
+    ]
+    .spacing(m.space(1))
     .into()
 }
 

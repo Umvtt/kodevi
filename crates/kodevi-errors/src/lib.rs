@@ -7,6 +7,7 @@
 
 pub mod check;
 mod detect;
+mod fix;
 pub mod rule;
 pub mod similar;
 
@@ -16,6 +17,7 @@ use std::path::Path;
 use kodevi_runner::{Frame, PythonError};
 
 pub use detect::DETECTORS;
+pub use fix::{Fix, fix};
 pub use rule::{Kind, Level, Severity};
 
 /// What a rule sees.

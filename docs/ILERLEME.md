@@ -31,8 +31,16 @@ root `Cargo.toml` stays as it is.
       match" showed no card at all (Python sends -1 as a column); fixed in
       877a85f. All snippets pass on Python 3.13, 3.14 and 3.15 (Linux).
       Not tested: Windows hand testing of the new cards.
-- [ ] "Düzelt": one-click fixes with a before/after preview where the fix is
+- [x] "Düzelt": one-click fixes with a before/after preview where the fix is
       certain; one undo restores everything.
+      A Düzelt button on the error card for 14 kinds of syntax error (missing
+      `:`, `else if`, `=` in a condition, indent, brackets, quotes, curly
+      quotes, `print x`, `&&`/`++`, Turkish keywords, `def f:`). It opens a
+      "Şimdi / Düzeltince" preview of the one line; Uygula changes it as one
+      undo step (D-050). A corpus test applies every fix and runs Python
+      again to check the error is gone. Also fixed: syntax-error cards showed
+      no file name ("Hata · , 2. satır"). New snapshot screen `duzelt`.
+      Not tested: by hand on Windows.
 - [ ] First card of a new kind of error: "İlk kez karşılaştın, normal."
       Kinds seen are remembered locally only.
 - [ ] Find out what "trace mode" meant in the spec; ask instead of guessing

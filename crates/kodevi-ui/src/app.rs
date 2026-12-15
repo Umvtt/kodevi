@@ -90,6 +90,8 @@ pub enum Screen {
     Cikti,
     /// The same crash explained: the error card over the failing line.
     Hata,
+    /// A missing colon: the error card with Düzelt's preview open.
+    Duzelt,
 }
 
 /// Where the automatic update stands. Shown in the status bar, in the
@@ -140,7 +142,7 @@ pub enum Confirm {
 const STARTUP_CHECK_DELAY: Duration = Duration::from_secs(3);
 
 impl Screen {
-    pub const ALL: [Screen; 18] = [
+    pub const ALL: [Screen; 19] = [
         Screen::Hosgeldin,
         Screen::Kod,
         Screen::Ara,
@@ -159,6 +161,7 @@ impl Screen {
         Screen::Klasor,
         Screen::Cikti,
         Screen::Hata,
+        Screen::Duzelt,
     ];
 
     /// The name used on the command line.
@@ -182,6 +185,7 @@ impl Screen {
             Screen::Klasor => "klasor",
             Screen::Cikti => "cikti",
             Screen::Hata => "hata",
+            Screen::Duzelt => "duzelt",
         }
     }
 
@@ -192,6 +196,9 @@ impl Screen {
 
 /// A program with a classic mistake: the counter never grows.
 const SAYAC: &str = "sayi = int(input(\"Kaça kadar sayayım? \"))\ni = 1\nwhile i <= sayi:\n    print(i)\nprint(\"Bitti\")\n";
+
+/// A program with a missing colon, for Düzelt's picture.
+const NOT_KONTROL: &str = "not_ = int(input(\"Notun: \"))\nif not_ >= 50\n    print(\"Geçtin, tebrikler!\")\nelse:\n    print(\"Bir dahakine olur.\")\n";
 
 /// The whole app state.
 #[derive(Debug)]
@@ -333,6 +340,10 @@ pub(crate) struct Crash {
     pub open: bool,
     /// "Ham Python çıktısı" is unfolded.
     pub raw: bool,
+    /// "Düzelt": a one-line fix, when the error has a certain one.
+    pub fix: Option<kodevi_errors::Fix>,
+    /// The fix's before/after preview is open.
+    pub fix_open: bool,
 }
 
 /// See [`Kodevi::instance`].
@@ -439,6 +450,12 @@ pub enum Message {
     CrashGoToLine,
     CrashCopyReport,
     CrashToggleRaw,
+    /// "Düzelt": show the fix's preview.
+    CrashFixPreview,
+    /// The preview's Vazgeç.
+    CrashFixCancel,
+    /// The preview's Uygula: change the line, as one undo step.
+    CrashFixApply,
     /// The window came to the front: look for files changed on disk.
     WindowFocused,
     DiskChecked(Vec<(u64, DiskChange)>),
@@ -854,6 +871,42 @@ impl Kodevi {
                 });
                 app.crashed(&error);
                 app.output.error = Some(error);
+            }
+            Screen::Duzelt => {
+                use crate::run::Kind;
+                app.panel = None;
+                let id = app.add_document("not-kontrol.py".into(), NOT_KONTROL);
+                app.show_document(id);
+                app.output.start();
+                app.output.status = crate::run::Status::Failed(Duration::from_millis(120));
+                let text = "  File \"not-kontrol.py\", line 2\n    if not_ >= 50\n                 ^\nSyntaxError: expected ':'\n";
+                let error = kodevi_runner::PythonError {
+                    kind: "SyntaxError".into(),
+                    classes: vec![
+                        "SyntaxError".into(),
+                        "Exception".into(),
+                        "BaseException".into(),
+                    ],
+                    builtin: true,
+                    message: "expected ':'".into(),
+                    frames: Vec::new(),
+                    skipped_frames: 0,
+                    text: text.into(),
+                    line: 2,
+                    column: 14,
+                    end_line: 2,
+                    end_column: 15,
+                    chain: Vec::new(),
+                };
+                app.output.push(Kind::Err, &error.text);
+                app.run_target = Some(RunTarget {
+                    doc: id,
+                    file: PathBuf::from("not-kontrol.py"),
+                    revision: app.document(id).map_or(0, |d| d.editor.revision()),
+                });
+                app.crashed(&error);
+                app.output.error = Some(error);
+                let _ = app.update(Message::CrashFixPreview);
             }
             Screen::Ara => {
                 app.panel = Some(Panel::Ara);
@@ -1318,6 +1371,17 @@ impl Kodevi {
                 return self.crash_go_to_line(false);
             }
             Message::CrashGoToLine => return self.crash_go_to_line(true),
+            Message::CrashFixPreview => {
+                if let Some(crash) = &mut self.crash {
+                    crash.fix_open = crash.fix.is_some();
+                }
+            }
+            Message::CrashFixCancel => {
+                if let Some(crash) = &mut self.crash {
+                    crash.fix_open = false;
+                }
+            }
+            Message::CrashFixApply => return self.apply_crash_fix(),
             Message::CrashToggleRaw => {
                 if let Some(crash) = &mut self.crash {
                     crash.raw = !crash.raw;
@@ -1859,7 +1923,14 @@ impl Kodevi {
             _ => target.file.parent().map(PathBuf::from),
         };
         let source = std::fs::read_to_string(&target.file).ok();
-        let card = kodevi_errors::explain(error, folder.as_deref(), source.as_deref());
+        let mut card = kodevi_errors::explain(error, folder.as_deref(), source.as_deref());
+        // A syntax error has no frame, so the card does not know the file's
+        // name: it is the file that ran.
+        if card.file.is_empty()
+            && let Some(doc) = self.document(target.doc)
+        {
+            card.file.clone_from(&doc.name);
+        }
         let failing = PathBuf::from(&card.file_path);
         let doc = if card.file_path.is_empty() || failing == target.file {
             self.document(target.doc).map(|d| (d.id, target.revision))
@@ -1869,13 +1940,55 @@ impl Kodevi {
                 .find(|d| d.path.as_deref() == Some(failing.as_path()))
                 .map(|d| (d.id, d.editor.revision()))
         };
+        // The fix is made from the text in the editor, if it is still the
+        // text that ran.
+        let fix = doc.and_then(|(id, revision)| {
+            let d = self.document(id)?;
+            (d.editor.revision() == revision)
+                .then(|| kodevi_errors::fix(&card, &d.editor.rope().to_string()))
+                .flatten()
+        });
         self.crash = Some(Crash {
             card,
             doc,
             open: doc.is_some(),
             raw: false,
+            fix,
+            fix_open: false,
         });
         let _ = self.crash_go_to_line(false);
+    }
+
+    /// "Düzelt" → Uygula: replaces the failing line with the fix as one
+    /// undo step, if the line is still as it was.
+    fn apply_crash_fix(&mut self) -> Task<Message> {
+        let Some(crash) = self.crash.as_ref() else {
+            return Task::none();
+        };
+        let (Some((id, revision)), Some(fix)) = (crash.doc, crash.fix.clone()) else {
+            return Task::none();
+        };
+        let Some(doc) = self.document_mut(id) else {
+            return Task::none();
+        };
+        let line = fix.line as usize - 1;
+        let editor = &mut doc.editor;
+        if editor.revision() != revision
+            || line >= editor.len_lines()
+            || editor.line_string(line).trim_end_matches(['\r', '\n']) != fix.before
+        {
+            return Task::none();
+        }
+        let start = editor.line_start(line);
+        let end = start + fix.before.chars().count();
+        let cursor = start + fix.after.chars().count();
+        editor.replace_text(start..end, &fix.after, cursor);
+        if let Some(crash) = &mut self.crash {
+            crash.open = false;
+            crash.fix_open = false;
+        }
+        self.notice = Some(Notice::info(t!("hata-karti.duzeltildi", satir = fix.line)));
+        crate::code_view::focus_editor()
     }
 
     /// The crash's document and failing range (character positions), while
@@ -4231,6 +4344,50 @@ mod tests {
         sim.type_text("print('tamam')");
         sim.key(Key::Named(key::Named::F5), Modifiers::empty(), None);
         assert!(sim.app.crash.is_none());
+    }
+
+    #[test]
+    fn duzelt_previews_the_fix_and_one_undo_takes_it_back() {
+        use crate::snapshot::simulator::Simulator;
+        use iced::keyboard::{Key, Modifiers, key};
+
+        let mut sim = Simulator::new(Kodevi::new(ThemeKind::Gece));
+        sim.ctrl("n");
+        sim.kod_modu();
+        sim.type_text("x = 7\nif x > 5\n    print(x)");
+        let before = sim.app.active_document().unwrap().editor.rope().to_string();
+        sim.key(Key::Named(key::Named::F5), Modifiers::empty(), None);
+        let crash = sim.app.crash.clone().expect("the crash was explained");
+        assert_eq!(crash.card.rule, "sozdizimi/iki-nokta-eksik");
+        let fix = crash.fix.expect("a missing colon has a fix");
+        assert_eq!(fix.after, "if x > 5:");
+        assert!(!crash.fix_open);
+
+        // Düzelt shows the preview; Vazgeç closes it and changes nothing.
+        let _ = sim.app.update(Message::CrashFixPreview);
+        assert!(sim.app.crash.as_ref().unwrap().fix_open);
+        let _ = sim.app.view();
+        let _ = sim.app.update(Message::CrashFixCancel);
+        assert!(!sim.app.crash.as_ref().unwrap().fix_open);
+        let _ = sim.app.update(Message::CrashFixPreview);
+        let _ = sim.app.update(Message::CrashFixApply);
+        let doc = sim.app.active_document().unwrap();
+        assert_eq!(
+            doc.editor.rope().to_string(),
+            "x = 7\nif x > 5:\n    print(x)"
+        );
+        assert!(!sim.app.crash.as_ref().unwrap().open);
+
+        // One undo restores everything.
+        sim.ctrl("z");
+        let doc = sim.app.active_document().unwrap();
+        assert_eq!(doc.editor.rope().to_string(), before);
+
+        // An error without a certain fix gets no Düzelt.
+        sim.ctrl("a");
+        sim.type_text("print(1 / 0)");
+        sim.key(Key::Named(key::Named::F5), Modifiers::empty(), None);
+        assert!(sim.app.crash.as_ref().unwrap().fix.is_none());
     }
 
     #[test]

@@ -2,6 +2,10 @@
 
 ## Yayımlanmadı
 
+- **Düzelt:** unutulan `:`, kapanmayan parantez ya da tırnak, koşulda tek
+  `=`, yanlış girinti gibi kesin düzeltmesi olan hatalarda kartta bir
+  **Düzelt** düğmesi var. Önce satırın şimdiki ve düzeltilmiş hâlini
+  görürsün; Uygula'ya basınca değişir, Ctrl+Z tek seferde geri alır.
 - Hata Yardımcısı artık yazım hatalarını da tek tek anlatıyor: unutulan
   `:`, kapanmayan parantez ya da tırnak, koşulda tek `=`, `else if`,
   Word'den gelen kıvrık tırnaklar, `eğer` gibi Türkçe kelimeler, `&&` ve

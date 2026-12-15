@@ -107,3 +107,43 @@ fn correct_programs_run_without_an_error() {
     }
     assert!(problems.is_empty(), "{problems:#?}");
 }
+
+/// Every "Düzelt" fix the corpus gets must take its error away: after the
+/// fix, Python either runs the program or stops somewhere else.
+#[test]
+fn every_fix_removes_its_error() {
+    let python = python();
+    let mut fixed = 0;
+    let mut problems = Vec::new();
+    for (name, code) in programs("tests/hata-corpus") {
+        let folder = work(&format!("duzelt-{name}"));
+        let input = header(&code, "# girdi:");
+        let Ok(Some(error)) = check::run_program(&python, &folder, &code, &BTreeMap::new(), &input)
+        else {
+            continue;
+        };
+        let card = kodevi_errors::explain(&error, Some(&folder), Some(&code));
+        let Some(fix) = kodevi_errors::fix(&card, &code) else {
+            let _ = std::fs::remove_dir_all(&folder);
+            continue;
+        };
+        fixed += 1;
+        let mut lines: Vec<&str> = code.lines().collect();
+        lines[fix.line as usize - 1] = &fix.after;
+        let new = lines.join("\n") + "\n";
+        match check::run_program(&python, &folder, &new, &BTreeMap::new(), &input) {
+            Ok(Some(after))
+                if after.kind == error.kind
+                    && after.message == error.message
+                    && after.line == error.line =>
+            {
+                problems.push(format!("{name}: still {}: {}", after.kind, after.message));
+            }
+            Ok(_) => {}
+            Err(e) => problems.push(format!("{name}: could not run: {e}")),
+        }
+        let _ = std::fs::remove_dir_all(&folder);
+    }
+    assert!(fixed >= 40, "only {fixed} programs got a fix");
+    assert!(problems.is_empty(), "{problems:#?}");
+}

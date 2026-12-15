@@ -942,3 +942,26 @@ until now they all got the same two generic cards.
   and "unindent does not match"; Kodevi reads columns as unsigned, so the
   error was dropped and no card appeared. The wrapper now clamps them.
 
+## D-050 Düzelt: one-line fixes for certain syntax errors (2026-12-15)
+
+The work list asks for one-click fixes "where the fix is certain".
+
+- **Only certain fixes.** `kodevi_errors::fix` offers a fix for a handful of
+  syntax rules and only when one change makes sense: the line starts with a
+  block word and its brackets are balanced before a `:` is added; a
+  condition has exactly one lone `=`; a quote is closed only when the line
+  has no other quote; a bracket is swapped only if the line then balances.
+  Everything else (a missing comma, a wrong unindent, runtime errors) keeps
+  the card's advice and no button. A wrong fix would teach the wrong thing.
+- **One line, shown first.** Düzelt opens a preview in the card ("Şimdi" and
+  "Düzeltince", with the line number) in place of the explanation, so the
+  change and its buttons fit without scrolling. Uygula replaces that line in
+  the editor with `replace_text`, one undo step; the card closes and a
+  notice says Ctrl+Z takes it back. Vazgeç goes back to the card.
+- **Never on stale text.** The fix is made from the editor's text at the
+  revision that ran, and Uygula checks the line is still the same.
+- **Checked against Python:** a corpus test applies each fix the corpus gets
+  and runs the program again; the same error on the same line fails it.
+- Fixed on the way: a syntax error's card had no file name, since it has no
+  frame; it now takes the name of the file that ran.
+

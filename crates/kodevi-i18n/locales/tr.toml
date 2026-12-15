@@ -304,6 +304,13 @@ ana-program = "Ana program ({yer})"
 fonksiyon = "{ad}() içinde ({yer})"
 degisken-yok = "Burada değişken yoktu."
 atlanan = "… arada {sayi} çağrı daha var …"
+duzelt = "Düzelt"
+duzelt-baslik = "Bu satır şöyle düzelecek:"
+duzelt-simdi = "Şimdi"
+duzelt-sonra = "Düzeltince"
+uygula = "Uygula"
+vazgec = "Vazgeç"
+duzeltildi = "{satir}. satır düzeltildi. Geri almak istersen Ctrl+Z."
 
 # Akış diyagramındaki şekillerin yazıları. Ders kitaplarındaki gibi:
 # "Oku: ad", "Yaz: toplam", "toplam ← toplam + i".
