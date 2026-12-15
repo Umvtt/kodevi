@@ -1,0 +1,74 @@
+# ek-aciklama: the main diagram cut into pages of at most 600. Written by the golden test; see crates/kodevi-akis/src/golden.rs.
+-- page 1 of 3
+== Ana program (996 x 290)
+box 0 Terminal at 303,24 size 100x36: Başla
+box 1 Io at 249,94 size 208x54: Oku: sayi (tam sayı) (note: "Sayı: ")
+box 2 Process at 293,182 size 120x38: toplam ← 0
+wire arrow 353,60 353,94
+wire arrow 353,148 353,182
+wire 353,220 353,240
+note 0 right at 429,24 size 180x62: Açıklama notları: her ↵ yorum kendi adımının ↵ yanında görünür.
+note 1 right at 477,99 size 180x44: Kullanıcıdan bir sayı ↵ alınır
+note 2 right at 439,188 size 180x26: toplam burada tutulur
+connector 1 at 353,253
+-- page 2 of 3
+== Ana program (996 x 571)
+box 3 Loop at 280,86 size 146x40: i = 1 … sayi
+box 4 Decision at 258,160 size 190x60: i mod 2 = 0 ?
+box 5 Process at 264,254 size 178x38: toplam ← toplam + i
+box 6 Decision at 602,220 size 120x60: i = 7 ?
+box 7 Jump at 601,314 size 122x38: Döngüden çık
+box 8 Jump at 768,314 size 178x38: Döngünün başına dön
+wire 353,50 353,64
+wire arrow 353,64 353,86
+wire 353,473 353,487 28,487
+wire arrow 28,487 28,73 353,73
+wire 768,333 28,333
+wire 426,106 968,106 968,501 353,501
+wire 723,333 968,333
+wire arrow 353,126 353,160
+wire arrow 448,190 662,190 662,220
+wire 353,326 353,439
+wire arrow 353,220 353,254
+wire 353,292 353,326
+wire 722,250 857,250 857,280
+wire arrow 662,280 662,314
+wire arrow 857,280 857,314
+wire 353,439 353,473
+wire 353,501 353,521
+label Bitti at 432,88
+label Hayır at 454,172
+label Evet at 365,221
+label Hayır at 728,232
+label Evet at 674,281
+dot 353,73
+dot 28,333
+dot 968,333
+note 3 left at 50,93 size 204x26: 1'den sayıya kadar döner
+note 4 left at 52,177 size 180x26: çift sayılar toplanır
+note 5 right at 468,260 size 87x26: i eklenir
+note 7 below at 591,365 size 141x26: yedi gelince dur
+connector 1 at 353,37
+connector 2 at 353,534
+-- page 3 of 3
+== Ana program (996 x 446)
+box 9 Decision at 253,86 size 200x60: toplam > 100 ?
+box 10 Process at 257,180 size 192x38: toplam ← toplam - 100
+box 11 Io at 241,314 size 224x38: Yaz: "Toplam:", toplam
+box 12 Terminal at 303,386 size 100x36: Bitir
+wire 353,50 353,64
+wire arrow 353,64 353,86
+wire 353,252 353,266 33,266
+wire arrow 33,266 33,73 353,73
+wire 453,116 646,116 646,280 353,280
+wire arrow 353,146 353,180
+wire 353,218 353,252
+wire arrow 353,280 353,314
+wire 353,352 353,386
+label Evet at 365,147
+label Hayır at 459,98
+dot 353,73
+note 9 left at 55,94 size 172x44: toplam büyükse uyar, ↵ değilse yaz
+note 10 right at 475,186 size 149x26: yüzer yüzer azalt
+note 11 right at 485,320 size 118x26: sonucu göster
+connector 2 at 353,37

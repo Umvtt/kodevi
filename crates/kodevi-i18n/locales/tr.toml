@@ -573,6 +573,7 @@ gizlilik = "Boş alanlar kâğıtta çizgi olur. Adın hiçbir yere kaydedilmez,
 kaydet = "Kaydet…"
 kaydediliyor = "Kaydediliyor…"
 kodevi-ile = "Kodevi ile çizildi"
+kodevi-ile-sayfa = "Kodevi ile çizildi • Sayfa {no}/{toplam}"
 baslik-yok = "Akış diyagramı"
 tarih = "Tarih:"
 ad-soyad = "Ad Soyad:"

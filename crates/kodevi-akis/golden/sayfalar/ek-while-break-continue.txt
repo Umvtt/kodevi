@@ -1,0 +1,52 @@
+# ek-while-break-continue: the main diagram cut into pages of at most 600. Written by the golden test; see crates/kodevi-akis/src/golden.rs.
+-- page 1 of 2
+== Ana program (396 x 202)
+box 0 Terminal at 128,24 size 100x36: Başla
+box 1 Process at 118,94 size 120x38: toplam ← 0
+wire arrow 178,60 178,94
+wire 178,132 178,152
+connector 1 at 178,165
+-- page 2 of 2
+== Ana program (396 x 1050)
+box 2 Decision at 89,86 size 178x60: Hep tekrarla
+box 3 Io at 50,180 size 256x54: Oku: sayi (tam sayı) (note: "Sayı (bitirmek için 0): ")
+box 4 Decision at 101,268 size 154x60: sayi = 0 ?
+box 5 Jump at 117,362 size 122x38: Döngüden çık
+box 6 Decision at 101,482 size 154x60: sayi < 0 ?
+box 7 Io at 70,576 size 216x54: Yaz: "Negatif sayılar ↵ sayılmaz"
+box 8 Jump at 89,664 size 178x38: Döngünün başına dön
+box 9 Process at 78,784 size 200x38: toplam ← toplam + sayi
+box 10 Io at 66,918 size 224x38: Yaz: "Toplam:", toplam
+box 11 Terminal at 128,990 size 100x36: Bitir
+wire 178,50 178,64
+wire arrow 178,64 178,86
+wire 178,856 178,870 28,870
+wire arrow 28,870 28,73 178,73
+wire 89,683 28,683
+wire 368,381 368,884 178,884
+wire 239,381 368,381
+wire arrow 178,146 178,180
+wire arrow 178,234 178,268
+wire 255,298 303,298 303,328
+wire arrow 303,362 303,448 178,448
+wire arrow 178,328 178,362
+wire 303,328 303,362
+wire arrow 178,448 178,482
+wire 255,512 334,512 334,542
+wire arrow 334,576 334,750 178,750
+wire arrow 178,542 178,576
+wire arrow 178,630 178,664
+wire 334,542 334,576
+wire arrow 178,750 178,784
+wire 178,822 178,856
+wire arrow 178,884 178,918
+wire 178,956 178,990
+label Evet at 190,147
+label Hayır at 261,280
+label Evet at 190,329
+label Hayır at 261,494
+label Evet at 190,543
+dot 178,73
+dot 28,683
+dot 368,381
+connector 1 at 178,37

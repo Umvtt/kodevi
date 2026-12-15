@@ -1,0 +1,43 @@
+# ek-try-except: the main diagram cut into pages of at most 600. Written by the golden test; see crates/kodevi-akis/src/golden.rs.
+-- page 1 of 2
+== Ana program (636 x 447)
+box 0 Terminal at 102,24 size 100x36: Başla
+box 1 Process at 92,94 size 120x38: Dene
+box 2 Io at 59,166 size 186x54: Oku: a (tam sayı) (note: "Bölünen: ")
+box 3 Io at 59,254 size 186x54: Oku: b (tam sayı) (note: "Bölen: ")
+box 4 Io at 80,342 size 144x38: Yaz: a / b
+wire 152,60 152,94
+wire arrow 152,132 152,166
+wire arrow 152,220 152,254
+wire arrow 152,308 152,342
+wire 152,380 152,397
+connector 1 at 152,410
+-- page 2 of 2
+== Ana program (636 x 549)
+box 5 Decision at 316,141 size 236x74: ZeroDivisionError ↵ hatası oldu mu?
+box 6 Io at 322,249 size 224x38: Yaz: "Sıfıra bölünmez"
+box 7 Decision at 34,67 size 236x74: ValueError hatası ↵ oldu mu?
+box 8 Io at 24,175 size 256x38: Yaz: "Lütfen bir sayı yaz"
+box 9 Io at 79,383 size 146x38: Yaz: "Bitti"
+box 10 Terminal at 102,489 size 100x36: Bitir
+wire 152,50 152,67
+wire arrow 270,104 434,104 434,141
+wire 152,247 152,349
+wire 434,335 434,349 152,349
+wire arrow 152,141 152,175
+wire 152,213 152,247
+wire 552,178 600,178 600,215
+wire 434,321 434,335
+wire 600,215 600,335 434,335
+wire arrow 434,215 434,249
+wire 434,287 434,321
+wire arrow 152,349 152,383
+wire 152,421 152,455
+wire 152,455 152,489
+label Hayır at 276,86
+label Evet at 164,142
+label Hayır at 558,160
+label Evet at 446,216
+dot 152,349
+dot 434,335
+connector 1 at 152,37

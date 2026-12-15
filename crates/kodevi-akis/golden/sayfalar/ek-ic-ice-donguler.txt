@@ -1,0 +1,39 @@
+# ek-ic-ice-donguler: the main diagram cut into pages of at most 600. Written by the golden test; see crates/kodevi-akis/src/golden.rs.
+-- page 1 of 2
+== Ana program (416 x 218)
+box 0 Terminal at 134,24 size 100x36: Başla
+box 1 Io at 83,94 size 202x54: Oku: boy (tam sayı) (note: "Kaç satır? ")
+wire arrow 184,60 184,94
+wire 184,148 184,168
+connector 1 at 184,181
+-- page 2 of 2
+== Ana program (416 x 728)
+box 2 Loop at 99,86 size 170x40: satir = 1 … boy
+box 3 Process at 124,160 size 120x38: yazi ← ""
+box 4 Loop at 76,254 size 216x40: sutun = 0 … satir - 1
+box 5 Process at 103,328 size 162x38: yazi ← yazi + "*"
+box 6 Io at 112,462 size 144x38: Yaz: yazi
+box 7 Io at 87,596 size 194x38: Yaz: "Üçgen tamam"
+box 8 Terminal at 134,668 size 100x36: Bitir
+wire 184,50 184,64
+wire arrow 184,64 184,86
+wire 184,534 184,548 28,548
+wire arrow 28,548 28,73 184,73
+wire 269,106 388,106 388,562 184,562
+wire arrow 184,126 184,160
+wire 184,198 184,232
+wire arrow 184,232 184,254
+wire 184,400 184,414 54,414
+wire arrow 54,414 54,241 184,241
+wire 292,274 362,274 362,428 184,428
+wire arrow 184,294 184,328
+wire 184,366 184,400
+wire arrow 184,428 184,462
+wire 184,500 184,534
+wire arrow 184,562 184,596
+wire 184,634 184,668
+label Bitti at 275,88
+label Bitti at 298,256
+dot 184,73
+dot 184,241
+connector 1 at 184,37

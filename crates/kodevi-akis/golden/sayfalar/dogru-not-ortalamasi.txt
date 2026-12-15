@@ -1,0 +1,29 @@
+# dogru-not-ortalamasi: the main diagram cut into pages of at most 600. Written by the golden test; see crates/kodevi-akis/src/golden.rs.
+-- page 1 of 2
+== Ana program (443 x 533)
+box 0 Terminal at 128,24 size 100x36: Başla
+box 1 Process at 118,94 size 120x38: notlar ← []
+box 2 Loop at 108,188 size 140x40: i = 0 … 2
+box 3 Io at 50,262 size 256x54: notlar.append(int(input(f" ↵ {i + 1}. not: ")))
+box 4 Process at 70,412 size 216x54: ortalama ← sum(notlar) / ↵ len(notlar)
+wire arrow 178,60 178,94
+wire 178,132 178,166
+wire arrow 178,166 178,188
+wire 178,350 178,364 28,364
+wire arrow 28,364 28,175 178,175
+wire 248,208 328,208 328,378 178,378
+wire arrow 178,228 178,262
+wire 178,316 178,350
+wire arrow 178,378 178,412
+wire 178,466 178,483
+label Bitti at 254,190
+dot 178,175
+note 0 right at 254,24 size 165x44: girdi: 70 girdi: 85 ↵ girdi: 90
+connector 1 at 178,496
+-- page 2 of 2
+== Ana program (443 x 215)
+box 5 Io at 89,67 size 178x54: Yaz: f"Ortalama: ↵ {ortalama:.1f}"
+box 6 Terminal at 128,155 size 100x36: Bitir
+wire arrow 178,50 178,67
+wire 178,121 178,155
+connector 1 at 178,37

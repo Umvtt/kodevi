@@ -64,6 +64,11 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 - [ ] `# print(x)` gibi kapatılmış bir kod satırı not olarak görünmemeli.
 - [ ] Akış diyagramını PDF ve PNG olarak dışa aktar: notlar dosyada da görünmeli.
 
+## Çok sayfalı PDF
+
+- [ ] 40 satırlık uzun bir programı PDF olarak dışa aktar: birkaç sayfa olmalı, her sayfanın altında ve bir sonrakinin üstünde aynı numaralı daire olmalı, hiçbir şekil iki sayfaya bölünmemeli.
+- [ ] PDF'i yazdır: sayfalar sırayla ve okunur büyüklükte çıkmalı; alt satırda "Sayfa 1/3" gibi sayfa numarası olmalı.
+
 ## Dışa aktarma ve kopyalama
 
 - [ ] Akış diyagramında Dışa aktar → Resim (Normal ve Büyük, bir kez de Saydam arka plan), PDF ve SVG kaydet: dosyalar açılmalı, Türkçe harfler doğru görünmeli.

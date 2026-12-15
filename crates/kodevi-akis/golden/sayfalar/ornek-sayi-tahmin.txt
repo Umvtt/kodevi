@@ -1,0 +1,56 @@
+# ornek-sayi-tahmin: the main diagram cut into pages of at most 600. Written by the golden test; see crates/kodevi-akis/src/golden.rs.
+-- page 1 of 2
+== Ana program (900 x 362)
+box 0 Terminal at 124,24 size 100x36: Başla
+box 1 Process at 109,94 size 130x38: import random
+box 2 Process at 74,166 size 200x54: tutulan ← ↵ random.randint(1, 100)
+box 3 Process at 114,254 size 120x38: deneme ← 0
+wire arrow 174,60 174,94
+wire arrow 174,132 174,166
+wire arrow 174,220 174,254
+wire 174,292 174,312
+note 0 right at 250,24 size 204x62: Bilgisayar 1 ile 100 ↵ arasında bir sayı tutar, ↵ sen tahmin edersin.
+connector 1 at 174,325
+-- page 2 of 2
+== Ana program (900 x 838)
+box 4 Decision at 85,86 size 178x60: Hep tekrarla
+box 5 Io at 62,180 size 224x54: Oku: tahmin (tam sayı) (note: "Tahminin: ")
+box 6 Process at 85,268 size 178x38: deneme ← deneme + 1
+box 7 Decision at 50,340 size 248x60: tahmin < tutulan ?
+box 8 Io at 50,434 size 248x54: Yaz: "Daha büyük bir sayı ↵ dene."
+box 9 Decision at 334,400 size 248x60: tahmin > tutulan ?
+box 10 Io at 334,494 size 248x54: Yaz: "Daha küçük bir sayı ↵ dene."
+box 11 Io at 618,494 size 232x54: Yaz: f"Bildin! {deneme} ↵ denemede buldun."
+box 12 Jump at 673,582 size 122x38: Döngüden çık
+box 13 Terminal at 124,778 size 100x36: Bitir
+wire 174,50 174,64
+wire arrow 174,64 174,86
+wire 174,716 174,730 28,730
+wire arrow 28,730 28,73 174,73
+wire 872,601 872,744 174,744
+wire 795,601 872,601
+wire arrow 174,146 174,180
+wire arrow 174,234 174,268
+wire arrow 174,306 174,340
+wire arrow 298,370 458,370 458,400
+wire 174,522 174,682
+wire 458,668 458,682 174,682
+wire arrow 174,400 174,434
+wire 174,488 174,522
+wire 582,430 734,430 734,460
+wire 458,582 458,668
+wire arrow 458,460 458,494
+wire 458,548 458,582
+wire arrow 734,460 734,494
+wire arrow 734,548 734,582
+wire 174,682 174,716
+wire 174,744 174,778
+label Evet at 186,147
+label Hayır at 304,352
+label Evet at 186,401
+label Hayır at 588,412
+label Evet at 470,461
+dot 174,73
+dot 872,601
+dot 174,682
+connector 1 at 174,37

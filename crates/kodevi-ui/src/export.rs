@@ -2,8 +2,10 @@
 //! SVG drawing.
 //!
 //! PNG and PDF are drawn by the same canvas code as the screen, with the
-//! software renderer, so they look exactly like what the student sees. The
-//! PDF is one A4 page holding that picture at 180 dpi; it is written here
+//! software renderer, so they look exactly like what the student sees. A
+//! PDF page is A4 holding that picture at 180 dpi; a diagram too tall to
+//! read on one page is cut into pages joined by numbered Bağlantı circles
+//! ([`kodevi_akis::pages`]); it is written here
 //! by hand (the PNG's compressed rows go into the PDF unchanged), so no PDF
 //! library is needed. The SVG is a real drawing, with the two fonts it uses
 //! embedded, so Turkish letters show on any computer.
@@ -114,6 +116,8 @@ const FOOTER_HEIGHT: f32 = 18.0;
 const MIN_WIDTH_WITH_HEADER: f32 = 520.0;
 /// A4 in points.
 const A4: Size = Size::new(595.0, 842.0);
+/// Below this zoom a tall diagram is put on several pages instead.
+const MIN_PAGE_ZOOM: f32 = 0.6;
 /// Pixels per point in a PDF page picture: 2.5 × 72 = 180 dpi.
 const PAGE_SCALE: f32 = 2.5;
 /// PNG pictures are drawn at twice the screen size, sharp when printed.
@@ -182,7 +186,7 @@ pub fn picture(
         iced::Color::WHITE
     };
     let sheet = sheet(
-        diagram, layout, header, size, MARGIN, chart, 1.0, false, background,
+        diagram, layout, header, size, MARGIN, chart, 1.0, None, background,
     );
     crate::snapshot::draw(
         sheet,
@@ -222,32 +226,68 @@ fn page(layout: &Layout, header: bool) -> (Size, f32) {
 }
 
 fn pdf(diagram: &Diagram, layout: &Layout, header: Option<&Header>) -> Result<Vec<u8>, String> {
-    let (page, zoom) = page(layout, header.is_some());
     let header_height = if header.is_some() { HEADER_HEIGHT } else { 0.0 };
-    let chart = Size::new(
-        page.width - 2.0 * PAGE_MARGIN,
-        page.height - 2.0 * PAGE_MARGIN - header_height - FOOTER_HEIGHT,
-    );
-    let sheet = sheet(
-        diagram,
-        layout,
-        header,
-        page,
-        PAGE_MARGIN,
-        chart,
-        zoom,
-        true,
-        iced::Color::WHITE,
-    );
-    let picture = crate::snapshot::draw(
-        sheet,
-        &style::iced_theme(THEME),
-        page,
-        PAGE_SCALE,
-        iced::Color::WHITE,
-    )?;
-    let png = picture.png(false)?;
-    pdf_page(&png, picture.width, picture.height, page)
+    let area = |page: Size, header_height: f32| {
+        Size::new(
+            page.width - 2.0 * PAGE_MARGIN,
+            page.height - 2.0 * PAGE_MARGIN - header_height - FOOTER_HEIGHT,
+        )
+    };
+    let mut parts: Vec<(Layout, Size, f32)> = Vec::new();
+    let (page, zoom) = page(layout, header.is_some());
+    if zoom < MIN_PAGE_ZOOM {
+        // Too small to read on one page: upright pages, as wide as the
+        // page allows, cut at straight parts of the main line.
+        let room = area(A4, header_height);
+        let wide = (room.width / layout.width.max(1.0)).min(1.0);
+        if wide >= MIN_PAGE_ZOOM {
+            let rest = area(A4, 0.0);
+            let pages = kodevi_akis::pages::split(layout, room.height / wide, rest.height / wide);
+            if pages.len() > 1 {
+                for (i, part) in pages.into_iter().enumerate() {
+                    let room = area(A4, if i == 0 { header_height } else { 0.0 });
+                    let zoom = wide.min(fit(&part, room));
+                    parts.push((part, A4, zoom));
+                }
+            }
+        }
+    }
+    if parts.is_empty() {
+        parts.push((layout.clone(), page, zoom));
+    }
+    let count = parts.len();
+    let mut pictures = Vec::with_capacity(count);
+    for (i, (part, page, zoom)) in parts.iter().enumerate() {
+        let header = if i == 0 { header } else { None };
+        let header_height = if header.is_some() { HEADER_HEIGHT } else { 0.0 };
+        let chart = area(*page, header_height);
+        let footer = if count == 1 {
+            t!("disa-aktar.kodevi-ile").to_string()
+        } else {
+            t!("disa-aktar.kodevi-ile-sayfa", no = i + 1, toplam = count)
+        };
+        let sheet = sheet(
+            diagram,
+            part,
+            header,
+            *page,
+            PAGE_MARGIN,
+            chart,
+            *zoom,
+            Some(footer),
+            iced::Color::WHITE,
+        );
+        let picture = crate::snapshot::draw(
+            sheet,
+            &style::iced_theme(THEME),
+            *page,
+            PAGE_SCALE,
+            iced::Color::WHITE,
+        )?;
+        let png = picture.png(false)?;
+        pictures.push((png, picture.width, picture.height, *page));
+    }
+    pdf_pages(&pictures)
 }
 
 /// The page or picture as widgets: header, diagram, and on a page the
@@ -261,7 +301,7 @@ fn sheet<'a>(
     margin: f32,
     chart: Size,
     zoom: f32,
-    footer: bool,
+    footer: Option<String>,
     background: iced::Color,
 ) -> Element<'a, Message> {
     let p = style::palette(THEME);
@@ -270,11 +310,11 @@ fn sheet<'a>(
         content = content.push(header_view(header));
     }
     content = content.push(printable(diagram, layout, zoom, chart));
-    if footer {
+    if let Some(footer) = footer {
         content = content.push(
             row![
                 Space::new().width(Fill),
-                text(t!("disa-aktar.kodevi-ile"))
+                text(footer)
                     .size(9)
                     .font(fonts::UI)
                     .style(style::text_color(color(p.muted_text))),
@@ -365,13 +405,12 @@ fn header_view(header: &Header) -> Element<'_, Message> {
     .into()
 }
 
-/// One PDF page showing a picture over the whole page.
+/// A PDF with one page for each picture, the picture over the whole page.
 ///
-/// The picture is an RGB PNG: its IDAT chunks are a zlib stream of rows,
+/// Each picture is an RGB PNG: its IDAT chunks are a zlib stream of rows,
 /// each starting with its PNG filter byte, which a PDF reader decodes
 /// itself with `/Predictor 15`.
-fn pdf_page(png: &[u8], width: u32, height: u32, page: Size) -> Result<Vec<u8>, String> {
-    let data = idat(png)?;
+fn pdf_pages(pictures: &[(Vec<u8>, u32, u32, Size)]) -> Result<Vec<u8>, String> {
     let mut out: Vec<u8> = Vec::new();
     let mut offsets = Vec::new();
     out.extend_from_slice(b"%PDF-1.4\n%\xe2\xe3\xcf\xd3\n");
@@ -382,37 +421,54 @@ fn pdf_page(png: &[u8], width: u32, height: u32, page: Size) -> Result<Vec<u8>, 
         out.extend_from_slice(body);
         out.extend_from_slice(b"\nendobj\n");
     };
-    let (w, h) = (page.width, page.height);
+    // Objects: 1 catalog, 2 page list, then page, contents and picture
+    // for each page (3 + 3i, 4 + 3i, 5 + 3i), and the file's details.
+    let kids: Vec<String> = (0..pictures.len())
+        .map(|i| format!("{} 0 R", 3 + 3 * i))
+        .collect();
     object(&mut out, b"<< /Type /Catalog /Pages 2 0 R >>");
-    object(&mut out, b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
     object(
         &mut out,
         format!(
-            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {w} {h}] \
-             /Resources << /XObject << /Im0 5 0 R >> >> /Contents 4 0 R >>"
+            "<< /Type /Pages /Kids [{}] /Count {} >>",
+            kids.join(" "),
+            pictures.len()
         )
         .as_bytes(),
     );
-    let content = format!("q {w} 0 0 {h} 0 0 cm /Im0 Do Q");
-    object(
-        &mut out,
-        format!(
-            "<< /Length {} >>\nstream\n{content}\nendstream",
-            content.len()
+    for (i, (png, width, height, page)) in pictures.iter().enumerate() {
+        let data = idat(png)?;
+        let (w, h) = (page.width, page.height);
+        let (contents, image) = (4 + 3 * i, 5 + 3 * i);
+        object(
+            &mut out,
+            format!(
+                "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {w} {h}] \
+                 /Resources << /XObject << /Im0 {image} 0 R >> >> /Contents {contents} 0 R >>"
+            )
+            .as_bytes(),
+        );
+        let content = format!("q {w} 0 0 {h} 0 0 cm /Im0 Do Q");
+        object(
+            &mut out,
+            format!(
+                "<< /Length {} >>\nstream\n{content}\nendstream",
+                content.len()
+            )
+            .as_bytes(),
+        );
+        let mut picture = format!(
+            "<< /Type /XObject /Subtype /Image /Width {width} /Height {height} \
+             /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode \
+             /DecodeParms << /Predictor 15 /Colors 3 /BitsPerComponent 8 /Columns {width} >> \
+             /Length {} >>\nstream\n",
+            data.len()
         )
-        .as_bytes(),
-    );
-    let mut image = format!(
-        "<< /Type /XObject /Subtype /Image /Width {width} /Height {height} \
-         /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode \
-         /DecodeParms << /Predictor 15 /Colors 3 /BitsPerComponent 8 /Columns {width} >> \
-         /Length {} >>\nstream\n",
-        data.len()
-    )
-    .into_bytes();
-    image.extend_from_slice(&data);
-    image.extend_from_slice(b"\nendstream");
-    object(&mut out, &image);
+        .into_bytes();
+        picture.extend_from_slice(&data);
+        picture.extend_from_slice(b"\nendstream");
+        object(&mut out, &picture);
+    }
     object(&mut out, b"<< /Producer (Kodevi) >>");
 
     let xref = out.len();
@@ -990,6 +1046,54 @@ mod tests {
         assert!(inked > 30, "only {inked} dark pixels where the note is");
     }
 
+    /// A program long enough that one page would show it too small.
+    fn tall() -> (Diagram, Layout) {
+        let code: String = (0..30)
+            .map(|i| format!("print('Satır {i}')\n"))
+            .chain(["for i in range(3):\n    print(i)\n".to_string()])
+            .collect();
+        let c = chart(&code);
+        let l = layout(&c.diagrams[0], Words::Turkish, Metrics::default());
+        (c.diagrams[0].clone(), l)
+    }
+
+    #[test]
+    fn a_tall_diagram_goes_on_several_pages() {
+        let (diagram, layout) = tall();
+        assert!(page(&layout, true).1 < MIN_PAGE_ZOOM);
+        let bytes = pdf(&diagram, &layout, Some(&header())).unwrap();
+        let text = String::from_utf8_lossy(&bytes);
+        let count: usize = text
+            .split("/Type /Pages /Kids [")
+            .nth(1)
+            .and_then(|rest| rest.split("/Count ").nth(1))
+            .and_then(|rest| rest.split(' ').next())
+            .and_then(|n| n.parse().ok())
+            .unwrap();
+        assert!(count >= 2, "{count} pages");
+        assert_eq!(text.matches("/Type /Page ").count(), count);
+        assert_eq!(text.matches("/Subtype /Image").count(), count);
+        // Every object the table lists is where it says.
+        let table = &text[text.rfind("\nxref\n").unwrap() + 1..];
+        let objects = 3 + 3 * count;
+        assert!(
+            table.starts_with(&format!("xref\n0 {}\n", objects + 1)),
+            "{table}"
+        );
+        for (i, line) in table.lines().skip(3).take(objects).enumerate() {
+            let offset: usize = line[..10].parse().unwrap();
+            assert!(
+                bytes[offset..].starts_with(format!("{} 0 obj", i + 1).as_bytes()),
+                "object {}",
+                i + 1
+            );
+        }
+        // A short diagram stays one page.
+        let (diagram, layout) = sample();
+        let text = String::from_utf8_lossy(&pdf(&diagram, &layout, None).unwrap()).into_owned();
+        assert!(text.contains("/Count 1 "));
+    }
+
     #[test]
     fn a_wide_diagram_lies_down_on_the_page() {
         let wide = Layout {
@@ -1075,5 +1179,13 @@ mod tests {
             let path = folder.join(format!("aciklama.{}", format.extension()));
             std::fs::write(path, bytes).unwrap();
         }
+        let (diagram, layout) = tall();
+        let bytes = pdf(&diagram, &layout, Some(&header())).unwrap();
+        std::fs::write(folder.join("uzun.pdf"), bytes).unwrap();
+        let source = include_str!("../../../examples/sayi-tahmin.py").replace("\r\n", "\n");
+        let c = chart(&source);
+        let laid = kodevi_akis::layout::layout(&c.diagrams[0], Words::Turkish, Metrics::default());
+        let bytes = pdf(&c.diagrams[0], &laid, Some(&header())).unwrap();
+        std::fs::write(folder.join("sayi-tahmin.pdf"), bytes).unwrap();
     }
 }

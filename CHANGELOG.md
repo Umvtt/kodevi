@@ -14,6 +14,9 @@
   adımlarının yanında not olarak görünür; dışa aktarılan PNG, PDF ve SVG
   dosyalarında da yer alır. Dosyanın başındaki yorum "Başla"nın yanına
   gelir.
+- **Çok sayfalı PDF:** Uzun bir akış diyagramı tek sayfada çok küçük
+  kalacaksa PDF birkaç sayfaya bölünür. Ana çizgi sayfa sonunda numaralı
+  bir bağlantı dairesiyle biter, sonraki sayfada aynı numarayla devam eder.
 - **Hata Defteri:** Hatalar panelinde, bu bilgisayarda karşılaştığın hata
   türleri kaç kez ve en son ne zaman görüldükleriyle listelenir. Birine
   tıklayınca nedenini, ne yapabileceğini ve küçük bir örneği gösterir.

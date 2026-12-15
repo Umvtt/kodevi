@@ -1,0 +1,29 @@
+# ornek-toplam-1-n: the main diagram cut into pages of at most 600. Written by the golden test; see crates/kodevi-akis/src/golden.rs.
+-- page 1 of 2
+== Ana program (432 x 518)
+box 0 Terminal at 102,24 size 100x36: Başla
+box 1 Io at 28,94 size 248x54: Oku: n (tam sayı) (note: "Kaça kadar toplayalım? ")
+box 2 Process at 92,182 size 120x38: toplam ← 0
+box 3 Loop at 82,276 size 140x40: i = 1 … n
+box 4 Process at 63,350 size 178x38: toplam ← toplam + i
+wire arrow 152,60 152,94
+wire arrow 152,148 152,182
+wire 152,220 152,254
+wire arrow 152,254 152,276
+wire 152,422 152,436 41,436
+wire arrow 41,436 41,263 152,263
+wire 222,296 292,296 292,450 152,450
+wire arrow 152,316 152,350
+wire 152,388 152,422
+wire 152,450 152,468
+label Bitti at 228,278
+dot 152,263
+note 0 right at 228,24 size 180x62: 1'den n'ye kadar olan ↵ sayıların toplamını ↵ bulur.
+connector 1 at 152,481
+-- page 2 of 2
+== Ana program (432 x 214)
+box 5 Io at 24,66 size 256x54: Yaz: "1'den", n, "sayısına ↵ kadar toplam:", toplam
+box 6 Terminal at 102,154 size 100x36: Bitir
+wire arrow 152,50 152,66
+wire 152,120 152,154
+connector 1 at 152,37

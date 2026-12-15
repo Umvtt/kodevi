@@ -1279,3 +1279,23 @@ Round 1 proposal 5, chosen by the owner.
   characters (longer text ends with "…").
 - Always shown, in both word modes and in every export. No switch for now;
   a student who does not want a note deletes the comment.
+
+## D-070 Multi-page PDF with Bağlantı circles (2026-12-15)
+
+Round 1 proposal 6, chosen by the owner.
+
+- **When:** only when one A4 page would draw the diagram below 60 % and
+  the diagram is no wider than an upright page allows at 60 %. Otherwise
+  the PDF stays one page as before (D-031 look), and PNG and SVG are always
+  one picture.
+- **Where to cut:** only at a height where the main line (under Başla) is
+  the one thing drawn: no symbol, note, label, dot or other line. So a
+  loop, a branch or a step's note is never split. Pages are filled as much
+  as they can be; a part with no cut stays whole and is drawn smaller; a
+  page under 30 % of the height joins its neighbor when that one grows at
+  most 15 %.
+- **How it looks:** the textbook Bağlantı circle with a number, at the
+  bottom of one page and the top of the next. Header on page 1, page
+  number in the footer ("Kodevi ile çizildi • Sayfa 2/3").
+- The PDF writer stays hand-written (no new dependency): one image per
+  page.

@@ -305,6 +305,136 @@ fn golden_layouts_match() {
     );
 }
 
+/// The page height the split goldens use: short enough that most example
+/// programs need two or three pages.
+const PAGE: f32 = 600.0;
+
+/// Tall diagrams cut into pages: what each page holds is written to
+/// `golden/sayfalar/*.txt`, and every page must follow the rules.
+#[test]
+fn golden_page_splits_match() {
+    let write = std::env::var("KODEVI_GOLDEN").is_ok_and(|v| v == "write");
+    let folder = golden_dir().join("sayfalar");
+    if write {
+        std::fs::create_dir_all(&folder).unwrap();
+    }
+    let mut changed = Vec::new();
+    let mut split_any = 0;
+    for (name, source) in &programs() {
+        let c = chart(source);
+        let diagram = &c.diagrams[0];
+        let l = layout(diagram, Words::Turkish, Metrics::default());
+        let pages = crate::pages::split(&l, PAGE, PAGE);
+        if pages.len() < 2 {
+            continue;
+        }
+        split_any += 1;
+        let mut text = format!(
+            "# {name}: the main diagram cut into pages of at most {PAGE}. Written by \
+             the golden test; see crates/kodevi-akis/src/golden.rs.\n"
+        );
+        let mut seen = Vec::new();
+        for (i, page) in pages.iter().enumerate() {
+            let at = format!("{name}, page {}", i + 1);
+            check_page(&at, page);
+            let _ = writeln!(text, "-- page {} of {}", i + 1, pages.len());
+            describe(diagram, page, &mut text);
+            for c in &page.connectors {
+                let _ = writeln!(text, "connector {} at {},{}", c.number, n(c.x), n(c.y));
+            }
+            seen.extend(page.boxes.iter().map(|b| b.node));
+            let numbers: Vec<usize> = page.connectors.iter().map(|c| c.number).collect();
+            let expected: Vec<usize> = match i {
+                0 => vec![1],
+                _ if i + 1 == pages.len() => vec![i],
+                _ => vec![i, i + 1],
+            };
+            assert_eq!(numbers, expected, "{at}: Bağlantı numbers");
+        }
+        seen.sort();
+        assert_eq!(
+            seen,
+            (0..diagram.nodes.len()).collect::<Vec<_>>(),
+            "{name}: every symbol on exactly one page"
+        );
+        let path = folder.join(format!("{name}.txt"));
+        if write {
+            std::fs::write(&path, &text).unwrap();
+            continue;
+        }
+        let expected = std::fs::read_to_string(&path)
+            .unwrap_or_default()
+            .replace("\r\n", "\n");
+        if expected != text {
+            changed.push(name.clone());
+        }
+    }
+    assert!(
+        split_any >= 5,
+        "only {split_any} programs were cut into pages"
+    );
+    assert!(
+        changed.is_empty(),
+        "the page split changed for {}. If that was meant, run \
+         KODEVI_GOLDEN=write cargo test -p kodevi-akis golden and check the diff.",
+        changed.join(", ")
+    );
+}
+
+/// Rules for one page: everything inside it, nothing on a Bağlantı circle,
+/// and each circle sitting on a line.
+fn check_page(at: &str, l: &Layout) {
+    const EPS: f32 = 0.5;
+    let inside =
+        |x: f32, y: f32| x >= -EPS && y >= -EPS && x <= l.width + EPS && y <= l.height + EPS;
+    for b in &l.boxes {
+        assert!(
+            inside(b.x, b.y) && inside(b.x + b.w, b.y + b.h),
+            "{at}: symbol {} is cut off",
+            b.node
+        );
+    }
+    for note in &l.notes {
+        assert!(
+            inside(note.x, note.y) && inside(note.x + note.w, note.y + note.h),
+            "{at}: a note is cut off"
+        );
+    }
+    for w in &l.wires {
+        assert!(w.points.len() >= 2, "{at}: a line with one point");
+        for &(x, y) in &w.points {
+            assert!(inside(x, y), "{at}: a line leaves the page at {x},{y}");
+        }
+    }
+    let r = crate::layout::CONNECTOR_RADIUS;
+    for c in &l.connectors {
+        assert!(
+            inside(c.x - r, c.y - r) && inside(c.x + r, c.y + r),
+            "{at}: circle cut off"
+        );
+        for b in &l.boxes {
+            let near_x = c.x + r > b.x && c.x - r < b.x + b.w;
+            let near_y = c.y + r > b.y && c.y - r < b.y + b.h;
+            assert!(
+                !(near_x && near_y),
+                "{at}: circle {} on symbol {}",
+                c.number,
+                b.node
+            );
+        }
+        let on_line = l.wires.iter().any(|w| {
+            w.points
+                .iter()
+                .any(|p| (p.0 - c.x).abs() < EPS && ((p.1 - c.y).abs() - r).abs() < EPS)
+        });
+        assert!(
+            on_line,
+            "{at}: circle {} is not at the end of a line",
+            c.number
+        );
+    }
+}
+
 /// The layout of a 200-symbol program must take under 150 ms in a release
 /// build (the goal in docs/PERFORMANS.md). A debug build is many times
 /// slower, so there it only has to stay under 2 s, which still catches a

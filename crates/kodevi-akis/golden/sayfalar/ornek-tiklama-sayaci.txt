@@ -1,0 +1,30 @@
+# ornek-tiklama-sayaci: the main diagram cut into pages of at most 600. Written by the golden test; see crates/kodevi-akis/src/golden.rs.
+-- page 1 of 2
+== Ana program (432 x 555)
+box 0 Terminal at 78,24 size 100x36: Başla
+box 1 Process at 59,94 size 138x38: import tkinter
+box 2 Process at 68,166 size 120x38: sayi ← 0
+box 3 Process at 28,238 size 200x38: pencere ← tkinter.Tk()
+box 4 Process at 28,310 size 200x54: pencere.title("Tıklama ↵ sayacı")
+box 5 Process at 28,398 size 200x90: yazi ← ↵ tkinter.Label(pencere, ↵ text="Tıklama: 0", ↵ font=("Arial", 16))
+wire arrow 128,60 128,94
+wire arrow 128,132 128,166
+wire arrow 128,204 128,238
+wire arrow 128,276 128,310
+wire arrow 128,364 128,398
+wire 128,488 128,505
+note 0 right at 204,24 size 204x62: tkinter ile düğmesi olan ↵ küçük bir pencere yapar. ↵ Düğmeye her tıklayışınd…
+connector 1 at 128,518
+-- page 2 of 2
+== Ana program (432 x 483)
+box 6 Process at 43,67 size 170x54: yazi.pack(padx=30, ↵ pady=10)
+box 7 Process at 24,155 size 208x90: dugme ← ↵ tkinter.Button(pencere, ↵ text="Tıkla", ↵ command=tiklandi)
+box 8 Process at 39,279 size 178x38: dugme.pack(pady=10)
+box 9 Process at 43,351 size 170x38: pencere.mainloop()
+box 10 Terminal at 78,423 size 100x36: Bitir
+wire arrow 128,50 128,67
+wire arrow 128,121 128,155
+wire arrow 128,245 128,279
+wire arrow 128,317 128,351
+wire 128,389 128,423
+connector 1 at 128,37

@@ -544,8 +544,22 @@ it was. Same hard rules; CI must be green before the next push.
       Windows. A comment above `else:` has no symbol to go beside and is
       not shown. Lines of `break`/`continue` that already cross other
       symbols (older layout) can still cross things beside them.
-- [ ] Multi-page PDF: split a tall diagram at a straight part of the main
+- [x] Multi-page PDF: split a tall diagram at a straight part of the main
       line with numbered Bağlantı circles. Golden tests for the split.
+      When one A4 page would show the diagram below 60 %, the PDF gets
+      upright pages as wide as the page allows. A cut goes only where
+      nothing but the main line is drawn (never inside a loop, a branch or
+      beside a note); the line ends in a numbered circle and starts again
+      from the same number on the next page. A part with no cut in it
+      stays on one page, drawn smaller; a very short page is joined to its
+      neighbor. The header is on page 1 only; the footer says "Sayfa 1/3".
+      New `kodevi-akis::pages`, golden files `golden/sayfalar/` (12
+      programs) with rules (every symbol on exactly one page, circles in
+      pairs and on the line, nothing cut off), PDF test for 4 pages and a
+      correct object table (D-070). Not tested: printing, and opening the
+      file in Adobe Reader or Edge (checked with pdftoppm here). A diagram
+      wider than the page at 60 % is still one shrunk page; PNG and SVG
+      stay one picture. Functions' diagrams are cut the same way.
 
 ### F. Only if all of the above is done
 - [ ] Hızlı dene: a one-line Python box in the bottom panel, in the limited

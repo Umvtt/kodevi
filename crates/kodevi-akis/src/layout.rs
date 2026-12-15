@@ -120,6 +120,19 @@ pub enum NoteSide {
     Below,
 }
 
+/// A Bağlantı circle: the main line stops here and goes on at the circle
+/// with the same number on the next page.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Connector {
+    /// The center.
+    pub x: f32,
+    pub y: f32,
+    pub number: usize,
+}
+
+/// The radius of a Bağlantı circle.
+pub const CONNECTOR_RADIUS: f32 = 13.0;
+
 /// A line made of straight pieces.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Wire {
@@ -203,6 +216,9 @@ pub struct Layout {
     pub dots: Vec<(f32, f32)>,
     /// Açıklama notes, in node order.
     pub notes: Vec<NoteBox>,
+    /// Bağlantı circles where a diagram split over pages goes on (only on
+    /// pages made by [`crate::pages::split`]).
+    pub connectors: Vec<Connector>,
     pub width: f32,
     pub height: f32,
 }
@@ -232,7 +248,7 @@ const MERGE: f32 = 14.0;
 /// Room above a loop's head for the return line to come in.
 const LOOP_TOP: f32 = 22.0;
 /// Space around the whole diagram.
-const MARGIN: f32 = 24.0;
+pub const MARGIN: f32 = 24.0;
 /// The widest text in a symbol, in characters.
 const WIDTH_CHARS: usize = 26;
 const DECISION_CHARS: usize = 18;
@@ -264,6 +280,7 @@ pub fn layout(diagram: &Diagram, words: Words, metrics: Metrics) -> Layout {
     Layout {
         boxes,
         notes,
+        connectors: Vec::new(),
         wires: out.wires,
         labels: out.labels,
         slots: out.slots,

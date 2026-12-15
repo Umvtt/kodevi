@@ -25,7 +25,7 @@ use iced::{
 use kodevi_akis::chart::{Diagram, Node, Role, Shape};
 use kodevi_akis::edit::{Field, Invalid};
 use kodevi_akis::label::NumberKind;
-use kodevi_akis::layout::{Layout, Outline, SUBPROGRAM_BAR, Words, outline};
+use kodevi_akis::layout::{CONNECTOR_RADIUS, Layout, Outline, SUBPROGRAM_BAR, Words, outline};
 use kodevi_i18n::t;
 use kodevi_theme::{Palette, ThemeKind};
 
@@ -1927,6 +1927,29 @@ impl ChartView<'_> {
                 });
                 y += line_h;
             }
+        }
+
+        // Bağlantı circles where a diagram split over pages goes on.
+        for c in &self.layout.connectors {
+            let center = self.to_screen(c.x, c.y);
+            let circle = Path::circle(center, CONNECTOR_RADIUS * z);
+            frame.fill(&circle, color(p.editor));
+            frame.stroke(
+                &circle,
+                Stroke::default()
+                    .with_color(wire_color)
+                    .with_width(line_width),
+            );
+            frame.fill_text(Text {
+                content: c.number.to_string(),
+                position: center,
+                color: color(p.text),
+                size: Pixels(13.0 * z),
+                font: fonts::UI_SEMIBOLD,
+                align_x: text::Alignment::Center,
+                align_y: alignment::Vertical::Center,
+                ..Text::default()
+            });
         }
 
         if self.editable {
