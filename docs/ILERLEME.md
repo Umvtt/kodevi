@@ -683,6 +683,42 @@ and an installed 0.1.4 updating itself to 0.1.5, were not tried on a real
 computer (CI's end-to-end test covers install and update with a local
 feed). docs/TEST-LISTESI.md is still for the owner.
 
+## Release 0.1.6
+
+Released 2026-12-16 on the owner's word "release", after round 3 was
+finished, so the homework packages reach students. Commit `ba7f3f8`
+("Release 0.1.6": CHANGELOG heading, version 0.1.5 → 0.1.6 in Cargo.toml
+and Cargo.lock, nothing else). Before it: `5483e54` made the teacher entry
+point to the guide on the project page, and all 6 CI jobs were green on
+it, including the Windows installer and auto-update test. Locally: fmt,
+clippy, all tests and `cargo xtask check` passed (cargo-deny and
+cargo-audit are not installed here; CI ran both).
+
+**In it (short):** Ödev paketi for students (open a package, solve it,
+make the hand-in file) and the two teacher F1 commands (make a package,
+check a folder of hand-ins).
+
+**Checks after the release (all passed, 2026-12-16):**
+- The Release workflow, with its update-channel job, finished green;
+  nothing was pushed to main while it ran.
+- Release v0.1.6 is published (not a draft), marked latest, and its tag
+  points at `ba7f3f8`.
+- Its assets are exactly Kodevi-win-Setup.exe (34.6 MB; 0.1.5: 34.5 MB)
+  and Kodevi-win-Portable.zip (27.0 MB; 0.1.5: 27.0 MB).
+- The update channel feed (`.../releases/download/guncellemeler/
+  releases.win.json`), downloaded from the public address, lists 0.1.6
+  (full and delta packages) as the newest version.
+- Portable.zip opens without errors and holds `current/kodevi.exe`, the
+  bundled Python (`current/python/python.exe`, `python315.dll`) and
+  `current/licenses/rust.html`.
+- The release page text is exactly the 0.1.6 CHANGELOG section, in
+  Turkish, with no names or internal details.
+
+**Not tested:** nothing was tried by hand on Windows, including
+installing 0.1.6, an installed 0.1.5 updating itself, and the homework
+package windows (open, save, folder). docs/TEST-LISTESI.md is still for
+the owner.
+
 ## Round 3
 
 Started 2026-12-16. The owner took the recommended answer to all 6 open
