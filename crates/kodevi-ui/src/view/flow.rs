@@ -16,7 +16,7 @@ use std::time::{Duration, Instant};
 
 use iced::widget::canvas::{self, Cache, Canvas, Frame, Geometry, LineDash, Path, Stroke, Text};
 use iced::widget::{
-    Space, button, checkbox, column, container, row, scrollable, text, text_input, tooltip,
+    Space, button, checkbox, column, container, row, scrollable, stack, text, text_input, tooltip,
 };
 use iced::{
     Alignment, Color, Element, Fill, Length, Pixels, Point, Rectangle, Renderer, Size, Theme,
@@ -108,11 +108,19 @@ pub fn view<'a>(app: &'a Kodevi, doc: &'a Document) -> Element<'a, Message> {
         }
         None => Space::new().width(Fill).height(Fill).into(),
     };
-    let canvas = container(canvas)
-        .width(Fill)
-        .height(Fill)
-        .clip(true)
-        .style(style::surface(color(p.editor), None, 0.0));
+    let canvas = container(stack![
+        canvas,
+        container(corner(app, doc))
+            .width(Fill)
+            .height(Fill)
+            .align_x(Alignment::End)
+            .align_y(Alignment::End)
+            .padding(m.space(3)),
+    ])
+    .width(Fill)
+    .height(Fill)
+    .clip(true)
+    .style(style::surface(color(p.editor), None, 0.0));
     let side = container(
         scrollable(container(side(app, doc)).padding(iced::Padding::ZERO.right(m.space(3))))
             .direction(scrollable::Direction::Vertical(
@@ -128,19 +136,26 @@ pub fn view<'a>(app: &'a Kodevi, doc: &'a Document) -> Element<'a, Message> {
         .width(Length::Fixed(m.border))
         .height(Fill)
         .style(style::surface(color(p.border), None, 0.0));
-    column![
-        toolbar(app, doc),
-        super::horizontal_line(color(p.border)),
-        row![canvas, divider, side].height(Fill),
-    ]
-    .into()
+    let body = row![canvas, divider, side].height(Fill);
+    match functions(app, doc) {
+        Some(picker) => column![picker, super::horizontal_line(color(p.border)), body].into(),
+        None => body.into(),
+    }
 }
 
-/// The row above the diagram: which diagram, what the symbols say, undo,
-/// zoom.
-fn toolbar<'a>(app: &'a Kodevi, doc: &'a Document) -> Element<'a, Message> {
+/// The row above the diagram that picks the main program or a function.
+/// It shows only when the program has functions.
+fn functions<'a>(app: &'a Kodevi, doc: &'a Document) -> Option<Element<'a, Message>> {
     let m = metrics();
     let p = style::palette(app.theme);
+    if doc
+        .flow
+        .chart
+        .as_ref()
+        .is_none_or(|chart| chart.diagrams.len() < 2)
+    {
+        return None;
+    }
     let mut tabs = row![].spacing(m.space(1)).align_y(Alignment::Center);
     if let Some(chart) = &doc.flow.chart {
         for (index, diagram) in chart.diagrams.iter().enumerate() {
@@ -177,115 +192,63 @@ fn toolbar<'a>(app: &'a Kodevi, doc: &'a Document) -> Element<'a, Message> {
         ))
         .width(Fill);
 
-    let words = |label: &'static str, which: Words| {
-        let active = app.words == which;
-        button(text(label).size(m.ui_font_size - 1.0).font(if active {
-            fonts::UI_MEDIUM
-        } else {
-            fonts::UI
-        }))
-        .padding([2.0, m.space(2)])
-        .style(style::tab_pill(app.theme, active))
-        .on_press(msg(FlowMessage::SetWords(which)))
-    };
-    let words = tip(
-        app.theme,
-        container(
-            row![
-                words(t!("akis.turkce"), Words::Turkish),
-                words(t!("akis.python"), Words::Python)
-            ]
-            .spacing(2),
-        )
-        .padding(2)
-        .style(style::surface(color(p.background), None, m.radius_panel)),
-        t!("akis.yazi-ipucu"),
-    );
+    Some(
+        container(tabs)
+            .width(Fill)
+            .padding([m.space(1), m.space(3)])
+            .into(),
+    )
+}
 
+/// The small box in the diagram's corner: undo and zoom. The mouse wheel
+/// zooms too.
+fn corner<'a>(app: &'a Kodevi, doc: &'a Document) -> Element<'a, Message> {
+    let m = metrics();
+    let p = style::palette(app.theme);
     let (zoom, _) = doc.flow.transform();
     let percent = text(format!("{} %", (zoom * 100.0).round()))
         .size(m.ui_font_size - 1.0)
         .width(Length::Fixed(44.0))
         .align_x(Alignment::Center)
         .style(style::text_color(color(p.muted_text)));
-    let stepping = app.step_here(doc).filter(|s| !s.finished);
-    let step_label = if stepping.is_some() {
-        t!("adim.sonraki")
-    } else {
-        t!("adim.adim-adim")
-    };
-    let can_step = match stepping {
-        Some(step) => step.waiting,
-        None => app.running.is_none(),
-    };
-    let step_button = tip(
-        app.theme,
-        button(
-            row![
-                icon(Icon::StepForward, m.icon_small, color(p.success)),
-                text(step_label).size(m.ui_font_size)
-            ]
-            .spacing(m.space(2))
-            .align_y(Alignment::Center),
-        )
-        .padding([m.space(1), m.space(3)])
-        .style(style::button(app.theme, ButtonKind::Secondary))
-        .on_press_maybe(can_step.then_some(Message::Step)),
-        t!("adim.ipucu"),
-    );
-    row![
-        tabs,
-        step_button,
-        Space::new().width(m.space(2)),
-        words,
-        Space::new().width(m.space(2)),
-        tool(
-            app,
-            Icon::Undo,
-            t!("akis.geri-al"),
-            doc.editor.can_undo().then(|| msg(FlowMessage::Undo))
-        ),
-        tool(
-            app,
-            Icon::Redo,
-            t!("akis.yinele"),
-            doc.editor.can_redo().then(|| msg(FlowMessage::Redo))
-        ),
-        Space::new().width(m.space(2)),
-        tool(
-            app,
-            Icon::Minus,
-            t!("akis.uzaklastir"),
-            (zoom > ZOOM_MIN + 0.01).then(|| msg(FlowMessage::ZoomOut))
-        ),
-        percent,
-        tool(
-            app,
-            Icon::Plus,
-            t!("akis.yakinlastir"),
-            (zoom < ZOOM_MAX - 0.01).then(|| msg(FlowMessage::ZoomIn))
-        ),
-        tool(
-            app,
-            Icon::Maximize,
-            t!("akis.sigdir"),
-            Some(msg(FlowMessage::Fit))
-        ),
-        Space::new().width(m.space(2)),
-        tip(
-            app.theme,
-            secondary(
+    container(
+        row![
+            tool(
                 app,
-                Icon::Download,
-                t!("akis.disa-aktar"),
-                msg(FlowMessage::ExportOpen)
+                Icon::Undo,
+                t!("akis.geri-al"),
+                doc.editor.can_undo().then(|| msg(FlowMessage::Undo))
             ),
-            t!("akis.disa-aktar-ipucu"),
-        ),
-    ]
-    .spacing(m.space(1))
-    .align_y(Alignment::Center)
-    .padding([m.space(1), m.space(3)])
+            Space::new().width(m.space(1)),
+            tool(
+                app,
+                Icon::Minus,
+                t!("akis.uzaklastir"),
+                (zoom > ZOOM_MIN + 0.01).then(|| msg(FlowMessage::ZoomOut))
+            ),
+            percent,
+            tool(
+                app,
+                Icon::Plus,
+                t!("akis.yakinlastir"),
+                (zoom < ZOOM_MAX - 0.01).then(|| msg(FlowMessage::ZoomIn))
+            ),
+            tool(
+                app,
+                Icon::Maximize,
+                t!("akis.sigdir"),
+                Some(msg(FlowMessage::Fit))
+            ),
+        ]
+        .spacing(m.space(1))
+        .align_y(Alignment::Center),
+    )
+    .padding(m.space(1))
+    .style(style::surface(
+        color(p.panel),
+        Some(color(p.border)),
+        m.radius_panel,
+    ))
     .into()
 }
 
@@ -303,7 +266,9 @@ fn tool<'a>(
         m.icon_small,
         color(if enabled { p.text } else { p.border }),
     ))
-    .padding(m.space(1))
+    .width(Length::Fixed(super::chrome::TARGET))
+    .height(Length::Fixed(super::chrome::TARGET))
+    .padding((super::chrome::TARGET - m.icon_small) / 2.0)
     .style(style::icon_button(app.theme))
     .on_press_maybe(message);
     tip(app.theme, b, hint)
@@ -977,14 +942,19 @@ fn secondary<'a>(
     let m = metrics();
     let p = style::palette(app.theme);
     button(
-        row![
-            icon(glyph, m.icon_small, color(p.text)),
-            text(label).size(m.ui_font_size)
-        ]
-        .spacing(m.space(2))
+        container(
+            row![
+                icon(glyph, m.icon_small, color(p.text)),
+                text(label).size(m.ui_font_size)
+            ]
+            .spacing(m.space(2))
+            .align_y(Alignment::Center),
+        )
+        .height(Fill)
         .align_y(Alignment::Center),
     )
-    .padding([m.space(1), m.space(3)])
+    .height(Length::Fixed(super::chrome::TARGET))
+    .padding([0.0, m.space(3)])
     .style(style::button(app.theme, ButtonKind::Secondary))
     .on_press(message)
     .into()
@@ -1425,17 +1395,7 @@ fn form_view<'a>(app: &'a Kodevi, form: &'a Form) -> Element<'a, Message> {
                 .style(style::text_color(color(p.error))),
         );
     }
-    let target_kind = node.and_then(|n| n.target.as_ref()).map(|t| t.kind);
     let hidden = app.drawing_locked();
-    if !hidden {
-        parts = parts.push(
-            column![
-                muted(app, t!("akis.python-kodu")).size(m.ui_font_size - 1.0),
-                code_box(app, &form.preview(target_kind)),
-            ]
-            .spacing(m.space(1)),
-        );
-    }
     let apply = if form.editing {
         t!("akis.degistir")
     } else {
@@ -1443,34 +1403,36 @@ fn form_view<'a>(app: &'a Kodevi, form: &'a Form) -> Element<'a, Message> {
     };
     parts = parts.push(
         row![
-            button(text(apply).size(m.ui_font_size).font(fonts::UI_MEDIUM))
-                .padding([m.space(1) + 2.0, m.space(5)])
-                .style(style::button(app.theme, ButtonKind::Primary))
-                .on_press(msg(FlowMessage::Apply)),
-            button(text(t!("akis.vazgec")).size(m.ui_font_size))
-                .padding([m.space(1) + 2.0, m.space(4)])
-                .style(style::button(app.theme, ButtonKind::Secondary))
-                .on_press(msg(FlowMessage::Cancel)),
+            button(
+                container(text(apply).size(m.ui_font_size).font(fonts::UI_MEDIUM))
+                    .height(Fill)
+                    .align_y(Alignment::Center)
+            )
+            .height(Length::Fixed(super::chrome::TARGET))
+            .padding([0.0, m.space(5)])
+            .style(style::button(app.theme, ButtonKind::Primary))
+            .on_press(msg(FlowMessage::Apply)),
+            button(
+                container(text(t!("akis.vazgec")).size(m.ui_font_size))
+                    .height(Fill)
+                    .align_y(Alignment::Center)
+            )
+            .height(Length::Fixed(super::chrome::TARGET))
+            .padding([0.0, m.space(4)])
+            .style(style::button(app.theme, ButtonKind::Secondary))
+            .on_press(msg(FlowMessage::Cancel)),
         ]
         .spacing(m.space(2)),
     );
     if form.editing {
         let mut more = column![].spacing(m.space(2));
-        let mut actions = row![secondary(
+        let actions = row![secondary(
             app,
             Icon::Trash,
             t!("akis.sil"),
             msg(FlowMessage::Delete)
         )]
         .spacing(m.space(2));
-        if !hidden {
-            actions = actions.push(secondary(
-                app,
-                Icon::Code,
-                t!("akis.kodda-goster"),
-                msg(FlowMessage::ShowInCode),
-            ));
-        }
         more = more.push(actions);
         if !hidden
             && form.kind != FormKind::Kod
@@ -2111,7 +2073,9 @@ impl canvas::Program<Message> for ChartView<'_> {
                     mouse::ScrollDelta::Lines { x, y } => (x * 48.0, y * 48.0),
                     mouse::ScrollDelta::Pixels { x, y } => (x, y),
                 };
-                if state.modifiers.command() {
+                // The wheel zooms around the pointer; with Shift it moves the
+                // diagram up and down instead. Dragging moves it too.
+                if !state.modifiers.shift() {
                     let factor = if dy > 0.0 { 1.1 } else { 1.0 / 1.1 };
                     let zoom = (self.zoom * factor).clamp(ZOOM_MIN, ZOOM_MAX);
                     let ratio = zoom / self.zoom;
@@ -2123,11 +2087,6 @@ impl canvas::Program<Message> for ChartView<'_> {
                         canvas::Action::publish(msg(FlowMessage::View(zoom, pan))).and_capture(),
                     );
                 }
-                let (dx, dy) = if state.modifiers.shift() {
-                    (dy, dx)
-                } else {
-                    (dx, dy)
-                };
                 Some(
                     canvas::Action::publish(msg(FlowMessage::View(
                         self.zoom,

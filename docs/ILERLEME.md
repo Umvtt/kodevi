@@ -996,7 +996,20 @@ names only, push to main one step at a time with CI green. Version stays
       Checklist: the card's main button is the one strong button; buttons
       are 40 px; nothing wraps at 100 % and 125 %. Not tested: stepping a
       program with dozens of variables (the card scrolls).
-- [ ] Akış toolbar slimmed; the side card shows only the plain field.
+- [x] Akış toolbar slimmed; the side card shows only the plain field.
+      The toolbar is gone; a slim row of Ana program and functions shows
+      only when the program has functions. The wheel zooms (Shift + wheel
+      and dragging move); a small corner box has Geri al, −, %, +, Sığdır.
+      Türkçe/Python is in Ayarlar, Dışa aktar only in ☰, Adım adım only in
+      the top bar and step card. The side card lost "Python kodu" and
+      "Kodda göster"; its buttons are 40 px. D-080. Before: akis-*.png
+      from 03201e9; after: akis-*.png, akis-ekle-*.png, akis-adim-*.png.
+      Checklist: outside the diagram there are the 7 top-bar controls
+      plus 4 quiet corner buttons and the side card; one strong colour;
+      no technical words. The corner box can cover a symbol at the
+      bottom right until the diagram is moved. Not tested by hand: the
+      wheel on a real mouse and a touchpad on Windows (owner question
+      below).
 - [ ] Kod mode calm: the small flowchart beside the code off by default.
 - [ ] Ayarlar: one simple page, about 6 choices; old settings files still
       read without errors.
@@ -1029,7 +1042,11 @@ names only, push to main one step at a time with CI green. Version stays
 
 ### Questions for the owner (round 5)
 
-(filled in as found)
+1. **Mouse wheel on the flowchart.** You asked for zoom on the wheel, so
+   the plain wheel now zooms and Shift + wheel (or dragging) moves the
+   diagram. Some students may expect the wheel to scroll a tall
+   diagram. Recommended: keep it as it is and see how students use it
+   at the hand test; switching back is a one-line change.
 
 ### Not tested (round 5)
 

@@ -35,6 +35,12 @@
   yazıyor ("tam sayı", "yazı", "liste"). İz tablosunu kartın içindeki
   "Tabloyu göster" açar.
 
+- **Daha sakin akış diyagramı:** Diyagramın üstündeki düğme çubuğu
+  kalktı. Yakınlaştırmak için fare tekerleğini çevir ya da sağ alttaki
+  küçük kutuyu kullan. Şekillerde Türkçe mi Python mu yazacağını artık
+  Ayarlar'dan seçersin; diyagramı kaydetmek ☰ menüsünde. Fonksiyonların
+  varsa üstte yalnızca onları seçtiğin ince bir sıra görünür.
+
 - **Ödev paketi kaldırıldı:** Ödev paketi kaldırıldı; Kodevi öğrenciler
   için sade kalıyor.
 - **Kontrol et ve Hızlı dene daha güvenli:** Alıştırma kontrolünde ve

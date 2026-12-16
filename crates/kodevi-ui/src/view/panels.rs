@@ -3,10 +3,12 @@
 
 use iced::widget::{Space, button, checkbox, column, container, row, scrollable, text};
 use iced::{Alignment, Element, Fill, Length};
+use kodevi_akis::layout::Words;
 use kodevi_i18n::t;
 use kodevi_theme::ThemeKind;
 
 use crate::app::{Kodevi, Message, Panel, SizeChange};
+use crate::flow::FlowMessage;
 use crate::fonts;
 use crate::icons::{Icon, icon};
 use crate::style::{self, ButtonKind, color, metrics};
@@ -89,6 +91,24 @@ fn settings(app: &Kodevi) -> Element<'_, Message> {
     .spacing(m.space(2))
     .align_y(Alignment::Center);
 
+    let words_button = |label: &'static str, which: Words| {
+        let kind = if app.words == which {
+            ButtonKind::Primary
+        } else {
+            ButtonKind::Secondary
+        };
+        button(container(text(label).size(m.ui_font_size)).center_x(Fill))
+            .width(Fill)
+            .padding([m.space(1), m.space(2)])
+            .style(style::button(app.theme, kind))
+            .on_press(Message::Flow(FlowMessage::SetWords(which)))
+    };
+    let words_row = row![
+        words_button(t!("akis.turkce"), Words::Turkish),
+        words_button(t!("akis.python"), Words::Python),
+    ]
+    .spacing(m.space(2));
+
     let indent_button = |label: &'static str, indent: kodevi_editor::Indent| {
         let kind = if app.editor_config.indent == indent {
             ButtonKind::Primary
@@ -123,6 +143,10 @@ fn settings(app: &Kodevi) -> Element<'_, Message> {
             group_title(t!("ayarlar.gorunum")),
             muted(app, t!("ayarlar.tema-aciklama").to_string()),
             themes,
+            Space::new().height(m.space(3)),
+            group_title(t!("ayarlar.akis")),
+            muted(app, t!("akis.yazi-ipucu").to_string()),
+            words_row,
             Space::new().height(m.space(3)),
             group_title(t!("ayarlar.kod-boyutu")),
             muted(app, t!("ayarlar.kod-boyutu-aciklama").to_string()),

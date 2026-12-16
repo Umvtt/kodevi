@@ -98,7 +98,7 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 
 ## Açıklama notları
 
-- [ ] Bir satırın sonuna `# not` yaz: akış diyagramında o adımın yanında köşeli bir parantez içinde "not" görünmeli; Türkçe/Python düğmesiyle kaybolmamalı.
+- [ ] Bir satırın sonuna `# not` yaz: akış diyagramında o adımın yanında köşeli bir parantez içinde "not" görünmeli; Ayarlar'da Türkçe ya da Python sözleri seçince kaybolmamalı.
 - [ ] `# print(x)` gibi kapatılmış bir kod satırı not olarak görünmemeli.
 - [ ] `elif` ve `else:` satırının hemen üstüne birer yorum yaz: `elif` yorumu o sorunun yanında, `else` yorumu o dalın ilk adımının yanında görünmeli.
 - [ ] Bir döngüde yan yana bir `break` ve bir `continue` olsun (örnek: `golden/programlar/aciklama.py`): çizgileri hiçbir kutunun ya da notun içinden geçmemeli.
@@ -117,9 +117,17 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 - [ ] `int("on iki")` dene: kırmızı, Türkçe bir hata satırı görünmeli. `input()` dene: dosyada Çalıştır ile denemen söylenmeli.
 - [ ] `while True: pass` dene: 3 saniye sonra durduğu söylenmeli, Kodevi donmamalı.
 
+## Akış diyagramı ekranı
+
+- [ ] Fonksiyonu olmayan bir program aç: diyagramın üstünde hiçbir çubuk olmamalı. Fonksiyonu olan bir örnek (faktöriyel) aç: Ana program ve fonksiyonlar üstte görünmeli.
+- [ ] Fare tekerleğini çevir: diyagram imlecin olduğu yere doğru büyüyüp küçülmeli. Shift'e basılıyken tekerlek diyagramı yukarı aşağı kaydırmalı; boş yerden sürüklemek de kaydırmalı.
+- [ ] Sağ alttaki küçük kutu: Geri al, −, +, Sığdır çalışmalı; yüzde değişmeli.
+- [ ] Bir şekle tıkla: yan kartta yalnızca alan(lar), Değiştir / Vazgeç ve Sil olmalı; "Python kodu" kutusu olmamalı. Basit bir şekilde "Python olarak düzenle" bağlantısı olmalı.
+- [ ] Ayarlar → Akış diyagramındaki sözler: Python seçince şekillerde Python yazmalı; Kodevi'yi kapatıp açınca seçim kalmalı.
+
 ## Dışa aktarma ve kopyalama
 
-- [ ] Akış diyagramında Dışa aktar → Resim (Normal ve Büyük, bir kez de Saydam arka plan), PDF ve SVG kaydet: dosyalar açılmalı, Türkçe harfler doğru görünmeli.
+- [ ] ☰ → Resim / PDF olarak kaydet → Resim (Normal ve Büyük, bir kez de Saydam arka plan), PDF ve SVG kaydet: dosyalar açılmalı, Türkçe harfler doğru görünmeli.
 - [ ] PDF'i yazıcıdan A4 bastır (ya da PDF'e yazdır): diyagram sayfaya sığmalı, başlık alanları doğru olmalı.
 - [ ] Akış diyagramında Kopyala'ya bas, Word'e yapıştır: resim beyaz zeminli ve net görünmeli.
 - [ ] F1'den "Kodu resim olarak kopyala"yı seç, Word'e yapıştır: renkler ve satır numaraları görünmeli.

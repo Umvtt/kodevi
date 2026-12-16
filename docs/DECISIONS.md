@@ -1489,3 +1489,22 @@ Kod-mode habit of opening that card when stepping starts.
 - The main button (Sonraki adım) has its own row so no label wraps in the
   narrow card; all step buttons are 40 px high.
 
+## D-080 A quieter flowchart screen (2026-12-16)
+
+Round 5 C. Replaces the flowchart toolbar (its row of diagram tabs,
+Adım adım, Türkçe/Python, undo/redo, zoom and Dışa aktar) and the side
+card's "Python kodu" preview and "Kodda göster" button.
+
+- **No toolbar** unless the program has functions; then a slim row picks
+  Ana program or a function.
+- **Zoom**: the mouse wheel zooms around the pointer (Shift + wheel moves
+  the diagram, dragging moves it too). A small box in the bottom-right
+  corner holds Geri al, −, the percentage, + and Sığdır; every button is
+  40 px. Yinele stays on Ctrl+Y and in F1.
+- **Adım adım** is only in the top bar and in the step card.
+- **Türkçe / Python** moved to Ayarlar ("Akış diyagramındaki sözler"),
+  saved in the same `akis-yazi` setting as before.
+- **Dışa aktar** is only in ☰ (Resim / PDF olarak kaydet).
+- **Side card**: the fields, Ekle/Değiştir and Vazgeç, and Sil; a simple
+  symbol also has "Python olarak düzenle". The buttons are 40 px high.
+

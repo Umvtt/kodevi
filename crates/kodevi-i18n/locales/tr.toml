@@ -76,6 +76,7 @@ bos-aciklama = "Yazarken ya da çalıştırırken bir sorun çıkarsa, Hata Yard
 
 [ayarlar]
 gorunum = "Görünüm"
+akis = "Akış diyagramındaki sözler"
 guncelleme = "Güncelleme"
 tema-aciklama = "Gözünü en az yoran temayı seç. Kodevi ilk açılışta Windows'un açık ya da koyu ayarına uyar."
 kod-boyutu = "Kod yazı boyutu"
@@ -420,16 +421,13 @@ mod = "mod"
 
 # Akış diyagramı görünümü: araç çubuğu ve yandaki kart.
 [akis]
-disa-aktar = "Dışa aktar"
-disa-aktar-ipucu = "Diyagramı resim, PDF ya da SVG olarak kaydet"
 gorunum-akis = "Akış diyagramı"
 gorunum-kod = "Kod"
 gorunum-ipucu = "Akış diyagramı ile kod arasında geç (Ctrl+Shift+A). İkisi aynı program."
 turkce = "Türkçe"
 python = "Python"
 yazi-ipucu = "Şekillerde ne yazsın: Türkçe anlatım mı, Python kodu mu?"
-geri-al = "Geri al (Ctrl+Z)"
-yinele = "Yinele (Ctrl+Y)"
+geri-al = "Geri al"
 uzaklastir = "Uzaklaştır"
 yakinlastir = "Yakınlaştır"
 sigdir = "Pencereye sığdır"
@@ -450,7 +448,6 @@ sil-soru = "Bu adım, içindeki bütün adımlarla birlikte silinecek. Geri alma
 silindi = "Adım silindi. Geri almak için Ctrl+Z'ye bas."
 kodda-goster = "Kodda göster"
 python-duzenle = "Python olarak düzenle"
-python-kodu = "Python kodu"
 kodda-degistir = "Bu adımı Kod görünümünde değiştirebilirsin."
 alt-program-ac = "Çift tıkla: fonksiyonun kendi diyagramını gör."
 bozuk-baslik = "Kodda bir yazım hatası var"
@@ -558,9 +555,7 @@ olmadi = "Akış diyagramı kaydedilemedi: {neden}"
 
 # Adım adım çalıştır: program her satırdan önce durur.
 [adim]
-adim-adim = "Adım adım"
 iz-tablosu = "Tabloyu göster"
-ipucu = "Programı adım adım çalıştır (F10): sıradaki şekil yanar, değişkenleri görürsün"
 baslik = "Adım adım çalışıyor"
 konum = "{adim}. adım · satır {satir}"
 fonksiyonda = "{ad} fonksiyonunun içinde"
