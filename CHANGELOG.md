@@ -2,6 +2,17 @@
 
 ## Yayımlanmadı
 
+- **Ödev paketi:** Öğretmenin gönderdiği `.kodevi-odev` dosyasını Dosya aç
+  ile ya da Kodevi'nin üstüne sürükleyerek açınca görev Alıştırmalar
+  panelinde, cevabın yandaki yeni dosyada açılır; varsa son tarih de
+  görünür. Bitirince "Teslim dosyası oluştur" kodunu ve son Kontrol et
+  sonucunu öğretmenine göndereceğin tek bir dosyaya kaydeder. İstersen
+  adını, sınıfını ve numaranı yazarsın; bunlar bilgisayara kaydedilmez.
+- **Öğretmenler için:** Komut listesinde (F1) "Ödev paketi oluştur" bir
+  alıştırmadan paket hazırlar; "Teslimleri kontrol et" bir klasördeki
+  teslim dosyalarını listeler ve yalnızca öğretmen basınca, sırayla
+  kontrol eder. Ayrıntılar öğretmen rehberinde.
+
 ## 0.1.5 (2026-12-16)
 
 - **Alıştırmalar:** Soldaki yeni Alıştırmalar düğmesi (ya da Ctrl+Shift+L)

@@ -76,6 +76,14 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 - [ ] `int("on iki")` dene: kırmızı, Türkçe bir hata satırı görünmeli. `input()` dene: dosyada Çalıştır ile denemen söylenmeli.
 - [ ] `while True: pass` dene: 3 saniye sonra durduğu söylenmeli, Kodevi donmamalı.
 
+## Ödev paketi
+
+- [ ] Bir alıştırma aç, F1 → "Öğretmen: Ödev paketi oluştur", son tarih yaz ve kaydet: `.kodevi-odev` dosyası oluşmalı; Windows Gezgini'nde ZIP olarak açılınca içinde birkaç küçük metin dosyası görünmeli.
+- [ ] Bu dosyayı Dosya aç penceresinde "Kodevi ödev paketi" türünü seçerek aç, sonra bir kez de Kodevi'nin üstüne sürükleyerek aç: görev ve son tarih Alıştırmalar panelinde, yeni dosya yanında açılmalı.
+- [ ] Çöz, Kontrol et'e bas, "Teslim dosyası oluştur"a bas, ad yazıp kaydet: kaydetme penceresi paketin yanındaki klasörde ve `…-teslim.kodevi-odev` adıyla açılmalı. Kodevi kapanıp açılınca yazdığın ad hiçbir yerde görünmemeli.
+- [ ] Birkaç teslim dosyasını bir klasöre koy (birinde `import os` ve `os.remove("x")` olsun), F1 → "Öğretmen: Teslimleri kontrol et" ile klasörü seç: hiçbir kod kendiliğinden çalışmamalı. "Hepsini kontrol et" sonuçları sırayla yazmalı; `os.remove` olan dosya çalıştırılmamalı.
+- [ ] Klasöre bir `ek-kontrol.toml` koy (docs/OGRETMEN.md'deki örnek): ek kontrollerin sayısı listede görünmeli. "Kodu aç" kodu yeni sekmede, çalıştırmadan açmalı.
+
 ## Dışa aktarma ve kopyalama
 
 - [ ] Akış diyagramında Dışa aktar → Resim (Normal ve Büyük, bir kez de Saydam arka plan), PDF ve SVG kaydet: dosyalar açılmalı, Türkçe harfler doğru görünmeli.
