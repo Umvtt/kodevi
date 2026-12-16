@@ -11,6 +11,11 @@
   bir sonrakini etkilemez. İki kez 4 saniyeyi aşan bir program için kalan
   durumlar çalıştırılmaz; böylece takılan bir teslim sırayı uzun süre
   bekletmez.
+- **Kontrol et ve Hızlı dene daha güvenli:** Alıştırma kontrolünde ve
+  Hızlı dene'de program artık dosya yazamaz ya da silemez, başka bir
+  program çalıştıramaz ve internete bağlanamaz. Alıştırmalar yalnızca
+  `input()` ve `print()` kullandığı için bir fark görmezsin. Çalıştır (F5)
+  ile çalışan programlar eskisi gibi dosya yazabilir.
 
 ## 0.1.6 (2026-12-16)
 

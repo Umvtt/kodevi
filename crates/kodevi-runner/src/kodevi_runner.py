@@ -114,6 +114,64 @@ def char_column(filename, lineno, byte_column):
     return len(line.encode("utf-8")[:byte_column].decode("utf-8", "replace")) + 1
 
 
+# Alıştırma kontrolü and Hızlı dene only need input() and print(). There
+# the program may not write, delete or rename files, start programs, load
+# native code or use the network. This is a second fence behind reading
+# the code first: Python's audit hooks are not a sandbox, but they stop
+# the usual ways, also hidden ones like __import__("o" + "s").
+GUARDED = frozenset(
+    """
+    os.remove os.rmdir os.rename os.mkdir os.chmod os.chown os.link
+    os.symlink os.truncate os.utime os.chflags os.lchflags os.lchown
+    os.lchmod os.mkfifo os.mknod os.removexattr os.setxattr
+    shutil.rmtree shutil.copyfile shutil.copytree shutil.copymode
+    shutil.copystat shutil.copyxattr shutil.move shutil.chown
+    shutil.make_archive shutil.unpack_archive
+    subprocess.Popen os.system os.exec os.posix_spawn os.spawn
+    os.startfile os.fork os.forkpty os.kill os.killpg os.add_dll_directory
+    pty.spawn
+    ctypes.dlopen ctypes.dlsym ctypes.cdata ctypes.call_function
+    ctypes.addressof ctypes.string_at ctypes.wstring_at ctypes.set_errno
+    socket.connect socket.bind socket.sendto socket.sendmsg
+    socket.getaddrinfo socket.gethostbyname socket.gethostbyaddr
+    webbrowser.open winreg.CreateKey winreg.DeleteKey winreg.DeleteValue
+    winreg.SetValue winreg.ConnectRegistry _winapi.CreateProcess
+    _winapi.CreateFile _winapi.CreateNamedPipe
+    """.split()
+)
+GUARDED_MODULES = frozenset(("ctypes", "_ctypes", "_winapi", "winreg", "_posixsubprocess"))
+GUARD_MESSAGE = (
+    "Alıştırma kontrolünde ve Hızlı dene'de program dosya yazamaz, "
+    "silemez, başka program çalıştıramaz ve internete bağlanamaz"
+)
+
+
+def install_guard():
+    writing = (
+        getattr(os, "O_WRONLY", 0)
+        | getattr(os, "O_RDWR", 0)
+        | getattr(os, "O_APPEND", 0)
+        | getattr(os, "O_CREAT", 0)
+        | getattr(os, "O_TRUNC", 0)
+    )
+    refused = PermissionError
+
+    def guard(event, args):
+        if event == "open":
+            mode = args[1] if len(args) > 1 else None
+            flags = args[2] if len(args) > 2 else 0
+            wants_write = isinstance(mode, str) and any(c in mode for c in "wax+")
+            if wants_write or (isinstance(flags, int) and flags & writing):
+                raise refused(GUARD_MESSAGE)
+        elif event == "import":
+            if args and str(args[0]).split(".")[0] in GUARDED_MODULES:
+                raise refused(GUARD_MESSAGE)
+        elif event in GUARDED:
+            raise refused(GUARD_MESSAGE)
+
+    sys.addaudithook(guard)
+
+
 def main():
     nonce = sys.argv[1]
     path = os.path.abspath(sys.argv[2])
@@ -285,6 +343,8 @@ def main():
             code = compile(source.read(), path, "exec", dont_inherit=True)
         if stepping["on"]:
             sys.settrace(trace_calls)
+        if checking:
+            install_guard()
         try:
             exec(code, module.__dict__)
         finally:

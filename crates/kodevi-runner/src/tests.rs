@@ -753,3 +753,70 @@ fn a_check_stops_an_endless_loop_and_too_much_output() {
     assert!(done.output.len() <= 10_000);
     let _ = std::fs::remove_dir_all(dir);
 }
+
+#[test]
+fn a_check_cannot_write_delete_or_start_programs() {
+    let dir = folder("kontrol-cit");
+    std::fs::create_dir_all(&dir).unwrap();
+    let kept = dir.join("kalsin.txt");
+    std::fs::write(&kept, "öğretmenin dosyası").unwrap();
+    let refused = |code: &str| {
+        let done = check_in(&dir, code, &[], Duration::from_secs(20));
+        let error = done
+            .error
+            .clone()
+            .unwrap_or_else(|| panic!("{code}: {done:?}"));
+        assert_eq!(error.kind, "PermissionError", "{code}");
+        assert!(error.message.contains("dosya yazamaz"), "{code}: {error:?}");
+        done
+    };
+    refused("open('yeni.txt', 'w').write('x')\n");
+    refused("open('kalsin.txt', 'a').write('x')\n");
+    refused("import os\nos.open('yeni.txt', os.O_WRONLY | os.O_CREAT)\n");
+    refused("import os\nos.remove('kalsin.txt')\n");
+    refused("__import__('o' + 's').remove('kalsin.txt')\n");
+    refused("import os\nos.rename('kalsin.txt', 'baska.txt')\n");
+    refused("import pathlib\npathlib.Path('kalsin.txt').unlink()\n");
+    refused("import shutil\nshutil.rmtree('.')\n");
+    refused("import os\nos.mkdir('klasor')\n");
+    refused("import os\nos.system('echo merhaba')\n");
+    refused("import subprocess\nsubprocess.run(['echo', 'merhaba'])\n");
+    refused("import ctypes\n");
+    refused("import socket\nsocket.create_connection(('127.0.0.1', 9))\n");
+    assert_eq!(
+        std::fs::read_to_string(&kept).unwrap(),
+        "öğretmenin dosyası"
+    );
+    assert!(!dir.join("yeni.txt").exists());
+    assert!(!dir.join("baska.txt").exists());
+    assert!(!dir.join("klasor").exists());
+
+    // Reading, ordinary modules and printing still work.
+    let done = check_in(
+        &dir,
+        "import random, math, string, datetime\nprint(open('kalsin.txt', encoding='utf-8').read())\nprint(math.sqrt(16))\n",
+        &[],
+        Duration::from_secs(20),
+    );
+    assert_eq!(done.output, "öğretmenin dosyası\n4.0\n", "{done:?}");
+    assert!(done.error.is_none());
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
+fn an_ordinary_run_may_still_write_files() {
+    let dir = folder("normal-yazar");
+    std::fs::create_dir_all(&dir).unwrap();
+    let (_run, mut receiver) = start_in(
+        &dir,
+        "yazar.py",
+        "open('not.txt', 'w', encoding='utf-8').write('tamam')\nprint('bitti')\n",
+    );
+    let events = collect(&mut receiver);
+    assert_eq!(output(&events), "bitti\n", "{events:?}");
+    assert_eq!(
+        std::fs::read_to_string(dir.join("not.txt")).unwrap(),
+        "tamam"
+    );
+    let _ = std::fs::remove_dir_all(dir);
+}
