@@ -1029,7 +1029,12 @@ names only, push to main one step at a time with CI green. Version stays
       Başlangıç and ☰ instead of the old panels.
 - [x] F1 command list stays as the keyboard way to everything. Unchanged;
       its names for the small flowchart and Başlangıç were updated.
-- [ ] README, screenshots, GIF, TEST-LISTESI and SCREENS updated.
+- [x] README, screenshots, GIF, TEST-LISTESI and SCREENS updated
+      (190270b). SCREENS and Screen::ALL have 32 screens (new `menu`,
+      `kod-adim`, `akis-bos`, `girdi`); all pictures rendered again in the
+      three themes; the GIF has 8 frames. Also in this step: the output
+      card no longer prints Python's English traceback after a crash; a
+      plain row opens the error card instead (D-082).
 
 ### D. Additions
 - [x] A calm "Program bitti" line; an obvious, big input box under the
@@ -1072,4 +1077,82 @@ names only, push to main one step at a time with CI green. Version stays
 
 ### Not tested (round 5)
 
-(filled in per item)
+Written per item above and gathered in the summary below.
+
+### Round 5 summary
+
+All of A–E is done and on main; the version is still 0.1.6 (no release).
+
+**Commits (all CI green unless noted):** ea37cbf (A), 7454958 and
+75e32d5 (B), cdc5a6b (autosave, D-076), 1052454 (top bar and ☰, D-077),
+fbf7d0e (Başlangıç, D-078; its CI failed only in cargo-deny because Docker
+Hub refused the runner), c338355 (CI: cargo-deny installed as a plain
+binary, so a Docker Hub outage can no longer fail the build), 03201e9
+(step card, D-079), c7c9384 (flowchart screen, D-080), a727c49 (Ayarlar,
+Kod calm, words, D-081), c7cc6e0 (Program bitti, answer box, İlk adımı
+ekle, Belgeler, D-082), and 190270b (error row in the output,
+README, GIF, test list).
+
+**Before / after pictures** (docs/ekran-goruntuleri, each in gece, gunduz
+and yuksek-kontrast): `hosgeldin` → `baslangic`; `akis`, `akis-ekle`,
+`akis-adim` (toolbar and Python box gone); `kod` (no small flowchart);
+`ayarlar` (one page); `menu` (new); `kod-adim`, `akis-bos`, `girdi` (new);
+`cikti`, `hata`, `duzelt`, `sunum`, `son-calisan` (now show the output
+card, which the pictures had lost since C2; the error is a plain row);
+`ara`, `klasor`, `kaydet`, `odev-paketi`, `ogretmen-teslimler` removed.
+The README GIF now has 8 frames: baslangic, akis-bos, akis-ekle,
+akis-adim, kod, girdi, hata, duzelt.
+
+**Simplicity checklist per screen** (looked at the 1366×768 100 %
+pictures; 5 s = what to press is obvious; 7 = at most about 7 clickable
+things outside the diagram or code; one colour; plain words; 2 clicks;
+40 px):
+
+| Screen | Result |
+| --- | --- |
+| baslangic | Pass. "Yeni program" is the one strong button. Örnekler and Alıştırmalar need a scroll at 1366×768. Program cards are many targets, but each is one program. |
+| akis-bos / akis | Pass. Top bar (6) plus "İlk adımı ekle"; corner box is quiet. |
+| akis-ekle | Pass. Side card has the plain fields and 40 px buttons. |
+| akis-adim | Pass. One strong "Sonraki adım"; with the output card open the diagram area is small and the corner box can cover the lowest symbol. |
+| kod | Pass. Only code and the top bar. |
+| kod-adim | Pass. Card beside the code, one strong button. |
+| girdi | Pass. The answer box is right under the question, outlined, with Gönder. |
+| cikti / sunum | Pass. Calm "Program bitti." line. |
+| hata / duzelt | Pass now: no English traceback in the output, a plain row that opens the card. The card itself keeps "Ham Python çıktısı" (one click, folded). |
+| ayarlar | Pass. Six choices, no scroll. |
+| menu (☰) | Mixed: 11 items with key badges. Accepted, since it is the one place for everything else and is one click away. |
+| alistirma | Mixed: two strong buttons (Çalıştır and Kontrol et), the card's buttons are smaller than 40 px, and the card needs a scroll once a check fails. |
+| tanitim | Pass. Three steps, plain words. |
+
+125 % scale was checked for the top bar and the step card only; the other
+screens were not rendered at 125 %.
+
+**What was removed:** every teacher feature and Ödev paketi; the left icon
+bar, file tree, Klasör aç, search panel, breadcrumb, status bar, file tabs
+and bottom-panel tabs; the Akış toolbar (Türkçe/Python moved to Ayarlar,
+Dışa aktar to ☰); the "Python kodu" box and "Kodda göster" on the side
+card; the Değişkenler tab (now in the step card); the small flowchart in
+Kod mode by default; four Ayarlar rows (indentation, auto-close, risky-code
+İpucu, Kodevi hakkında button); shortcut keys in tooltips and the tour;
+Python's raw traceback in the output card.
+
+**Not tested (round 5):** nothing by hand on a real Windows PC this round.
+In particular: the real save dialog's type order and the `.kdv` icon in
+Explorer (seen only through CI); autosave timing; a OneDrive, network or
+USB Belgeler, and Belgeler going away while Kodevi is open; renaming and
+deleting programs on a real disk and across drives; the mouse wheel on a
+real mouse and touchpad; 125 % scale on most screens; the Gönder button
+and focus in the real window; a real 0.1.6 settings file.
+
+**Questions:** see "Questions for the owner (round 5)" above (one
+question, about the mouse wheel).
+
+**Next steps I'd suggest:**
+1. Hand-test round 5 on a school PC with docs/TEST-LISTESI.md, then decide
+   on a 0.1.7 release (owner's call).
+2. Let the Örnekler/Alıştırmalar cards on Başlangıç fit without a scroll
+   at 1366×768 (smaller cards or "Tümünü gör").
+3. Keep the corner zoom box from covering the lowest symbol (move the
+   diagram up when they overlap).
+4. A calmer exercise card: one strong button, 40 px buttons, less to
+   scroll.
