@@ -2,6 +2,8 @@
 
 ## Yayımlanmadı
 
+## 0.1.6 (2026-12-16)
+
 - **Ödev paketi:** Öğretmenin gönderdiği `.kodevi-odev` dosyasını Dosya aç
   ile ya da Kodevi'nin üstüne sürükleyerek açınca görev Alıştırmalar
   panelinde, cevabın yandaki yeni dosyada açılır; varsa son tarih de
