@@ -2,119 +2,84 @@
 
 ## Yayımlanmadı
 
-- **Hızlı dene:** Alt paneldeki yeni "Hızlı dene" sekmesinde tek satır
-  Python yazıp Enter'a basınca sonucu hemen görürsün: `2 + 3 * 4` ya da
-  `len("Kodevi")` gibi. Satır, programlar gibi sınırlı çalışır. Son 20
-  satır listede kalır; birine tıklayınca kutuya geri gelir.
-- **Akış önizlemesi taşmıyor:** Kodun yanındaki küçük akış diyagramının
-  yazıları artık alttaki panelin üstüne taşmıyor.
 - **Alıştırmalar:** Soldaki yeni Alıştırmalar düğmesi (ya da Ctrl+Shift+L)
   10 küçük alıştırma açar. Görev panelde durur, cevap yandaki yeni dosyaya
   yazılır. "Kontrol et" cevabı örneklerle ve gizli kontrollerle sınar,
-  geçmeyen durumu nazikçe açıklar; "İpucu" adım adım yardım eder. Hangi
-  alıştırmaların bittiği yalnızca bu bilgisayarda saklanır.
-- **Koda uygula:** Bir alıştırmayı "Akış diyagramıyla çöz" ile açınca kod
-  gizli kalır; çözüm yalnızca akış diyagramıyla kurulur. "Koda uygula"
-  diyagramın yazdığı Python kodunu gösterir ve çalıştırır.
-- **Açıklama notları:** Koddaki `# yorum` satırları akış diyagramında kendi
-  adımlarının yanında not olarak görünür; dışa aktarılan PNG, PDF ve SVG
-  dosyalarında da yer alır. Dosyanın başındaki yorum "Başla"nın yanına
-  gelir.
-- **Çok sayfalı PDF:** Uzun bir akış diyagramı tek sayfada çok küçük
-  kalacaksa PDF birkaç sayfaya bölünür. Ana çizgi sayfa sonunda numaralı
-  bir bağlantı dairesiyle biter, sonraki sayfada aynı numarayla devam eder.
+  geçmeyen durumu nazikçe açıklar; "İpucu" adım adım yardım eder. "Akış
+  diyagramıyla çöz" ile açınca kod gizli kalır; "Koda uygula" diyagramın
+  yazdığı Python kodunu gösterir ve çalıştırır. Hangi alıştırmaların
+  bittiği yalnızca bu bilgisayarda saklanır.
+- **Adım adım çalıştır (F10):** Programın her satırdan önce durur, akış
+  diyagramında sıradaki şekil yeşil yanar ve yanda o anki değişkenleri
+  görürsün. F10 bir adım daha, F5 sonuna kadar, Shift+F5 durdurur.
+  Fonksiyonun içine girince onun diyagramı açılır. Alt paneldeki "İz
+  tablosu" her adımı bir satır olarak gösterir; "Kopyala" ile tablo bir
+  hesap tablosuna yapıştırılabilir.
+- **Akış diyagramını ödevin için kaydet:** Araç çubuğundaki "Dışa aktar"
+  düğmesiyle resim (PNG), yazdırmaya hazır A4 (PDF) ya da her boyutta
+  keskin bir çizim (SVG) olarak. İstersen üstüne başlık, adın, sınıfın,
+  numaran ve tarih yazılır; adın hiçbir yere kaydedilmez. Resimde "Büyük
+  (afiş için)" boyut ve saydam arka plan seçilebilir. Uzun bir diyagram
+  PDF'te birkaç sayfaya bölünür ve numaralı bağlantı daireleriyle devam
+  eder. "Kopyala" diyagramı panoya kopyalar; Word'e ya da Docs'a Ctrl+V ile
+  yapıştırabilirsin.
+- **Hata Yardımcısı yazım hatalarını da anlatıyor:** Unutulan `:`,
+  kapanmayan parantez ya da tırnak, koşulda tek `=`, `else if`, Word'den
+  gelen kıvrık tırnaklar, `eğer` gibi Türkçe kelimeler, `&&` ve `++` gibi
+  başka dillerin işaretleri ve girinti hataları için ayrı kartlar var.
+  Kesin düzeltmesi olan hatalarda **Düzelt** düğmesi önce satırın şimdiki
+  ve düzeltilmiş hâlini gösterir; Ctrl+Z tek seferde geri alır. Önceden
+  sessizce duran girinti hataları artık kart gösterir.
 - **Hata Defteri:** Hatalar panelinde, bu bilgisayarda karşılaştığın hata
   türleri kaç kez ve en son ne zaman görüldükleriyle listelenir. Birine
-  tıklayınca nedenini, ne yapabileceğini ve küçük bir örneği gösterir.
-  Defter hiçbir yere gönderilmez; "Defteri temizle" ile silinebilir.
-- **İz tablosu:** Program adım adım (F10) çalışırken alt paneldeki "İz
-  tablosu" sekmesi her adımı bir satır olarak gösterir: adım, satır ve her
-  basit değişkenin o anki değeri. Yeni değerler renklidir. "Kopyala" ile
-  tablo bir hesap tablosuna yapıştırılabilir.
-- **Lisans metinleri:** Kodevi hakkında penceresindeki "Lisans metinlerini
-  aç" düğmesi, Kodevi'de kullanılan Rust kütüphanelerinin lisanslarını
-  tarayıcıda açar. Sayfa Kodevi'nin klasöründe durur, internete bağlanmaz.
-- **Daha güvenli Düzelt ve sürümler:** Kod değiştikten sonra eski düzeltme
-  artık önerilmez. Çok uzun dosyalarda kodun yanındaki önizleme kapanır ve
-  nedenini söyler. Aynı dosyanın sürümleri, adı büyük ya da küçük harfle
-  açılsa da kaybolmaz.
-- **Resim olarak kaydederken boyut ve saydamlık:** Diyagramı resim olarak
-  kaydederken "Büyük (afiş için)" boyutu ve "Saydam arka plan" seçilebilir.
-  Seçimler hatırlanır.
+  tıklayınca nedenini, ne yapabileceğini ve küçük bir örneği gösterir. Bir
+  hatayla ilk kez karşılaştığında kart bunun normal olduğunu söyler. Defter
+  hiçbir yere gönderilmez; "Defteri temizle" ile silinebilir.
+- **Akış diyagramı hataları önceden fark eder:** Hiç bitmeyecek bir döngü
+  (örneğin `i ← i + 1` unutulduysa) ya da hiç gelinmeyen bir adım varsa
+  şeklin köşesinde sarı bir **?** çıkar; yandaki kart ne olduğunu ve nasıl
+  düzelteceğini anlatır.
+- **Hazır kalıplar:** Oklardaki "+" işaretinde küçük hazır programlar da
+  var (tek mi çift mi, 1'den n'e toplam, en büyüğü bul...). Önce hangi
+  adımların ekleneceğini görürsün; Geri al hepsini birden geri alır.
 - **Kodun yanında akış önizlemesi:** Kod görünümünde sağda küçük bir akış
   diyagramı var. İmlecin bulunduğu adım çerçeveli görünür; bir şekle
   tıklayınca imleç o satıra gider. × düğmesiyle ya da komut listesinden
   (F1) gizlenebilir.
-- **Klavyeyle daha kolay kullanım:** Sorularda Enter vurgulu düğmeye
-  basar. Akış formlarında Tab ve Shift+Tab alanlar arasında gezer. Komut
-  listesine (F1) Durdur, Akış/Kod, Dışa aktar, Hatalar, Hoş geldin ve
-  Güncellemeleri denetle eklendi.
-- **Daha okunur akış diyagramı:** Çalışan veya hata veren adımın üstündeki
-  açıklama yazısı artık daha koyu ve okunur.
-- **Daha hızlı yazma:** Kod görünümünde büyük dosyalarda her tuşta akış
-  diyagramı yeniden hesaplanmıyor; yazarken gecikme azaldı.
-- **Kısa tanıtım:** Kodevi ilk açıldığında 3 adımlık kısa bir tanıtım
-  gösterir. "Geç" ile hemen kapatılabilir; komut listesinden (F1) yeniden
-  açılabilir.
-- **Örneklerin akış diyagramı:** Hoş geldin sayfasındaki her örneğin
-  yanında akış diyagramının küçük bir resmi var.
-- **Pencereli iki yeni örnek:** "Renkli yıldız" turtle ile çizim yapar,
-  "Tıklama sayacı" tkinter ile düğmeli bir pencere açar.
-- **Kodevi hakkında:** Ayarlar'ın en altında. Sürümü, lisansı, kaynak
-  kodunun adresini ve Kodevi'de kullanılan açık kaynak çalışmaları
-  gösterir.
-- **Kodu resim olarak kaydet:** komut listesinde (F1) "Kodu resim olarak
-  kaydet" ve "Kodu resim olarak kopyala" var. Renkli, satır numaralı bir
-  PNG yapar; bir yer seçtiysen yalnızca o satırları alır.
-- **Sunum modu:** F11'e basınca yalnızca kod ve çıktı kalır, ikisi de
-  büyür; projeksiyonda arka sıralardan okunur. F11 ya da Esc ile çıkılır.
-- **Python Rehberi:** soldaki Rehber düğmesi (ya da Ctrl+Shift+R) 112
-  Python kelimesini, fonksiyonunu ve modülünü Türkçe anlatan bir rehber
-  açar. İnternet gerekmez. Her maddede kısa bir örnek ve çıktısı var.
-  Kodda bir ismin üzerinde fareyi biraz bekletince kısa bir kart çıkar.
-- **Son çalışan sürüme dön:** kaydedilmiş bir dosyayı her çalıştırdığında
+- **Açıklama notları:** Koddaki `# yorum` satırları akış diyagramında kendi
+  adımlarının yanında not olarak görünür ve dışa aktarılan dosyalarda da
+  yer alır. Dosyanın başındaki yorum "Başla"nın yanına gelir.
+- **Son çalışan sürüme dön:** Kaydedilmiş bir dosyayı her çalıştırdığında
   Kodevi son 20 hâlini bu bilgisayarda saklar ve hatasız çalışanları
   işaretler. Bir şeyleri bozduysan Çıktı panelinden ya da komut listesinden
   en son çalışan hâline dönebilirsin. Önce neyin değişeceğini görürsün;
   Ctrl+Z tek seferde geri alır.
-- Bir hatayla ilk kez karşılaştığında kart bunun normal olduğunu söylüyor.
-  Hangi hataları gördüğün yalnızca bu bilgisayarda tutulur.
-- **Düzelt:** unutulan `:`, kapanmayan parantez ya da tırnak, koşulda tek
-  `=`, yanlış girinti gibi kesin düzeltmesi olan hatalarda kartta bir
-  **Düzelt** düğmesi var. Önce satırın şimdiki ve düzeltilmiş hâlini
-  görürsün; Uygula'ya basınca değişir, Ctrl+Z tek seferde geri alır.
-- Hata Yardımcısı artık yazım hatalarını da tek tek anlatıyor: unutulan
-  `:`, kapanmayan parantez ya da tırnak, koşulda tek `=`, `else if`,
-  Word'den gelen kıvrık tırnaklar, `eğer` gibi Türkçe kelimeler, `&&` ve
-  `++` gibi başka dillerin işaretleri ve girinti hataları için ayrı kartlar
-  var.
-- Bir satır gereksiz yere içeride olduğunda ya da girintisi hiçbir bloğa
-  uymadığında artık hata kartı çıkıyor. Önceden program sessizce
-  duruyordu.
-- Akış diyagramını ödevin için kaydedebilirsin: araç çubuğundaki
-  **Dışa aktar** düğmesiyle resim (PNG), yazdırmaya hazır tek sayfa A4
-  (PDF) ya da her boyutta keskin bir çizim (SVG) olarak. İstersen üstüne
-  başlık, adın, sınıfın, numaran ve tarih yazılır; boş bıraktıkların kâğıtta
-  çizgi olarak çıkar. Adın hiçbir yere kaydedilmez.
-- **Adım adım çalıştır** (F10): programın her satırdan önce durur, akış
-  diyagramında sıradaki şekil yeşil yanar ve yanda o anki değişkenleri
-  görürsün. F10 bir adım daha, F5 sonuna kadar, Shift+F5 durdurur.
-  Fonksiyonun içine girince onun diyagramı açılır; program bitince Bitir
-  yanar.
-- Akış diyagramı artık bazı hataları sen çalıştırmadan fark eder: hiç
-  bitmeyecek bir döngü (örneğin `i ← i + 1` unutulduysa) ya da hiç
-  gelinmeyen bir adım varsa şeklin köşesinde sarı bir **?** çıkar; yandaki
-  kart ne olduğunu ve nasıl düzelteceğini anlatır.
-- **Hazır kalıplar:** oklardaki "+" işaretinde artık küçük hazır programlar
-  da var (tek mi çift mi, 1'den n'e toplam, en büyüğü bul...). Önce hangi
-  adımların ekleneceğini görürsün, sonra tek tıkla eklenir; Geri al hepsini
-  birden geri alır.
-- Dışa aktar kartında **Kopyala** düğmesi: akış diyagramının resmi panoya
-  kopyalanır, Word'de ya da Docs'ta Ctrl+V ile yapıştırabilirsin.
-- Ekran düzeni toparlandı: üstteki Akış diyagramı | Kod düğmesinin yazıları
-  artık ortada ve sekmelerle aynı boyda; yan panel başlıkları sekmelerle
-  aynı hizada; Ayarlar paneli diğer panellerle aynı renkte ve tema
-  resimlerinin çerçevesi koyu temada da görünüyor.
+- **Python Rehberi:** Soldaki Rehber düğmesi (ya da Ctrl+Shift+R) 112
+  Python kelimesini, fonksiyonunu ve modülünü Türkçe anlatır. İnternet
+  gerekmez; her maddede kısa bir örnek ve çıktısı var. Kodda bir ismin
+  üzerinde fareyi biraz bekletince kısa bir kart çıkar.
+- **Hızlı dene:** Alt paneldeki "Hızlı dene" sekmesinde tek satır Python
+  yazıp Enter'a basınca sonucu hemen görürsün: `2 + 3 * 4` ya da
+  `len("Kodevi")` gibi. Son 20 satır listede kalır; birine tıklayınca
+  kutuya geri gelir.
+- **Sunum modu:** F11'e basınca yalnızca kod ve çıktı kalır, ikisi de
+  büyür; projeksiyonda arka sıralardan okunur. F11 ya da Esc ile çıkılır.
+- **Kodu resim olarak kaydet:** Komut listesinde (F1) "Kodu resim olarak
+  kaydet" ve "Kodu resim olarak kopyala" var. Renkli, satır numaralı bir
+  PNG yapar; bir yer seçtiysen yalnızca o satırları alır.
+- **Hoş geldin sayfası:** Kodevi ilk açıldığında 3 adımlık kısa bir
+  tanıtım gösterir ("Geç" ile kapatılır, F1'den yeniden açılır). Her
+  örneğin yanında akış diyagramının küçük bir resmi var. İki yeni örnek:
+  "Renkli yıldız" turtle ile çizer, "Tıklama sayacı" tkinter ile düğmeli
+  bir pencere açar.
+- **Kodevi hakkında:** Ayarlar'ın en altında. Sürümü, lisansı, kaynak
+  kodunun adresini ve Kodevi'de kullanılan açık kaynak çalışmaları
+  gösterir. "Lisans metinlerini aç" bu çalışmaların lisanslarını
+  tarayıcıda açar; sayfa Kodevi'nin klasöründe durur, internete bağlanmaz.
+- **Daha rahat kullanım:** Sorularda Enter vurgulu düğmeye basar; akış
+  formlarında Tab ve Shift+Tab alanlar arasında gezer; komut listesine (F1)
+  yeni komutlar eklendi. Büyük dosyalarda yazarken gecikme azaldı. Ekran
+  düzeni toparlandı ve akış diyagramındaki yazılar daha okunur.
 
 ## 0.1.4 (2026-12-14)
 
