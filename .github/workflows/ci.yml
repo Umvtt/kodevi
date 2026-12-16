@@ -169,7 +169,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: EmbarkStudios/cargo-deny-action@v2
+      - uses: dtolnay/rust-toolchain@stable
+      # Installed as a plain binary: the Docker-based action fails whenever
+      # Docker Hub refuses the runner (seen on 2026-12-16).
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-deny
+      - run: cargo deny --all-features check
 
   audit:
     name: Security advisories (cargo-audit)
