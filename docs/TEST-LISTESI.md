@@ -31,6 +31,8 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 - [ ] Bu `.kdv` dosyasında Çalıştır, Adım adım ve bir hata kartı dene: hepsi `.py` dosyasındaki gibi çalışmalı, hata kartı doğru satırı göstermeli.
 - [ ] F1 → "Python dosyası olarak kaydet (.py)": pencere "Python dosyaları" türüyle ve `.py` adıyla açılmalı.
 - [ ] Bir `.py` dosyası aç, değiştir, Ctrl+S: dosya yine `.py` olarak kaydedilmeli, yeni bir `.kdv` oluşmamalı.
+- [ ] Kurulumdan sonra Gezgin'de bir `.kdv` dosyası Kodevi simgesiyle ve "Kodevi programı" türüyle görünmeli; çift tıklayınca Kodevi'de açılmalı ve hiçbir şey kendiliğinden çalışmamalı.
+- [ ] Kodevi'yi kaldır: `.kdv` dosyaları artık Kodevi simgesiyle görünmemeli.
 
 ## Çalıştırma ve adım adım
 

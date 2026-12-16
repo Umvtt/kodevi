@@ -13,6 +13,7 @@ use std::path::{Path, PathBuf};
 use std::sync::mpsc::Sender;
 use std::time::{Duration, SystemTime};
 
+pub mod file_type;
 pub mod shortcut;
 
 use velopack::sources::{FileSource, HttpSource, UpdateSource};
@@ -46,15 +47,20 @@ pub fn startup() {
     let app = app
         .on_after_install_fast_callback(|_| add_shortcut())
         .on_after_update_fast_callback(|_| add_shortcut())
-        .on_before_uninstall_fast_callback(|_| shortcut::remove());
+        .on_before_uninstall_fast_callback(|_| {
+            shortcut::remove();
+            file_type::remove();
+        });
     let mut app = app;
     app.run();
 }
 
+/// The Start menu entry and the `.kdv` file type, for this student only.
 #[cfg(windows)]
 fn add_shortcut() {
     if let Some(root) = install_root() {
         shortcut::add(&root);
+        file_type::add(&root);
     }
 }
 

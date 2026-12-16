@@ -1372,3 +1372,29 @@ half of D-073. The owner's round 5 says Kodevi is for students only.
   the ordinary "not a text file" note. No package code is kept for it.
 - No settings or session field belonged to packages, so old settings files
   still read as before.
+
+## D-075 .kdv: Kodevi's own program files (2026-12-16)
+
+Round 5 B. Replaces the "not the double-click file type" part of D-073.
+
+- **The format is plain Python**: UTF-8 without a BOM, LF line ends,
+  nothing else (docs/KDV-BICIMI.md). No header, metadata or settings, so
+  any editor and any Python can read it, and there is nothing to version.
+  Saving to a `.kdv` path always writes UTF-8 and LF, whatever the
+  document had; a `.py` file keeps its own encoding and line ends.
+- **New programs, exercise answers and run copies are `.kdv`.** An opened
+  `.py` is saved back to `.py`. Farklı kaydet lists `.kdv` first, or `.py`
+  first for a `.py` file; "Python dosyası olarak kaydet (.py)" asks for
+  `.py`.
+- **The runner does not care about the extension**: the wrapper compiles
+  the file by its path, so errors, step mode and Kontrol et need no change.
+  One limit: `import` finds only `.py` files.
+- **The file type is per student**: `HKCU\Software\Classes\.kdv` →
+  `Kodevi.Program` ("Kodevi programı", Kodevi's icon, open command
+  `"…\current\kodevi.exe" "%1"`). The install and update hooks write it and
+  the uninstall hook removes it (`.kdv` only while it still points at
+  Kodevi). `current` keeps its name across updates. A portable Kodevi
+  writes nothing. The keys are written with Windows' own `reg.exe`
+  (no `unsafe` code, no new dependency). Opening a file never runs it.
+- The Windows end-to-end test checks the keys after install, update and
+  uninstall, and opens a `.kdv` with `start` in the real window.

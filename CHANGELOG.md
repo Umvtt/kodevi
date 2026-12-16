@@ -8,6 +8,10 @@
   Farklı kaydet `.kdv` ya da `.py` seçtirir, komut listesindeki "Python
   dosyası olarak kaydet (.py)" kodunu başka bir programda açmak için `.py`
   olarak kaydeder. Açtığın bir `.py` dosyası yine `.py` olarak kaydedilir.
+- **Çift tıklayınca Kodevi'de açılır:** Kodevi kurulunca `.kdv` dosyaları
+  Kodevi simgesiyle görünür ve çift tıklayınca Kodevi'de açılır. Açmak
+  programı çalıştırmaz. Bu yalnızca senin Windows kullanıcın için geçerlidir
+  ve yönetici izni istemez.
 
 - **Ödev paketi kaldırıldı:** Ödev paketi kaldırıldı; Kodevi öğrenciler
   için sade kalıyor.

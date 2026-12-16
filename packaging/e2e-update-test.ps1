@@ -220,14 +220,27 @@ function Close-Window([System.Diagnostics.Process]$process, [string]$name) {
     Assert ($process.ExitCode -eq 0) "the $name window exits with 0 (got $($process.ExitCode))"
 }
 
-function Test-Window([string]$name, [string]$file, [bool]$oneCore) {
+function Test-Window([string]$name, [string]$file, [bool]$oneCore, [bool]$viaShell = $false) {
     Write-Step "Real window: $name"
     Stop-Kodevi
     # No update check from these windows: they talk to nothing.
     $env:KODEVI_GUNCELLEME_ADRESI = 'http://127.0.0.1:9'
     $clock = [System.Diagnostics.Stopwatch]::StartNew()
     try {
-        $process = Start-Process -FilePath $exe -ArgumentList "`"$file`"" -PassThru
+        if ($viaShell) {
+            # As a double click would: `start file.kdv` goes through the
+            # .kdv file type that the install hook registered.
+            Start-Process -FilePath 'cmd.exe' -ArgumentList @('/c', 'start', '""', "`"$file`"") -WindowStyle Hidden
+            $found = @{ Process = $null }
+            Wait-Until {
+                $found.Process = Get-Process -Name kodevi -ErrorAction SilentlyContinue | Select-Object -First 1
+                $null -ne $found.Process
+            } 30 "start $(Split-Path -Leaf $file) starts kodevi.exe"
+            $process = $found.Process
+        }
+        else {
+            $process = Start-Process -FilePath $exe -ArgumentList "`"$file`"" -PassThru
+        }
         # Keeps the handle, so ExitCode can be read after it exits.
         $null = $process.Handle
     }
@@ -283,6 +296,29 @@ function Test-Window([string]$name, [string]$file, [bool]$oneCore) {
     Write-Host $line -ForegroundColor Yellow
     Add-Content -Path (Join-Path $artifacts 'pencere-olcumleri.txt') -Value $line
     Close-Window $process $name
+}
+
+# The .kdv file type under HKCU\Software\Classes: there with the right
+# values, or gone.
+function Test-KdvKeys([bool]$present, [string]$when) {
+    $extension = 'HKCU:\Software\Classes\.kdv'
+    $class = 'HKCU:\Software\Classes\Kodevi.Program'
+    if (-not $present) {
+        Assert (-not (Test-Path $extension)) ".kdv is no longer registered $when"
+        Assert (-not (Test-Path $class)) "Kodevi.Program is removed $when"
+        return
+    }
+    $default = { param($key) (Get-Item -LiteralPath $key).GetValue('') }
+    Assert ((& $default $extension) -eq 'Kodevi.Program') ".kdv points at Kodevi.Program $when"
+    # "Kodevi program" + dotless i, spelled with a char code to keep this file ASCII.
+    $typeName = "Kodevi program$([char]0x0131)"
+    Assert ((& $default $class) -eq $typeName) "the file type is called '$typeName' $when (got '$(& $default $class)')"
+    $command = & $default "$class\shell\open\command"
+    $wanted = "`"$(Join-Path $install 'current\kodevi.exe')`" `"%1`""
+    Assert ($command -eq $wanted) "opening a .kdv runs kodevi.exe with the file $when (got '$command')"
+    $icon = & $default "$class\DefaultIcon"
+    Assert ($icon -like '*current\kodevi.exe*,0') "the file type has Kodevi's icon $when (got '$icon')"
+    Write-Host "ok: .kdv keys $when" -ForegroundColor Green
 }
 
 $cargoLock = Join-Path $root 'Cargo.lock'
@@ -354,14 +390,25 @@ try {
     & $asking | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
     Assert (Test-Path $exe) 'closing the question leaves Kodevi installed'
 
+    # The .kdv file type, for this student only (round 5 B, D-075).
+    Test-KdvKeys $true 'after installing'
+
     # 1b -----------------------------------------------------------------
-    # The real window, with a program (B in round 4).
+    # The real window, with a program (B in round 4), and a .kdv file
+    # opened the way a double click opens it (round 5).
     $smoke = Join-Path $work 'pencere'
     New-Item -ItemType Directory -Path $smoke -Force | Out-Null
     $program = Join-Path $smoke 'carpim-satiri.py'
     Copy-Item (Join-Path $root 'alistirmalar/ornek-cozumler/carpim-satiri.py') $program
     Test-Window 'ornek' $program $false
     Test-Window 'tek-cekirdek' $program $true
+    $kdv = Join-Path $smoke 'carpim satiri.kdv'
+    # Plain UTF-8 Python with LF line ends; it must open, never run.
+    $marker = Join-Path $smoke 'calismamali.txt'
+    $code = "open('calismamali.txt', 'w').write('x')`n" + (Get-Content $program -Raw).Replace("`r`n", "`n")
+    [IO.File]::WriteAllText($kdv, $code, (New-Object System.Text.UTF8Encoding $false))
+    Test-Window 'kdv' $kdv $false $true
+    Assert (-not (Test-Path $marker)) 'opening a .kdv file does not run it'
     Get-Content (Join-Path $artifacts 'pencere-olcumleri.txt')
 
     # 2 ------------------------------------------------------------------
@@ -434,6 +481,7 @@ try {
     $result = Invoke-Kodevi @('--guncelle') @{ KODEVI_GUNCELLEME_ADRESI = $releases }
     Assert ($result.Code -eq $UP_TO_DATE) "$versionB is up to date"
     Assert (Test-Path -LiteralPath $uninstaller) "the uninstall entry is still there after the update"
+    Test-KdvKeys $true 'after the update'
 
     # 6 ------------------------------------------------------------------
     Write-Step 'Uninstall'
@@ -442,6 +490,7 @@ try {
     Wait-Until { -not (Test-Path $exe) } 60 'kodevi.exe is removed'
     Assert (-not (Test-Path $shortcut)) 'the Start menu shortcut is removed'
     Assert (-not (Test-Path -LiteralPath $uninstaller)) 'the uninstall entry is removed'
+    Test-KdvKeys $false 'after uninstalling'
 
     Write-Host ''
     Write-Host "End-to-end update test passed: $versionA -> $versionB" -ForegroundColor Green

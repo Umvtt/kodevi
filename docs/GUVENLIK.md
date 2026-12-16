@@ -44,7 +44,7 @@ Kodevi şimdilik **imzasızdır**. Windows SmartScreen ilk kurulumda
 
 ## Öğrenci kodu
 
-Bir dosya ya da alıştırma açıldığında kod hiçbir zaman
+Bir dosya (`.kdv` ya da `.py`, çift tıklayarak açılsa bile) ya da alıştırma açıldığında kod hiçbir zaman
 kendiliğinden çalıştırılmaz. Öğrencinin kodu her zaman Kodevi'den ayrı bir
 Python sürecinde çalışır (`kodevi-runner`). Aşağıdaki sınırlar 0.1.6'daki
 koddan okunmuş ve testlerle denenmiştir (2026-12-16).
