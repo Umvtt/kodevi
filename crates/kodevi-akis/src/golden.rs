@@ -177,6 +177,21 @@ fn check_rules(name: &str, diagram: &Diagram, l: &Layout) {
             assert!(inside(x, y), "{at}: a line leaves the picture at {x},{y}");
         }
     }
+    // No line runs through a symbol: lines start and end on a symbol's
+    // border, never cross its inside.
+    for w in &l.wires {
+        for pair in w.points.windows(2) {
+            for b in &l.boxes {
+                assert!(
+                    !crosses(pair[0], pair[1], b.x, b.y, b.w, b.h),
+                    "{at}: the line {:?} crosses symbol {} ({})",
+                    w.points,
+                    b.node,
+                    diagram.nodes[b.node].turkish
+                );
+            }
+        }
+    }
     for label in &l.labels {
         assert!(
             inside(label.x, label.y),

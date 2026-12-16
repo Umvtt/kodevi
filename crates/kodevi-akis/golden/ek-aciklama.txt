@@ -19,9 +19,9 @@ wire 353,220 353,254
 wire arrow 353,254 353,276
 wire 353,663 353,677 28,677
 wire arrow 28,677 28,263 353,263
-wire 768,523 28,523
+wire 768,523 756,523 756,595 28,595
 wire 426,296 968,296 968,691 353,691
-wire 723,523 968,523
+wire 723,523 750,523 750,556 968,556
 wire arrow 353,316 353,350
 wire arrow 448,380 662,380 662,410
 wire 353,516 353,629
@@ -62,8 +62,8 @@ slot 9 at 353,896
 slot 14 at 353,958
 slot 15 at 353,1030
 dot 353,263
-dot 28,523
-dot 968,523
+dot 28,595
+dot 968,556
 dot 353,734
 note 0 right at 429,24 size 180x62: Açıklama notları: her ↵ yorum kendi adımının ↵ yanında görünür.
 note 1 right at 477,99 size 180x44: Kullanıcıdan bir sayı ↵ alınır

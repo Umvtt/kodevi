@@ -23,9 +23,9 @@ wire 353,50 353,64
 wire arrow 353,64 353,86
 wire 353,473 353,487 28,487
 wire arrow 28,487 28,73 353,73
-wire 768,333 28,333
+wire 768,333 756,333 756,405 28,405
 wire 426,106 968,106 968,501 353,501
-wire 723,333 968,333
+wire 723,333 750,333 750,366 968,366
 wire arrow 353,126 353,160
 wire arrow 448,190 662,190 662,220
 wire 353,326 353,439
@@ -42,8 +42,8 @@ label Evet at 365,221
 label Hayır at 728,232
 label Evet at 674,281
 dot 353,73
-dot 28,333
-dot 968,333
+dot 28,405
+dot 968,366
 note 3 left at 50,93 size 204x26: 1'den sayıya kadar döner
 note 4 left at 52,177 size 180x26: çift sayılar toplanır
 note 5 right at 468,260 size 87x26: i eklenir

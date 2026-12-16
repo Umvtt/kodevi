@@ -29,6 +29,10 @@
   yazdığın yorum artık kaybolmaz; akış diyagramında o dalın ilk adımının
   yanında görünür. `elif` üstündeki yorum eskisi gibi o sorunun yanındadır.
 
+- **Döngüden çık ve Döngünün başına dön çizgileri:** Bu adımların
+  çizgisi yolunda bir kutu ya da not varsa artık onun içinden geçmez,
+  altından dolaşır.
+
 ## 0.1.6 (2026-12-16)
 
 - **Ödev paketi:** Öğretmenin gönderdiği `.kodevi-odev` dosyasını Dosya aç

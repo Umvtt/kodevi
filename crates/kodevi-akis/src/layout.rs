@@ -687,12 +687,37 @@ impl Ctx<'_> {
             });
         }
 
+        // `break` and `continue` lines: straight to their lane when nothing
+        // is in the way, else around what is in the way (round 4, C3).
+        let rects: Vec<Rect> = inner
+            .out
+            .boxes
+            .iter()
+            .map(|b| (b.x, b.y + top, b.w, b.h))
+            .chain(inner.out.notes.iter().map(|n| (n.x, n.y + top, n.w, n.h)))
+            .collect();
+        let mut taken = Vec::new();
+        let continues: Vec<Vec<(f32, f32)>> = continues
+            .iter()
+            .map(|&from| jump_route(&rects, &mut taken, from, x_l))
+            .collect();
+        let breaks: Vec<Vec<(f32, f32)>> = breaks
+            .iter()
+            .map(|&from| jump_route(&rects, &mut taken, from, x_r))
+            .collect();
+        let lowest = |routes: &[Vec<(f32, f32)>]| {
+            routes
+                .iter()
+                .filter_map(|r| r.last().map(|p| p.1))
+                .reduce(f32::max)
+        };
+
         // The line back to the head, on the left.
         let back_y = body_bottom + MERGE;
         let lane_bottom = if inner.exits {
-            Some(back_y)
+            Some(lowest(&continues).map_or(back_y, |y| y.max(back_y)))
         } else {
-            continues.iter().map(|c| c.1).reduce(f32::max)
+            lowest(&continues)
         };
         if inner.exits {
             frag.out.wire(
@@ -705,9 +730,10 @@ impl Ctx<'_> {
                 .wire(vec![(x_l, bottom), (x_l, join), (0.0, join)], true);
             frag.out.dots.push((0.0, join));
         }
-        for (x, y) in &continues {
-            frag.out.wire(vec![(*x, *y), (x_l, *y)], false);
-            frag.out.dots.push((x_l, *y));
+        for route in continues.iter() {
+            let end = *route.last().unwrap_or(&(x_l, 0.0));
+            frag.out.wire(route.clone(), false);
+            frag.out.dots.push(end);
         }
 
         // The way out, on the right.
@@ -716,6 +742,11 @@ impl Ctx<'_> {
         } else {
             body_bottom + MERGE
         };
+        // Below every line that turned down to get around something.
+        let exit_y = [lowest(&continues), lowest(&breaks)]
+            .into_iter()
+            .flatten()
+            .fold(exit_y, |e, y| e.max(y + MERGE));
         let mid = LOOP_TOP + hh / 2.0;
         let leaves = exits || !breaks.is_empty();
         if exits {
@@ -731,13 +762,18 @@ impl Ctx<'_> {
                 x: wh / 2.0 + 6.0,
                 y: mid - self.metrics.line_height,
             });
-        } else if let Some(first) = breaks.iter().map(|b| b.1).reduce(f32::min) {
+        } else if let Some(first) = breaks
+            .iter()
+            .filter_map(|r| r.last().map(|p| p.1))
+            .reduce(f32::min)
+        {
             frag.out
                 .wire(vec![(x_r, first), (x_r, exit_y), (0.0, exit_y)], false);
         }
-        for (x, y) in &breaks {
-            frag.out.wire(vec![(*x, *y), (x_r, *y)], false);
-            frag.out.dots.push((x_r, *y));
+        for route in breaks.iter() {
+            let end = *route.last().unwrap_or(&(x_r, 0.0));
+            frag.out.wire(route.clone(), false);
+            frag.out.dots.push(end);
         }
 
         frag.exits = leaves;
@@ -751,6 +787,113 @@ impl Ctx<'_> {
         frag.out.append(inner.out, 0.0, top);
         frag
     }
+}
+
+/// A rectangle: x, y, width, height.
+type Rect = (f32, f32, f32, f32);
+
+/// Whether the straight, level or upright line from `a` to `b` runs through
+/// the inside of `r` (touching its border is fine).
+fn cuts(a: (f32, f32), b: (f32, f32), r: Rect) -> bool {
+    const EPS: f32 = 0.5;
+    let (x0, x1) = (r.0 + EPS, r.0 + r.2 - EPS);
+    let (y0, y1) = (r.1 + EPS, r.1 + r.3 - EPS);
+    if (a.1 - b.1).abs() < 0.01 {
+        let (l, rr) = (a.0.min(b.0), a.0.max(b.0));
+        a.1 > y0 && a.1 < y1 && rr > x0 && l < x1
+    } else {
+        let (t, d) = (a.1.min(b.1), a.1.max(b.1));
+        a.0 > x0 && a.0 < x1 && d > y0 && t < y1
+    }
+}
+
+/// How far a `break` or `continue` line steps aside before it turns down.
+const JUMP_STUB: f32 = 12.0;
+
+/// The room a turned line keeps from symbols and notes.
+const JUMP_ROOM: f32 = 6.0;
+
+/// The line from a `break` or `continue` (its side, at `from`) to the
+/// loop's lane at `lane_x`: straight across when nothing is in the way;
+/// otherwise a short step aside, down below what is in the way, then across,
+/// never along another such line (`taken`: level, left, right). If no such
+/// way is found the straight line is kept.
+fn jump_route(
+    rects: &[Rect],
+    taken: &mut Vec<(f32, f32, f32)>,
+    from: (f32, f32),
+    lane_x: f32,
+) -> Vec<(f32, f32)> {
+    let route = jump_route_inner(rects, taken, from, lane_x);
+    if let [.., a, b] = route.as_slice() {
+        taken.push((b.1, a.0.min(b.0), a.0.max(b.0)));
+    }
+    route
+}
+
+fn jump_route_inner(
+    rects: &[Rect],
+    taken: &[(f32, f32, f32)],
+    from: (f32, f32),
+    lane_x: f32,
+) -> Vec<(f32, f32)> {
+    let straight = vec![from, (lane_x, from.1)];
+    if !rects.iter().any(|&r| cuts(from, (lane_x, from.1), r)) {
+        return straight;
+    }
+    let roomy: Vec<Rect> = rects
+        .iter()
+        .map(|r| {
+            (
+                r.0 - JUMP_ROOM,
+                r.1 - JUMP_ROOM,
+                r.2 + 2.0 * JUMP_ROOM,
+                r.3 + 2.0 * JUMP_ROOM,
+            )
+        })
+        .collect();
+    let clear = |a: (f32, f32), b: (f32, f32)| !roomy.iter().any(|&r| cuts(a, b, r));
+    let free = |y: f32, l: f32, r: f32| {
+        !taken
+            .iter()
+            .any(|&(ty, tl, tr)| (ty - y).abs() < JUMP_ROOM && tl < r && l < tr)
+    };
+    let dir = if lane_x < from.0 { -1.0 } else { 1.0 };
+    let mut levels: Vec<f32> = rects
+        .iter()
+        .flat_map(|r| {
+            let y = r.1 + r.3 + MERGE;
+            [y, y + MERGE]
+        })
+        .filter(|&y| y > from.1)
+        .collect();
+    levels.sort_by(f32::total_cmp);
+    levels.dedup();
+    let mut stub = from.0 + dir * JUMP_STUB;
+    for _ in 0..6 {
+        if (lane_x - stub) * dir <= 0.0 || rects.iter().any(|&r| cuts(from, (stub, from.1), r)) {
+            break;
+        }
+        let found = levels.iter().find(|&&y| {
+            clear((stub, from.1), (stub, y))
+                && clear((stub, y), (lane_x, y))
+                && free(y, stub.min(lane_x), stub.max(lane_x))
+        });
+        if let Some(&y) = found {
+            return vec![from, (stub, from.1), (stub, y), (lane_x, y)];
+        }
+        // Something below blocks the step down: step past its far side.
+        let past = roomy
+            .iter()
+            .filter(|r| r.0 < stub && stub < r.0 + r.2 && r.1 + r.3 > from.1)
+            .map(|r| if dir < 0.0 { r.0 } else { r.0 + r.2 })
+            .reduce(|a, b| if dir < 0.0 { a.min(b) } else { a.max(b) });
+        match past {
+            Some(edge) => stub = edge + dir * JUMP_STUB,
+            None => break,
+        }
+    }
+    straight
 }
 
 #[cfg(test)]
