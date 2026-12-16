@@ -821,45 +821,186 @@ telemetry, made-up names only, push to main one item at a time with CI
 green. Version stays 0.1.6.
 
 ### A. Safety review of what students already have (0.1.5 / 0.1.6)
-- [ ] `.kodevi-odev` reader: path tricks, limits, lying headers, ZIP bombs,
-      duplicate names; a fuzz-style test with a built-in pseudo-random
-      generator (no new crate).
-- [ ] "Teslimleri kontrol et": nothing runs before the press, each hand-in
-      alone in the limited runner, a broken or huge hand-in can't stop the
-      rest, long or strange names are shown safely.
-- [ ] Hızlı dene and Kontrol et: re-check limits (time, memory, output,
-      `input()`) and file access; write the real limits in docs/GUVENLIK.md.
-- [ ] Fix what is found, each fix with a test; anything serious noted here
-      for a possible quick 0.1.7.
+- [x] `.kodevi-odev` reader (2414c63). Already safe: only exact file names
+      are read, nothing is written to disk, sizes and the number of entries
+      are capped, compressed entries are refused. Fixed: text in the due
+      date, student fields and summary could be very long or carry hidden
+      or right-to-left characters that change how a line looks; one start
+      field skipped the text limit; the id had no length limit. Now cleaned
+      and capped. Fuzz-style test: thousands of broken and random packages,
+      none crash. Effect on 0.1.5/0.1.6 users: low, display only.
+- [x] "Teslimleri kontrol et" (2ae7afc). Already safe: nothing runs before
+      the press; each hand-in runs in the limited runner. Fixed: all
+      hand-ins ran in one shared folder, so files one program left behind
+      could change the next one's result; now each gets a fresh empty
+      folder. A stuck hand-in could take 30 cases × 4 s; now its remaining
+      cases are skipped after two time-outs and count as not passed (the table says so).
+- [x] Hızlı dene and Kontrol et (1ca9033, 7df0e31). **Serious, see below.**
+      Real limits are now in docs/GUVENLIK.md.
+- [x] Fixes each have a test. Also f777623: the clipboard on Windows is
+      now retried when another program holds it.
+
+**Serious finding, for a possible quick 0.1.7:** in 0.1.5 and 0.1.6, code
+run by Kontrol et and Hızlı dene could write, change or delete files as
+the logged-in user, start programs and use the network. Students run
+their own code, so the main risk is a teacher pressing Kontrol et or
+"Teslimleri kontrol et" on a hand-in from someone else. Fixed in
+1ca9033: in those two modes Python's audit hooks now stop opening files
+for writing, deleting, renaming, starting programs and network use.
+Honest limits: this is a guard inside Python, not an operating-system
+sandbox; a determined program might find a way around it. The memory
+limit (1 GB) is checked about every 150 ms, not enforced by Windows, so a
+very fast allocation can go a little over before it is stopped. Normal
+Çalıştır (F5) is unchanged, because students need to write files there.
 
 ### B. More Windows testing in CI
-- [ ] Real-window smoke test in the Windows installer job: start with an
-      example, screenshot artifact, not blank, clean close; cold start,
-      memory, idle CPU, also on 1 CPU core. Fail only on crash, hang or blank.
-      Numbers in docs/PERFORMANS.md.
-- [ ] Open a `.kodevi-odev` passed on the command line in the same job.
-- [ ] Exported PDFs checked in Linux CI with `qpdf --check` and rendered
-      with `pdftoppm` (CI-only tools).
+- [x] Real-window smoke test (ee3bb05, D-073), green on its first run. The
+      installer job now starts the installed Kodevi three times: with an
+      example program, the same on one CPU core, and with a `.kodevi-odev`.
+      Each time it saves a screenshot, checks it is not blank, checks
+      Windows says the window answers, measures memory and idle CPU, then
+      closes the window and checks a clean exit. Numbers (GitHub Windows
+      runner, 4 cores, 2026-12-16):
+
+      | Run | Window after | Memory in use | Idle CPU (10 s) |
+      | --- | --- | --- | --- |
+      | example, first start after install | 2.2 s | 100 MB | 0 % |
+      | same, 1 core | 0.19 s | 99 MB | 0 % |
+      | ödev paketi | 0.25 s | 103 MB | 0 % |
+
+      Budgets (section 13): start < 2 s, memory < 80 MB, idle ≈ 0 %. Idle CPU
+      meets it. Start meets it after the first start. **Memory is about
+      20 MB over.** Details in docs/PERFORMANS.md.
+- [x] `.kodevi-odev` from the command line (ee3bb05): `kodevi file.py` or
+      `kodevi package.kodevi-odev` opens that file after the last session;
+      nothing runs. This is a command-line argument only, not a double-click
+      file type (that was on the "not to do" list).
+- [x] Exported PDFs in Linux CI (2123636): a new job checks all 7 sample
+      PDFs (including the student-details one and the new landscape one)
+      with `qpdf --check` and renders each with `pdftoppm`; any warning
+      fails the job. qpdf and poppler are installed only inside that job.
 
 ### C. Small fixes from earlier notes
-- [ ] Hata Defteri: local time instead of UTC for "bugün".
-- [ ] Açıklama: a comment above `else:` / `elif` shown beside that branch.
-- [ ] Old `break`/`continue` lines must not cross other symbols.
-- [ ] Very wide flowchart: landscape PDF page when that keeps it readable.
+Moved to round 5 section E by the owner (2026-12-16); they were already
+built, so they are ticked there.
 
-### D. Hata Yardımcısı from the exercises
-- [ ] Rules and corpus snippets for beginner mistakes in the exercises
-      (corpus 168 → 220+); a failed exercise check points to the likely
-      mistake when a rule matches.
-
-### E. 10 more draft exercises
-- [ ] Exercises 11–20 (while loops, lists, strings, a small function,
-      simple menus), `taslak = true`, model answers, made-up names only.
+### D. Hata Yardımcısı from the exercises / E. 10 more draft exercises
+Dropped by the owner (2026-12-16, round 5: "Drop the rest of round 4").
+Both were built locally (a "likely mistake" line after a failed Kontrol et,
+65 more corpus programs with 3 new rules, exercises 11–20) but **not pushed**;
+nothing of them is on main.
 
 ### Questions for the owner (round 4)
 
-(filled in as found)
+1. **Quick 0.1.7 for the Kontrol et safety fix?** Recommended: yes, after
+   you hand-test it. 0.1.6 lets code run by Kontrol et or Hızlı dene change
+   or delete files on the computer. Everything on main since 0.1.6 would go
+   out with it.
+2. **Memory at start is about 100 MB (budget 80 MB).** Recommended: look
+   into it after the simpler app of round 5, since that removes a lot.
 
 ### Not tested (round 4)
+
+- Nothing was hand-tested on a real Windows PC or a school PC. The real
+  window ran only on a GitHub cloud runner.
+- I could not open the CI screenshots myself (the download is blocked in
+  my environment); the test only checks they are not blank (300+ colours).
+- The safety guard was tested with the runner's tests (writing, deleting,
+  starting programs, network), not with a deliberately clever attack.
+
+Round 4 stopped here; the rest continues in round 5.
+
+## Round 5
+
+The owner's direction (2026-12-16): students' programs are saved as `.kdv`
+files, all teacher features are removed, and the app must feel much, much
+simpler: one thing at a time, big clear buttons, almost no technical words,
+for beginners aged about 12–15 on weak school PCs. Same hard rules: no
+version change or release, no new dependencies, no telemetry, made-up
+names only, push to main one step at a time with CI green. Version stays
+0.1.6.
+
+### A. Remove all teacher features
+- [ ] Remove Ödev paketi completely: reader and writer, opening packages
+      (Dosya aç filter, drag and drop, command line), "Teslim dosyası
+      oluştur", the teacher F1 commands and the hand-in screen,
+      `ek-kontrol.toml`, opening custom exercise `.toml` files, the e2e
+      package test and `packaging/e2e/selam.kodevi-odev`, the
+      `.gitattributes` line, the snapshot screens `odev-paketi` and
+      `ogretmen-teslimler`, docs/OGRETMEN.md and docs/ODEV-PAKETI.md, their
+      tr.toml keys, teacher wording in other docs, README and CONTRIBUTING.
+- [ ] Keep the 10 built-in Alıştırmalar, Kontrol et with its locked-down
+      runner and Hızlı dene's runner limits. docs/ALISTIRMA-YAZMA.md stays as
+      a contributor doc (no "teacher" wording).
+- [ ] A dropped `.kodevi-odev`, or one on the command line, gets the normal
+      "this file can't be opened" note. No special code is kept.
+- [ ] A decision replacing D-072 (and the teacher parts of D-067/D-068), and
+      one CHANGELOG line.
+
+### B. `.kdv`: Kodevi's own program file
+- [ ] Every new program is saved as `.kdv` (new program, saved examples,
+      exercise answers `<id>.kdv`); "Farklı kaydet" offers `.kdv` (default)
+      and "Python dosyası (.py)".
+- [ ] Opening `.py` still works, and an opened `.py` is saved back to `.py`.
+- [ ] Running works for `.kdv` (runner, step mode, tracebacks, Hata
+      Yardımcısı lines, İz tablosu, Son çalışan sürüme dön, recovery copies,
+      recent files), with tests.
+- [ ] "Python dosyası olarak kaydet (.py)" in the menu.
+- [ ] Double-click: the installer registers `.kdv` for the current user
+      only, removed on uninstall, kept right after updates; the portable
+      version registers nothing; Windows e2e CI checks the keys, `start
+      file.kdv` and the removal.
+- [ ] Opening a `.kdv` never runs it. docs/KDV-BICIMI.md and a decision.
+
+### C. A much simpler app
+- [ ] docs/SADE-TASARIM.md first: each screen now, after, and what moves.
+- [ ] No VS Code parts: left icon bar, file tree and "Klasör aç", search
+      panel, breadcrumb, status bar, file tabs, bottom panel. Ctrl+F stays.
+- [ ] One simple top bar: logo, program name, Akış diyagramı | Kod switch,
+      Adım adım, Çalıştır, and a ☰ menu for everything else.
+- [ ] Autosave, "Programım N" names in a Kodevi folder in Belgeler, quiet
+      "Kaydedildi", Ctrl+S still works, recovery copies stay.
+- [ ] Başlangıç (home) instead of Hoş geldin: Yeni program, Programlarım
+      with pictures, Örnekler, Alıştırmalar; rename and delete there;
+      Hatalarım link.
+- [ ] Output only when it matters; error cards there; variables and İz
+      tablosu inside the Adım adım card; Hızlı dene only if it fits the ☰
+      menu.
+- [ ] Akış toolbar slimmed; the side card shows only the plain field.
+- [ ] Kod mode calm: the small flowchart beside the code off by default.
+- [ ] Ayarlar: one simple page, about 6 choices; old settings files still
+      read without errors.
+- [ ] Words: no jargon on screen; shortcut badges only in ☰ and F1.
+- [ ] First-start tour: at most 3 steps.
+- [ ] F1 command list stays as the keyboard way to everything.
+- [ ] README, screenshots, GIF, TEST-LISTESI and SCREENS updated.
+
+### D. Additions
+- [ ] A calm "Program bitti" line; an obvious, big input box under the
+      question.
+- [ ] An empty program shows Başla → Bitir and one big "+ İlk adımı ekle".
+- [ ] Programlarım survives a missing or moved Belgeler folder.
+
+### E. Leftovers moved from round 4
+- [x] Hata Defteri uses local time for "bugün" (a5e6eb2): the computer's
+      own UTC offset, read once at start from Python, Türkiye's time until
+      then; no new dependency. Not tested around midnight on Windows.
+- [x] Comment above `else:` / `elif` shown beside that branch (55729cd):
+      the else comment goes beside the first step of that branch; `elif`
+      already worked; golden test for both.
+- [x] `break`/`continue` lines no longer cross other symbols (67fa382); a
+      golden rule checks no line crosses a symbol in every golden program.
+- [x] Very wide flowchart → landscape PDF pages (ba1cc4d). Known limit: the
+      first page can hold only a few steps when the next row is wide.
+      Splitting sideways was not done (not simple and safe enough).
+- [x] Exported PDFs checked in Linux CI (2123636): every sample PDF goes
+      through `qpdf --check` (version checked to be 11.9.x, Ubuntu 24.04's
+      package) and `pdftoppm`; any warning fails the job.
+
+### Questions for the owner (round 5)
+
+(filled in as found)
+
+### Not tested (round 5)
 
 (filled in per item)

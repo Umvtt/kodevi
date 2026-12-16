@@ -19,7 +19,7 @@ Real numbers from old hardware will come from `kodevi --bench` (not built yet).
 | Flowchart layout alone, 200 symbols (checked on every CI run) | < 150 ms | 0.29 ms for 205 symbols; 1 ms for 1,000; 5 ms for 5,000 | `a_200_symbol_layout_is_fast` (release in CI; a debug build only has to stay under 2 s) |
 | Typing in Kod mode, big file | < 16 ms | before 0.1.5: the flowchart was worked out again after every key in Kod mode too (17 ms extra at 5,700 lines); now only in Akış mode and for the small preview beside the code: files up to 1,500 lines refresh it with every key (a few ms, see the row above), larger ones at most every 300 ms, so a key never pays the 17 ms | same test; `a_large_files_preview_waits_for_a_pause` |
 | Whole 1366×768 frame with a 200-symbol flowchart, software, nothing cached (pan) | 60 fps | 22–26 ms median; the same frame with an empty program takes 20 ms, so the flowchart itself costs about 3–6 ms (the rest is the whole window and starting the renderer, which a real window does once) | `cargo test --release -p kodevi-ui app::speed -- --ignored --nocapture`, Linux VM |
-| Cold start, memory at start, idle CPU | < 2 s, < 80 MB, ≈ 0 % | Not measured yet (no real window in this environment) | — |
+| Cold start, memory at start, idle CPU | < 2 s, < 80 MB, ≈ 0 % | Real installed window on a GitHub Windows runner (4 cores), 2026-12-16: first start after install 2.2 s to a window, later starts 0.19–0.25 s; memory 99–103 MB in use (103–134 MB private); idle CPU 0 % of one core over 10 s. Also on 1 core: 0.19 s, 99 MB, 0 %. **Memory is about 20 MB over the budget.** | Installer job, `packaging/e2e-update-test.ps1` step 1b; numbers in the job log and `pencere-olcumleri.txt` in the `kodevi-kurulum` artifact |
 
 Notes:
 - The spike numbers include rasterizing the whole 1366×768 frame in software
@@ -31,5 +31,15 @@ Notes:
   only in Akış mode; the example pictures on Hoş geldin are drawn once and
   kept (redrawn only for a new theme). Culling more of the flowchart while
   panning was not needed: drawing it is a small part of a frame.
-- Still not measured: cold start, memory at start and idle CPU on a real
-  Windows PC, and anything on old hardware.
+- Real-window numbers (round 4): "window after" is the time from starting
+  the program until Windows reports its window with a title, not until the
+  first picture is fully drawn. The picture is checked a moment later (more
+  than 300 colours, so not blank). The first start after install is slower
+  because nothing is in the disk cache yet. The runner is a fast cloud
+  machine; a school PC will be slower. One core is set with process
+  affinity right after start, so the first few milliseconds still ran on
+  all cores.
+- Memory at start (about 100 MB) is over the 80 MB budget. Not looked into
+  yet: likely the software renderer's buffers, fonts and the example
+  pictures on Hoş geldin.
+- Still not measured: anything on old hardware.
