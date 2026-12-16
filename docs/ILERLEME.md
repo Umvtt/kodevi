@@ -811,3 +811,55 @@ None of these needs a code change now.
 - Checking many hand-ins on a slow school computer (each case may take up
   to 4 s).
 
+
+## Round 4
+
+The owner's round 4 list (2026-12-16): safety review of what students
+already have, more Windows testing in CI, small fixes, then additions.
+Same hard rules: no version change or release, no new dependencies, no
+telemetry, made-up names only, push to main one item at a time with CI
+green. Version stays 0.1.6.
+
+### A. Safety review of what students already have (0.1.5 / 0.1.6)
+- [ ] `.kodevi-odev` reader: path tricks, limits, lying headers, ZIP bombs,
+      duplicate names; a fuzz-style test with a built-in pseudo-random
+      generator (no new crate).
+- [ ] "Teslimleri kontrol et": nothing runs before the press, each hand-in
+      alone in the limited runner, a broken or huge hand-in can't stop the
+      rest, long or strange names are shown safely.
+- [ ] Hızlı dene and Kontrol et: re-check limits (time, memory, output,
+      `input()`) and file access; write the real limits in docs/GUVENLIK.md.
+- [ ] Fix what is found, each fix with a test; anything serious noted here
+      for a possible quick 0.1.7.
+
+### B. More Windows testing in CI
+- [ ] Real-window smoke test in the Windows installer job: start with an
+      example, screenshot artifact, not blank, clean close; cold start,
+      memory, idle CPU, also on 1 CPU core. Fail only on crash, hang or blank.
+      Numbers in docs/PERFORMANS.md.
+- [ ] Open a `.kodevi-odev` passed on the command line in the same job.
+- [ ] Exported PDFs checked in Linux CI with `qpdf --check` and rendered
+      with `pdftoppm` (CI-only tools).
+
+### C. Small fixes from earlier notes
+- [ ] Hata Defteri: local time instead of UTC for "bugün".
+- [ ] Açıklama: a comment above `else:` / `elif` shown beside that branch.
+- [ ] Old `break`/`continue` lines must not cross other symbols.
+- [ ] Very wide flowchart: landscape PDF page when that keeps it readable.
+
+### D. Hata Yardımcısı from the exercises
+- [ ] Rules and corpus snippets for beginner mistakes in the exercises
+      (corpus 168 → 220+); a failed exercise check points to the likely
+      mistake when a rule matches.
+
+### E. 10 more draft exercises
+- [ ] Exercises 11–20 (while loops, lists, strings, a small function,
+      simple menus), `taslak = true`, model answers, made-up names only.
+
+### Questions for the owner (round 4)
+
+(filled in as found)
+
+### Not tested (round 4)
+
+(filled in per item)
