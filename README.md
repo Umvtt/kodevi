@@ -10,23 +10,29 @@ Kodevi, okuldaki en yavaş bilgisayarlarda bile hızlı çalışan, tamamen Tür
 ücretsiz ve açık kaynak bir Python editörüdür. Hatalarını Türkçe ve adım adım
 açıklar, kodunu akış diyagramına dönüştürür.
 
-![Kodevi'nin ekranları: hoş geldin, akış diyagramı, şekil ekleme, adım adım çalıştırma, kod, hata kartı ve Düzelt](docs/ekran-goruntuleri/kodevi-tanitim.gif)
+![Kodevi'nin ekranları: Başlangıç, boş bir akış programı, adım ekleme, adım adım çalıştırma, kod, programın soru sorması, hata kartı ve Düzelt](docs/ekran-goruntuleri/kodevi-tanitim.gif)
 
-> **Durum:** Kodevi yapım aşamasında (sürüm 0.1.4). Kodevi kendini
+> **Durum:** Kodevi yapım aşamasında (sürüm 0.1.6). Kodevi kendini
 > güncellediği için yeni özellikler kurulu sürüme kendiliğinden gelir.
 
 ## Neler yapabilir?
 
 - **Akış diyagramı:** Kodun diyagramı kendiliğinden, ders kitabındaki gibi
-  Türkçe çizilir. Diyagramdan da program yazabilirsin: oklardaki "+" ile
-  şekil ya da hazır kalıp eklersin, Kodevi Python kodunu yazar.
+  Türkçe çizilir. Diyagramdan da program yazabilirsin: "+ İlk adımı ekle"
+  ya da oklardaki "+" ile şekil veya hazır kalıp eklersin, Kodevi Python
+  kodunu yazar.
+- **Kendiliğinden kaydeder:** Programların Belgeler içindeki Kodevi
+  klasöründe `.kdv` dosyası olarak saklanır; kaydetmeyi unutman sorun
+  olmaz. Başlangıç ekranında hepsini küçük resimleriyle görürsün.
 - **Adım adım çalıştır (F10):** Program her satırda durur; sıradaki şekil
-  yanar, değişkenleri yanda görürsün.
+  yanar, değişkenleri aynı kartta Türkçe türleriyle görürsün.
+- **Sade ekran:** Üstte yalnızca birkaç büyük düğme var. Program bir şey
+  sorduğunda cevap kutusu sorunun hemen altında çıkar.
 - **Hata Yardımcısı:** Python'un İngilizce hataları yerine ne olduğunu,
   neden olduğunu ve ne yapman gerektiğini Türkçe anlatan bir kart. Kesin
   düzeltmesi olan yazım hatalarında **Düzelt** düğmesi. İnternetsiz ve
   yapay zekâsız çalışır.
-- **Ödev için dışa aktar:** Diyagramı PNG, A4 PDF ya da SVG olarak kaydet;
+- **Diyagramı kaydet:** Diyagramı PNG, A4 PDF ya da SVG olarak kaydet;
   istersen adın, sınıfın ve tarihle. Ya da panoya kopyalayıp Word'e
   yapıştır.
 - **Python Rehberi:** İnternetsiz, örnekli kısa bir Python başvuru
@@ -97,8 +103,10 @@ Kodevi ("code house") is a free, open-source, fully Turkish code editor for
 Windows, written in Rust, for students on very weak school PCs. It explains
 Python errors in friendly Turkish, and turn code into flowcharts and back.
 
-**Status:** in development (0.1.4). Features: a
+**Status:** in development (0.1.6). Features: a
 flowchart drawn from the code (and code written from the flowchart),
+programs saved by themselves as `.kdv` files in Documents\Kodevi, a calm
+screen with a few big buttons,
 step-by-step running with the current step lit, an error helper that
 explains Python errors in Turkish with one-click fixes, flowchart export
 (PNG, A4 PDF, SVG), an offline Python guide, a bundled Python run in a

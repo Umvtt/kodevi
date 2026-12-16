@@ -1557,4 +1557,10 @@ Programlarım folder.
   fallback folder is used and the student is told once. Kodevi never
   makes the old Belgeler path again. A program already open with a file
   in the old place still saves there or shows the usual save error.
+- **Error text in the output**: after a crash, Python's own error text
+  (the traceback) is no longer printed in the output card. The error's
+  row (title, file and line) stands in its place and opens the error
+  card, where "Ham Python çıktısı" still shows the raw text. Replaces the
+  red traceback lines shown since D-036. A run that fails without an
+  error card (memory limit) still shows its text.
 

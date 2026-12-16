@@ -74,6 +74,7 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 - [ ] Kod görünümünde Adım adım'a bas: kart kodun yanında açılmalı, imleç çalışan satıra gitmeli, alttaki kart açılmamalı.
 - [ ] Karttaki "Tabloyu göster"e bas: İz tablosu açılmalı.
 - [ ] Örneklerden "Not hesaplama"yı çalıştır: soru Çıktı'da görününce hemen altında büyük, renkli çerçeveli bir kutu ve Gönder düğmesi olmalı. Bir sayı yazıp Gönder'e bas (sonra bir de Enter ile dene): program devam etmeli.
+- [ ] "Not hesaplama"da bir nota "doksan" yaz: çıktıda İngilizce "Traceback" yazısı olmamalı, hatanın Türkçe başlığı ve satırı görünmeli. Hata kartını × ile kapat, sonra bu satıra tıkla: kart yeniden açılmalı.
 - [ ] Bir program bitince çıktının altında soluk renkte "Program bitti." yazmalı; Durdur ile durdurulunca "Program durduruldu." yazmalı. Hata ile bitince bu satır olmamalı, hata kartı çıkmalı.
 - [ ] `while True: pass` yaz ve çalıştır: "Uzun süredir çalışıyor" uyarısı çıkmalı, Durdur programı durdurmalı.
 
@@ -87,7 +88,7 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 
 ## Son çalışan sürüme dön
 
-- [ ] Bir dosyayı adı Türkçe harfli ve boşluklu olacak şekilde kaydet (örneğin "Çarpım tablosu.py"), hatasız çalıştır.
+- [ ] Bir programın adını Türkçe harfli ve boşluklu yap (örneğin "Çarpım tablosu"), hatasız çalıştır.
 - [ ] Dosyayı bozup çalıştır, sonra F1'den "Son çalışan sürüme dön"ü seç: değişen satırlar gösterilmeli, O sürüme dön eski hâli getirmeli, Ctrl+Z geri almalı.
 
 ## Yardım ve görünüm
@@ -122,7 +123,7 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 
 ## Hızlı dene
 
-- [ ] Alt panelde Hızlı dene'yi aç, `2 + 3 * 4` yaz ve Enter'a bas: altında 14 görünmeli, kutu boşalmalı ve yazmaya hazır olmalı.
+- [ ] ☰ → Hızlı dene'yi aç, `2 + 3 * 4` yaz ve Enter'a bas: altında 14 görünmeli, kutu boşalmalı ve yazmaya hazır olmalı.
 - [ ] `"şeker".upper()` ve `print("merhaba")` dene: Türkçe harfler doğru görünmeli.
 - [ ] `int("on iki")` dene: kırmızı, Türkçe bir hata satırı görünmeli. `input()` dene: dosyada Çalıştır ile denemen söylenmeli.
 - [ ] `while True: pass` dene: 3 saniye sonra durduğu söylenmeli, Kodevi donmamalı.
@@ -149,6 +150,6 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 
 ## Güncelleme ve kaldırma
 
-- [ ] Alttaki çubukta, sürümün yanındaki yenile simgesine (Güncellemeleri denetle) bas: "Kodevi güncel." ya da yeni sürüm haberi çıkmalı; internet yokken kibar bir mesaj çıkmalı.
-- [ ] Başlat menüsündeki "Kodevi'yi kaldır" ile kaldır: Kodevi silinmeli, kaydettiğin .py dosyaları yerinde kalmalı.
+- [ ] Ayarlar → Güncellemeler → Güncellemeleri denetle'ye bas: "Kodevi güncel." ya da yeni sürüm haberi çıkmalı; internet yokken kibar bir mesaj çıkmalı.
+- [ ] Başlat menüsündeki "Kodevi'yi kaldır" ile kaldır: Kodevi silinmeli, Belgeler\Kodevi içindeki programların yerinde kalmalı.
 - [ ] Taşınabilir (Portable.zip) sürümü bir klasöre aç ve çalıştır: kurulum istemeden açılmalı.

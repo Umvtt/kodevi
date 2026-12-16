@@ -178,12 +178,13 @@ fn rust_notices(tree: &str) -> String {
 
 /// The README's GIF: these snapshot pictures (Gündüz theme, 1366×768,
 /// 100 %) shown one after another, 2.5 seconds each.
-const GIF_FRAMES: [&str; 7] = [
+const GIF_FRAMES: [&str; 8] = [
     "baslangic",
-    "akis",
+    "akis-bos",
     "akis-ekle",
     "akis-adim",
     "kod",
+    "girdi",
     "hata",
     "duzelt",
 ];
@@ -219,7 +220,7 @@ fn gif() -> Result<(), String> {
     Ok(())
 }
 
-/// ffmpeg's arguments before the output path: frames f0.png…f6.png at 0.4
+/// ffmpeg's arguments before the output path: frames f0.png…f7.png at 0.4
 /// per second, 1024 pixels wide, one 128-color palette for all frames, no
 /// dithering (flat UI colors stay flat), looping forever.
 fn gif_ffmpeg_args() -> [&'static str; 11] {
@@ -421,8 +422,8 @@ mod tests {
             assert!(png.is_file(), "{}", png.display());
         }
         let args = gif_ffmpeg_args();
-        // Seven frames f0..f6 at 2.5 s each, looping forever.
-        assert_eq!(GIF_FRAMES.len(), 7);
+        // Eight frames f0..f7 at 2.5 s each, looping forever.
+        assert_eq!(GIF_FRAMES.len(), 8);
         assert!(args.windows(2).any(|w| w == ["-framerate", "0.4"]));
         assert!(args.ends_with(&["-loop", "0"]));
     }

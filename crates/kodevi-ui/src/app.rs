@@ -1169,12 +1169,11 @@ impl Kodevi {
                 app.output.push(Kind::Out, "1. sınav notu: ");
                 app.output.typed("85");
                 app.output.push(Kind::Out, "2. sınav notu: ");
-                app.output.typed("doksan");
-                app.output.push(
-                    Kind::Err,
-                    "Traceback (most recent call last):\n  File \"not-hesaplama.py\", line 4, in <module>\n    sinav2 = float(input(\"2. sınav notu: \"))\nValueError: could not convert string to float: 'doksan'\n",
-                );
-                app.output.status = crate::run::Status::Failed(Duration::from_millis(4_180));
+                app.output.typed("90");
+                app.output.push(Kind::Out, "Proje notu: ");
+                app.output.typed("78");
+                app.output.push(Kind::Out, "Ortalaman: 84.33 (İyi)\n");
+                app.output.status = crate::run::Status::Finished(Duration::from_millis(6_240));
             }
             Screen::Alistirmalar => {
                 app.panel = Some(Panel::Alistirmalar);
@@ -1284,7 +1283,7 @@ impl Kodevi {
                     end_column: 0,
                     chain: Vec::new(),
                 };
-                app.output.push(Kind::Err, &error.text);
+                app.output.push_error(&error.text);
                 app.run_target = Some(RunTarget {
                     doc: id,
                     file: PathBuf::from(file),
@@ -1296,7 +1295,6 @@ impl Kodevi {
                 app.output.error = Some(error);
             }
             Screen::Duzelt => {
-                use crate::run::Kind;
                 app.panel = None;
                 let id = app.add_document("not-kontrol.py".into(), NOT_KONTROL);
                 app.show_document(id);
@@ -1321,7 +1319,7 @@ impl Kodevi {
                     end_column: 15,
                     chain: Vec::new(),
                 };
-                app.output.push(Kind::Err, &error.text);
+                app.output.push_error(&error.text);
                 app.run_target = Some(RunTarget {
                     doc: id,
                     file: PathBuf::from("not-kontrol.py"),
@@ -3595,10 +3593,7 @@ impl Kodevi {
                 return iced::widget::operation::focus(crate::view::output_input_id());
             }
             Event::Error(error) => {
-                if !self.output.current.pieces.is_empty() {
-                    self.output.push(Kind::Err, "\n");
-                }
-                self.output.push(Kind::Err, &error.text);
+                self.output.push_error(&error.text);
                 self.crashed(&error);
                 self.output.error = Some(error);
             }

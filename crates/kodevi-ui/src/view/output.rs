@@ -100,8 +100,20 @@ pub fn view(app: &Kodevi) -> Option<Element<'_, Message>> {
                 .font(fonts::UI),
         );
     }
+    // After a crash, Python's own error text gives way to the error's row,
+    // which opens its card (the raw text is in the card).
+    let crash_row = output
+        .error
+        .as_ref()
+        .and(super::error_card::crash_entry(app));
+    let hidden = if crash_row.is_some() {
+        output.error_lines
+    } else {
+        0
+    };
+    let shown = output.all_lines().count().saturating_sub(hidden);
     let mut first = true;
-    for line in output.all_lines() {
+    for line in output.all_lines().take(shown) {
         if !first {
             spans.push(span("\n"));
         }
@@ -128,11 +140,16 @@ pub fn view(app: &Kodevi) -> Option<Element<'_, Message>> {
         }
         spans.push(span(end).color(color(p.muted_text)).font(fonts::UI));
     }
-    let printed = container(rich_text(spans).size(size).font(fonts::CODE)).width(Fill);
     // When the program asks a question, the answer box sits right under it,
     // big and outlined, with a Gönder button for those who don't think of
     // Enter.
-    let mut lines = column![printed].spacing(m.space(2));
+    let mut lines = column![].spacing(m.space(2));
+    if !spans.is_empty() {
+        lines = lines.push(container(rich_text(spans).size(size).font(fonts::CODE)).width(Fill));
+    }
+    if let Some(row) = crash_row {
+        lines = lines.push(row);
+    }
     if output.waiting {
         let answer = text_input(t!("calistir.girdi-yer-tutucu-bekliyor"), &output.input)
             .id(input_id())

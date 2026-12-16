@@ -70,6 +70,10 @@ pub struct Output {
     pub error: Option<PythonError>,
     /// Shown instead of output when the run could not start.
     pub problem: Option<String>,
+    /// How many of the last lines are Python's own error text. The output
+    /// card shows the error's row instead of them; the raw text stays in
+    /// the error card.
+    pub error_lines: usize,
 }
 
 impl Default for Output {
@@ -84,6 +88,7 @@ impl Default for Output {
             input: String::new(),
             error: None,
             problem: None,
+            error_lines: 0,
         }
     }
 }
@@ -115,6 +120,17 @@ impl Output {
             }
         }
         self.current.push(kind, rest);
+    }
+
+    /// Python's error text at the end of a run, on a line of its own.
+    pub fn push_error(&mut self, text: &str) {
+        if !self.current.is_empty() {
+            self.push(Kind::Err, "\n");
+        }
+        let before = self.lines.len();
+        self.push(Kind::Err, text);
+        self.error_lines =
+            self.lines.len().saturating_sub(before) + usize::from(!self.current.is_empty());
     }
 
     /// The student's answer to `input()`: shown after the prompt, then the
@@ -181,6 +197,20 @@ mod tests {
             .all_lines()
             .map(|line| line.pieces.iter().map(|(_, t)| t.as_str()).collect())
             .collect()
+    }
+
+    #[test]
+    fn the_error_text_is_counted_so_the_card_can_stand_in_for_it() {
+        let mut output = Output::default();
+        output.push(Kind::Out, "Adın? ");
+        output.push_error(
+            "Traceback (most recent call last):\n  File \"a.kdv\", line 1\nNameError: x\n",
+        );
+        // The unfinished prompt line ends first; the error is three lines.
+        assert_eq!(output.lines.len(), 4);
+        assert_eq!(output.error_lines, 3);
+        output.start();
+        assert_eq!(output.error_lines, 0);
     }
 
     #[test]

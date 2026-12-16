@@ -54,6 +54,10 @@
 - **İlk adımı ekle:** Boş bir akış programında Başla ile Bitir'in altında
   büyük bir "+ İlk adımı ekle" düğmesi var; küçük "+" işaretini aramana
   gerek yok.
+- **Çıktıda İngilizce hata yazısı yok:** Program bir hatayla durunca
+  çıktıda kırmızı İngilizce yazı yerine hatanın Türkçe başlığı ve satırı
+  görünür; tıklayınca hata kartı açılır. Python'un kendi yazısı kartta
+  "Ham Python çıktısı"nda durur.
 - **Belgeler kaybolursa:** Kodevi açıkken Belgeler'deki Kodevi klasörü
   silinir ya da Belgeler taşınırsa programların kaybolmaz: klasör yeniden
   açılır ya da programlar Kodevi'nin kendi klasöründe saklanır.
