@@ -24,7 +24,7 @@ pub enum Command {
     RulesTest,
 }
 
-const USAGE: &str = "usage: kodevi [--yazilim-cizimi] [file.py] | kodevi --guncelle | kodevi --surum \
+const USAGE: &str = "usage: kodevi [--yazilim-cizimi] [file.kdv | file.py] | kodevi --guncelle | kodevi --surum \
 | kodevi --kaldir | kodevi rules test \
 | kodevi --snapshot <screen> [--tema gece|gunduz|yuksek-kontrast] [--boyut 1366x768] \
 [--olcek 1.5] [--cikti file.png]";

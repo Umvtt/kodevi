@@ -592,6 +592,8 @@ pub enum Message {
     Save,
     /// Ctrl+Shift+S on the active file.
     SaveAs,
+    /// "Python dosyası olarak kaydet (.py)": Farklı kaydet with a `.py` name.
+    SaveAsPython,
     SavePathPicked(u64, Option<PathBuf>),
     /// A save finished. The number is the editor's save mark.
     Saved(u64, u64, Result<Saved, String>),
@@ -1765,6 +1767,11 @@ impl Kodevi {
                     return self.save(id, true);
                 }
             }
+            Message::SaveAsPython => {
+                if let Some(id) = self.active_document().map(|d| d.id) {
+                    return self.save_as(id, true);
+                }
+            }
             Message::SavePathPicked(id, Some(path)) => {
                 self.last_folder = path.parent().map(PathBuf::from);
                 if let Some(doc) = self.document_mut(id) {
@@ -2706,7 +2713,6 @@ impl Kodevi {
     /// Saves a document; asks where first when it has no file yet or when
     /// `ask` is set (Farklı kaydet).
     fn save(&mut self, id: u64, ask: bool) -> Task<Message> {
-        let folder = self.last_folder.clone();
         let Some(doc) = self.document_mut(id) else {
             return Task::none();
         };
@@ -2719,25 +2725,30 @@ impl Kodevi {
                     move |result| Message::Saved(id, mark, result),
                 )
             }
-            _ => {
-                if !files::HAS_DIALOGS {
-                    self.notice = Some(Notice::error(t!("dosya.pencere-yok")));
-                    return Task::none();
-                }
-                let mut name = doc.name.clone();
-                if !name.contains('.') {
-                    name.push_str(".py");
-                }
-                let folder = doc
-                    .path
-                    .as_ref()
-                    .and_then(|p| p.parent().map(PathBuf::from))
-                    .or(folder);
-                Task::perform(files::pick_save_path(name, folder), move |path| {
-                    Message::SavePathPicked(id, path)
-                })
-            }
+            _ => self.save_as(id, false),
         }
+    }
+
+    /// Asks where to save. A new program is offered as `.kdv`, a `.py`
+    /// file that was opened keeps `.py`, and `python` asks for `.py`.
+    fn save_as(&mut self, id: u64, python: bool) -> Task<Message> {
+        if !files::HAS_DIALOGS {
+            self.notice = Some(Notice::error(t!("dosya.pencere-yok")));
+            return Task::none();
+        }
+        let Some(doc) = self.document(id) else {
+            return Task::none();
+        };
+        let opened_python = doc.path.as_deref().is_some_and(files::is_python);
+        let name = files::save_name(&doc.name, python, opened_python);
+        let folder = doc
+            .path
+            .as_ref()
+            .and_then(|p| p.parent().map(PathBuf::from))
+            .or_else(|| self.last_folder.clone());
+        Task::perform(files::pick_save_path(name, folder), move |path| {
+            Message::SavePathPicked(id, path)
+        })
     }
 
     fn saved(&mut self, id: u64, mark: u64, result: Result<Saved, String>) -> Task<Message> {
@@ -2749,6 +2760,7 @@ impl Kodevi {
                 doc.editor.finish_save(mark);
                 doc.stamp = Some(saved.stamp);
                 doc.encoding = saved.encoding;
+                doc.line_ending = saved.line_ending;
                 let name = doc.name.clone();
                 self.last_folder = saved.path.parent().map(PathBuf::from);
                 self.remember(&saved.path);
@@ -2811,10 +2823,10 @@ impl Kodevi {
             }
             return self.start_run(id, path);
         }
-        let name = if doc.name.ends_with(".py") {
+        let name = if [".py", ".kdv"].iter().any(|e| doc.name.ends_with(e)) {
             doc.name.clone()
         } else {
-            format!("{}.py", doc.name)
+            files::save_name(&doc.name, false, false)
         };
         let text = doc.editor.rope().to_string();
         let folder = self.run_folder().join("kopya");
@@ -3669,7 +3681,7 @@ impl Kodevi {
             self.show_document(doc);
             return;
         }
-        let doc = self.add_document(format!("{id}.py"), &exercise.starting_code());
+        let doc = self.add_document(format!("{id}.kdv"), &exercise.starting_code());
         self.exercise_generation += 1;
         self.exercise = Some(crate::exercise::Open {
             id: id.to_string(),
@@ -3719,7 +3731,9 @@ impl Kodevi {
                 .ok_or_else(|| t!("calistir.python-yok").to_string())?;
             let wrapper = kodevi_runner::write_wrapper(&folder)
                 .map_err(|e| t!("calistir.baslamadi", hata = e))?;
-            let file = folder.join("alistirma").join(format!("{}.py", exercise.id));
+            let file = folder
+                .join("alistirma")
+                .join(format!("{}.kdv", exercise.id));
             std::fs::create_dir_all(folder.join("alistirma"))
                 .and_then(|()| std::fs::write(&file, &source))
                 .map_err(|e| t!("calistir.baslamadi", hata = e))?;
@@ -5776,7 +5790,7 @@ mod tests {
         sim.apply(Message::ExerciseOpen("iki-sayi".into()));
         let doc = sim.app.exercise.as_ref().unwrap().doc;
         assert_eq!(sim.app.active_document().unwrap().id, doc);
-        assert_eq!(sim.app.active_document().unwrap().name, "iki-sayi.py");
+        assert_eq!(sim.app.active_document().unwrap().name, "iki-sayi.kdv");
 
         // Hints stop at the last one.
         for _ in 0..5 {
@@ -5963,6 +5977,110 @@ mod tests {
         assert_eq!(sim.app.tabs[sim.app.active_tab], Tab::Document(id));
         assert!(matches!(sim.app.output.status, crate::run::Status::Idle));
         assert!(!root.join("silinmesin.txt").exists());
+    }
+
+    #[test]
+    fn a_kdv_program_opens_runs_saves_and_comes_back_like_a_py_one() {
+        use crate::snapshot::simulator::Simulator;
+        use kodevi_runner::{Event, Step, Variable};
+
+        let root = crate::recovery::tests::temp_root("kdv");
+        let file = root.join("hesap makinesi.kdv");
+        // Opening never runs it, even when it would write a file.
+        std::fs::write(
+            &file,
+            "open('silinmesin.txt', 'w').write('x')\r\nprint('tamam')\r\n",
+        )
+        .unwrap();
+        let mut app = Kodevi::new(ThemeKind::Gece);
+        app.data_root = Some(root.clone());
+        app.recovery = Some(Recovery::start(&root).unwrap());
+        app.start_file = Some(file.clone());
+        app.session_loading = true;
+        let mut sim = Simulator::new(app);
+        sim.apply(Message::SessionLoaded(Vec::new(), None));
+        let doc = sim.app.active_document().expect("the file is open");
+        assert_eq!(doc.path.as_ref(), Some(&file));
+        assert_eq!(doc.name, "hesap makinesi.kdv");
+        assert!(matches!(sim.app.output.status, crate::run::Status::Idle));
+        assert!(!root.join("silinmesin.txt").exists());
+        assert!(sim.app.recent.contains(&file), "a recent file");
+
+        // Çalıştır works, and the last working version is kept.
+        sim.kod_modu();
+        sim.apply(Message::Run);
+        assert!(
+            matches!(sim.app.output.status, crate::run::Status::Finished(_)),
+            "{:?}",
+            sim.app.output.status
+        );
+        assert!(root.join("silinmesin.txt").exists());
+
+        // A crash opens the card on its line of the .kdv file.
+        sim.ctrl("a");
+        sim.type_text("notlar = [1, 2]\nprint(notlar[5])");
+        let id = sim.app.active_document().unwrap().id;
+        sim.apply(Message::Run);
+        let crash = sim.app.crash.clone().expect("the crash was explained");
+        assert_eq!(crash.card.line, 2);
+        assert!(crash.last_working);
+        // Running saved it first: UTF-8 without a BOM and with LF line
+        // ends, though the file came with CRLF.
+        let bytes = std::fs::read(&file).unwrap();
+        assert_eq!(bytes, "notlar = [1, 2]\nprint(notlar[5])".as_bytes());
+        // Son çalışan sürüme dön brings back the version that worked.
+        sim.apply(Message::LastWorkingPreview);
+        assert_eq!(sim.app.confirm, Some(Confirm::LastWorking));
+        sim.apply(Message::LastWorkingApply);
+        let text = sim.app.document(id).unwrap().editor.rope().to_string();
+        assert_eq!(
+            text.replace("\r\n", "\n"),
+            "open('silinmesin.txt', 'w').write('x')\nprint('tamam')\n"
+        );
+
+        // Adım adım and İz tablosu work on it too (saved first, so the
+        // step run starts at once; its events are sent by hand below).
+        sim.apply(Message::Save);
+        let _ = sim.app.update(Message::Step);
+        assert!(sim.app.running.is_some());
+        let generation = sim.app.run_generation;
+        let _ = sim.app.update(Message::RunEvent(
+            generation,
+            Event::Step(Step {
+                line: 1,
+                function: "<module>".into(),
+                variables: vec![Variable {
+                    name: "n".into(),
+                    kind: "int".into(),
+                    value: "3".into(),
+                    length: None,
+                }],
+            }),
+        ));
+        assert_eq!(sim.app.trace.rows.len(), 1);
+        let _ = sim.app.update(Message::Stop);
+        let _ = sim.app.update(Message::RunEvent(
+            generation,
+            Event::Exited(kodevi_runner::Exit {
+                code: None,
+                elapsed: Duration::from_millis(10),
+                stopped: true,
+                memory_limit: false,
+            }),
+        ));
+        assert!(sim.app.running.is_none());
+
+        // Unsaved changes wait in a recovery copy under the .kdv name.
+        sim.type_text("# değişti");
+        drop(sim);
+        let found = crate::recovery::tests::find_after_crash(&root);
+        assert!(
+            found.files.iter().any(|f| f.meta.name == "hesap makinesi.kdv"
+                && f.meta.path.as_ref() == Some(&file)),
+            "{:?}",
+            found.files.iter().map(|f| &f.meta.name).collect::<Vec<_>>()
+        );
+        let _ = std::fs::remove_dir_all(root);
     }
 
     #[test]
@@ -6265,7 +6383,7 @@ mod tests {
         let _ = app.update(Message::NewFile);
         let _ = app.update(Message::NewFile);
         let names: Vec<&str> = app.documents.iter().map(|d| d.name.as_str()).collect();
-        assert_eq!(names, ["adsız-1.py", "adsız-2.py"]);
+        assert_eq!(names, ["adsız-1.kdv", "adsız-2.kdv"]);
         let id = app.documents[1].id;
         for text in ["if x", ":"] {
             let _ = app.update(Message::Editor(id, Action::Type(text.into())));
@@ -6275,7 +6393,7 @@ mod tests {
         let doc = app.document(id).unwrap();
         assert_eq!(doc.editor.rope().to_string(), "if x:\n    ş");
         assert!(doc.is_modified());
-        assert!(app.title().starts_with("● adsız-2.py"));
+        assert!(app.title().starts_with("● adsız-2.kdv"));
     }
 
     #[test]

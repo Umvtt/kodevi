@@ -2,6 +2,13 @@
 
 ## Yayımlanmadı
 
+- **Kodevi programları (.kdv):** Yeni programlar artık `.kdv` dosyası
+  olarak kaydedilir. İçinde yalnızca senin Python kodun vardır; Çalıştır,
+  Adım adım, hata kartları ve Son çalışan sürüme dön eskisi gibi çalışır.
+  Farklı kaydet `.kdv` ya da `.py` seçtirir, komut listesindeki "Python
+  dosyası olarak kaydet (.py)" kodunu başka bir programda açmak için `.py`
+  olarak kaydeder. Açtığın bir `.py` dosyası yine `.py` olarak kaydedilir.
+
 - **Ödev paketi kaldırıldı:** Ödev paketi kaldırıldı; Kodevi öğrenciler
   için sade kalıyor.
 - **Kontrol et ve Hızlı dene daha güvenli:** Alıştırma kontrolünde ve

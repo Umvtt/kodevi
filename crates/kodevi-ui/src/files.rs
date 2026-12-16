@@ -101,6 +101,45 @@ pub struct Saved {
     pub encoding: Encoding,
     /// Set when the encoding had to change to UTF-8.
     pub switched_to_utf8: bool,
+    /// The line ends written (a `.kdv` file always gets LF).
+    pub line_ending: LineEnding,
+}
+
+/// A Kodevi program file: plain UTF-8 Python with LF line ends, no BOM
+/// (docs/KDV-BICIMI.md, D-075).
+pub const KDV: &str = "kdv";
+
+/// True for a `.kdv` file.
+pub fn is_kdv(path: &Path) -> bool {
+    path.extension()
+        .is_some_and(|e| e.eq_ignore_ascii_case(KDV))
+}
+
+/// True for a `.py` or `.pyw` file.
+pub fn is_python(path: &Path) -> bool {
+    path.extension()
+        .is_some_and(|e| e.eq_ignore_ascii_case("py") || e.eq_ignore_ascii_case("pyw"))
+}
+
+/// The name to suggest when saving a program called `name`: `.py` when
+/// `python` is set (or the file already is a Python file and `keep_python`),
+/// otherwise `.kdv`.
+pub fn save_name(name: &str, python: bool, keep_python: bool) -> String {
+    let path = Path::new(name);
+    let stem = if is_kdv(path) || is_python(path) {
+        path.file_stem()
+            .map(|s| s.to_string_lossy().into_owned())
+            .unwrap_or_else(|| name.to_string())
+    } else {
+        name.to_string()
+    };
+    if python {
+        format!("{stem}.py")
+    } else if keep_python && is_python(path) {
+        name.to_string()
+    } else {
+        format!("{stem}.{KDV}")
+    }
 }
 
 pub async fn save(
@@ -109,6 +148,12 @@ pub async fn save(
     encoding: Encoding,
     line_ending: LineEnding,
 ) -> Result<Saved, String> {
+    // A .kdv file is always UTF-8 without a BOM, with LF line ends.
+    let (encoding, line_ending) = if is_kdv(&path) {
+        (Encoding::Utf8, LineEnding::Lf)
+    } else {
+        (encoding, line_ending)
+    };
     let (bytes, encoding, switched) = match encoding::encode(&text, encoding, line_ending) {
         Ok(bytes) => (bytes, encoding, false),
         Err(_) => (
@@ -123,6 +168,7 @@ pub async fn save(
         stamp,
         encoding,
         switched_to_utf8: switched,
+        line_ending,
     })
 }
 
@@ -138,7 +184,8 @@ pub async fn pick_file(folder: Option<PathBuf>) -> Option<PathBuf> {
     dialogs::pick_file(folder).await
 }
 
-/// Asks where to save, suggesting `name` (a `.py` name).
+/// Asks where to save, suggesting `name` (a `.kdv` or `.py` name). The
+/// first file type offered follows the name's extension.
 pub async fn pick_save_path(name: String, folder: Option<PathBuf>) -> Option<PathBuf> {
     dialogs::pick_save_path(name, folder).await
 }
@@ -172,7 +219,7 @@ mod dialogs {
 
     fn dialog(folder: Option<PathBuf>) -> AsyncFileDialog {
         let dialog = AsyncFileDialog::new()
-            .add_filter(t!("dosya.python-dosyalari"), &["py", "pyw"])
+            .add_filter(t!("dosya.programlar"), &[super::KDV, "py", "pyw"])
             .add_filter(t!("dosya.metin-dosyalari"), &["txt", "csv", "md"])
             .add_filter(t!("dosya.tum-dosyalar"), &["*"]);
         match folder {
@@ -221,12 +268,25 @@ mod dialogs {
     }
 
     pub async fn pick_save_path(name: String, folder: Option<PathBuf>) -> Option<PathBuf> {
-        dialog(folder)
-            .set_title(t!("dosya.kaydet-baslik"))
-            .set_file_name(name)
-            .save_file()
-            .await
-            .map(|handle| handle.path().to_path_buf())
+        let kdv = (t!("dosya.kdv-dosyalari"), [super::KDV].as_slice());
+        let python = (t!("dosya.python-dosyalari"), ["py", "pyw"].as_slice());
+        let [first, second] = if super::is_python(std::path::Path::new(&name)) {
+            [python, kdv]
+        } else {
+            [kdv, python]
+        };
+        let dialog = AsyncFileDialog::new()
+            .add_filter(first.0, first.1)
+            .add_filter(second.0, second.1);
+        match folder {
+            Some(folder) => dialog.set_directory(folder),
+            None => dialog,
+        }
+        .set_title(t!("dosya.kaydet-baslik"))
+        .set_file_name(name)
+        .save_file()
+        .await
+        .map(|handle| handle.path().to_path_buf())
     }
 }
 
@@ -260,6 +320,57 @@ mod dialogs {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn new_programs_are_offered_as_kdv_and_python_files_stay_python() {
+        assert_eq!(save_name("adsız-1.kdv", false, false), "adsız-1.kdv");
+        assert_eq!(save_name("adsız-1.kdv", true, false), "adsız-1.py");
+        // An example or an old name without .kdv becomes a .kdv program.
+        assert_eq!(save_name("asal-mi.py", false, false), "asal-mi.kdv");
+        assert_eq!(save_name("notlar", false, false), "notlar.kdv");
+        // A .py file that was opened stays .py unless asked otherwise.
+        assert_eq!(save_name("oyun.py", false, true), "oyun.py");
+        assert_eq!(save_name("oyun.pyw", false, true), "oyun.pyw");
+        assert_eq!(save_name("oyun.py", true, true), "oyun.py");
+        assert_eq!(save_name("hesap.kdv", true, false), "hesap.py");
+        assert!(is_kdv(Path::new("A.KDV")) && !is_kdv(Path::new("a.py")));
+        assert!(is_python(Path::new("a.PY")) && !is_python(Path::new("a.kdv")));
+    }
+
+    #[test]
+    fn a_kdv_file_is_always_utf8_with_lf_and_no_bom() {
+        let dir = std::env::temp_dir().join(format!("kodevi-ui-kdv-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let save_as = |name: &str, encoding, ending| {
+            iced::futures::executor::block_on(save(
+                dir.join(name),
+                "ad = 'Çağrı'\nprint(ad)\n".to_string(),
+                encoding,
+                ending,
+            ))
+            .unwrap()
+        };
+        for encoding in [Encoding::Utf8Bom, Encoding::Windows1254, Encoding::Utf16Le] {
+            let saved = save_as("program.kdv", encoding, LineEnding::CrLf);
+            assert_eq!(saved.encoding, Encoding::Utf8);
+            assert_eq!(saved.line_ending, LineEnding::Lf);
+            assert!(!saved.switched_to_utf8);
+            assert_eq!(
+                std::fs::read(dir.join("program.kdv")).unwrap(),
+                "ad = 'Çağrı'\nprint(ad)\n".as_bytes()
+            );
+        }
+        // A .py file keeps what it had.
+        let saved = save_as("program.py", Encoding::Utf8Bom, LineEnding::CrLf);
+        assert_eq!(saved.encoding, Encoding::Utf8Bom);
+        assert_eq!(saved.line_ending, LineEnding::CrLf);
+        let bytes = std::fs::read(dir.join("program.py")).unwrap();
+        assert!(bytes.starts_with(b"\xEF\xBB\xBF") && bytes.ends_with(b"\r\n"));
+        // A .kdv file opens like any program.
+        let loaded = iced::futures::executor::block_on(load(dir.join("program.kdv"))).unwrap();
+        assert_eq!(loaded.decoded.text, "ad = 'Çağrı'\nprint(ad)\n");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 
     #[test]
     fn an_old_homework_package_gets_the_ordinary_note() {

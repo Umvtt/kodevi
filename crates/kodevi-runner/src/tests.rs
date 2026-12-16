@@ -824,3 +824,80 @@ fn an_ordinary_run_may_still_write_files() {
     );
     let _ = std::fs::remove_dir_all(dir);
 }
+
+#[test]
+fn a_kdv_program_runs_steps_and_is_checked_like_a_py_one() {
+    // A .kdv file is plain Python (D-075): the runner does not look at the
+    // extension. Errors point into the .kdv file, and a step stops on its
+    // lines.
+    let dir = folder("kdv");
+    let (_run, mut events) = start_in(
+        &dir,
+        "bölme programı.kdv",
+        "def bol(a, b):\n    return a / b\n\nprint('önce')\nbol(1, 0)\n",
+    );
+    let events = collect(&mut events);
+    let found = error(&events);
+    assert_eq!(found.kind, "ZeroDivisionError");
+    let lines: Vec<u32> = found.frames.iter().map(|f| f.line).collect();
+    assert_eq!(lines, [5, 2]);
+    assert!(
+        found
+            .frames
+            .iter()
+            .all(|f| f.file.ends_with("bölme programı.kdv")),
+        "{:?}",
+        found.frames
+    );
+    assert!(found.text.contains("bölme programı.kdv"), "{}", found.text);
+    assert!(output(&events).contains("önce"));
+
+    let path = dir.join("adim.kdv");
+    std::fs::write(&path, "a = 2\nb = a * 3\nprint(b)\n").unwrap();
+    let wrapper = write_wrapper(&dir.join(".kodevi")).unwrap();
+    let (mut run, mut steps) = Run::start(&Spec {
+        python: python().path,
+        wrapper,
+        file: path,
+        memory_limit: MEMORY_LIMIT,
+        busy_after: BUSY_AFTER,
+        step: true,
+        check: false,
+    })
+    .unwrap();
+    let mut lines = Vec::new();
+    while lines.len() < 3 {
+        if let Event::Step(step) = next(&mut steps) {
+            if step.line == 3 {
+                assert_eq!(value(&step, "b"), Some("6"));
+            }
+            lines.push(step.line);
+            run.step().unwrap();
+        }
+    }
+    assert_eq!(lines, [1, 2, 3]);
+    let rest = collect(&mut steps);
+    assert_eq!(output(&rest).replace("\r\n", "\n"), "6\n");
+
+    let checked = {
+        let path = dir.join("alistirma.kdv");
+        std::fs::write(&path, "ad = input()\nprint('Merhaba', ad)\n").unwrap();
+        run_to_end(
+            &Spec {
+                python: python().path,
+                wrapper: write_wrapper(&dir.join(".kodevi")).unwrap(),
+                file: path,
+                memory_limit: MEMORY_LIMIT,
+                busy_after: BUSY_AFTER,
+                step: false,
+                check: true,
+            },
+            &["Ece".to_string()],
+            Duration::from_secs(10),
+            10_000,
+        )
+        .unwrap()
+    };
+    assert_eq!(checked.output.replace("\r\n", "\n"), "Merhaba Ece\n");
+    let _ = std::fs::remove_dir_all(dir);
+}

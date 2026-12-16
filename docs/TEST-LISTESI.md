@@ -25,6 +25,13 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 - [ ] Kod modunda sağdaki küçük akış önizlemesi imleçle birlikte değişmeli; bir şekle tıklayınca imleç o satıra gitmeli.
 - [ ] Önizlemedeki × ile kapat, F1'den "önizleme" yazıp yeniden aç; Kodevi'yi yeniden açınca seçim hatırlanmalı.
 
+## Kodevi programları (.kdv)
+
+- [ ] Yeni bir program yaz ve Ctrl+S'ye bas: kaydetme penceresi "Kodevi programları" türüyle ve `adsız-1.kdv` adıyla açılmalı. Kaydedilen dosya Not Defteri'nde düz Python olarak görünmeli.
+- [ ] Bu `.kdv` dosyasında Çalıştır, Adım adım ve bir hata kartı dene: hepsi `.py` dosyasındaki gibi çalışmalı, hata kartı doğru satırı göstermeli.
+- [ ] F1 → "Python dosyası olarak kaydet (.py)": pencere "Python dosyaları" türüyle ve `.py` adıyla açılmalı.
+- [ ] Bir `.py` dosyası aç, değiştir, Ctrl+S: dosya yine `.py` olarak kaydedilmeli, yeni bir `.kdv` oluşmamalı.
+
 ## Çalıştırma ve adım adım
 
 - [ ] Örneklerden "1'den n'ye toplam"ı F5 ile çalıştır, bir sayı gir: sonuç Çıktı'da görünmeli, kısa bir başarı mesajı çıkmalı.

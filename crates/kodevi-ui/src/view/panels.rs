@@ -149,10 +149,7 @@ fn folder_rows<'a>(app: &'a Kodevi, tree: &'a Tree) -> Vec<Element<'a, Message>>
                 Message::TreeToggle(entry.path.clone()),
             )
         } else {
-            let python = entry
-                .path
-                .extension()
-                .is_some_and(|e| e.eq_ignore_ascii_case("py") || e.eq_ignore_ascii_case("pyw"));
+            let python = crate::files::is_python(&entry.path) || crate::files::is_kdv(&entry.path);
             (
                 None,
                 if python {

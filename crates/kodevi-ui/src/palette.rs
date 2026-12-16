@@ -105,6 +105,12 @@ pub fn commands(app: &Kodevi) -> Vec<Entry> {
                 Message::SaveAs,
             ),
             entry(
+                t!("komut.python-kaydet"),
+                "",
+                "py python dosyası uzantı farklı kaydet",
+                Message::SaveAsPython,
+            ),
+            entry(
                 t!("komut.son-calisan"),
                 "",
                 "sürüm geri dön önceki eski hatasız",

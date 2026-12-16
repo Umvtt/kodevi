@@ -182,11 +182,13 @@ girinti-sekme = "Girinti: sekme"
 dil = "Python"
 
 [dosya]
-adsiz = "adsız-{sayi}.py"
+adsiz = "adsız-{sayi}.kdv"
 ac-baslik = "Dosya aç"
 klasor-baslik = "Klasör aç"
 kaydet-baslik = "Farklı kaydet"
 python-dosyalari = "Python dosyaları"
+kdv-dosyalari = "Kodevi programları"
+programlar = "Kodevi ve Python programları"
 metin-dosyalari = "Metin dosyaları"
 tum-dosyalar = "Tüm dosyalar"
 pencere-yok = "Dosya pencereleri yalnızca Windows'ta açılır."
@@ -220,6 +222,7 @@ satira-git = "Satıra git"
 satir-ipucu = "1 ile {sayi} arası"
 
 [komut]
+python-kaydet = "Python dosyası olarak kaydet (.py)"
 rehber = "Python Rehberi"
 alistirmalar = "Alıştırmalar"
 hakkinda = "Kodevi hakkında"
