@@ -1,17 +1,16 @@
-//! Drawing the app: the workbench frame and its parts.
+//! Drawing the app: one bar on top, the program under it, and its output
+//! only when there is some (docs/SADE-TASARIM.md).
 //!
 //! ```text
-//! +----+-----------+------------------------------------+
-//! |rail| side panel| file pills          Kaydet Çalıştır|
-//! |    |           | ( editor card                    ) |
-//! |    |           | ( bottom card (code tabs only)   ) |
-//! +----+-----------+------------------------------------+
-//! | status line                                         |
-//! +-----------------------------------------------------+
+//! +-----------------------------------------------------------+
+//! | logo  Programım 3   [Akış diyagramı | Kod]  Adım  Çalıştır ☰ |
+//! |  ( side card: Rehber,  ( the program: flowchart or code   ) |
+//! |    Ayarlar, …, if open) ( output card, only when needed    ) |
+//! +-----------------------------------------------------------+
 //! ```
 //!
 //! Everything sits on the window background without dividing lines; the
-//! code and its output are rounded cards on it (D-035).
+//! program and its output are rounded cards on it (D-035).
 
 mod chrome;
 mod code;
@@ -35,12 +34,14 @@ use iced::{Color, Element, Fill, Length};
 use crate::app::{Kodevi, Message, Tab};
 use crate::style::{self, color, metrics};
 
+pub(crate) use chrome::rename_id;
 pub(crate) use output::input_id as output_input_id;
 pub(crate) use quick::input_id as quick_input_id;
 
 /// The whole window.
 pub fn workbench(app: &Kodevi) -> Element<'_, Message> {
     let p = style::palette(app.theme);
+    let m = metrics();
 
     let editor_area: Element<'_, Message> = match app.active() {
         Tab::Welcome => welcome::view(app),
@@ -50,8 +51,6 @@ pub fn workbench(app: &Kodevi) -> Element<'_, Message> {
             None => welcome::view(app),
         },
     };
-    let m = metrics();
-    let show_bottom = app.active_document().is_some();
     // The content paints square corners; this inset keeps them inside the
     // card's rounded border (at 4 px down a radius-8 corner is ~1 px in).
     let card = container(editor_area)
@@ -64,35 +63,22 @@ pub fn workbench(app: &Kodevi) -> Element<'_, Message> {
             Some(color(p.border)),
             m.radius_panel,
         ));
-    let mut main = column![chrome::tab_bar(app), card].spacing(m.space(2));
-    if show_bottom {
-        main = main.push(chrome::bottom_panel(app));
+    let mut main = column![card].spacing(m.space(2));
+    if let Some(output) = chrome::output_card(app) {
+        main = main.push(output);
     }
 
-    // Sunum modu leaves only the code and its output, larger.
-    let presenting = app.presenting.is_some();
-    let mut body = row![];
-    if !presenting {
-        body = body.push(chrome::activity_bar(app));
-    }
+    let mut body = row![].spacing(m.space(2));
     if let Some(panel) = app.panel {
         body = body.push(panels::view(app, panel));
     }
-    body = body.push(
-        container(main)
-            .width(Fill)
-            .height(Fill)
-            .padding(if presenting {
-                iced::Padding::from(m.space(2))
-            } else {
-                iced::Padding::ZERO.right(m.space(2))
-            }),
-    );
+    body = body.push(container(main).width(Fill).height(Fill));
 
-    let mut window = column![body.height(Fill)];
-    if !presenting {
-        window = window.push(chrome::status_bar(app));
-    }
+    let window = column![
+        chrome::top_bar(app),
+        container(body.height(Fill))
+            .padding(iced::Padding::from([0.0, m.space(3)]).bottom(m.space(3))),
+    ];
     let window = container(window)
         .width(Fill)
         .height(Fill)
@@ -100,6 +86,7 @@ pub fn workbench(app: &Kodevi) -> Element<'_, Message> {
     let mut layers = stack![window];
     for layer in [
         guide::hover_card(app),
+        chrome::menu(app),
         update::prompt(app),
         dialogs::notice(app),
         crate::palette::view(app),

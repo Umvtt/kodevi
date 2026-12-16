@@ -22,13 +22,10 @@ use crate::flow::{
 use crate::recovery::{self, Found, Recovery};
 use crate::state::{self, Session, Settings};
 use crate::style;
-use crate::tree::{self, Listing, Tree};
 
 /// The side panels, opened from the activity bar.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Panel {
-    Dosyalar,
-    Ara,
     Hatalar,
     Ayarlar,
     /// Python Rehberi.
@@ -48,7 +45,6 @@ pub enum Tab {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum BottomTab {
     Cikti,
-    Hatalar,
     Degiskenler,
     /// İz tablosu: one row per step of a program run with F10.
     IzTablosu,
@@ -63,8 +59,6 @@ pub enum Screen {
     Hosgeldin,
     /// An example program open in the code view, bottom panel visible.
     Kod,
-    /// The search panel with a query.
-    Ara,
     /// The settings panel.
     Ayarlar,
     /// An example program as a flowchart, one symbol picked.
@@ -87,16 +81,14 @@ pub enum Screen {
     AkisKalip,
     /// A downloaded update: the prompt card and the settings panel.
     Guncelleme,
-    /// An edited example being closed: the "save changes?" question.
-    Kaydet,
+    /// The ☰ menu open over an example shown as a flowchart.
+    Menu,
     /// The find and replace bar over an example.
     Bul,
     /// The question after a crash: restore the unsaved work?
     Kurtar,
     /// The command palette over an example, with a word typed.
     Komutlar,
-    /// An open folder in the file panel, a file from it in the editor.
-    Klasor,
     /// A finished run in the Çıktı panel: a question, the answer, an error.
     Cikti,
     /// The same crash explained: the error card over the failing line.
@@ -194,10 +186,9 @@ const STARTUP_CHECK_DELAY: Duration = Duration::from_secs(3);
 pub const AUTOSAVE_DELAY: Duration = Duration::from_millis(1_500);
 
 impl Screen {
-    pub const ALL: [Screen; 31] = [
+    pub const ALL: [Screen; 29] = [
         Screen::Hosgeldin,
         Screen::Kod,
-        Screen::Ara,
         Screen::Ayarlar,
         Screen::Akis,
         Screen::AkisEkle,
@@ -208,11 +199,10 @@ impl Screen {
         Screen::AkisKontrol,
         Screen::AkisKalip,
         Screen::Guncelleme,
-        Screen::Kaydet,
+        Screen::Menu,
         Screen::Bul,
         Screen::Kurtar,
         Screen::Komutlar,
-        Screen::Klasor,
         Screen::Cikti,
         Screen::Hata,
         Screen::HataDefteri,
@@ -233,7 +223,6 @@ impl Screen {
         match self {
             Screen::Hosgeldin => "hosgeldin",
             Screen::Kod => "kod",
-            Screen::Ara => "ara",
             Screen::Ayarlar => "ayarlar",
             Screen::Akis => "akis",
             Screen::AkisEkle => "akis-ekle",
@@ -244,11 +233,10 @@ impl Screen {
             Screen::AkisKontrol => "akis-kontrol",
             Screen::AkisKalip => "akis-kalip",
             Screen::Guncelleme => "guncelleme",
-            Screen::Kaydet => "kaydet",
+            Screen::Menu => "menu",
             Screen::Bul => "bul",
             Screen::Kurtar => "kurtar",
             Screen::Komutlar => "komutlar",
-            Screen::Klasor => "klasor",
             Screen::Cikti => "cikti",
             Screen::Hata => "hata",
             Screen::HataDefteri => "hata-defteri",
@@ -314,7 +302,6 @@ pub struct Kodevi {
     pub(crate) bottom_tab: BottomTab,
     pub(crate) bottom_open: bool,
     pub(crate) code_size: f32,
-    pub(crate) search: String,
     /// What is typed in the Rehber's search field.
     pub(crate) guide_query: String,
     /// The Rehber entry open, by index in [`crate::guide::entries`].
@@ -394,8 +381,6 @@ pub struct Kodevi {
     /// Files changed on disk while they had unsaved changes here, asked
     /// about one after the other ([`Confirm::DiskChanged`]).
     pub(crate) disk_pending: Vec<(u64, Loaded)>,
-    /// The folder open in the file panel.
-    pub(crate) tree: Option<Tree>,
     /// What the last run printed, and how it ended.
     pub(crate) output: crate::run::Output,
     /// The program running now, if any.
@@ -406,6 +391,10 @@ pub struct Kodevi {
     autosave: bool,
     /// Documents whose quiet save is on its way.
     autosave_pending: HashSet<u64>,
+    /// The ☰ menu is open.
+    pub(crate) menu: bool,
+    /// The new name being typed for the program, while renaming.
+    pub(crate) rename: Option<String>,
     /// Bumped by every run, so events from an older run are ignored.
     run_generation: u64,
     /// Run this document once its save succeeds (Çalıştır saves first).
@@ -585,17 +574,6 @@ pub enum Message {
     FilePicked(Option<PathBuf>),
     /// A file or folder was dropped on the window.
     FileDropped(PathBuf),
-    /// "Klasör aç": asks for a folder to show in the file panel.
-    OpenFolder,
-    FolderPicked(Option<PathBuf>),
-    /// A folder of the open tree was read.
-    DirListed(PathBuf, Option<Listing>),
-    /// A folder row was clicked: expand or collapse it.
-    TreeToggle(PathBuf),
-    /// A file row was clicked.
-    TreeOpen(PathBuf),
-    /// Closes the open folder (not its files).
-    CloseFolder,
     FileLoaded(PathBuf, Result<Loaded, OpenError>),
     /// Ctrl+S on the active file.
     Save,
@@ -608,6 +586,15 @@ pub enum Message {
     Saved(u64, u64, Result<Saved, String>),
     /// The quiet save of a changed program is due (D-076).
     AutoSave(u64),
+    /// ☰: open (true) or close the menu.
+    Menu(bool),
+    /// A menu item: closes the menu, then does its message.
+    MenuPick(Box<Message>),
+    /// A click on the program's name in the top bar.
+    RenameStart,
+    RenameInput(String),
+    /// Enter in the name field.
+    RenameDone,
     /// Answers to [`Confirm`].
     ConfirmSave,
     ConfirmDiscard,
@@ -703,10 +690,8 @@ pub enum Message {
     SelectTab(usize),
     CloseTab(usize),
     CloseActiveTab,
-    NextTab,
     SelectBottomTab(BottomTab),
     ToggleBottomPanel,
-    SearchChanged(String),
     /// The Rehber's search field changed.
     GuideQuery(String),
     /// Open a Rehber entry.
@@ -947,19 +932,22 @@ impl Kodevi {
         self.settings_written = settings;
         let session: Session = state::load(&state::session_path(root));
         self.recent = session.son.clone();
-        let paths = session.acik.clone();
-        let active = session.etkin;
-        // A folder that is gone (a USB stick taken out) is simply not shown.
-        let folder = match &session.klasor {
-            Some(root) if root.is_dir() => self.open_folder(root.clone()),
-            _ => Task::none(),
-        };
+        // One program at a time: the one in front last time comes back.
+        // (Older sessions list several; a folder they name is not opened.)
+        let paths: Vec<PathBuf> = session
+            .etkin
+            .and_then(|i| session.acik.get(i))
+            .or(session.acik.last())
+            .cloned()
+            .into_iter()
+            .collect();
+        let active = (!paths.is_empty()).then_some(0);
         self.session_written = session;
         if paths.is_empty() {
-            return folder;
+            return Task::none();
         }
         self.session_loading = true;
-        let load = Task::perform(
+        Task::perform(
             async move {
                 let mut loaded = Vec::with_capacity(paths.len());
                 for path in paths {
@@ -970,15 +958,14 @@ impl Kodevi {
                 loaded
             },
             move |loaded| Message::SessionLoaded(loaded, active),
-        );
-        Task::batch([load, folder])
+        )
     }
 
     fn new(theme: ThemeKind) -> Self {
         Self {
             theme,
             theme_chosen: false,
-            panel: Some(Panel::Dosyalar),
+            panel: None,
             tabs: vec![Tab::Welcome],
             documents: Vec::new(),
             next_document: 1,
@@ -989,9 +976,8 @@ impl Kodevi {
             bar: None,
             active_tab: 0,
             bottom_tab: BottomTab::Cikti,
-            bottom_open: true,
+            bottom_open: false,
             code_size: style::metrics().code_font_size,
-            search: String::new(),
             update: UpdateState::Unavailable,
             update_prompt: false,
             update_apply_failed: false,
@@ -1030,7 +1016,6 @@ impl Kodevi {
             palette: None,
             large_pending: None,
             disk_pending: Vec::new(),
-            tree: None,
             output: crate::run::Output::default(),
             running: None,
             run_generation: 0,
@@ -1048,6 +1033,8 @@ impl Kodevi {
             programs: None,
             autosave: false,
             autosave_pending: HashSet::new(),
+            menu: false,
+            rename: None,
             risk_ok: HashSet::new(),
             risk_tips: true,
             can_uninstall: false,
@@ -1069,6 +1056,7 @@ impl Kodevi {
                 | Screen::IzTablosu
                 | Screen::AkisKontrol
                 | Screen::AkisKalip
+                | Screen::Menu
         ) {
             app.mode = Mode::Kod;
         }
@@ -1089,11 +1077,9 @@ impl Kodevi {
                     doc.editor.move_cursors(kodevi_editor::Motion::Left, false);
                 }
             }
-            Screen::Kaydet => {
+            Screen::Menu => {
                 let _ = app.update(Message::OpenExample(4));
-                let id = app.documents[0].id;
-                let _ = app.update(Message::Editor(id, Action::Type("#".into())));
-                let _ = app.update(Message::CloseActiveTab);
+                let _ = app.update(Message::Menu(true));
             }
             Screen::Bul => {
                 let _ = app.update(Message::OpenExample(4));
@@ -1123,49 +1109,6 @@ impl Kodevi {
                     folders: Vec::new(),
                     files: vec![file("odev-3.py"), file("adsiz-1.py")],
                 });
-            }
-            Screen::Klasor => {
-                let root = PathBuf::from(r"D:\okul\python-odevleri");
-                let entry = |dir: &PathBuf, name: &str, is_dir: bool| tree::Entry {
-                    path: dir.join(name),
-                    name: name.to_string(),
-                    is_dir,
-                };
-                let hafta = root.join("3-hafta");
-                let mut tree = Tree::new(root.clone());
-                tree.listings.insert(
-                    root.clone(),
-                    Listing {
-                        entries: vec![
-                            entry(&root, "1-hafta", true),
-                            entry(&root, "2-hafta", true),
-                            entry(&root, "3-hafta", true),
-                            entry(&root, "notlar.txt", false),
-                        ],
-                        cut: false,
-                    },
-                );
-                tree.expanded.insert(hafta.clone());
-                tree.listings.insert(
-                    hafta.clone(),
-                    Listing {
-                        entries: vec![
-                            entry(&hafta, "resimler", true),
-                            entry(&hafta, "hesap-makinesi.py", false),
-                            entry(&hafta, "not-ortalamasi.py", false),
-                            entry(&hafta, "veriler.csv", false),
-                        ],
-                        cut: false,
-                    },
-                );
-                app.tree = Some(tree);
-                let _ = app.update(Message::OpenExample(4));
-                if let Some(doc) = app.documents.last_mut() {
-                    let path = hafta.join("not-ortalamasi.py");
-                    doc.name = files::display_name(&path);
-                    doc.path = Some(path);
-                    doc.example = None;
-                }
             }
             Screen::Cikti => {
                 use crate::run::Kind;
@@ -1399,10 +1342,6 @@ impl Kodevi {
                 app.output.status = crate::run::Status::Finished(Duration::from_millis(6_240));
                 let _ = app.update(Message::TogglePresentation);
                 app.notice = None;
-            }
-            Screen::Ara => {
-                app.panel = Some(Panel::Ara);
-                app.search = "toplam".to_string();
             }
             Screen::Ayarlar => app.panel = Some(Panel::Ayarlar),
             Screen::Akis => {
@@ -1684,6 +1623,68 @@ impl Kodevi {
         true
     }
 
+    /// Gives a program a new name. A program with a file is renamed on
+    /// disk; one without a file keeps the name for its first save.
+    fn rename_program(&mut self, id: u64, typed: &str) {
+        let typed = typed.trim();
+        let Some(doc) = self.document(id) else {
+            return;
+        };
+        if typed.is_empty() || typed == crate::programs::stem(&doc.name) {
+            return;
+        }
+        let clean = crate::programs::clean(typed);
+        let Some(old) = doc.path.clone() else {
+            let name = files::save_name(&clean, false, false);
+            if let Some(doc) = self.document_mut(id) {
+                doc.name = name;
+            }
+            return;
+        };
+        let extension = old
+            .extension()
+            .map(|e| e.to_string_lossy().into_owned())
+            .unwrap_or_else(|| files::KDV.to_string());
+        let new = old.with_file_name(format!("{clean}.{extension}"));
+        if new.exists() && !same_file(&new, &old) {
+            self.notice = Some(Notice::error(t!("ust.ad-var", ad = clean)));
+            return;
+        }
+        if let Err(error) = std::fs::rename(&old, &new)
+            && old.exists()
+        {
+            self.notice = Some(Notice::error(t!(
+                "ust.ad-degismedi",
+                hata = error.to_string()
+            )));
+            return;
+        }
+        self.recent.retain(|p| *p != old);
+        if let Some(doc) = self.document_mut(id) {
+            doc.name = files::display_name(&new);
+            doc.path = Some(new.clone());
+        }
+        self.remember(&new);
+    }
+
+    /// One program at a time: before another program comes to the front,
+    /// the others are saved and closed. One that cannot be saved stays
+    /// open behind, and closing Kodevi asks about it.
+    fn leave_others(&mut self, keep: Option<u64>) {
+        if self.autosave {
+            self.save_all_now();
+        }
+        let gone: Vec<u64> = self
+            .documents
+            .iter()
+            .filter(|d| Some(d.id) != keep && !d.is_modified())
+            .map(|d| d.id)
+            .collect();
+        for id in gone {
+            self.close_document(id);
+        }
+    }
+
     /// Saves every changed program now and waits for it (closing Kodevi).
     /// Returns whether everything is saved.
     fn save_all_now(&mut self) -> bool {
@@ -1843,42 +1844,9 @@ impl Kodevi {
                     Message::FilePicked,
                 );
             }
-            Message::FileDropped(path) if path.is_dir() => {
-                self.panel = Some(Panel::Dosyalar);
-                return self.open_folder(path);
-            }
             Message::FilePicked(Some(path)) | Message::FileDropped(path) => {
                 return self.open_path(path);
             }
-            Message::OpenFolder => {
-                if !files::HAS_DIALOGS {
-                    self.notice = Some(Notice::error(t!("dosya.pencere-yok")));
-                    return Task::none();
-                }
-                let start = self
-                    .tree
-                    .as_ref()
-                    .map(|t| t.root.clone())
-                    .or_else(|| self.last_folder.clone());
-                return Task::perform(files::pick_folder(start), Message::FolderPicked);
-            }
-            Message::FolderPicked(Some(path)) => {
-                self.panel = Some(Panel::Dosyalar);
-                return self.open_folder(path);
-            }
-            Message::FolderPicked(None) => {}
-            Message::DirListed(dir, listing) => self.dir_listed(dir, listing),
-            Message::TreeToggle(dir) => {
-                if let Some(tree) = &mut self.tree {
-                    if tree.expanded.remove(&dir) {
-                        return Task::none();
-                    }
-                    tree.expanded.insert(dir.clone());
-                    return list_dirs(vec![dir]);
-                }
-            }
-            Message::TreeOpen(path) => return self.open_path(path),
-            Message::CloseFolder => self.tree = None,
             Message::FilePicked(None) => {}
             Message::FileLoaded(path, result) => self.file_loaded(path, result),
             Message::Save => {
@@ -1912,6 +1880,25 @@ impl Kodevi {
                 }
             }
             Message::Saved(id, mark, result) => return self.saved(id, mark, result),
+            Message::Menu(open) => self.menu = open,
+            Message::MenuPick(message) => {
+                self.menu = false;
+                return self.update_inner(*message);
+            }
+            Message::RenameStart => {
+                if let Some(doc) = self.active_document() {
+                    self.rename = Some(crate::programs::stem(&doc.name));
+                    return iced::widget::operation::focus(crate::view::rename_id());
+                }
+            }
+            Message::RenameInput(typed) => self.rename = Some(typed),
+            Message::RenameDone => {
+                if let (Some(typed), Some(id)) =
+                    (self.rename.take(), self.active_document().map(|d| d.id))
+                {
+                    self.rename_program(id, &typed);
+                }
+            }
             Message::AutoSave(id) => {
                 self.autosave_pending.remove(&id);
                 let waiting = self.disk_pending.iter().any(|(d, _)| *d == id)
@@ -2049,7 +2036,7 @@ impl Kodevi {
                 }
             }
             Message::WindowFocused => {
-                return Task::batch([self.check_disk(), self.relist_tree()]);
+                return self.check_disk();
             }
             Message::PaletteOpen => {
                 if self.confirm.is_some() {
@@ -2186,6 +2173,8 @@ impl Kodevi {
                 self.confirm = None;
             }
             Message::DismissNotice => self.notice = None,
+            Message::Escape if self.menu => self.menu = false,
+            Message::Escape if self.rename.is_some() => self.rename = None,
             Message::Escape => {
                 // The same as Vazgeç or a click outside the question.
                 if self.confirm.is_some() {
@@ -2280,11 +2269,6 @@ impl Kodevi {
             }
             Message::CloseTab(index) => return self.request_close(index),
             Message::CloseActiveTab => return self.request_close(self.active_tab),
-            Message::NextTab => {
-                if !self.tabs.is_empty() {
-                    self.active_tab = (self.active_tab + 1) % self.tabs.len();
-                }
-            }
             Message::SelectBottomTab(tab) => {
                 self.bottom_tab = tab;
                 self.bottom_open = true;
@@ -2293,7 +2277,6 @@ impl Kodevi {
                 }
             }
             Message::ToggleBottomPanel => self.bottom_open = !self.bottom_open,
-            Message::SearchChanged(text) => self.search = text,
             Message::GuideQuery(text) => {
                 self.guide_query = text;
                 self.guide_entry = None;
@@ -2924,12 +2907,6 @@ impl Kodevi {
                     self.run_after_save = None;
                     tasks.push(self.start_run(id, saved.path.clone()));
                 }
-                // A new file saved into the open folder shows up in it.
-                if let (Some(tree), Some(parent)) = (&self.tree, saved.path.parent())
-                    && tree.expanded.contains(parent)
-                {
-                    tasks.push(list_dirs(vec![parent.to_path_buf()]));
-                }
                 return Task::batch(tasks);
             }
             Err(message) => {
@@ -2993,12 +2970,8 @@ impl Kodevi {
         let Some(target) = self.run_target.clone() else {
             return;
         };
-        // The student's files: the open folder when the program is in it,
-        // else the program's own folder.
-        let folder = match &self.tree {
-            Some(tree) if target.file.starts_with(&tree.root) => Some(tree.root.clone()),
-            _ => target.file.parent().map(PathBuf::from),
-        };
+        // The student's files: the program's own folder.
+        let folder = target.file.parent().map(PathBuf::from);
         let source = std::fs::read_to_string(&target.file).ok();
         let mut card = kodevi_errors::explain(error, folder.as_deref(), source.as_deref());
         // A syntax error has no frame, so the card does not know the file's
@@ -3471,48 +3444,6 @@ impl Kodevi {
         Task::none()
     }
 
-    /// Shows `root` in the file panel, replacing the folder open before.
-    fn open_folder(&mut self, root: PathBuf) -> Task<Message> {
-        self.last_folder = Some(root.clone());
-        let tree = Tree::new(root);
-        let task = list_dirs(tree.to_list());
-        self.tree = Some(tree);
-        task
-    }
-
-    fn dir_listed(&mut self, dir: PathBuf, listing: Option<Listing>) {
-        let Some(tree) = &mut self.tree else {
-            return;
-        };
-        // A late answer for a folder closed meanwhile is dropped.
-        if !tree.expanded.contains(&dir) {
-            return;
-        }
-        match listing {
-            Some(listing) => {
-                tree.listings.insert(dir, listing);
-            }
-            None if dir == tree.root => {
-                let name = tree.name();
-                self.tree = None;
-                self.notice = Some(Notice::error(t!("dosyalar.klasor-okunamadi", ad = name)));
-            }
-            // A subfolder that was deleted or cannot be read closes.
-            None => {
-                tree.expanded.remove(&dir);
-                tree.listings.remove(&dir);
-            }
-        }
-    }
-
-    /// Reads the open folders again, for files added or removed outside.
-    fn relist_tree(&self) -> Task<Message> {
-        match &self.tree {
-            Some(tree) => list_dirs(tree.to_list()),
-            None => Task::none(),
-        }
-    }
-
     /// Starts a background look at the open files on disk.
     fn check_disk(&self) -> Task<Message> {
         let files: Vec<_> = self
@@ -3695,7 +3626,7 @@ impl Kodevi {
             acik,
             etkin,
             son: self.recent.clone(),
-            klasor: self.tree.as_ref().map(|t| t.root.clone()),
+            klasor: None,
         }
     }
 
@@ -3991,6 +3922,8 @@ impl Kodevi {
     }
 
     fn add_document(&mut self, name: String, text: &str) -> u64 {
+        self.leave_others(None);
+        self.rename = None;
         let id = self.next_document;
         self.next_document += 1;
         let mut doc = Document::new(id, name, text);
@@ -4308,9 +4241,6 @@ pub(crate) fn shortcut(event: keyboard::Event) -> Option<Message> {
     if !modifiers.command() || modifiers.alt() {
         return None;
     }
-    if let Key::Named(key::Named::Tab) = key {
-        return Some(Message::NextTab);
-    }
     let latin = key.to_latin(physical_key);
     let typed = match &key {
         Key::Character(c) => c.chars().next(),
@@ -4322,9 +4252,6 @@ pub(crate) fn shortcut(event: keyboard::Event) -> Option<Message> {
     if modifiers.shift() && latin == Some('p') {
         return Some(Message::PaletteOpen);
     }
-    if modifiers.shift() && latin == Some('o') {
-        return Some(Message::OpenFolder);
-    }
     if modifiers.shift() && latin == Some('a') {
         return Some(Message::Flow(FlowMessage::ToggleMode));
     }
@@ -4333,8 +4260,6 @@ pub(crate) fn shortcut(event: keyboard::Event) -> Option<Message> {
     }
     if modifiers.shift() {
         let panel = match latin? {
-            'e' => Panel::Dosyalar,
-            'f' => Panel::Ara,
             'm' => Panel::Hatalar,
             'r' => Panel::Rehber,
             'l' => Panel::Alistirmalar,
@@ -4353,10 +4278,8 @@ pub(crate) fn shortcut(event: keyboard::Event) -> Option<Message> {
         (_, Some('-')) | (Some('-'), _) => Some(Message::CodeSize(SizeChange::Smaller)),
         (Some('0'), _) => Some(Message::CodeSize(SizeChange::Reset)),
         (Some(','), _) => Some(Message::TogglePanel(Panel::Ayarlar)),
-        (Some('j'), _) => Some(Message::ToggleBottomPanel),
         (Some('z'), _) => Some(Message::Flow(FlowMessage::Undo)),
         (Some('y'), _) => Some(Message::Flow(FlowMessage::Redo)),
-        (Some('w'), _) => Some(Message::CloseActiveTab),
         _ => None,
     }
 }
@@ -4448,15 +4371,6 @@ fn apply_action(doc: &mut Document, action: Action, metrics: CodeMetrics) {
     } else {
         doc.clamp_scroll(metrics);
     }
-}
-
-/// Reads these folders in the background, each answering on its own.
-fn list_dirs(dirs: Vec<PathBuf>) -> Task<Message> {
-    Task::batch(dirs.into_iter().map(|dir| {
-        Task::perform(tree::list(dir), |(dir, listing)| {
-            Message::DirListed(dir, listing)
-        })
-    }))
 }
 
 /// The flowchart mode (see [`crate::flow`]).
@@ -5105,6 +5019,14 @@ fn export_name(document: &str, function: Option<&str>, format: crate::export::Fo
 
 /// Runs `work` on a worker thread named `name`: drawing a picture can take a
 /// moment on a weak computer.
+/// Whether two paths are the same file (on Windows, `a.kdv` and `A.kdv`).
+fn same_file(a: &Path, b: &Path) -> bool {
+    match (std::fs::canonicalize(a), std::fs::canonicalize(b)) {
+        (Ok(a), Ok(b)) => a == b,
+        _ => false,
+    }
+}
+
 fn in_background<T: Send + 'static>(
     name: &str,
     work: impl FnOnce() -> Result<T, String> + Send + 'static,
@@ -5362,83 +5284,6 @@ mod tests {
     }
 
     #[test]
-    fn a_folder_opens_in_the_file_panel_and_comes_back() {
-        let root = crate::recovery::tests::temp_root("klasor");
-        let project = root.join("proje");
-        std::fs::create_dir_all(project.join("veriler")).unwrap();
-        std::fs::write(project.join("ana.py"), "print(1)\n").unwrap();
-        let listed = |dir: &PathBuf| {
-            let (dir, listing) = iced::futures::executor::block_on(tree::list(dir.clone()));
-            Message::DirListed(dir, listing)
-        };
-
-        let mut app = Kodevi::new(ThemeKind::Gece);
-        let _ = app.restore_state(&root);
-        app.recovery = Some(Recovery::start(&root).unwrap());
-        app.panel = None;
-        let _ = app.update(Message::FileDropped(project.clone()));
-        assert_eq!(app.panel, Some(Panel::Dosyalar));
-        let _ = app.update(listed(&project));
-        let names = |app: &Kodevi| -> Vec<String> {
-            app.tree
-                .as_ref()
-                .unwrap()
-                .rows()
-                .iter()
-                .map(|r| match r.item {
-                    tree::Item::Entry(e) => e.name.clone(),
-                    other => format!("{other:?}"),
-                })
-                .collect()
-        };
-        assert_eq!(names(&app), ["veriler", "ana.py"]);
-
-        // Expanding an empty folder, then collapsing it.
-        let veriler = project.join("veriler");
-        let _ = app.update(Message::TreeToggle(veriler.clone()));
-        let _ = app.update(listed(&veriler));
-        assert_eq!(names(&app), ["veriler", "Empty", "ana.py"]);
-        let _ = app.update(Message::TreeToggle(veriler.clone()));
-        // A listing that arrives after collapsing is dropped.
-        let _ = app.update(listed(&veriler));
-        assert_eq!(names(&app), ["veriler", "ana.py"]);
-
-        // A file saved into the folder from elsewhere shows after focus.
-        std::fs::write(project.join("yeni.py"), "").unwrap();
-        let _ = app.update(Message::WindowFocused);
-        let _ = app.update(listed(&project));
-        assert_eq!(names(&app), ["veriler", "ana.py", "yeni.py"]);
-
-        // Clicking a file opens it.
-        let ana = project.join("ana.py");
-        let task = app.update(Message::TreeOpen(ana.clone()));
-        drop(task);
-        let loaded = iced::futures::executor::block_on(files::load(ana.clone()));
-        let _ = app.update(Message::FileLoaded(ana.clone(), loaded));
-        assert_eq!(app.active_document().unwrap().path.as_ref(), Some(&ana));
-        let _ = app.quit();
-
-        // The folder comes back at the next start.
-        let mut app = Kodevi::new(ThemeKind::Gece);
-        drop(app.restore_state(&root));
-        assert_eq!(app.tree.as_ref().unwrap().root, project);
-
-        // A folder deleted meanwhile closes with a message.
-        std::fs::remove_dir_all(&project).unwrap();
-        let _ = app.update(listed(&project));
-        assert!(app.tree.is_none());
-        assert!(app.notice.as_ref().unwrap().error);
-        let _ = app.update(Message::CloseFolder);
-        let _ = app.quit();
-
-        // A folder that is gone at start is not shown.
-        let mut app = Kodevi::new(ThemeKind::Gece);
-        drop(app.restore_state(&root));
-        assert!(app.tree.is_none());
-        let _ = std::fs::remove_dir_all(root);
-    }
-
-    #[test]
     fn settings_open_files_and_recent_files_come_back() {
         let root = crate::recovery::tests::temp_root("oturum");
         let first = root.join("bir.py");
@@ -5585,24 +5430,16 @@ mod tests {
             std::fs::write(path, "x = 1\n").unwrap();
         }
         let mut app = Kodevi::new(ThemeKind::Gece);
-        for path in [&a, &b, &c] {
+        // One program is open at a time, so each case opens its own file.
+        let open = |app: &mut Kodevi, path: &PathBuf| {
             let loaded = iced::futures::executor::block_on(files::load(path.clone()));
             let _ = app.update(Message::FileLoaded(path.clone(), loaded));
-        }
-        let id = |app: &Kodevi, path: &PathBuf| {
             app.documents
                 .iter()
                 .find(|d| d.path.as_ref() == Some(path))
                 .unwrap()
                 .id
         };
-        let (ida, idb, idc) = (id(&app, &a), id(&app, &b), id(&app, &c));
-        let _ = app.update(Message::Editor(idb, Action::Type("# benim ".into())));
-        // Another program: new text (another length, so the stamp differs
-        // even with a coarse clock) and a deleted file.
-        std::fs::write(&a, "x = 22\n").unwrap();
-        std::fs::write(&b, "y = 333\n").unwrap();
-        std::fs::remove_file(&c).unwrap();
         let check = |app: &Kodevi| {
             let files: Vec<_> = app
                 .documents
@@ -5611,18 +5448,32 @@ mod tests {
                 .collect();
             iced::futures::executor::block_on(files::check_disk(files))
         };
-        let changes = check(&app);
-        assert_eq!(changes.len(), 3);
-        let _ = app.update(Message::DiskChecked(changes));
 
-        // Unchanged here: reloaded quietly, and Ctrl+Z goes back.
+        // Unchanged here: reloaded quietly. New text has another length, so
+        // the stamp differs even with a coarse clock.
+        let ida = open(&mut app, &a);
+        std::fs::write(&a, "x = 22\n").unwrap();
+        let changes = check(&app);
+        assert_eq!(changes.len(), 1);
+        let _ = app.update(Message::DiskChecked(changes));
         let doc_a = app.document(ida).unwrap();
         assert_eq!(doc_a.editor.rope().to_string(), "x = 22\n");
         assert!(!doc_a.is_modified());
+        assert!(app.confirm.is_none());
+
         // Deleted: unsaved now, with a notice.
+        let idc = open(&mut app, &c);
+        std::fs::remove_file(&c).unwrap();
+        let _ = app.update(Message::DiskChecked(check(&app)));
         assert!(app.document(idc).unwrap().is_modified());
         assert!(app.notice.as_ref().is_some_and(|n| n.error));
-        // Changed here too: asked, with its tab in front.
+
+        // Changed here too: asked.
+        let _ = app.update(Message::DismissNotice);
+        let idb = open(&mut app, &b);
+        let _ = app.update(Message::Editor(idb, Action::Type("# benim ".into())));
+        std::fs::write(&b, "y = 333\n").unwrap();
+        let _ = app.update(Message::DiskChecked(check(&app)));
         assert_eq!(app.confirm, Some(Confirm::DiskChanged));
         assert_eq!(app.active(), Tab::Document(idb));
         let _ = app.update(Message::ConfirmCancel);
@@ -5631,7 +5482,7 @@ mod tests {
         assert!(doc_b.editor.rope().to_string().starts_with("# benim "));
         assert!(doc_b.is_modified());
         // The same change is not asked about again.
-        assert!(check(&app).is_empty());
+        assert!(check(&app).iter().all(|c| c.0 != idb));
 
         // Next time the student takes the disk's version.
         std::fs::write(&b, "y = 4444\n").unwrap();
@@ -5812,14 +5663,12 @@ mod tests {
         assert_eq!(marked, "notlar[sira]");
         // The card is drawn over the code, and the tabs keep the facts.
         let _ = sim.app.view();
-        let _ = sim.app.update(Message::SelectBottomTab(BottomTab::Hatalar));
-        let _ = sim.app.view();
         let _ = sim
             .app
             .update(Message::SelectBottomTab(BottomTab::Degiskenler));
         let _ = sim.app.view();
 
-        // Esc closes the card; the Hatalar tab opens it again.
+        // Esc closes the card; Hata Defteri's row opens it again.
         sim.key(Key::Named(key::Named::Escape), Modifiers::empty(), None);
         assert!(!sim.app.crash.as_ref().unwrap().open);
         let _ = sim.app.update(Message::CrashShow);
@@ -5939,7 +5788,7 @@ mod tests {
     }
 
     #[test]
-    fn an_exercise_opens_beside_a_new_file_and_kontrol_et_marks_it_solved() {
+    fn an_exercise_opens_and_kontrol_et_marks_it_solved() {
         use crate::exercise::ProblemKind;
         use crate::snapshot::simulator::Simulator;
         use iced::keyboard::Modifiers;
@@ -6006,9 +5855,10 @@ mod tests {
         assert_eq!(sim.app.tabs.len(), tabs);
         assert_eq!(sim.app.exercise.as_ref().unwrap().doc, doc);
         assert_eq!(sim.app.active_document().unwrap().id, doc);
-        // Another exercise gets its own file.
+        // Another exercise gets its own file, in place of this one.
         sim.apply(Message::ExerciseOpen("selam".into()));
-        assert_eq!(sim.app.tabs.len(), tabs + 1);
+        assert_eq!(sim.app.tabs.len(), tabs);
+        assert_eq!(sim.app.active_document().unwrap().name, "selam.kdv");
 
         // A late result from an older Kontrol et is dropped.
         sim.apply(Message::ExerciseChecked(0, Err("eski".into())));
@@ -6601,25 +6451,23 @@ mod tests {
                 .head,
             end
         );
+        sim.apply(Message::TogglePanel(Panel::Alistirmalar));
+        assert_eq!(sim.app.panel, Some(Panel::Alistirmalar));
         sim.click(150.0, 400.0);
         let before = text(&sim);
         sim.type_text("x");
         assert_eq!(text(&sim), before);
 
-        // Ctrl+W is not the editor's: it asks about the unsaved file. While
-        // the question is open, typing does not reach the text, and Esc
+        // While a question is open, typing does not reach the text, and Esc
         // closes the question.
         sim.click(900.0, 500.0);
-        sim.ctrl("w");
-        assert_eq!(sim.app.confirm, Some(Confirm::CloseTab(id)));
-        let before = text(&sim);
+        sim.apply(Message::CloseRequested(window::Id::unique()));
+        assert_eq!(sim.app.confirm, Some(Confirm::Quit));
         sim.type_text("y");
         assert_eq!(text(&sim), before);
         sim.key(Key::Named(key::Named::Escape), Modifiers::empty(), None);
         assert_eq!(sim.app.confirm, None);
-        sim.ctrl("w");
-        let _ = sim.app.update(Message::ConfirmDiscard);
-        assert!(sim.app.documents.is_empty());
+        assert_eq!(text(&sim), before);
     }
 
     #[test]
@@ -6627,9 +6475,10 @@ mod tests {
         let mut app = Kodevi::new(ThemeKind::Gece);
         let _ = app.update(Message::NewFile);
         let _ = app.update(Message::NewFile);
+        // One program at a time: the untouched first one closes.
         let names: Vec<&str> = app.documents.iter().map(|d| d.name.as_str()).collect();
-        assert_eq!(names, ["adsız-1.kdv", "adsız-2.kdv"]);
-        let id = app.documents[1].id;
+        assert_eq!(names, ["adsız-2.kdv"]);
+        let id = app.documents[0].id;
         for text in ["if x", ":"] {
             let _ = app.update(Message::Editor(id, Action::Type(text.into())));
         }
@@ -6644,7 +6493,7 @@ mod tests {
     #[test]
     fn presentation_mode_is_one_key_and_leaves_the_settings_alone() {
         let mut app = Kodevi::new(ThemeKind::Gece);
-        app.panel = Some(Panel::Dosyalar);
+        app.panel = Some(Panel::Rehber);
         let normal = app.code_size;
         let message = shortcut(keyboard::Event::KeyPressed {
             key: Key::Named(key::Named::F11),
@@ -6666,7 +6515,7 @@ mod tests {
         let _ = app.update(Message::Escape);
         assert!(app.presenting.is_none());
         assert_eq!(app.code_size, normal);
-        assert_eq!(app.panel, Some(Panel::Dosyalar));
+        assert_eq!(app.panel, Some(Panel::Rehber));
     }
 
     #[test]

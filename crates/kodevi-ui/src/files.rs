@@ -202,11 +202,6 @@ pub async fn pick_export_path(
     dialogs::pick_export_path(title, name, folder, kind, extension).await
 }
 
-/// Asks for a folder to show in the file panel.
-pub async fn pick_folder(folder: Option<PathBuf>) -> Option<PathBuf> {
-    dialogs::pick_folder(folder).await
-}
-
 /// True when this system can show file dialogs.
 pub const HAS_DIALOGS: bool = cfg!(windows);
 
@@ -234,17 +229,6 @@ mod dialogs {
             .pick_file()
             .await
             .map(|handle| handle.path().to_path_buf())
-    }
-
-    pub async fn pick_folder(folder: Option<PathBuf>) -> Option<PathBuf> {
-        let dialog = AsyncFileDialog::new().set_title(t!("dosya.klasor-baslik"));
-        match folder {
-            Some(folder) => dialog.set_directory(folder),
-            None => dialog,
-        }
-        .pick_folder()
-        .await
-        .map(|handle| handle.path().to_path_buf())
     }
 
     pub async fn pick_export_path(
@@ -295,10 +279,6 @@ mod dialogs {
     use std::path::PathBuf;
 
     pub async fn pick_file(_folder: Option<PathBuf>) -> Option<PathBuf> {
-        None
-    }
-
-    pub async fn pick_folder(_folder: Option<PathBuf>) -> Option<PathBuf> {
         None
     }
 

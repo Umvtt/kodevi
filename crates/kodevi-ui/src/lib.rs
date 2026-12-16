@@ -30,7 +30,6 @@ mod state;
 pub mod style;
 mod templates;
 mod trace;
-mod tree;
 pub mod uninstall;
 pub mod versions;
 mod view;

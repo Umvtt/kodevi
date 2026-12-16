@@ -43,6 +43,8 @@ pub enum Icon {
     BookOpen,
     ChevronLeft,
     GraduationCap,
+    /// ☰: the menu.
+    Menu,
 }
 
 impl Icon {
@@ -62,6 +64,7 @@ impl Icon {
             Icon::Terminal => include_bytes!("../../../assets/icons/terminal.svg"),
             Icon::Lightbulb => include_bytes!("../../../assets/icons/lightbulb.svg"),
             Icon::Close => include_bytes!("../../../assets/icons/x.svg"),
+            Icon::Menu => include_bytes!("../../../assets/icons/menu.svg"),
             Icon::House => include_bytes!("../../../assets/icons/house.svg"),
             Icon::Variable => include_bytes!("../../../assets/icons/variable.svg"),
             Icon::Braces => include_bytes!("../../../assets/icons/braces.svg"),

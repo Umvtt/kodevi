@@ -1,15 +1,15 @@
-//! The side panels opened from the activity bar.
+//! The side cards: Python Rehberi, Ayarlar, Alıştırmalar and Hatalarım,
+//! opened from ☰, Başlangıç or their keys. Each has its own ×.
 
-use iced::widget::{Space, button, checkbox, column, container, row, scrollable, text, text_input};
+use iced::widget::{Space, button, checkbox, column, container, row, scrollable, text};
 use iced::{Alignment, Element, Fill, Length};
-use kodevi_i18n::{fold_case, t};
+use kodevi_i18n::t;
 use kodevi_theme::ThemeKind;
 
 use crate::app::{Kodevi, Message, Panel, SizeChange};
 use crate::fonts;
 use crate::icons::{Icon, icon};
 use crate::style::{self, ButtonKind, color, metrics};
-use crate::tree::{self, Item, Tree};
 
 /// Width of the side panel.
 const WIDTH: f32 = 264.0;
@@ -18,323 +18,39 @@ pub fn view(app: &Kodevi, panel: Panel) -> Element<'_, Message> {
     let m = metrics();
     let p = style::palette(app.theme);
     let (title, body) = match panel {
-        Panel::Dosyalar => (t!("etkinlik.dosyalar"), files(app)),
-        Panel::Ara => (t!("etkinlik.ara"), search(app)),
         Panel::Hatalar => (t!("etkinlik.hatalar"), super::notebook::panel(app)),
         Panel::Ayarlar => (t!("etkinlik.ayarlar"), settings(app)),
         Panel::Rehber => (t!("etkinlik.rehber"), super::guide::view(app)),
         Panel::Alistirmalar => (t!("etkinlik.alistirmalar"), super::exercises::panel(app)),
     };
     let header = container(
-        text(title)
-            .size(m.ui_font_size + 2.0)
-            .font(fonts::UI_SEMIBOLD)
-            .style(style::text_color(color(p.text))),
+        row![
+            text(title)
+                .size(m.ui_font_size + 3.0)
+                .font(fonts::UI_SEMIBOLD)
+                .style(style::text_color(color(p.text))),
+            Space::new().width(Fill),
+            button(container(icon(Icon::Close, m.icon_large, color(p.muted_text))).center(Fill))
+                .width(Length::Fixed(super::chrome::TARGET))
+                .height(Length::Fixed(super::chrome::TARGET))
+                .padding(0)
+                .style(style::icon_button(app.theme))
+                .on_press(Message::TogglePanel(panel)),
+        ]
+        .align_y(Alignment::Center),
     )
-    // As tall as the tab row beside it, so the title lines up with the tabs.
-    .height(Length::Fixed(m.title_bar_height + m.space(2)))
     .align_y(Alignment::Center)
-    .padding([0.0, m.space(4)]);
+    .padding([m.space(2), m.space(2)]);
 
     container(column![header, body])
         .width(Length::Fixed(WIDTH))
         .height(Fill)
+        .style(style::surface(
+            color(p.editor),
+            Some(color(p.border)),
+            m.radius_panel,
+        ))
         .into()
-}
-
-/// The file panel: the student's open folder (or a button to open one),
-/// then the bundled examples.
-fn files(app: &Kodevi) -> Element<'_, Message> {
-    let m = metrics();
-    let mut content = column![].padding([0.0, m.space(2)]);
-    content = match &app.tree {
-        Some(tree) => content.extend(folder_rows(app, tree)),
-        None => content.push(open_folder(app)),
-    };
-    content = content.push(Space::new().height(m.space(2)));
-    content = content.extend(example_rows(app));
-    scrollable(content).height(Fill).into()
-}
-
-/// Shown while no folder is open.
-fn open_folder(app: &Kodevi) -> Element<'_, Message> {
-    let m = metrics();
-    let p = style::palette(app.theme);
-    let label = row![
-        icon(Icon::FolderOpen, m.icon_small, color(p.text)),
-        text(t!("dosyalar.klasor-ac")).size(m.ui_font_size),
-    ]
-    .spacing(m.space(2))
-    .align_y(Alignment::Center);
-    column![
-        button(label)
-            .width(Fill)
-            .padding([m.space(1) + 2.0, m.space(3)])
-            .style(style::button(app.theme, ButtonKind::Secondary))
-            .on_press(Message::OpenFolder),
-        text(t!("dosyalar.klasor-ipucu"))
-            .size(m.ui_font_size - 1.0)
-            .style(style::text_color(color(p.muted_text))),
-    ]
-    .spacing(m.space(2))
-    .padding([m.space(1), m.space(2)])
-    .into()
-}
-
-/// The open folder's name with a close button, then its tree.
-fn folder_rows<'a>(app: &'a Kodevi, tree: &'a Tree) -> Vec<Element<'a, Message>> {
-    let m = metrics();
-    let p = style::palette(app.theme);
-    let close = button(icon(Icon::Close, m.icon_small, color(p.muted_text)))
-        .padding(m.space(1))
-        .style(style::icon_button(app.theme))
-        .on_press(Message::CloseFolder);
-    let header = row![
-        icon(Icon::ChevronDown, m.icon_small, color(p.muted_text)),
-        icon(Icon::FolderOpen, m.icon_small, color(p.accent_text)),
-        text(tree.name())
-            .size(m.ui_font_size)
-            .font(fonts::UI_MEDIUM)
-            .wrapping(text::Wrapping::None)
-            .width(Fill),
-        close,
-    ]
-    .spacing(m.space(1) + 2.0)
-    .align_y(Alignment::Center)
-    .height(Length::Fixed(m.row_height))
-    .padding([0.0, m.space(2)]);
-
-    let active = app.active_document().and_then(|d| d.path.as_ref());
-    // Each level starts under the folder icon of the level above.
-    let step = m.icon_small + m.space(1) + 2.0;
-    let indent = |depth: usize| m.space(2) + step * (depth + 1) as f32;
-    let mut rows: Vec<Element<'a, Message>> = vec![header.into()];
-    for row in tree.rows() {
-        let note = |message: String| -> Element<'a, Message> {
-            container(
-                text(message)
-                    .size(m.ui_font_size - 1.0)
-                    .style(style::text_color(color(p.muted_text))),
-            )
-            .height(Length::Fixed(m.row_height))
-            .align_y(Alignment::Center)
-            .padding(iced::Padding::ZERO.left(indent(row.depth + 1)))
-            .into()
-        };
-        let entry = match row.item {
-            Item::Entry(entry) => entry,
-            Item::Empty => {
-                rows.push(note(t!("dosyalar.klasor-bos").to_string()));
-                continue;
-            }
-            Item::Cut => {
-                rows.push(note(
-                    t!("dosyalar.fazla-dosya", sayi = tree::MAX_ENTRIES).to_string(),
-                ));
-                continue;
-            }
-        };
-        let (chevron, kind, message) = if entry.is_dir {
-            let open = tree.expanded.contains(&entry.path);
-            (
-                Some(if open {
-                    Icon::ChevronDown
-                } else {
-                    Icon::ChevronRight
-                }),
-                (
-                    if open { Icon::FolderOpen } else { Icon::Folder },
-                    p.accent_text,
-                ),
-                Message::TreeToggle(entry.path.clone()),
-            )
-        } else {
-            let python = crate::files::is_python(&entry.path) || crate::files::is_kdv(&entry.path);
-            (
-                None,
-                if python {
-                    (Icon::FileCode, p.info)
-                } else {
-                    (Icon::File, p.muted_text)
-                },
-                Message::TreeOpen(entry.path.clone()),
-            )
-        };
-        let chevron: Element<'a, Message> = match chevron {
-            Some(c) => icon(c, m.icon_small, color(p.muted_text)).into(),
-            None => Space::new().width(m.icon_small).into(),
-        };
-        let selected = active == Some(&entry.path);
-        rows.push(
-            button(
-                row![
-                    chevron,
-                    icon(kind.0, m.icon_small, color(kind.1)),
-                    text(entry.name.as_str())
-                        .size(m.ui_font_size)
-                        .wrapping(text::Wrapping::None),
-                ]
-                .spacing(m.space(1) + 2.0)
-                .align_y(Alignment::Center),
-            )
-            .width(Fill)
-            .height(Length::Fixed(m.row_height))
-            .padding(iced::Padding::ZERO.left(indent(row.depth)))
-            .clip(true)
-            .style(style::row_button(app.theme, selected))
-            .on_press(message)
-            .into(),
-        );
-    }
-    rows
-}
-
-/// The bundled examples, as a fixed folder.
-fn example_rows(app: &Kodevi) -> Vec<Element<'_, Message>> {
-    let m = metrics();
-    let p = style::palette(app.theme);
-    let examples = crate::examples::all();
-    let folder = row![
-        icon(Icon::ChevronDown, m.icon_small, color(p.muted_text)),
-        icon(Icon::FolderOpen, m.icon_small, color(p.accent_text)),
-        text(t!("dosyalar.ornekler-klasoru"))
-            .size(m.ui_font_size)
-            .font(fonts::UI_MEDIUM),
-        Space::new().width(Fill),
-        text(t!("dosyalar.dosya-sayisi", sayi = examples.len()))
-            .size(m.ui_font_size - 1.0)
-            .style(style::text_color(color(p.muted_text))),
-    ]
-    .spacing(m.space(1) + 2.0)
-    .align_y(Alignment::Center)
-    .height(Length::Fixed(m.row_height))
-    .padding([0.0, m.space(2)]);
-
-    let files = crate::examples::sorted_by_file_name()
-        .into_iter()
-        .map(|index| {
-            let selected = app.active_document().and_then(|d| d.example) == Some(index);
-            button(
-                row![
-                    icon(Icon::FileCode, m.icon_small, color(p.info)),
-                    text(examples[index].file_name).size(m.ui_font_size),
-                ]
-                .spacing(m.space(2))
-                .align_y(Alignment::Center),
-            )
-            .width(Fill)
-            .height(Length::Fixed(m.row_height))
-            .padding([0.0, m.space(2) + m.space(6)])
-            .style(style::row_button(app.theme, selected))
-            .on_press(Message::OpenExample(index))
-            .into()
-        });
-    std::iter::once(folder.into()).chain(files).collect()
-}
-
-/// Cuts `line` to at most `max` characters, ending in "…" when cut.
-fn shorten(line: &str, max: usize) -> String {
-    if line.chars().count() <= max {
-        return line.to_string();
-    }
-    let mut short: String = line.chars().take(max.saturating_sub(1)).collect();
-    short.push('…');
-    short
-}
-
-/// Search in the bundled examples, Turkish-aware: `İ` and `i` match.
-fn search(app: &Kodevi) -> Element<'_, Message> {
-    let m = metrics();
-    let p = style::palette(app.theme);
-    let field = text_input(t!("ara.yer-tutucu"), &app.search)
-        .on_input(Message::SearchChanged)
-        .size(m.ui_font_size)
-        .padding([m.space(1) + 2.0, m.space(2)])
-        .style(style::search_field(app.theme));
-
-    let mut content = column![field]
-        .spacing(m.space(3))
-        .padding([0.0, m.space(4)]);
-    let query = fold_case(app.search.trim());
-    if query.is_empty() {
-        content = content.push(muted(app, t!("ara.bos").to_string()));
-        return content.into();
-    }
-
-    let examples = crate::examples::all();
-    let mut groups = Vec::new();
-    let mut total = 0;
-    for index in crate::examples::sorted_by_file_name() {
-        let hits: Vec<(usize, &str)> = examples[index]
-            .code
-            .lines()
-            .enumerate()
-            .filter(|(_, line)| fold_case(line).contains(&query))
-            .collect();
-        if !hits.is_empty() {
-            total += hits.len();
-            groups.push((index, hits));
-        }
-    }
-    if groups.is_empty() {
-        content = content.push(muted(app, t!("ara.sonuc-yok", aranan = app.search.trim())));
-        return content.into();
-    }
-    content = content.push(muted(
-        app,
-        t!("ara.sonuc-sayisi", dosya = groups.len(), sayi = total),
-    ));
-
-    // How many code characters fit next to the line number; longer lines
-    // end in "…" instead of being cut at the panel edge. JetBrains Mono
-    // characters are 0.6 em wide.
-    let code_width = WIDTH - 2.0 * m.space(4) - m.space(6) - m.space(1);
-    let line_chars = (code_width / (0.6 * (m.ui_font_size - 1.0))).floor() as usize;
-    let mut results = column![].spacing(m.space(1));
-    for (index, hits) in groups {
-        results = results.push(
-            row![
-                icon(Icon::FileCode, m.icon_small, color(p.info)),
-                text(examples[index].file_name)
-                    .size(m.ui_font_size)
-                    .font(fonts::UI_MEDIUM),
-            ]
-            .spacing(m.space(2))
-            .align_y(Alignment::Center)
-            .height(Length::Fixed(m.row_height))
-            .padding([0.0, m.space(2)]),
-        );
-        for (line_number, line) in hits {
-            results = results.push(
-                button(
-                    row![
-                        text(format!("{}", line_number + 1))
-                            .size(m.ui_font_size - 1.0)
-                            .font(fonts::CODE)
-                            .width(Length::Fixed(m.space(6)))
-                            .style(style::text_color(color(p.muted_text))),
-                        text(shorten(line.trim(), line_chars))
-                            .size(m.ui_font_size - 1.0)
-                            .font(fonts::CODE)
-                            .wrapping(text::Wrapping::None),
-                    ]
-                    .spacing(m.space(1))
-                    .align_y(Alignment::Center),
-                )
-                .width(Fill)
-                .height(Length::Fixed(m.row_height))
-                .padding([0.0, m.space(2)])
-                .clip(true)
-                .style(style::row_button(app.theme, false))
-                .on_press(Message::OpenExample(index)),
-            );
-        }
-    }
-    column![
-        content,
-        scrollable(results.padding([m.space(2), m.space(2)])).height(Fill)
-    ]
-    .into()
 }
 
 fn settings(app: &Kodevi) -> Element<'_, Message> {
@@ -497,16 +213,4 @@ fn muted<'a>(app: &Kodevi, label: String) -> Element<'a, Message> {
         .line_height(metrics().ui_line_height)
         .style(style::text_color(color(p.muted_text)))
         .into()
-}
-
-#[cfg(test)]
-mod tests {
-    use super::shorten;
-
-    #[test]
-    fn long_lines_end_in_an_ellipsis() {
-        assert_eq!(shorten("toplam = 0", 20), "toplam = 0");
-        assert_eq!(shorten("print(\"1'den\", n)", 8), "print(\"…");
-        assert_eq!(shorten("çğışöü", 4).chars().count(), 4);
-    }
 }

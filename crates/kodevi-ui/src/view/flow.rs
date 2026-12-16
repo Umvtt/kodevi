@@ -2248,11 +2248,11 @@ pub fn mode_switch(app: &Kodevi) -> Element<'_, Message> {
         let content = row![
             icon(
                 glyph,
-                m.icon_small,
+                m.icon_large,
                 color(if active { p.accent_text } else { p.muted_text })
             ),
             text(label)
-                .size(m.ui_font_size)
+                .size(m.ui_font_size + 2.0)
                 .font(if active {
                     fonts::UI_SEMIBOLD
                 } else {
@@ -2267,11 +2267,10 @@ pub fn mode_switch(app: &Kodevi) -> Element<'_, Message> {
         ]
         .spacing(m.space(2))
         .align_y(Alignment::Center);
-        // Same outer height as a file tab (the 2 px frame is on each side),
-        // with the label centred like the tabs' labels.
+        // As tall as the bar's buttons, with the 2 px frame around it.
         button(container(content).height(Fill).align_y(Alignment::Center))
-            .padding([0.0, m.space(3)])
-            .height(Length::Fixed(m.row_height + m.space(1) - 4.0))
+            .padding([0.0, m.space(4)])
+            .height(Length::Fixed(super::chrome::TARGET - 4.0))
             .style(style::tab_pill(app.theme, active))
             .on_press(msg(FlowMessage::SetMode(mode)))
     };

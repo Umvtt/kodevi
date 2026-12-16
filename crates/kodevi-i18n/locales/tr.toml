@@ -10,23 +10,40 @@ ad = "Kodevi"
 slogan = "Kod yaz, hatanı anla, akışını gör."
 
 [etkinlik]
-dosyalar = "Dosyalar"
-ara = "Ara"
 hatalar = "Hatalar"
 ayarlar = "Ayarlar"
 rehber = "Rehber"
-rehber-ipucu = "Python Rehberi"
 alistirmalar = "Alıştırmalar"
-ipucu = "{ad} ({kisayol})"
-ana-sayfa = "Ana sayfa: Hoş geldin"
 
 [ust]
-kaydet = "Kaydet"
-kaydet-ipucu = "Kaydet (Ctrl+S)"
 calistir = "Çalıştır"
 calistir-ipucu = "Kodunu çalıştır (F5)"
 durdur = "Durdur"
 durdur-ipucu = "Programı durdur (Shift+F5)"
+adim-adim = "Adım adım"
+adim-adim-ipucu = "Programı satır satır çalıştır (F10)"
+baslangic-ipucu = "Başlangıç"
+ad-ipucu = "Adını değiştirmek için tıkla"
+ad-yer-tutucu = "Programın adı"
+ad-var = "{ad} adında bir program zaten var. Başka bir ad dene."
+ad-degismedi = "Ad değiştirilemedi: {hata}"
+kaydedildi = "Kaydedildi"
+ornek = "Örnek"
+
+[menu]
+ipucu = "Menü"
+yeni = "Yeni program"
+ac = "Aç…"
+farkli-kaydet = "Farklı kaydet…"
+python-kaydet = "Python dosyası olarak kaydet (.py)"
+resim-pdf = "Resim ya da PDF olarak kaydet…"
+kod-resmi = "Kodu resim olarak kaydet…"
+sunum = "Sunum modu"
+hizli-dene = "Hızlı dene"
+rehber = "Python Rehberi"
+ayarlar = "Ayarlar"
+komutlar = "Tüm komutlar"
+hakkinda = "Kodevi hakkında"
 
 [calistir]
 calisiyor = "Çalışıyor…"
@@ -54,20 +71,6 @@ vazgec = "Vazgeç"
 bir-daha-gosterme = "Bu ipucunu bir daha gösterme"
 
 [dosyalar]
-ornekler-klasoru = "Örnek programlar"
-kaydedilmedi = "Henüz kaydedilmedi"
-dosya-sayisi = "{sayi} dosya"
-klasor-ac = "Klasör aç"
-klasor-ipucu = "Ödevlerinin olduğu klasörü aç, dosyaları burada görünsün."
-klasor-bos = "Bu klasör boş."
-klasor-okunamadi = "\"{ad}\" klasörü okunamadı. Silinmiş ya da başka bir yere taşınmış olabilir."
-fazla-dosya = "İlk {sayi} dosya gösteriliyor."
-
-[ara]
-yer-tutucu = "Örneklerde ara"
-bos = "Aramak istediğin kelimeyi yaz. Büyük ve küçük harf fark etmez."
-sonuc-yok = "\"{aranan}\" hiçbir örnekte geçmiyor. Başka bir kelime dene."
-sonuc-sayisi = "{dosya} dosyada {sayi} sonuç"
 
 [hatalar]
 bos-baslik = "Hiç sorun yok"
@@ -92,11 +95,9 @@ riskli-kod-aciklama = "İnternetten kopyalanan kod bazen dosyaları siler. Kodev
 
 [hosgeldin]
 baslik = "Kodevi'ye hoş geldin"
-sekme = "Hoş geldin"
 basla = "Başla"
 yeni-dosya = "Yeni kod dosyası"
 dosya-ac = "Dosya aç"
-klasor-ac = "Klasör aç"
 son-dosyalar = "Son açılanlar"
 akis-ciz = "Akış diyagramı çiz"
 yakinda = "Yakında"
@@ -135,21 +136,11 @@ kaplumbaga-aciklama = "turtle ile pencerede çizim yap."
 sayac = "Tıklama sayacı"
 sayac-aciklama = "tkinter ile düğmeli bir pencere."
 
-[sekme]
-kapat = "Kapat"
-ornek = "Örnek program. Değiştirip deneyebilirsin."
-degisti = "Kaydedilmemiş değişiklik var"
-
 [alt-panel]
 cikti = "Çıktı"
-hatalar = "Hatalar"
 degiskenler = "Değişkenler"
-cikti-bos = "Programın yazdıkları burada görünecek. Çalıştırmak için Çalıştır'a ya da F5'e bas."
-hatalar-bos = "Bu dosyada sorun bulunmadı."
-degiskenler-bos = "Program çalışırken ve bir hata olduğunda değişkenlerin değerleri burada görünecek."
 iz-tablosu = "İz tablosu"
 hizli-dene = "Hızlı dene"
-iz-tablosu-bos = "Programı adım adım çalıştırınca (F10) her adım burada bir satır olur: satır numarası ve değişkenlerin o anki değerleri."
 gizle = "Paneli gizle"
 
 [hizli]
@@ -169,17 +160,9 @@ baslamadi = "Çalıştırılamadı: {hata}"
 durdu = "Hızlı dene beklenmedik biçimde durdu."
 
 [tema]
-degistir-ipucu = "Temayı değiştir"
 gece = "Gece"
 gunduz = "Gündüz"
 yuksek-kontrast = "Yüksek Kontrast"
-
-[durum]
-surum = "Sürüm {surum}"
-satir-sutun = "Satır {satir}, Sütun {sutun}"
-girinti = "Girinti: {sayi} boşluk"
-girinti-sekme = "Girinti: sekme"
-dil = "Python"
 
 [programlar]
 yeni-ad = "Programım"
@@ -188,7 +171,6 @@ belgeler-yok = "Belgeler klasörüne ulaşılamadı. Programların şimdilik Kod
 [dosya]
 adsiz = "adsız-{sayi}.kdv"
 ac-baslik = "Dosya aç"
-klasor-baslik = "Klasör aç"
 kaydet-baslik = "Farklı kaydet"
 python-dosyalari = "Python dosyaları"
 kdv-dosyalari = "Kodevi programları"
@@ -247,7 +229,6 @@ hatalar = "Hatalar panelini aç ya da kapat"
 hosgeldin = "Hoş geldin sayfasını aç"
 guncelleme = "Güncellemeleri denetle"
 adim-adim = "Adım adım çalıştır"
-klasor-ac = "Klasör aç"
 ipucu = "Ne yapmak istiyorsun? Yaz ya da listeden seç"
 yok = "Bu sözcüklerle bir komut bulunamadı."
 alt-bilgi = "↑ ↓ ile seç, Enter ile çalıştır, Esc ile kapat. Bu listeyi her zaman F1 ile açabilirsin."
@@ -268,16 +249,11 @@ cogalt = "Satırı çoğalt"
 satiri-sil = "Satırı sil"
 sonrakini-sec = "Aynı kelimeyi bir yerde daha seç"
 girinti-azalt = "Girintiyi azalt"
-sekmeyi-kapat = "Sekmeyi kapat"
-sonraki-sekme = "Sonraki sekmeye geç"
 buyut = "Kodu büyüt"
 kucult = "Kodu küçült"
 boyut-sifirla = "Kod boyutunu sıfırla"
 tema = "Temayı değiştir"
-dosyalar = "Dosyalar panelini aç ya da kapat"
-ara-paneli = "Arama panelini aç ya da kapat"
 ayarlar = "Ayarlar"
-alt-panel = "Alt paneli aç ya da kapat"
 
 [disk]
 baslik = "{ad} başka bir programda değişti"

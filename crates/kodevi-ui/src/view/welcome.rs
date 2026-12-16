@@ -291,12 +291,6 @@ fn actions(app: &Kodevi, columns: usize) -> Element<'_, Message> {
                 Some(Message::OpenFile),
             ),
             action(
-                Icon::FolderOpen,
-                t!("hosgeldin.klasor-ac"),
-                "Ctrl Shift O",
-                Some(Message::OpenFolder),
-            ),
-            action(
                 Icon::Workflow,
                 t!("hosgeldin.akis-ciz"),
                 "Ctrl Shift A",

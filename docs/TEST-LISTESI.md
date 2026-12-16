@@ -25,11 +25,20 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 - [ ] Kod modunda sağdaki küçük akış önizlemesi imleçle birlikte değişmeli; bir şekle tıklayınca imleç o satıra gitmeli.
 - [ ] Önizlemedeki × ile kapat, F1'den "önizleme" yazıp yeniden aç; Kodevi'yi yeniden açınca seçim hatırlanmalı.
 
+## Üst çubuk ve ☰ menüsü
+
+- [ ] Üst çubukta yalnızca logo, programın adı, Akış diyagramı / Kod, Adım adım, Çalıştır ve ☰ olmalı; Çalıştır tek renkli büyük düğme olmalı.
+- [ ] Programın adına tıkla, yeni bir ad yaz, Enter: dosyanın adı Belgeler\Kodevi içinde de değişmeli. Aynı adda bir program varsa not çıkmalı.
+- [ ] ☰'ye bas: menü açılmalı; dışına tıklayınca ya da Esc ile kapanmalı. Her öğe doğru şeyi açmalı.
+- [ ] Bir program açıkken Yeni program ya da Aç: önceki program kaydedilip kapanmalı, sekme çıkmamalı.
+- [ ] Kodevi'yi kapatıp aç: en son açık olan program yeniden açılmalı.
+- [ ] Ekran ölçeği %100 ve %125, 1366×768: üst çubukta hiçbir şey taşmamalı ya da üst üste binmemeli.
+
 ## Kodevi programları (.kdv)
 
-- [ ] Yeni bir program yaz ve Ctrl+S'ye bas: kaydetme penceresi "Kodevi programları" türüyle ve `adsız-1.kdv` adıyla açılmalı. Kaydedilen dosya Not Defteri'nde düz Python olarak görünmeli.
+- [ ] Yeni bir program yaz, sonra ☰ → Farklı kaydet: kaydetme penceresi "Kodevi programları" türüyle ve `.kdv` adıyla açılmalı. Kaydedilen dosya Not Defteri'nde düz Python olarak görünmeli.
 - [ ] Bu `.kdv` dosyasında Çalıştır, Adım adım ve bir hata kartı dene: hepsi `.py` dosyasındaki gibi çalışmalı, hata kartı doğru satırı göstermeli.
-- [ ] F1 → "Python dosyası olarak kaydet (.py)": pencere "Python dosyaları" türüyle ve `.py` adıyla açılmalı.
+- [ ] ☰ → "Python dosyası olarak kaydet (.py)": pencere "Python dosyaları" türüyle ve `.py` adıyla açılmalı.
 - [ ] Bir `.py` dosyası aç, değiştir, Ctrl+S: dosya yine `.py` olarak kaydedilmeli, yeni bir `.kdv` oluşmamalı.
 - [ ] Kurulumdan sonra Gezgin'de bir `.kdv` dosyası Kodevi simgesiyle ve "Kodevi programı" türüyle görünmeli; çift tıklayınca Kodevi'de açılmalı ve hiçbir şey kendiliğinden çalışmamalı.
 - [ ] Kodevi'yi kaldır: `.kdv` dosyaları artık Kodevi simgesiyle görünmemeli.

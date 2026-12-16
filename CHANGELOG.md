@@ -18,6 +18,13 @@
   kendiliğinden kaydedilir. Kaydet'e basmayı unutmak artık bir şey
   kaybettirmez; Ctrl+S yine hemen kaydeder. Kapatırken de soru sorulmaz.
 
+- **Daha sade bir ekran:** Üstte tek bir çubuk var: programının adı
+  (tıklayıp değiştirebilirsin), Akış diyagramı ya da Kod seçimi, Adım adım
+  ve büyük Çalıştır düğmesi. Geri kalan her şey ☰ menüsünde. Soldaki
+  simgeler, dosya ağacı, arama paneli, sekmeler ve alttaki durum çubuğu
+  kaldırıldı; aynı anda tek bir program açık olur. Ctrl+F ile arama
+  duruyor.
+
 - **Ödev paketi kaldırıldı:** Ödev paketi kaldırıldı; Kodevi öğrenciler
   için sade kalıyor.
 - **Kontrol et ve Hızlı dene daha güvenli:** Alıştırma kontrolünde ve

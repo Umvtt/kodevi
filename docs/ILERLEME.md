@@ -921,45 +921,59 @@ names only, push to main one step at a time with CI green. Version stays
 0.1.6.
 
 ### A. Remove all teacher features
-- [ ] Remove Ödev paketi completely: reader and writer, opening packages
-      (Dosya aç filter, drag and drop, command line), "Teslim dosyası
-      oluştur", the teacher F1 commands and the hand-in screen,
-      `ek-kontrol.toml`, opening custom exercise `.toml` files, the e2e
-      package test and `packaging/e2e/selam.kodevi-odev`, the
-      `.gitattributes` line, the snapshot screens `odev-paketi` and
-      `ogretmen-teslimler`, docs/OGRETMEN.md and docs/ODEV-PAKETI.md, their
-      tr.toml keys, teacher wording in other docs, README and CONTRIBUTING.
-- [ ] Keep the 10 built-in Alıştırmalar, Kontrol et with its locked-down
-      runner and Hızlı dene's runner limits. docs/ALISTIRMA-YAZMA.md stays as
-      a contributor doc (no "teacher" wording).
-- [ ] A dropped `.kodevi-odev`, or one on the command line, gets the normal
-      "this file can't be opened" note. No special code is kept.
-- [ ] A decision replacing D-072 (and the teacher parts of D-067/D-068), and
-      one CHANGELOG line.
+- [x] Done in ea37cbf (CI green). Ödev paketi is gone completely: reader
+      and writer, Dosya aç filter, drag and drop, command line, Teslim
+      dosyası oluştur, teacher F1 commands, the hand-in screen,
+      `ek-kontrol.toml`, custom exercise `.toml` files, the e2e package test,
+      the `.gitattributes` line, the `odev-paketi` and `ogretmen-teslimler`
+      screens, docs/OGRETMEN.md, docs/ODEV-PAKETI.md, their texts and teacher
+      wording in README and CONTRIBUTING. The 10 built-in Alıştırmalar,
+      Kontrol et with its locked-down runner and Hızlı dene's limits stay.
+      A `.kodevi-odev` file gets the normal "can't open" note. D-074 and a
+      CHANGELOG line. Not tested: dropping an old package file on the real
+      Windows window.
 
 ### B. `.kdv`: Kodevi's own program file
-- [ ] Every new program is saved as `.kdv` (new program, saved examples,
-      exercise answers `<id>.kdv`); "Farklı kaydet" offers `.kdv` (default)
-      and "Python dosyası (.py)".
-- [ ] Opening `.py` still works, and an opened `.py` is saved back to `.py`.
-- [ ] Running works for `.kdv` (runner, step mode, tracebacks, Hata
-      Yardımcısı lines, İz tablosu, Son çalışan sürüme dön, recovery copies,
-      recent files), with tests.
-- [ ] "Python dosyası olarak kaydet (.py)" in the menu.
-- [ ] Double-click: the installer registers `.kdv` for the current user
-      only, removed on uninstall, kept right after updates; the portable
-      version registers nothing; Windows e2e CI checks the keys, `start
-      file.kdv` and the removal.
-- [ ] Opening a `.kdv` never runs it. docs/KDV-BICIMI.md and a decision.
+- [x] Done in 7454958 and 75e32d5 (both CI green). New programs, saved
+      examples and exercise answers are `.kdv`; Farklı kaydet offers `.kdv`
+      first and `.py`; an opened `.py` saves back to `.py`; "Python dosyası
+      olarak kaydet (.py)". Run, Adım adım, tracebacks, Hata Yardımcısı,
+      İz tablosu, Son çalışan, recovery and recent files work for `.kdv`,
+      with tests. The installer registers `.kdv` for the current user only
+      and removes it on uninstall; portable registers nothing; the Windows
+      e2e job checks the keys and opens a `.kdv` with `start` in the real
+      window. Opening never runs it. docs/KDV-BICIMI.md and D-075.
+      Not tested by hand: the order of types in the real Windows save
+      dialog, the icon refresh in Explorer (only seen through CI), and
+      `import` of another `.kdv` from a program (not possible, written in
+      KDV-BICIMI.md).
 
 ### C. A much simpler app
-- [ ] docs/SADE-TASARIM.md first: each screen now, after, and what moves.
-- [ ] No VS Code parts: left icon bar, file tree and "Klasör aç", search
-      panel, breadcrumb, status bar, file tabs, bottom panel. Ctrl+F stays.
-- [ ] One simple top bar: logo, program name, Akış diyagramı | Kod switch,
-      Adım adım, Çalıştır, and a ☰ menu for everything else.
-- [ ] Autosave, "Programım N" names in a Kodevi folder in Belgeler, quiet
-      "Kaydedildi", Ctrl+S still works, recovery copies stay.
+- [x] docs/SADE-TASARIM.md first: each screen now, after, and what moves
+      (cdc5a6b).
+- [x] No VS Code parts: left icon bar, file tree and "Klasör aç", search
+      panel, breadcrumb, status bar, file tabs, bottom panel tabs. Ctrl+F
+      stays. One program at a time: opening another saves and closes the
+      open one (D-077).
+- [x] One simple top bar: logo, program name (click to rename on disk),
+      quiet "Kaydedildi", Akış diyagramı | Kod switch, Adım adım, Çalıştır,
+      and a ☰ menu for everything else, with key badges only there. New
+      screen `menu`; `ara`, `klasor` and `kaydet` screens removed.
+      Checklist on the new frame (akis, kod, menu, alistirma, gece and
+      gunduz at 1366×768 100%): top bar has 6 clickable things, Çalıştır is
+      the only strong colour, everything is 1–2 clicks away, bar buttons are
+      40 px. Still failing (later steps): the Akış toolbar repeats Adım adım
+      and has Türkçe/Python and Dışa aktar (C5), Kod shows the small
+      flowchart (C6), Başlangıç is still the old Hoş geldin (C3). Not
+      tested: 125% scale on a real screen, renaming on a real Windows disk.
+- [x] Autosave, "Programım N" names in a Kodevi folder in Belgeler, quiet
+      "Kaydedildi", Ctrl+S still works, recovery copies stay (cdc5a6b,
+      D-076). Belgeler is read from Windows' own record, so a OneDrive
+      Belgeler is found; if it is missing or read-only, programs go to
+      Kodevi's own folder with a one-time note. Tests: saving into
+      Programlarım, an exercise going on from its saved answer, the
+      fallback. Not tested: a real OneDrive or network Belgeler on Windows,
+      and the save timing by hand.
 - [ ] Başlangıç (home) instead of Hoş geldin: Yeni program, Programlarım
       with pictures, Örnekler, Alıştırmalar; rename and delete there;
       Hatalarım link.

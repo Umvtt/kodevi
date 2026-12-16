@@ -6,8 +6,8 @@
 //! ```
 //! use kodevi_i18n::t;
 //! assert_eq!(t!("uygulama.ad"), "Kodevi");
-//! let text = t!("durum.surum", surum = "0.1.0");
-//! assert_eq!(text, "Sürüm 0.1.0");
+//! let text = t!("ust.ad-var", ad = "Oyun");
+//! assert!(text.starts_with("Oyun adında"));
 //! ```
 //!
 //! Placeholders are written `{ad}` in the catalog. Write `{{` and `}}` for a
@@ -249,6 +249,9 @@ mod tests {
     #[test]
     fn macro_returns_text() {
         assert_eq!(crate::t!("uygulama.ad"), "Kodevi");
-        assert_eq!(crate::t!("durum.surum", surum = "0.1.0"), "Sürüm 0.1.0");
+        assert_eq!(
+            crate::t!("ust.ad-var", ad = "Oyun"),
+            "Oyun adında bir program zaten var. Başka bir ad dene."
+        );
     }
 }

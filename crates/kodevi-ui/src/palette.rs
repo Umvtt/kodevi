@@ -62,12 +62,6 @@ pub fn commands(app: &Kodevi) -> Vec<Entry> {
     let mut list = vec![
         entry(t!("komut.yeni-dosya"), "Ctrl N", "", Message::NewFile),
         entry(t!("komut.dosya-ac"), "Ctrl O", "", Message::OpenFile),
-        entry(
-            t!("komut.klasor-ac"),
-            "Ctrl Shift O",
-            "proje",
-            Message::OpenFolder,
-        ),
     ];
     if let Some(doc) = app.active_document() {
         let id = doc.id;
@@ -186,12 +180,6 @@ pub fn commands(app: &Kodevi) -> Vec<Entry> {
                 "",
                 edit(Command::Dedent),
             ),
-            entry(
-                t!("komut.sekmeyi-kapat"),
-                "Ctrl W",
-                "",
-                Message::CloseActiveTab,
-            ),
         ]);
         if app.mode == Mode::Akis {
             let (label, words) = match app.words {
@@ -215,7 +203,6 @@ pub fn commands(app: &Kodevi) -> Vec<Entry> {
         }
     }
     list.extend([
-        entry(t!("komut.sonraki-sekme"), "Ctrl Tab", "", Message::NextTab),
         entry(
             t!("komut.buyut"),
             "Ctrl +",
@@ -239,18 +226,6 @@ pub fn commands(app: &Kodevi) -> Vec<Entry> {
             "",
             "gece gündüz karanlık açık",
             Message::NextTheme,
-        ),
-        entry(
-            t!("komut.dosyalar"),
-            "Ctrl Shift E",
-            "panel",
-            Message::TogglePanel(Panel::Dosyalar),
-        ),
-        entry(
-            t!("komut.ara-paneli"),
-            "Ctrl Shift F",
-            "panel",
-            Message::TogglePanel(Panel::Ara),
         ),
         entry(
             t!("komut.hatalar"),
@@ -299,12 +274,6 @@ pub fn commands(app: &Kodevi) -> Vec<Entry> {
             "Ctrl ,",
             "girinti tema",
             Message::TogglePanel(Panel::Ayarlar),
-        ),
-        entry(
-            t!("komut.alt-panel"),
-            "Ctrl J",
-            "çıktı",
-            Message::ToggleBottomPanel,
         ),
     ]);
     if app.can_update() {

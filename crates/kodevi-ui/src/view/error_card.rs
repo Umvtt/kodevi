@@ -454,18 +454,6 @@ pub(crate) fn variable_line<'a>(
     rich_text(spans).size(m.ui_font_size).into()
 }
 
-/// The Hatalar tab and side panel: the last crash, or `None` when there is
-/// none.
-pub fn errors_tab(app: &Kodevi) -> Option<Element<'_, Message>> {
-    let m = metrics();
-    let entry = crash_entry(app)?;
-    Some(
-        scrollable(column![entry].padding([m.space(2), m.space(2)]))
-            .height(Fill)
-            .into(),
-    )
-}
-
 /// The last crash as one row that opens its card.
 pub(crate) fn crash_entry(app: &Kodevi) -> Option<Element<'_, Message>> {
     let crash = app.crash.as_ref()?;

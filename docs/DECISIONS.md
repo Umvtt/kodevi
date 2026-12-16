@@ -1426,3 +1426,29 @@ and D-031): programs are saved instead.
   saved until it is answered.
 - An exercise answer is `<id>.kdv` in Programlarım; opening the exercise
   again goes on from it.
+
+## D-077 One top bar, a ☰ menu, one program at a time (2026-12-16)
+
+Round 5 C, see docs/SADE-TASARIM.md. Replaces D-034 (open folder and file
+tree) and the rail, tabs and status bar of D-035.
+
+- **One top bar**: the logo (back to Başlangıç), the program's name (a
+  click renames the file on disk), a quiet "Kaydedildi", the big
+  [Akış diyagramı | Kod] switch, Adım adım, and Çalıştır, the only strongly
+  coloured button. On Başlangıç the bar shows only the logo and ☰.
+- **Everything else is in ☰**: Yeni program, Aç, Farklı kaydet, Python
+  dosyası olarak kaydet, Resim ya da PDF olarak kaydet (Akış) or Kodu
+  resim olarak kaydet (Kod), Sunum modu, Hızlı dene, Python Rehberi,
+  Ayarlar, Tüm komutlar (F1) and Kodevi hakkında. Key badges show only
+  here and in F1.
+- **Removed**: the left rail, the file tree and Klasör aç, the search panel
+  (Ctrl+F stays), the breadcrumb, the status bar, the file tabs and the
+  bottom panel's tabs. Their keys (Ctrl+Shift+O/E/F, Ctrl+Tab, Ctrl+W,
+  Ctrl+J) are gone; the session keeps no folder.
+- **One program at a time**: opening or starting a program saves the open
+  one and closes it. A program that could not be saved stays open behind
+  it, so nothing is lost. A start reopens only the program that was open.
+- **Output only when it matters**: a run opens a card under the program;
+  its × closes it.
+- Side cards (Rehber, Alıştırmalar, Ayarlar) open from ☰ and close with
+  their own ×.
