@@ -102,6 +102,53 @@ jobs:
           name: kodevi-kurulum
           path: target/e2e/artifacts
 
+  pdf:
+    name: Exported PDFs (qpdf and pdftoppm)
+    # A fixed Ubuntu, so the tools below do not change under us.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      # Only CI uses these; they are not part of Kodevi.
+      - name: Install qpdf 11.9 and poppler-utils (CI only)
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends qpdf poppler-utils
+          qpdf --version | head -1 | grep -q '^qpdf version 11\.9\.' || { qpdf --version; echo "expected qpdf 11.9"; exit 1; }
+          pdftoppm -v 2>&1 | head -1
+      - name: Write every kind of exported PDF
+        run: |
+          rm -rf target/disa-aktar
+          KODEVI_PDF_KOPYA="$PWD/target/disa-aktar" cargo test -p kodevi-ui --lib -- --include-ignored write_samples a_flowchart_is_saved_as_a_pdf
+      - name: Check and draw each PDF
+        run: |
+          set -u
+          shopt -s nullglob
+          files=(target/disa-aktar/*.pdf)
+          [ "${#files[@]}" -ge 7 ] || { echo "expected at least 7 PDFs, found ${#files[@]}"; exit 1; }
+          mkdir -p target/pdf-cizim
+          failed=0
+          for f in "${files[@]}"; do
+            name=$(basename "$f" .pdf)
+            if ! qpdf --check "$f" > "target/pdf-cizim/$name-qpdf.txt" 2>&1; then
+              echo "::error::qpdf --check failed for $name"; cat "target/pdf-cizim/$name-qpdf.txt"; failed=1
+            fi
+            if ! pdftoppm -r 40 -png "$f" "target/pdf-cizim/$name" 2> "target/pdf-cizim/$name-pdftoppm.txt" \
+               || [ -s "target/pdf-cizim/$name-pdftoppm.txt" ]; then
+              echo "::error::pdftoppm failed or warned for $name"; cat "target/pdf-cizim/$name-pdftoppm.txt"; failed=1
+            fi
+            echo "$name: $(ls target/pdf-cizim/$name-*.png 2>/dev/null | wc -l) page(s)"
+          done
+          exit $failed
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pdf-kontrol
+          path: |
+            target/disa-aktar
+            target/pdf-cizim
+
   snapshots:
     name: Screen snapshots
     runs-on: ubuntu-latest

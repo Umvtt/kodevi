@@ -7796,6 +7796,15 @@ mod tests {
             sim.app.notice.as_ref().map(|n| &n.text)
         );
         assert!(std::fs::read(&path).unwrap().starts_with(b"%PDF-1.4"));
+        // CI checks this file with qpdf and pdftoppm too (ci.yml).
+        if let Some(folder) = std::env::var_os("KODEVI_PDF_KOPYA") {
+            std::fs::create_dir_all(&folder).unwrap();
+            std::fs::copy(
+                &path,
+                std::path::Path::new(&folder).join("ogrenci-bilgili.pdf"),
+            )
+            .unwrap();
+        }
         let notice = sim.app.notice.clone().expect("a notice");
         assert!(
             !notice.error && notice.text.contains("toplam-akis.pdf"),
