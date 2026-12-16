@@ -42,7 +42,7 @@ jobs:
       tag: ${{ steps.version.outputs.tag }}
       new: ${{ steps.version.outputs.new }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Read the version and look for its release
         id: version
         env:
@@ -76,9 +76,9 @@ jobs:
       KODEVI_VERSION: ${{ needs.decide.outputs.version }}
       KODEVI_TAG: ${{ needs.decide.outputs.tag }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 9.0.x
       - name: Install vpk
