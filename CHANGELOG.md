@@ -25,6 +25,10 @@
   artık "dün" değil "bugün" sayılır; Kodevi bilgisayarın kendi saatini
   kullanır.
 
+- **`else` üstündeki açıklamalar:** `else:` satırının üstüne ya da yanına
+  yazdığın yorum artık kaybolmaz; akış diyagramında o dalın ilk adımının
+  yanında görünür. `elif` üstündeki yorum eskisi gibi o sorunun yanındadır.
+
 ## 0.1.6 (2026-12-16)
 
 - **Ödev paketi:** Öğretmenin gönderdiği `.kodevi-odev` dosyasını Dosya aç

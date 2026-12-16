@@ -256,3 +256,22 @@ fn code_turned_off_with_a_hash_is_not_a_note() {
         assert!(crate::chart::is_note(words), "{words}");
     }
 }
+
+#[test]
+fn a_comment_above_elif_or_else_goes_beside_that_branch() {
+    let pair = |a: &str, b: &str| (a.to_string(), b.to_string());
+    // Above `elif`: beside its question.
+    let source = "x = 5\nif x > 3:\n    print('a')\n# orta\nelif x > 1:\n    print('b')\n";
+    assert_eq!(notes(source), [pair("x > 1 ?", "orta")]);
+    // Above `else:` or on its line: beside the first step of that branch,
+    // before the step's own comment.
+    let source = "x = 5\nif x > 3:\n    print('a')\n# kalanlar\nelse:\n    print('b')\n";
+    assert_eq!(notes(source), [pair("Yaz: 'b'", "kalanlar")]);
+    let source =
+        "x = 5\nif x > 3:\n    print('a')\nelse:  # kalanlar\n    # önce\n    print('b')\n";
+    assert_eq!(notes(source), [pair("Yaz: 'b'", "kalanlar; önce")]);
+    // A comment indented like the `if` body is not the `else` part's.
+    let source =
+        "x = 5\nif x > 3:\n    print('a')\n    # birinci dalın sonu\nelse:\n    print('b')\n";
+    assert!(notes(source).is_empty(), "{:?}", notes(source));
+}

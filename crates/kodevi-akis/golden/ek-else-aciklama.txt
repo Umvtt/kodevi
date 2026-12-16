@@ -1,0 +1,85 @@
+# ek-else-aciklama: placed flowchart, Türkçe words. Written by the golden test; see crates/kodevi-akis/src/golden.rs.
+== Ana program (1156 x 1138)
+box 0 Terminal at 185,24 size 100x36: Başla
+box 1 Io at 131,94 size 208x54: Oku: puan (tam sayı) (note: "Puan: ")
+box 2 Decision at 152,182 size 166x60: puan ≥ 85 ?
+box 3 Io at 158,276 size 154x38: Yaz: "Pekiyi"
+box 4 Decision at 513,242 size 166x60: puan ≥ 70 ?
+box 5 Io at 524,336 size 144x38: Yaz: "İyi"
+box 6 Io at 715,336 size 232x38: Yaz: "Biraz daha çalış"
+box 7 Io at 734,408 size 194x38: Yaz: "Puan:", puan
+box 8 Process at 175,542 size 120x38: sayac ← 3
+box 9 Decision at 152,636 size 166x60: sayac > 0 ?
+box 10 Decision at 152,730 size 166x60: sayac = 1 ?
+box 11 Io at 154,824 size 162x38: Yaz: "son tur"
+box 12 Io at 354,824 size 186x38: Yaz: "tur", sayac
+box 13 Process at 154,944 size 162x38: sayac ← sayac - 1
+box 14 Terminal at 185,1078 size 100x36: Bitir
+wire arrow 235,60 235,94
+wire arrow 235,148 235,182
+wire arrow 318,212 596,212 596,242
+wire 235,348 235,508
+wire 596,494 596,508 235,508
+wire arrow 235,242 235,276
+wire 235,314 235,348
+wire 679,272 831,272 831,302
+wire 596,408 596,494
+wire 831,480 831,494 596,494
+wire arrow 596,302 596,336
+wire 596,374 596,408
+wire arrow 831,302 831,336
+wire arrow 831,374 831,408
+wire 831,446 831,480
+wire arrow 235,508 235,542
+wire 235,580 235,614
+wire arrow 235,614 235,636
+wire 235,1016 235,1030 130,1030
+wire arrow 130,1030 130,623 235,623
+wire 318,666 692,666 692,1044 235,1044
+wire arrow 235,696 235,730
+wire 318,760 447,760 447,790
+wire 235,896 235,910
+wire 447,896 447,910 235,910
+wire arrow 235,790 235,824
+wire 235,862 235,896
+wire arrow 447,790 447,824
+wire 447,862 447,896
+wire arrow 235,910 235,944
+wire 235,982 235,1016
+wire 235,1044 235,1078
+label Hayır at 324,194
+label Evet at 247,243
+label Hayır at 685,254
+label Evet at 608,303
+label Evet at 247,697
+label Hayır at 324,648
+label Hayır at 324,742
+label Evet at 247,791
+slot 14 at 235,77
+slot 15 at 235,165
+slot 0 at 235,259
+slot 1 at 235,331
+slot 2 at 596,319
+slot 3 at 596,391
+slot 4 at 831,319
+slot 5 at 831,391
+slot 6 at 831,463
+slot 16 at 235,525
+slot 17 at 235,597
+slot 11 at 235,713
+slot 7 at 235,807
+slot 8 at 235,879
+slot 9 at 447,807
+slot 10 at 447,879
+slot 12 at 235,927
+slot 13 at 235,999
+slot 18 at 235,1061
+dot 235,508
+dot 596,494
+dot 235,623
+dot 235,910
+note 0 right at 311,24 size 188x44: Her dalın açıklaması ↵ kendi yanında görünür.
+note 2 left at 24,199 size 102x26: yüksek puan
+note 4 left at 354,259 size 133x26: 70 ile 84 arası
+note 6 right at 967,336 size 165x44: kalan puanlar; önce ↵ uyarı
+note 12 right at 560,830 size 110x26: diğer turlar

@@ -659,7 +659,7 @@ impl Builder<'_> {
         });
         let yes = self.child_body(head);
         let no = match clauses.get(1) {
-            Some(next) if next.kind == Kind::Else => self.child_body(next),
+            Some(next) if next.kind == Kind::Else => self.else_body(next),
             Some(_) => {
                 let rest = self.if_chain(&clauses[1..], false);
                 Flow::Seq {
@@ -688,6 +688,25 @@ impl Builder<'_> {
             yes: Box::new(yes),
             no: Box::new(no),
         }
+    }
+
+    /// An `else:` part. `else` has no symbol of its own, so a comment on
+    /// its line or right above it goes on the first symbol of its branch,
+    /// before that symbol's own comment.
+    fn else_body(&mut self, clause: &Stmt) -> Flow {
+        let comment = self
+            .comment_after(clause.first, clause.last)
+            .or_else(|| self.comment_above(clause.first, clause.indent));
+        let first = self.nodes.len();
+        let flow = self.child_body(clause);
+        if let (Some(text), Some(node)) = (comment, self.nodes.get_mut(first)) {
+            let joined = match node.comment.take() {
+                Some(own) => format!("{text}; {own}"),
+                None => text,
+            };
+            node.comment = Some(joined.chars().take(NOTE_CHARS).collect());
+        }
+        flow
     }
 
     /// `match` as a chain of decisions, one per `case`.

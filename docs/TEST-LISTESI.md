@@ -63,6 +63,7 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 
 - [ ] Bir satırın sonuna `# not` yaz: akış diyagramında o adımın yanında köşeli bir parantez içinde "not" görünmeli; Türkçe/Python düğmesiyle kaybolmamalı.
 - [ ] `# print(x)` gibi kapatılmış bir kod satırı not olarak görünmemeli.
+- [ ] `elif` ve `else:` satırının hemen üstüne birer yorum yaz: `elif` yorumu o sorunun yanında, `else` yorumu o dalın ilk adımının yanında görünmeli.
 - [ ] Akış diyagramını PDF ve PNG olarak dışa aktar: notlar dosyada da görünmeli.
 
 ## Çok sayfalı PDF

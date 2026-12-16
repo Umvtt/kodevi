@@ -1,0 +1,72 @@
+# ek-else-aciklama: the main diagram cut into pages of at most 600. Written by the golden test; see crates/kodevi-akis/src/golden.rs.
+-- page 1 of 2
+== Ana program (1156 x 650)
+box 0 Terminal at 185,24 size 100x36: Başla
+box 1 Io at 131,94 size 208x54: Oku: puan (tam sayı) (note: "Puan: ")
+box 2 Decision at 152,182 size 166x60: puan ≥ 85 ?
+box 3 Io at 158,276 size 154x38: Yaz: "Pekiyi"
+box 4 Decision at 513,242 size 166x60: puan ≥ 70 ?
+box 5 Io at 524,336 size 144x38: Yaz: "İyi"
+box 6 Io at 715,336 size 232x38: Yaz: "Biraz daha çalış"
+box 7 Io at 734,408 size 194x38: Yaz: "Puan:", puan
+box 8 Process at 175,542 size 120x38: sayac ← 3
+wire arrow 235,60 235,94
+wire arrow 235,148 235,182
+wire arrow 318,212 596,212 596,242
+wire 235,348 235,508
+wire 596,494 596,508 235,508
+wire arrow 235,242 235,276
+wire 235,314 235,348
+wire 679,272 831,272 831,302
+wire 596,408 596,494
+wire 831,480 831,494 596,494
+wire arrow 596,302 596,336
+wire 596,374 596,408
+wire arrow 831,302 831,336
+wire arrow 831,374 831,408
+wire 831,446 831,480
+wire arrow 235,508 235,542
+wire 235,580 235,600
+label Hayır at 324,194
+label Evet at 247,243
+label Hayır at 685,254
+label Evet at 608,303
+dot 235,508
+dot 596,494
+note 0 right at 311,24 size 188x44: Her dalın açıklaması ↵ kendi yanında görünür.
+note 2 left at 24,199 size 102x26: yüksek puan
+note 4 left at 354,259 size 133x26: 70 ile 84 arası
+note 6 right at 967,336 size 165x44: kalan puanlar; önce ↵ uyarı
+connector 1 at 235,613
+-- page 2 of 2
+== Ana program (1156 x 588)
+box 9 Decision at 152,86 size 166x60: sayac > 0 ?
+box 10 Decision at 152,180 size 166x60: sayac = 1 ?
+box 11 Io at 154,274 size 162x38: Yaz: "son tur"
+box 12 Io at 354,274 size 186x38: Yaz: "tur", sayac
+box 13 Process at 154,394 size 162x38: sayac ← sayac - 1
+box 14 Terminal at 185,528 size 100x36: Bitir
+wire 235,50 235,64
+wire arrow 235,64 235,86
+wire 235,466 235,480 130,480
+wire arrow 130,480 130,73 235,73
+wire 318,116 692,116 692,494 235,494
+wire arrow 235,146 235,180
+wire 318,210 447,210 447,240
+wire 235,346 235,360
+wire 447,346 447,360 235,360
+wire arrow 235,240 235,274
+wire 235,312 235,346
+wire arrow 447,240 447,274
+wire 447,312 447,346
+wire arrow 235,360 235,394
+wire 235,432 235,466
+wire 235,494 235,528
+label Evet at 247,147
+label Hayır at 324,98
+label Hayır at 324,192
+label Evet at 247,241
+dot 235,73
+dot 235,360
+note 12 right at 560,280 size 110x26: diğer turlar
+connector 1 at 235,37
