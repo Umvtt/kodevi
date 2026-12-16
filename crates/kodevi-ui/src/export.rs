@@ -236,19 +236,24 @@ fn pdf(diagram: &Diagram, layout: &Layout, header: Option<&Header>) -> Result<Ve
     let mut parts: Vec<(Layout, Size, f32)> = Vec::new();
     let (page, zoom) = page(layout, header.is_some());
     if zoom < MIN_PAGE_ZOOM {
-        // Too small to read on one page: upright pages, as wide as the
-        // page allows, cut at straight parts of the main line.
-        let room = area(A4, header_height);
-        let wide = (room.width / layout.width.max(1.0)).min(1.0);
-        if wide >= MIN_PAGE_ZOOM {
-            let rest = area(A4, 0.0);
+        // Too small to read on one page: pages as wide as the page allows,
+        // cut at straight parts of the main line. Upright pages first; a
+        // diagram too wide for them gets pages on their side.
+        for sheet in [A4, Size::new(A4.height, A4.width)] {
+            let room = area(sheet, header_height);
+            let wide = (room.width / layout.width.max(1.0)).min(1.0);
+            if wide < MIN_PAGE_ZOOM {
+                continue;
+            }
+            let rest = area(sheet, 0.0);
             let pages = kodevi_akis::pages::split(layout, room.height / wide, rest.height / wide);
             if pages.len() > 1 {
                 for (i, part) in pages.into_iter().enumerate() {
-                    let room = area(A4, if i == 0 { header_height } else { 0.0 });
+                    let room = area(sheet, if i == 0 { header_height } else { 0.0 });
                     let zoom = wide.min(fit(&part, room));
-                    parts.push((part, A4, zoom));
+                    parts.push((part, sheet, zoom));
                 }
+                break;
             }
         }
     }
@@ -1134,6 +1139,46 @@ mod tests {
         assert_eq!(svg.matches("<text").count(), svg.matches("</text>").count());
     }
 
+    /// Wider than an upright page allows at 60 %, and too tall for one
+    /// page on its side.
+    fn wide_and_tall() -> (Diagram, Layout) {
+        let mut code = String::from(
+            "puan = int(input('Puan? '))\nif puan >= 85:\n    print('Pekiyi')\nelif puan >= 70:\n    print('İyi')\nelif puan >= 50:\n    print('Orta')\nelse:\n    print('Geliştirmeli')\n",
+        );
+        for i in 0..24 {
+            code.push_str(&format!("print('Satır {i}')\n"));
+        }
+        let c = chart(&code);
+        let l = layout(&c.diagrams[0], Words::Turkish, Metrics::default());
+        (c.diagrams[0].clone(), l)
+    }
+
+    #[test]
+    fn a_wide_and_tall_diagram_gets_pages_on_their_side() {
+        let (diagram, layout) = wide_and_tall();
+        let upright = (A4.width - 2.0 * PAGE_MARGIN) / layout.width;
+        let sideways = (A4.height - 2.0 * PAGE_MARGIN) / layout.width;
+        assert!(
+            upright < MIN_PAGE_ZOOM && sideways >= MIN_PAGE_ZOOM,
+            "{}",
+            layout.width
+        );
+        assert!(page(&layout, true).1 < MIN_PAGE_ZOOM);
+        let bytes = pdf(&diagram, &layout, Some(&header())).unwrap();
+        let text = String::from_utf8_lossy(&bytes);
+        let pages = text.matches("/Type /Page ").count();
+        assert!(pages >= 2, "{pages} pages");
+        assert_eq!(
+            text.matches("/MediaBox [0 0 842 595]").count(),
+            pages,
+            "all on their side"
+        );
+        // A diagram that fits upright pages keeps them.
+        let (diagram, layout) = tall();
+        let text = String::from_utf8_lossy(&pdf(&diagram, &layout, None).unwrap()).into_owned();
+        assert!(!text.contains("/MediaBox [0 0 842 595]"));
+    }
+
     /// Writes one file of each kind to `target/disa-aktar/`, to look at by
     /// hand: `cargo test -p kodevi-ui --lib write_samples -- --ignored`.
     #[test]
@@ -1183,5 +1228,8 @@ mod tests {
         let laid = kodevi_akis::layout::layout(&c.diagrams[0], Words::Turkish, Metrics::default());
         let bytes = pdf(&c.diagrams[0], &laid, Some(&header())).unwrap();
         std::fs::write(folder.join("sayi-tahmin.pdf"), bytes).unwrap();
+        let (diagram, layout) = wide_and_tall();
+        let bytes = pdf(&diagram, &layout, Some(&header())).unwrap();
+        std::fs::write(folder.join("genis-ve-uzun.pdf"), bytes).unwrap();
     }
 }

@@ -71,6 +71,7 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 
 - [ ] 40 satırlık uzun bir programı PDF olarak dışa aktar: birkaç sayfa olmalı, her sayfanın altında ve bir sonrakinin üstünde aynı numaralı daire olmalı, hiçbir şekil iki sayfaya bölünmemeli.
 - [ ] PDF'i yazdır: sayfalar sırayla ve okunur büyüklükte çıkmalı; alt satırda "Sayfa 1/3" gibi sayfa numarası olmalı.
+- [ ] Üç `elif`'li geniş bir `if` zincirinin altına 25 `print` satırı yaz, PDF olarak dışa aktar: sayfalar yan (yatay) olmalı ve diyagram okunacak büyüklükte görünmeli.
 
 ## Hızlı dene
 

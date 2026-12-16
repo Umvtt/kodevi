@@ -33,6 +33,10 @@
   çizgisi yolunda bir kutu ya da not varsa artık onun içinden geçmez,
   altından dolaşır.
 
+- **Geniş ve uzun diyagramlar PDF'te:** Dik bir sayfaya ancak çok
+  küçülterek sığan geniş bir diyagram, uzunsa artık yan çevrilmiş birkaç
+  sayfaya bölünür, böylece yazılar okunur kalır.
+
 ## 0.1.6 (2026-12-16)
 
 - **Ödev paketi:** Öğretmenin gönderdiği `.kodevi-odev` dosyasını Dosya aç
