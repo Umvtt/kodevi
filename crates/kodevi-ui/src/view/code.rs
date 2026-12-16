@@ -1,7 +1,7 @@
 //! The editor area for an open program: the code view, with the find bar
 //! and the small flowchart when they are on.
 
-use iced::widget::{Space, button, column, container, row, stack, text, tooltip};
+use iced::widget::{Space, button, column, container, row, scrollable, stack, text, tooltip};
 use iced::{Alignment, Element, Fill, Length};
 use kodevi_i18n::t;
 
@@ -43,7 +43,22 @@ pub fn view<'a>(app: &'a Kodevi, doc: &'a Document) -> Element<'a, Message> {
             Some(card) => stack![code, card].into(),
             None => code.into(),
         };
-    match preview(app, doc) {
+    // While stepping, the step card stands beside the code instead of the
+    // small flowchart.
+    let side = match app.step_here(doc) {
+        Some(step) => Some(
+            scrollable(
+                container(super::flow::step_card(app, doc, step))
+                    .padding(m.space(3))
+                    .width(Fill),
+            )
+            .width(Length::Fixed(super::flow::SIDE_WIDTH))
+            .height(Fill)
+            .into(),
+        ),
+        None => preview(app, doc),
+    };
+    match side {
         Some(preview) => {
             let rule = container(Space::new())
                 .width(Length::Fixed(m.border))

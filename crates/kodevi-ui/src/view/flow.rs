@@ -40,7 +40,7 @@ use crate::icons::{Icon, icon};
 use crate::style::{self, ButtonKind, color, metrics};
 
 /// Width of the side card.
-const SIDE_WIDTH: f32 = 320.0;
+pub(crate) const SIDE_WIDTH: f32 = 320.0;
 /// Size of the text in symbols at 100 %, matching the layout's metrics.
 pub(crate) const TEXT_SIZE: f32 = 13.0;
 /// Radius of a "+" button, in diagram units.
@@ -389,7 +389,11 @@ fn side<'a>(app: &'a Kodevi, doc: &'a Document) -> Element<'a, Message> {
 
 /// Adım adım çalıştır: where the program is, its variables, and the
 /// buttons to go on.
-fn step_card<'a>(app: &'a Kodevi, doc: &'a Document, step: &'a StepView) -> Element<'a, Message> {
+pub(crate) fn step_card<'a>(
+    app: &'a Kodevi,
+    doc: &'a Document,
+    step: &'a StepView,
+) -> Element<'a, Message> {
     let m = metrics();
     let p = style::palette(app.theme);
     let title = if step.finished {
@@ -415,14 +419,19 @@ fn step_card<'a>(app: &'a Kodevi, doc: &'a Document, step: &'a StepView) -> Elem
             _ => p.text,
         };
         button(
-            row![
-                icon(glyph, m.icon_small, color(tint)),
-                text(label).size(m.ui_font_size)
-            ]
-            .spacing(m.space(1))
+            container(
+                row![
+                    icon(glyph, m.icon_small + 2.0, color(tint)),
+                    text(label).size(m.ui_font_size + 1.0)
+                ]
+                .spacing(m.space(2))
+                .align_y(Alignment::Center),
+            )
+            .height(Fill)
             .align_y(Alignment::Center),
         )
-        .padding([m.space(1), m.space(2)])
+        .height(Length::Fixed(super::chrome::TARGET))
+        .padding([0.0, m.space(3)])
         .style(style::button(app.theme, kind))
         .on_press_maybe(message)
     };
@@ -479,30 +488,31 @@ fn step_card<'a>(app: &'a Kodevi, doc: &'a Document, step: &'a StepView) -> Elem
     } else {
         c = c.push(muted(app, t!("adim.calisiyor")).width(Fill));
     }
+    // The main button gets its own row, so no label ever wraps in the side card.
+    c = c.push(
+        button_with(
+            Icon::StepForward,
+            t!("adim.sonraki"),
+            ButtonKind::Primary,
+            step.waiting.then_some(Message::Step),
+        )
+        .width(Fill),
+    );
     c = c.push(
         row![
-            button_with(
-                Icon::StepForward,
-                t!("adim.sonraki"),
-                ButtonKind::Primary,
-                step.waiting.then_some(Message::Step)
-            ),
             button_with(
                 Icon::FastForward,
                 t!("adim.sonuna-kadar"),
                 ButtonKind::Secondary,
                 step.waiting.then_some(Message::StepContinue)
             ),
+            button_with(
+                Icon::Square,
+                t!("adim.durdur"),
+                ButtonKind::Secondary,
+                Some(Message::Stop)
+            ),
         ]
-        .spacing(m.space(2)),
-    );
-    c = c.push(
-        row![button_with(
-            Icon::Square,
-            t!("adim.durdur"),
-            ButtonKind::Secondary,
-            Some(Message::Stop)
-        )]
         .spacing(m.space(2)),
     );
     c = c.push(

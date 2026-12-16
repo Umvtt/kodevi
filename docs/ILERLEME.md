@@ -985,9 +985,17 @@ names only, push to main one step at a time with CI green. Version stays
       scroll at 1366×768. Not tested: a Belgeler folder with many programs
       on a slow PC (the pictures are worked out in the background), and
       deleting across drives (OneDrive) on Windows.
-- [ ] Output only when it matters; error cards there; variables and İz
+- [x] Output only when it matters; error cards there; variables and İz
       tablosu inside the Adım adım card; Hızlı dene only if it fits the ☰
-      menu.
+      menu. Output and error cards already opened only after a run (C2);
+      now the Değişkenler tab is gone and the variables live in the Adım
+      adım card in both modes, with plain type names ("tam sayı", "yazı").
+      In Kod mode the card stands beside the code. "Tabloyu göster" opens
+      İz tablosu. Hızlı dene stays in ☰. New snapshot `kod-adim` (before:
+      none; after: kod-adim-*.png; also akis-adim-*.png). D-079.
+      Checklist: the card's main button is the one strong button; buttons
+      are 40 px; nothing wraps at 100 % and 125 %. Not tested: stepping a
+      program with dozens of variables (the card scrolls).
 - [ ] Akış toolbar slimmed; the side card shows only the plain field.
 - [ ] Kod mode calm: the small flowchart beside the code off by default.
 - [ ] Ayarlar: one simple page, about 6 choices; old settings files still

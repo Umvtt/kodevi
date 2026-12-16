@@ -1471,3 +1471,21 @@ theme and roadmap cards, and the recent-files list).
   first and moves the file to `silinen-programlar` in Kodevi's data folder
   instead of removing it, so a mistake can be undone by hand.
 - The theme choice lives only in Ayarlar now.
+
+## D-079 Variables live in the Adım adım card (2026-12-16)
+
+Round 5 C. Replaces the Değişkenler tab of the bottom card (D-045) and the
+Kod-mode habit of opening that card when stepping starts.
+
+- **One place**: while stepping, the Adım adım card shows where the
+  program is, what runs next, the buttons and the variables, in both
+  modes. In Kod mode the card stands beside the code where the small
+  flowchart would be; the cursor follows the running line.
+- **Plain type names**: a variable shows "tam sayı", "yazı", "liste" and
+  so on instead of Python's `int`, `str`, `list`. Unknown types keep
+  Python's name.
+- **İz tablosu** opens from "Tabloyu göster" in the card. The bottom card
+  is now only for the program's output, İz tablosu and Hızlı dene.
+- The main button (Sonraki adım) has its own row so no label wraps in the
+  narrow card; all step buttons are 40 px high.
+

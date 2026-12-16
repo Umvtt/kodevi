@@ -30,6 +30,11 @@
   Bir programın adını kalem simgesiyle değiştirebilir, çöp kutusuyla
   silebilirsin; silmeden önce Kodevi sorar.
 
+- **Adım adım tek kartta:** Adım adım çalışırken değişkenler artık
+  yandaki kartta, hem akış diyagramında hem kodda. Türleri de Türkçe
+  yazıyor ("tam sayı", "yazı", "liste"). İz tablosunu kartın içindeki
+  "Tabloyu göster" açar.
+
 - **Ödev paketi kaldırıldı:** Ödev paketi kaldırıldı; Kodevi öğrenciler
   için sade kalıyor.
 - **Kontrol et ve Hızlı dene daha güvenli:** Alıştırma kontrolünde ve

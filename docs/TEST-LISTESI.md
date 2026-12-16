@@ -63,7 +63,9 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 ## Çalıştırma ve adım adım
 
 - [ ] Örneklerden "1'den n'ye toplam"ı F5 ile çalıştır, bir sayı gir: sonuç Çıktı'da görünmeli, kısa bir başarı mesajı çıkmalı.
-- [ ] Aynı örneği F10 ile adım adım çalıştır: sıradaki şekil yanmalı, değişkenler kartı güncellenmeli.
+- [ ] Aynı örneği F10 ile adım adım çalıştır: sıradaki şekil yanmalı, yandaki karttaki değişkenler güncellenmeli ve türleri Türkçe yazmalı ("tam sayı", "yazı").
+- [ ] Kod görünümünde Adım adım'a bas: kart kodun yanında açılmalı, imleç çalışan satıra gitmeli, alttaki kart açılmamalı.
+- [ ] Karttaki "Tabloyu göster"e bas: İz tablosu açılmalı.
 - [ ] `while True: pass` yaz ve çalıştır: "Uzun süredir çalışıyor" uyarısı çıkmalı, Durdur programı durdurmalı.
 
 ## Hata kartı ve Düzelt

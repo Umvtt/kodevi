@@ -434,10 +434,10 @@ pub(crate) fn variable_line<'a>(
     let kind = match v.length {
         Some(length) => t!(
             "hata-karti.uzunluklu",
-            tur = v.kind.as_str(),
+            tur = kind_name(&v.kind),
             uzunluk = length
         ),
-        None => v.kind.clone(),
+        None => kind_name(&v.kind).to_string(),
     };
     let spans: Vec<iced::advanced::text::Span<'a, (), iced::Font>> = vec![
         span(v.name.as_str())
@@ -452,6 +452,24 @@ pub(crate) fn variable_line<'a>(
             .color(color(p.muted_text)),
     ];
     rich_text(spans).size(m.ui_font_size).into()
+}
+
+/// A value's Python type in plain Turkish words; an unusual type keeps
+/// its Python name.
+pub(crate) fn kind_name(kind: &str) -> &str {
+    match kind {
+        "int" => t!("tur.int"),
+        "float" => t!("tur.float"),
+        "str" => t!("tur.str"),
+        "bool" => t!("tur.bool"),
+        "list" => t!("tur.list"),
+        "tuple" => t!("tur.tuple"),
+        "dict" => t!("tur.dict"),
+        "set" => t!("tur.set"),
+        "NoneType" => t!("tur.none"),
+        "function" => t!("tur.function"),
+        other => other,
+    }
 }
 
 /// The last crash as one row that opens its card.
@@ -486,106 +504,6 @@ pub(crate) fn crash_entry(app: &Kodevi) -> Option<Element<'_, Message>> {
     .style(style::row_button(app.theme, false))
     .on_press(Message::CrashShow);
     Some(entry.into())
-}
-
-/// The Değişkenler tab: while a program runs step by step, its variables
-/// now; else every frame's variables at the crash, the failing frame first.
-pub fn variables_tab(app: &Kodevi) -> Option<Element<'_, Message>> {
-    if let Some(step) = app.step.as_ref().filter(|s| !s.finished) {
-        let m = metrics();
-        let p = style::palette(app.theme);
-        let mut place = t!("adim.konum", adim = step.count, satir = step.line + 1);
-        if step.function != "<module>" {
-            place = format!(
-                "{place} · {}",
-                t!("adim.fonksiyonda", ad = step.function.as_str())
-            );
-        }
-        let mut list = column![
-            text(place)
-                .size(m.ui_font_size)
-                .font(fonts::UI_SEMIBOLD)
-                .style(style::text_color(color(p.muted_text)))
-        ]
-        .spacing(m.space(1));
-        if step.variables.is_empty() {
-            list = list.push(
-                text(t!("adim.degisken-yok"))
-                    .size(m.ui_font_size)
-                    .style(style::text_color(color(p.muted_text))),
-            );
-        }
-        for variable in &step.variables {
-            list = list.push(
-                container(variable_line(app, variable)).padding(Padding::ZERO.left(m.space(3))),
-            );
-        }
-        return Some(
-            scrollable(
-                container(list)
-                    .padding([m.space(2), m.space(4)])
-                    .width(Fill),
-            )
-            .height(Fill)
-            .into(),
-        );
-    }
-    let error = app.output.error.as_ref()?;
-    if error.frames.is_empty() {
-        return None;
-    }
-    let m = metrics();
-    let p = style::palette(app.theme);
-    let mut list = column![].spacing(m.space(1));
-    let count = error.frames.len();
-    for (i, frame) in error.frames.iter().enumerate().rev() {
-        let file = frame.file.rsplit(['/', '\\']).next().unwrap_or(&frame.file);
-        let place = t!("hata-karti.konum", dosya = file, satir = frame.line);
-        let title = if frame.function == "<module>" {
-            t!("hata-karti.ana-program", yer = place)
-        } else {
-            t!(
-                "hata-karti.fonksiyon",
-                ad = frame.function.as_str(),
-                yer = place
-            )
-        };
-        list = list.push(
-            text(title)
-                .size(m.ui_font_size)
-                .font(fonts::UI_SEMIBOLD)
-                .style(style::text_color(color(p.muted_text))),
-        );
-        if frame.variables.is_empty() {
-            list = list.push(
-                text(t!("hata-karti.degisken-yok"))
-                    .size(m.ui_font_size)
-                    .style(style::text_color(color(p.muted_text))),
-            );
-        }
-        for variable in &frame.variables {
-            list = list.push(
-                container(variable_line(app, variable)).padding(Padding::ZERO.left(m.space(3))),
-            );
-        }
-        // Deep recursion: the frames in the middle were not sent.
-        if error.skipped_frames > 0 && i == count - count.min(30) {
-            list = list.push(
-                text(t!("hata-karti.atlanan", sayi = error.skipped_frames))
-                    .size(m.ui_font_size)
-                    .style(style::text_color(color(p.muted_text))),
-            );
-        }
-    }
-    Some(
-        scrollable(
-            container(list)
-                .padding([m.space(2), m.space(4)])
-                .width(Fill),
-        )
-        .height(Fill)
-        .into(),
-    )
 }
 
 /// "Raporu kopyala": the card and Python's own text, to paste for a

@@ -371,10 +371,6 @@ pub fn output_card(app: &Kodevi) -> Option<Element<'_, Message>> {
     let p = style::palette(app.theme);
     let (title, body) = match app.bottom_tab {
         BottomTab::Cikti => (t!("alt-panel.cikti"), super::output::view(app)?),
-        BottomTab::Degiskenler => (
-            t!("alt-panel.degiskenler"),
-            super::error_card::variables_tab(app)?,
-        ),
         BottomTab::IzTablosu => (t!("alt-panel.iz-tablosu"), super::trace::trace_tab(app)?),
         BottomTab::HizliDene => (t!("alt-panel.hizli-dene"), super::quick::quick_tab(app)),
     };

@@ -45,7 +45,6 @@ pub enum Tab {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum BottomTab {
     Cikti,
-    Degiskenler,
     /// İz tablosu: one row per step of a program run with F10.
     IzTablosu,
     /// Hızlı dene: one line of Python at a time.
@@ -70,6 +69,8 @@ pub enum Screen {
     /// Adım adım çalıştır stopped inside a function: its symbol lit, the
     /// step card with the variables.
     AkisAdim,
+    /// The same stop in Kod mode: the step card beside the code.
+    KodAdim,
     /// İz tablosu in the bottom panel after a few steps of a loop.
     IzTablosu,
     /// Hızlı dene in the bottom panel with a few lines tried.
@@ -188,7 +189,7 @@ const STARTUP_CHECK_DELAY: Duration = Duration::from_secs(3);
 pub const AUTOSAVE_DELAY: Duration = Duration::from_millis(1_500);
 
 impl Screen {
-    pub const ALL: [Screen; 29] = [
+    pub const ALL: [Screen; 30] = [
         Screen::Baslangic,
         Screen::Kod,
         Screen::Ayarlar,
@@ -196,6 +197,7 @@ impl Screen {
         Screen::AkisEkle,
         Screen::AkisKaydet,
         Screen::AkisAdim,
+        Screen::KodAdim,
         Screen::IzTablosu,
         Screen::HizliDene,
         Screen::AkisKontrol,
@@ -230,6 +232,7 @@ impl Screen {
             Screen::AkisEkle => "akis-ekle",
             Screen::AkisKaydet => "akis-kaydet",
             Screen::AkisAdim => "akis-adim",
+            Screen::KodAdim => "kod-adim",
             Screen::IzTablosu => "iz-tablosu",
             Screen::HizliDene => "hizli-dene",
             Screen::AkisKontrol => "akis-kontrol",
@@ -1438,7 +1441,7 @@ impl Kodevi {
                     "14.12.2026".into(),
                 )));
             }
-            Screen::AkisAdim => {
+            Screen::AkisAdim | Screen::KodAdim => {
                 use crate::run::Kind;
                 use kodevi_runner::{Step, Variable};
                 app.panel = None;
@@ -3507,12 +3510,7 @@ impl Kodevi {
                 }
             }
             Mode::Kod => {
-                // No side card in Kod: the variables go to their tab,
-                // unless the student is watching İz tablosu.
-                self.bottom_open = true;
-                if self.bottom_tab != BottomTab::IzTablosu {
-                    self.bottom_tab = BottomTab::Degiskenler;
-                }
+                // The step card stands beside the code; the cursor follows.
                 let size = self.code_size;
                 if let Some(doc) = self.document_mut(target.doc) {
                     doc.editor.go_to_line(line);
@@ -5806,10 +5804,6 @@ mod tests {
         assert_eq!(marked, "notlar[sira]");
         // The card is drawn over the code, and the tabs keep the facts.
         let _ = sim.app.view();
-        let _ = sim
-            .app
-            .update(Message::SelectBottomTab(BottomTab::Degiskenler));
-        let _ = sim.app.view();
 
         // Esc closes the card; Hata Defteri's row opens it again.
         sim.key(Key::Named(key::Named::Escape), Modifiers::empty(), None);
@@ -7263,15 +7257,16 @@ mod tests {
         let _ = sim.app.update(event(exited(1)));
         assert!(sim.app.step.is_none());
 
-        // In Kod mode the cursor goes to the line and the variables to
-        // their tab.
+        // In Kod mode the cursor goes to the line and the step card stands
+        // beside the code.
         sim.kod_modu();
         let _ = sim.app.update(Message::Step);
         let generation = sim.app.run_generation;
         let _ = sim
             .app
             .update(Message::RunEvent(generation, step(10, "f", vec![])));
-        assert_eq!(sim.app.bottom_tab, BottomTab::Degiskenler);
+        assert!(sim.app.step_here(sim.app.document(doc).unwrap()).is_some());
+        let _ = sim.app.view();
         let editor = &sim.app.document(doc).unwrap().editor;
         assert_eq!(editor.line_of(editor.selections().primary().head), 9);
         let _ = sim.app.update(Message::Stop);
