@@ -37,19 +37,46 @@ pub fn dib(picture: &Picture) -> Vec<u8> {
     out
 }
 
+/// Only one thread of Kodevi uses the clipboard at a time: Windows ties
+/// an open clipboard to the process, so two threads could close it under
+/// each other.
+#[cfg(windows)]
+pub(crate) static IN_USE: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
 /// Puts the picture on the clipboard, replacing what was there.
 #[cfg(windows)]
 pub fn copy(picture: &Picture, png: &[u8]) -> Result<(), String> {
+    let _one = IN_USE.lock().unwrap_or_else(|e| e.into_inner());
+    copy_now(picture, png)
+}
+
+/// [`copy`], with [`IN_USE`] already held.
+#[cfg(windows)]
+fn copy_now(picture: &Picture, png: &[u8]) -> Result<(), String> {
     use clipboard_win::{Clipboard, empty, raw, register_format};
     const CF_DIB: u32 = 8;
-    // Another program may hold the clipboard for a moment.
-    let _open = Clipboard::new_attempts(10).map_err(|e| e.to_string())?;
-    empty().map_err(|e| e.to_string())?;
-    raw::set_without_clear(CF_DIB, &dib(picture)).map_err(|e| e.to_string())?;
-    if let Some(format) = register_format("PNG") {
-        raw::set_without_clear(format.get(), png).map_err(|e| e.to_string())?;
+    let dib = dib(picture);
+    let once = || -> Result<(), String> {
+        // Another program may hold the clipboard for a moment.
+        let _open = Clipboard::new_attempts(10).map_err(|e| e.to_string())?;
+        empty().map_err(|e| e.to_string())?;
+        raw::set_without_clear(CF_DIB, &dib).map_err(|e| e.to_string())?;
+        if let Some(format) = register_format("PNG") {
+            raw::set_without_clear(format.get(), png).map_err(|e| e.to_string())?;
+        }
+        Ok(())
+    };
+    // A clipboard tool in another program can take the clipboard between
+    // two steps; trying again a moment later almost always works.
+    let mut result = once();
+    for _ in 0..3 {
+        if result.is_ok() {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(100));
+        result = once();
     }
-    Ok(())
+    result
 }
 
 /// Kodevi is for Windows; elsewhere (development, CI) there is no picture
@@ -100,7 +127,10 @@ mod tests {
     fn the_picture_reaches_the_clipboard() {
         let picture = picture();
         let png = picture.png(false).unwrap();
-        copy(&picture, &png).unwrap();
+        // Held until the picture is read back, so no other test copies in
+        // between.
+        let _one = IN_USE.lock().unwrap_or_else(|e| e.into_inner());
+        copy_now(&picture, &png).unwrap();
         let _open = clipboard_win::Clipboard::new_attempts(10).unwrap();
         let mut back = Vec::new();
         clipboard_win::raw::get_vec(8, &mut back).unwrap();
