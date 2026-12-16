@@ -14,6 +14,8 @@ pub const TIME_LIMIT: Duration = Duration::from_secs(4);
 
 /// How much one check may print before it is stopped.
 pub const MAX_OUTPUT: usize = 20_000;
+/// After this many cases ran out of time, the teacher's check stops.
+const MAX_TIMEOUTS: usize = 2;
 
 const MAX_CASES: usize = 30;
 pub(crate) const MAX_TEXT: usize = 4_000;
@@ -340,11 +342,23 @@ pub fn check_all(
         step: false,
         check: true,
     };
+    // A program that runs out of time twice is likely stuck in a loop:
+    // the cases after that are not run and count as not passed, so one
+    // hand-in cannot hold up the whole folder for minutes.
+    let timeouts = std::cell::Cell::new(0);
+    let skipped = std::cell::Cell::new(0);
     let passes = |cases: &[Case], sample: bool| -> Result<(usize, usize), String> {
         let mut passed = 0;
         for (i, case) in cases.iter().enumerate() {
+            if timeouts.get() >= MAX_TIMEOUTS {
+                skipped.set(skipped.get() + 1);
+                continue;
+            }
             let finished = kodevi_runner::run_to_end(&spec, &case.girdi, TIME_LIMIT, MAX_OUTPUT)
                 .map_err(|e| e.to_string())?;
+            if finished.ending == kodevi_runner::Ending::TimedOut {
+                timeouts.set(timeouts.get() + 1);
+            }
             let case_ref = CaseRef {
                 sample,
                 number: i + 1,
@@ -355,10 +369,14 @@ pub fn check_all(
         }
         Ok((passed, cases.len()))
     };
+    let samples = passes(&exercise.ornek, true)?;
+    let checks = passes(&exercise.kontrol, false)?;
+    let extra = passes(extra, false)?;
     Ok(crate::teacher::Tally {
-        samples: passes(&exercise.ornek, true)?,
-        checks: passes(&exercise.kontrol, false)?,
-        extra: passes(extra, false)?,
+        samples,
+        checks,
+        extra,
+        skipped: skipped.get(),
     })
 }
 
@@ -570,6 +588,21 @@ mod tests {
         assert!(!tally.all_passed());
         assert!(tally.samples.0 + tally.checks.0 > 0, "{tally:?}");
         assert_eq!(tally.extra, (0, 1));
+        assert_eq!(tally.skipped, 0);
+
+        // Stuck in a loop: two cases run out of time, the rest are not run.
+        let file = dir.join("dongu.py");
+        std::fs::write(&file, "while True:\n    pass\n").unwrap();
+        let started = std::time::Instant::now();
+        let tally = check_all(exercise, &extra, &python(), &wrapper, &file).unwrap();
+        let all = exercise.ornek.len() + exercise.kontrol.len() + 1;
+        assert_eq!(tally.skipped, all - MAX_TIMEOUTS, "{tally:?}");
+        assert_eq!(tally.samples.0 + tally.checks.0 + tally.extra.0, 0);
+        assert!(
+            started.elapsed() < TIME_LIMIT * (MAX_TIMEOUTS as u32 + 2),
+            "{:?}",
+            started.elapsed()
+        );
         let _ = std::fs::remove_dir_all(dir);
     }
 

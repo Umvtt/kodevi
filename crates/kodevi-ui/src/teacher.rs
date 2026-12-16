@@ -88,6 +88,8 @@ pub struct Tally {
     pub samples: (usize, usize),
     pub checks: (usize, usize),
     pub extra: (usize, usize),
+    /// Cases not run because the program ran out of time twice.
+    pub skipped: usize,
 }
 
 impl Tally {
@@ -96,6 +98,26 @@ impl Tally {
             && self.checks.0 == self.checks.1
             && self.extra.0 == self.extra.1
     }
+}
+
+/// Empties `dir` (Kodevi's own run folder for hand-ins) and makes it
+/// again. On Windows a program that just ended may hold a file for a
+/// moment, so it tries a few times.
+pub fn fresh_folder(dir: &std::path::Path) -> std::io::Result<std::path::PathBuf> {
+    let mut last = Ok(());
+    for _ in 0..5 {
+        last = match std::fs::remove_dir_all(dir) {
+            Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(e),
+            _ => Ok(()),
+        };
+        if last.is_ok() {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(100));
+    }
+    last?;
+    std::fs::create_dir_all(dir)?;
+    Ok(dir.to_path_buf())
 }
 
 /// The exercise for "Ödev paketi oluştur": the file in front when it is an
@@ -179,6 +201,23 @@ fn read_extra(path: &Path) -> Result<Vec<Case>, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn every_hand_in_runs_in_an_empty_folder() {
+        let base = std::env::temp_dir().join(format!("kodevi-taze-{}", std::process::id()));
+        let dir = base.join("teslim");
+        std::fs::create_dir_all(dir.join("alt")).unwrap();
+        // What an earlier hand-in left: a file named like a module.
+        std::fs::write(dir.join("random.py"), "raise SystemExit(5)").unwrap();
+        std::fs::write(dir.join("alt").join("not.txt"), "x").unwrap();
+        let fresh = fresh_folder(&dir).unwrap();
+        assert_eq!(fresh, dir);
+        assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 0);
+        // Also when it is not there yet.
+        std::fs::remove_dir_all(&dir).unwrap();
+        assert!(fresh_folder(&dir).unwrap().is_dir());
+        std::fs::remove_dir_all(&base).unwrap();
+    }
 
     fn folder(name: &str) -> PathBuf {
         let dir =

@@ -1288,6 +1288,7 @@ impl Kodevi {
                         samples: (ornek, 2),
                         checks: (kontrol, 4),
                         extra: (0, 0),
+                        skipped: 0,
                     };
                     app.teacher = Some(Teacher::HandIns(HandIns {
                         folder: PathBuf::from("Teslimler 9-B"),
@@ -4133,9 +4134,14 @@ impl Kodevi {
                     .ok_or_else(|| t!("calistir.python-yok").to_string())?;
                 let wrapper = kodevi_runner::write_wrapper(&folder)
                     .map_err(|e| t!("calistir.baslamadi", hata = e))?;
-                let file = folder.join("teslim").join("cevap.py");
-                std::fs::create_dir_all(folder.join("teslim"))
-                    .and_then(|()| std::fs::write(&file, &code))
+                // A fresh folder for every hand-in, so nothing one student's
+                // program left behind (a file named like a module) can change
+                // how the next one runs.
+                let file = crate::teacher::fresh_folder(&folder.join("teslim"))
+                    .and_then(|dir| {
+                        let file = dir.join("cevap.py");
+                        std::fs::write(&file, &code).map(|()| file)
+                    })
                     .map_err(|e| t!("calistir.baslamadi", hata = e))?;
                 crate::exercise::check_all(&exercise, &extra, &python.path, &wrapper, &file)
             })();

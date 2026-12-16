@@ -258,6 +258,9 @@ fn item_card<'a>(
                     .font(fonts::UI_MEDIUM)
                     .style(style::text_color(color(tint))),
             );
+            if tally.skipped > 0 {
+                c = c.push(muted(app, t!("ogretmen.atlandi", sayi = tally.skipped)));
+            }
         }
         Some(Outcome::Risky) => {
             c = c.push(

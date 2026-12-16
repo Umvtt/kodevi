@@ -6,6 +6,11 @@
   tarih gibi yazılarda görünmeyen ya da yazının yönünü değiştiren
   karakterler artık gösterilmez, çok uzun yazılar kısaltılır. Böylece bir
   teslim dosyası listeyi bozamaz ya da başka bir şeymiş gibi görünemez.
+- **Teslimleri kontrol etmek daha güvenli:** Her teslim boş bir klasörde
+  tek başına çalışır, böylece bir öğrencinin programının bıraktığı dosyalar
+  bir sonrakini etkilemez. İki kez 4 saniyeyi aşan bir program için kalan
+  durumlar çalıştırılmaz; böylece takılan bir teslim sırayı uzun süre
+  bekletmez.
 
 ## 0.1.6 (2026-12-16)
 
