@@ -713,18 +713,60 @@ questions. Same hard rules as rounds 1 and 2; CI green before the next push.
       every byte of a package). Checked that `unzip -t` and Python's
       `zipfile` read the files Kodevi writes. Not tested: Windows
       Explorer's own ZIP view (it should open them like any ZIP).
-- [ ] Student: open a package (Dosya aç, drag, command line), solve it in
-      the Alıştırmalar panel, Kontrol et, "Teslim dosyası oluştur" with an
-      optional name form that is never saved.
-- [ ] Teacher (F1): "Ödev paketi oluştur" from an exercise; "Teslimleri
-      kontrol et" for a folder of hand-ins, with `ek-kontrol.toml`.
-- [ ] A short teacher guide in Turkish; snapshots; hand-test lines.
+- [x] Student: open a package (Dosya aç, drag), solve it in the
+      Alıştırmalar panel, Kontrol et, "Teslim dosyası oluştur" with an
+      optional name form that is never saved (`4187b78`). A package opens
+      like an exercise with its due date; it never counts as a solved
+      built-in exercise, even with the same id. The hand-in is offered as
+      `<name>-teslim.kodevi-odev` beside the package and holds the code,
+      the last Kontrol et and, only if typed, name, class and number; the
+      form closes after saving, so nothing typed stays. Dosya aç has a
+      "Kodevi ödev paketi" file type (only for opening, not for saving).
+      Kodevi had no command-line file opening before, so that was not
+      added; double-click needs question 2 below. Test: opens, checks,
+      hands in, reads the file back, and checks settings hold no name;
+      snapshot `odev-paketi`. Not tested: the Windows Open/Save dialogs.
+- [x] Teacher (F1): "Öğretmen: Ödev paketi oluştur" from the open
+      exercise, or from the `.toml` exercise file in front; "Öğretmen:
+      Teslimleri kontrol et" for a folder of hand-ins, with
+      `ek-kontrol.toml` (`13cd78a`). The table shows the typed name (or
+      the file name), class, number, the student's own result, and after
+      Kontrol et the samples, checks and extra checks passed; every case
+      runs, not only up to the first failure. Checks start only on a
+      press, one file at a time, in the limited runner; code that deletes
+      files or runs programs is not run and says so. "Kodu aç" opens the
+      answer as a new unsaved file that is not run. Tests: making a
+      package, a folder with good, wrong, risky and non-hand-in files,
+      broken `ek-kontrol.toml`; snapshot `ogretmen-teslimler`. Not
+      tested: the Windows folder picker; a folder with many hand-ins on a
+      slow school computer.
+- [x] A short teacher guide in Turkish (docs/OGRETMEN.md: making,
+      handing out, checking, what is not hidden, `ek-kontrol.toml`),
+      hand-test lines in docs/TEST-LISTESI.md and the changelog entry
+      (`75a34c4`).
 
 ### Questions for the owner (round 3)
 
-(filled in as found)
+1. **ZIP: keep Kodevi's own code or add the `zip` crate later?** The
+   hard rules allow no new dependency, so Kodevi reads and writes its own
+   small, strict ZIP subset (D-072). Recommended: keep it; it only has to
+   read files Kodevi wrote, and it refuses anything else. Revisit only if
+   teachers need packages made by other tools.
+2. **Double-click to open a `.kodevi-odev`?** That needs a file type
+   registered by the installer (registry entries, and removing them on
+   uninstall), which Kodevi does not do today. Recommended: yes, in a
+   later round, as its own small change with a Windows hand-test.
+   Until then students use Dosya aç or drag the file onto Kodevi.
+3. **Teacher view placement:** it is two F1 commands, as you chose. If
+   teachers can't find them, a line on Hoş geldin could point to the
+   guide. Recommended: wait for a teacher's feedback first.
 
 ### Not tested (round 3)
 
-(filled in per item)
+- Nothing was tried by hand on Windows: the Open, Save and folder dialogs,
+  drag and drop of a package, and Windows Explorer's ZIP view of a
+  package (it should open like any ZIP; `unzip` and Python's `zipfile`
+  read it here).
+- Checking many hand-ins on a slow school computer (each case may take up
+  to 4 s).
 
