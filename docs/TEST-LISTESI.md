@@ -34,6 +34,16 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 - [ ] Kurulumdan sonra Gezgin'de bir `.kdv` dosyası Kodevi simgesiyle ve "Kodevi programı" türüyle görünmeli; çift tıklayınca Kodevi'de açılmalı ve hiçbir şey kendiliğinden çalışmamalı.
 - [ ] Kodevi'yi kaldır: `.kdv` dosyaları artık Kodevi simgesiyle görünmemeli.
 
+## Kendiliğinden kaydetme
+
+- [ ] İlk açılışta Belgeler içinde Kodevi klasörü oluşuyor; yeni program
+      "Programım 1" adını alıyor ve bir şey yazınca oraya kaydediliyor.
+- [ ] Yazmayı bırakınca bir iki saniye içinde dosya güncelleniyor; Kodevi'yi
+      kapatınca soru sorulmuyor ve son satır da kaydedilmiş oluyor.
+- [ ] Belgeler OneDrive'a taşınmışsa Kodevi klasörü oraya açılıyor.
+- [ ] Belgeler'e yazılamıyorsa bir kez not çıkıyor ve programlar yine
+      saklanıyor.
+
 ## Çalıştırma ve adım adım
 
 - [ ] Örneklerden "1'den n'ye toplam"ı F5 ile çalıştır, bir sayı gir: sonuç Çıktı'da görünmeli, kısa bir başarı mesajı çıkmalı.

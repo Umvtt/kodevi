@@ -181,6 +181,10 @@ girinti = "Girinti: {sayi} boşluk"
 girinti-sekme = "Girinti: sekme"
 dil = "Python"
 
+[programlar]
+yeni-ad = "Programım"
+belgeler-yok = "Belgeler klasörüne ulaşılamadı. Programların şimdilik Kodevi'nin kendi klasöründe saklanıyor."
+
 [dosya]
 adsiz = "adsız-{sayi}.kdv"
 ac-baslik = "Dosya aç"

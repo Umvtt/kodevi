@@ -21,6 +21,7 @@ pub mod guide;
 pub mod icons;
 mod notebook;
 mod palette;
+mod programs;
 mod quick;
 mod recovery;
 mod run;

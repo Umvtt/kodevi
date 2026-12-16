@@ -1398,3 +1398,31 @@ Round 5 B. Replaces the "not the double-click file type" part of D-073.
   (no `unsafe` code, no new dependency). Opening a file never runs it.
 - The Windows end-to-end test checks the keys after install, update and
   uninstall, and opens a `.kdv` with `start` in the real window.
+
+## D-076 Programs save themselves into Programlarım (2026-12-16)
+
+Round 5 C. Replaces "closing asks about unsaved work" (D-019's note, D-029
+and D-031): programs are saved instead.
+
+- **Programlarım is `Belgeler\Kodevi`.** Windows' own record of the
+  Documents folder (`Shell Folders\Personal`, read with `reg.exe`) is used,
+  so a Documents folder moved to OneDrive or a network drive is found.
+  `KODEVI_PROGRAMLAR` overrides it. When it is missing or cannot be
+  written, programs go to `Programlarım` in Kodevi's data folder and a note
+  says so once per start.
+- **New programs are "Programım N".** N is the first number that is not a
+  file there or another open program. No file is written until something
+  is typed, so opening and closing an empty program leaves nothing behind.
+- **A changed program saves itself** at most every 1.5 s while the student
+  types (the save runs on Kodevi's file thread, as Kaydet did). A program
+  without a file (a new one, a changed example, an exercise answer, a
+  recovered copy) gets one in Programlarım; an example's `.py` name
+  becomes `.kdv`. Opened files, `.py` too, are saved where they are, in
+  their own encoding. Ctrl+S saves now; Farklı kaydet still asks.
+- **Nothing asks about unsaved changes any more**: closing a program or
+  Kodevi saves first. Only when a save fails (a read-only file, a full
+  disk) does the old question come back. Recovery copies stay as they are.
+- A program waiting on the "changed by another program" question is not
+  saved until it is answered.
+- An exercise answer is `<id>.kdv` in Programlarım; opening the exercise
+  again goes on from it.

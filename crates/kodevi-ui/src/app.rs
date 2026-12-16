@@ -190,6 +190,9 @@ pub const PREVIEW_MAX_LINES: usize = 20_000;
 /// check never slows down the first seconds.
 const STARTUP_CHECK_DELAY: Duration = Duration::from_secs(3);
 
+/// How long a changed program waits before it saves itself.
+pub const AUTOSAVE_DELAY: Duration = Duration::from_millis(1_500);
+
 impl Screen {
     pub const ALL: [Screen; 31] = [
         Screen::Hosgeldin,
@@ -397,6 +400,12 @@ pub struct Kodevi {
     pub(crate) output: crate::run::Output,
     /// The program running now, if any.
     pub(crate) running: Option<ActiveRun>,
+    /// Programlarım: where new programs are saved without asking.
+    pub(crate) programs: Option<crate::programs::Folder>,
+    /// Changed programs save themselves (off in tests and snapshots).
+    autosave: bool,
+    /// Documents whose quiet save is on its way.
+    autosave_pending: HashSet<u64>,
     /// Bumped by every run, so events from an older run are ignored.
     run_generation: u64,
     /// Run this document once its save succeeds (Çalıştır saves first).
@@ -597,6 +606,8 @@ pub enum Message {
     SavePathPicked(u64, Option<PathBuf>),
     /// A save finished. The number is the editor's save mark.
     Saved(u64, u64, Result<Saved, String>),
+    /// The quiet save of a changed program is due (D-076).
+    AutoSave(u64),
     /// Answers to [`Confirm`].
     ConfirmSave,
     ConfirmDiscard,
@@ -847,6 +858,12 @@ impl Kodevi {
                 app.confirm = Some(Confirm::Tour(0));
             }
         }
+        // Programlarım: changed programs save themselves there (D-076).
+        app.autosave = true;
+        app.programs = crate::programs::find(app.data_root.as_deref());
+        if app.programs.as_ref().is_some_and(|f| f.fallback) && app.notice.is_none() {
+            app.notice = Some(Notice::info(t!("programlar.belgeler-yok")));
+        }
         // A file from the command line; Hoş geldin stays behind it in case
         // the file cannot be opened.
         if !app.session_loading
@@ -1028,6 +1045,9 @@ impl Kodevi {
             stepping: false,
             step: None,
             trace: crate::trace::Trace::default(),
+            programs: None,
+            autosave: false,
+            autosave_pending: HashSet::new(),
             risk_ok: HashSet::new(),
             risk_tips: true,
             can_uninstall: false,
@@ -1605,7 +1625,97 @@ impl Kodevi {
         self.refresh_find();
         self.sync_recovery();
         self.sync_state();
+        if self.autosave {
+            task = Task::batch([task, self.schedule_autosave()]);
+        }
         task
+    }
+
+    /// Starts the quiet save of every changed program that has none on
+    /// its way. While the student types, a program is saved at most once
+    /// every [`AUTOSAVE_DELAY`].
+    fn schedule_autosave(&mut self) -> Task<Message> {
+        let due: Vec<u64> = self
+            .documents
+            .iter()
+            .filter(|d| d.is_modified() && !self.autosave_pending.contains(&d.id))
+            .map(|d| d.id)
+            .collect();
+        let mut tasks = Vec::new();
+        for id in due {
+            let (sender, receiver) = iced::futures::channel::oneshot::channel();
+            let spawned = std::thread::Builder::new()
+                .name("kodevi-kaydet".to_string())
+                .spawn(move || {
+                    std::thread::sleep(AUTOSAVE_DELAY);
+                    let _ = sender.send(());
+                });
+            if spawned.is_ok() {
+                self.autosave_pending.insert(id);
+                tasks.push(Task::perform(receiver, move |_| Message::AutoSave(id)));
+            }
+        }
+        Task::batch(tasks)
+    }
+
+    /// Gives a program that has no file yet one in Programlarım. Returns
+    /// whether it has a file now.
+    fn give_path(&mut self, id: u64) -> bool {
+        let Some(folder) = self.programs.as_ref().map(|f| f.path.clone()) else {
+            return self.document(id).is_some_and(|d| d.path.is_some());
+        };
+        let taken: Vec<PathBuf> = self
+            .documents
+            .iter()
+            .filter(|d| d.id != id)
+            .filter_map(|d| d.path.clone())
+            .collect();
+        let Some(doc) = self.document_mut(id) else {
+            return false;
+        };
+        if doc.path.is_some() {
+            return true;
+        }
+        let path = crate::programs::free_path(&folder, &doc.name, &taken);
+        doc.name = files::display_name(&path);
+        doc.path = Some(path);
+        doc.example = None;
+        doc.stamp = None;
+        true
+    }
+
+    /// Saves every changed program now and waits for it (closing Kodevi).
+    /// Returns whether everything is saved.
+    fn save_all_now(&mut self) -> bool {
+        let ids: Vec<u64> = self
+            .documents
+            .iter()
+            .filter(|d| d.is_modified())
+            .map(|d| d.id)
+            .collect();
+        for id in ids {
+            if !self.give_path(id) {
+                continue;
+            }
+            let Some(doc) = self.document_mut(id) else {
+                continue;
+            };
+            let Some(path) = doc.path.clone() else {
+                continue;
+            };
+            let (text, mark) = doc.editor.begin_save();
+            let result = iced::futures::executor::block_on(files::save(
+                path,
+                text,
+                doc.encoding,
+                doc.line_ending,
+            ));
+            if let Ok(saved) = result {
+                doc.editor.finish_save(mark);
+                doc.stamp = Some(saved.stamp);
+            }
+        }
+        !self.documents.iter().any(Document::is_modified)
     }
 
     /// Whether the flowchart preview is beside the code now.
@@ -1681,6 +1791,20 @@ impl Kodevi {
             Message::NewFileIn(mode) => {
                 self.mode = mode;
                 return self.update_inner(Message::NewFile);
+            }
+            Message::NewFile if self.programs.is_some() => {
+                let folder = self
+                    .programs
+                    .as_ref()
+                    .map(|f| f.path.clone())
+                    .unwrap_or_default();
+                let taken: Vec<PathBuf> = self
+                    .documents
+                    .iter()
+                    .map(|d| d.path.clone().unwrap_or_else(|| folder.join(&d.name)))
+                    .collect();
+                let name = crate::programs::new_name(&folder, &taken);
+                self.add_document(format!("{name}.{}", files::KDV), "");
             }
             Message::NewFile => {
                 let number = (1..)
@@ -1788,6 +1912,18 @@ impl Kodevi {
                 }
             }
             Message::Saved(id, mark, result) => return self.saved(id, mark, result),
+            Message::AutoSave(id) => {
+                self.autosave_pending.remove(&id);
+                let waiting = self.disk_pending.iter().any(|(d, _)| *d == id)
+                    || matches!(self.confirm, Some(Confirm::DiskChanged));
+                if self.autosave
+                    && !waiting
+                    && self.document(id).is_some_and(Document::is_modified)
+                    && self.give_path(id)
+                {
+                    return self.save(id, false);
+                }
+            }
             Message::ConfirmSave => {
                 if let Some(Confirm::CloseTab(id)) = self.confirm.take() {
                     self.close_after_save = Some(id);
@@ -2142,8 +2278,8 @@ impl Kodevi {
                     self.active_tab = index;
                 }
             }
-            Message::CloseTab(index) => self.request_close(index),
-            Message::CloseActiveTab => self.request_close(self.active_tab),
+            Message::CloseTab(index) => return self.request_close(index),
+            Message::CloseActiveTab => return self.request_close(self.active_tab),
             Message::NextTab => {
                 if !self.tabs.is_empty() {
                     self.active_tab = (self.active_tab + 1) % self.tabs.len();
@@ -2497,6 +2633,9 @@ impl Kodevi {
                 }
             }
             Message::CloseRequested(_) => {
+                if self.autosave && !self.quitting {
+                    self.save_all_now();
+                }
                 if !self.quitting && self.documents.iter().any(Document::is_modified) {
                     self.confirm = Some(Confirm::Quit);
                     return Task::none();
@@ -2622,15 +2761,21 @@ impl Kodevi {
     }
 
     /// Closes a tab, first asking about unsaved changes.
-    fn request_close(&mut self, index: usize) {
+    fn request_close(&mut self, index: usize) -> Task<Message> {
         if let Some(Tab::Document(id)) = self.tabs.get(index).copied()
             && self.document(id).is_some_and(Document::is_modified)
         {
+            // Programs save themselves: closing saves first, never asks.
+            if self.autosave && self.give_path(id) {
+                self.close_after_save = Some(id);
+                return self.save(id, false);
+            }
             self.active_tab = index;
             self.confirm = Some(Confirm::CloseTab(id));
-            return;
+            return Task::none();
         }
         self.close_tab(index);
+        Task::none()
     }
 
     fn close_document(&mut self, id: u64) {
@@ -2713,6 +2858,9 @@ impl Kodevi {
     /// Saves a document; asks where first when it has no file yet or when
     /// `ask` is set (Farklı kaydet).
     fn save(&mut self, id: u64, ask: bool) -> Task<Message> {
+        if !ask && self.autosave {
+            self.give_path(id);
+        }
         let Some(doc) = self.document_mut(id) else {
             return Task::none();
         };
@@ -3681,7 +3829,23 @@ impl Kodevi {
             self.show_document(doc);
             return;
         }
-        let doc = self.add_document(format!("{id}.kdv"), &exercise.starting_code());
+        // An exercise worked on before goes on from its saved program.
+        let saved = self
+            .programs
+            .as_ref()
+            .map(|f| f.path.join(format!("{id}.{}", files::KDV)))
+            .filter(|p| p.is_file())
+            .and_then(|p| Some((std::fs::read_to_string(&p).ok()?, p)));
+        let doc = match saved {
+            Some((text, path)) => {
+                let doc = self.add_document(format!("{id}.kdv"), &text);
+                if let Some(d) = self.document_mut(doc) {
+                    d.path = Some(path);
+                }
+                doc
+            }
+            None => self.add_document(format!("{id}.kdv"), &exercise.starting_code()),
+        };
         self.exercise_generation += 1;
         self.exercise = Some(crate::exercise::Open {
             id: id.to_string(),
@@ -5977,6 +6141,87 @@ mod tests {
         assert_eq!(sim.app.tabs[sim.app.active_tab], Tab::Document(id));
         assert!(matches!(sim.app.output.status, crate::run::Status::Idle));
         assert!(!root.join("silinmesin.txt").exists());
+    }
+
+    #[test]
+    fn programs_save_themselves_into_programlarim() {
+        use crate::snapshot::simulator::Simulator;
+
+        let root = crate::recovery::tests::temp_root("programlarim");
+        let folder = root.join("Kodevi");
+        std::fs::create_dir_all(&folder).unwrap();
+        std::fs::write(folder.join("Programım 1.kdv"), "print(1)\n").unwrap();
+        let mut app = Kodevi::new(ThemeKind::Gece);
+        app.programs = Some(crate::programs::Folder {
+            path: folder.clone(),
+            fallback: false,
+        });
+        let mut sim = Simulator::new(app);
+
+        // A new program gets the first free number, and no file until
+        // something is written in it.
+        sim.apply(Message::NewFile);
+        sim.kod_modu();
+        let id = sim.app.active_document().unwrap().id;
+        assert_eq!(sim.app.document(id).unwrap().name, "Programım 2.kdv");
+        assert!(!folder.join("Programım 2.kdv").exists());
+        sim.type_text("print('merhaba')");
+        assert!(sim.app.document(id).unwrap().is_modified());
+
+        // The quiet save writes it there, without a dialog.
+        sim.app.autosave = true;
+        sim.apply(Message::AutoSave(id));
+        let doc = sim.app.document(id).unwrap();
+        assert!(!doc.is_modified());
+        assert_eq!(doc.path.as_ref(), Some(&folder.join("Programım 2.kdv")));
+        assert_eq!(
+            std::fs::read_to_string(folder.join("Programım 2.kdv")).unwrap(),
+            "print('merhaba')"
+        );
+
+        // A changed example becomes the student's own program.
+        sim.app.autosave = false;
+        sim.apply(Message::OpenExample(0));
+        let example = sim.app.active_document().unwrap().id;
+        sim.ctrl("a");
+        sim.type_text("print(2)");
+        sim.app.autosave = true;
+        sim.apply(Message::AutoSave(example));
+        let saved = folder.join("toplam-1-n.kdv");
+        assert_eq!(
+            sim.app.document(example).unwrap().path.as_ref(),
+            Some(&saved)
+        );
+        assert_eq!(std::fs::read_to_string(&saved).unwrap(), "print(2)");
+
+        // Closing Kodevi saves what changed and asks nothing.
+        sim.app.autosave = false;
+        sim.ctrl("a");
+        sim.type_text("print(3)");
+        sim.app.autosave = true;
+        let _ = sim
+            .app
+            .update(Message::CloseRequested(window::Id::unique()));
+        assert_eq!(sim.app.confirm, None);
+        assert_eq!(std::fs::read_to_string(&saved).unwrap(), "print(3)");
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn an_exercise_goes_on_from_its_saved_program() {
+        let root = crate::recovery::tests::temp_root("alistirma-devam");
+        let id = crate::exercise::built_in()[0].id.as_str();
+        std::fs::write(root.join(format!("{id}.kdv")), "print('yarım')\n").unwrap();
+        let mut app = Kodevi::new(ThemeKind::Gece);
+        app.programs = Some(crate::programs::Folder {
+            path: root.clone(),
+            fallback: false,
+        });
+        let _ = app.update(Message::ExerciseOpen(id.to_string()));
+        let doc = app.active_document().unwrap();
+        assert_eq!(doc.editor.rope().to_string(), "print('yarım')\n");
+        assert_eq!(doc.path.as_ref(), Some(&root.join(format!("{id}.kdv"))));
+        let _ = std::fs::remove_dir_all(&root);
     }
 
     #[test]

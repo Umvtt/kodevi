@@ -13,6 +13,11 @@
   programı çalıştırmaz. Bu yalnızca senin Windows kullanıcın için geçerlidir
   ve yönetici izni istemez.
 
+- **Kodevi kendisi kaydeder:** Programların Belgeler içindeki Kodevi
+  klasöründe "Programım 1", "Programım 2" diye saklanır ve sen yazarken
+  kendiliğinden kaydedilir. Kaydet'e basmayı unutmak artık bir şey
+  kaybettirmez; Ctrl+S yine hemen kaydeder. Kapatırken de soru sorulmaz.
+
 - **Ödev paketi kaldırıldı:** Ödev paketi kaldırıldı; Kodevi öğrenciler
   için sade kalıyor.
 - **Kontrol et ve Hızlı dene daha güvenli:** Alıştırma kontrolünde ve
