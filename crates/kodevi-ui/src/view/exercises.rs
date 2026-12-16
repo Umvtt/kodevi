@@ -1,21 +1,22 @@
 //! The Alıştırmalar side panel: the list, or one exercise beside its file
 //! (see [`crate::exercise`]).
 
-use iced::widget::{Space, button, column, container, row, scrollable, text};
+use iced::widget::{Space, button, column, container, row, scrollable, text, text_input};
 use iced::{Alignment, Element, Fill};
 use kodevi_i18n::t;
 
 use crate::app::{Kodevi, Message};
-use crate::exercise::{self, Exercise, Open, ProblemKind, Report};
+use crate::exercise::{self, Exercise, FromPackage, Open, ProblemKind, Report};
 use crate::fonts;
 use crate::icons::{Icon, icon};
+use crate::package::StudentField;
 use crate::style::{self, ButtonKind, color, metrics};
 
 pub fn panel(app: &Kodevi) -> Element<'_, Message> {
     let m = metrics();
     let body = match &app.exercise {
         Some(_) if app.exercise_list => list(app),
-        Some(open) => match exercise::find(&open.id) {
+        Some(open) => match open.exercise() {
             Some(exercise) => one(app, exercise, open),
             None => list(app),
         },
@@ -26,7 +27,7 @@ pub fn panel(app: &Kodevi) -> Element<'_, Message> {
         .into()
 }
 
-fn muted(app: &Kodevi, words: String) -> iced::widget::Text<'static> {
+fn muted<'b>(app: &Kodevi, words: String) -> iced::widget::Text<'b> {
     let m = metrics();
     let p = style::palette(app.theme);
     text(words)
@@ -35,7 +36,7 @@ fn muted(app: &Kodevi, words: String) -> iced::widget::Text<'static> {
         .style(style::text_color(color(p.muted_text)))
 }
 
-fn heading(app: &Kodevi, words: String) -> iced::widget::Text<'static> {
+fn heading<'b>(app: &Kodevi, words: String) -> iced::widget::Text<'b> {
     let m = metrics();
     let p = style::palette(app.theme);
     text(words)
@@ -58,6 +59,29 @@ fn list(app: &Kodevi) -> Element<'_, Message> {
         ),
     ]
     .spacing(m.space(2));
+    // An open homework package is not in the list; this leads back to it.
+    if let Some(from) = app.exercise.as_ref().and_then(|o| o.package.as_deref()) {
+        c = c.push(
+            button(
+                row![
+                    icon(Icon::GraduationCap, m.icon_small, color(p.accent)),
+                    text(t!(
+                        "odev.acik",
+                        baslik = from.package.exercise.baslik.as_str()
+                    ))
+                    .size(m.ui_font_size)
+                    .font(fonts::UI_MEDIUM)
+                    .width(Fill),
+                ]
+                .spacing(m.space(2))
+                .align_y(Alignment::Center),
+            )
+            .width(Fill)
+            .padding([m.space(1), m.space(2)])
+            .style(style::row_button(app.theme, false))
+            .on_press(Message::ExerciseShow),
+        );
+    }
     let mut level = 0;
     for exercise in all {
         if exercise.seviye != level {
@@ -93,7 +117,9 @@ fn list(app: &Kodevi) -> Element<'_, Message> {
                 .padding([m.space(1), m.space(2)])
                 .style(style::row_button(
                     app.theme,
-                    app.exercise.as_ref().is_some_and(|o| o.id == exercise.id),
+                    app.exercise
+                        .as_ref()
+                        .is_some_and(|o| o.id == exercise.id && o.package.is_none()),
                 ))
                 .on_press(Message::ExerciseOpen(exercise.id.clone())),
         );
@@ -145,7 +171,7 @@ fn boxed(
 }
 
 /// One exercise: the task, its samples, Kontrol et, İpucu and the result.
-fn one<'a>(app: &'a Kodevi, exercise: &'static Exercise, open: &'a Open) -> Element<'a, Message> {
+fn one<'a>(app: &'a Kodevi, exercise: &'a Exercise, open: &'a Open) -> Element<'a, Message> {
     let m = metrics();
     let p = style::palette(app.theme);
     let back = button(
@@ -168,18 +194,33 @@ fn one<'a>(app: &'a Kodevi, exercise: &'static Exercise, open: &'a Open) -> Elem
     ]
     .align_y(Alignment::Center)
     .spacing(m.space(1));
-    if app.solved.contains(&exercise.id) {
+    if open.package.is_none() && app.solved.contains(&exercise.id) {
         title = title.push(icon(Icon::CircleCheck, m.icon_small, color(p.success)));
     }
 
-    let mut c = column![
-        back,
-        title,
+    let mut c = column![back, title].spacing(m.space(2));
+    if let Some(from) = &open.package {
+        let mut about = row![icon(Icon::GraduationCap, m.icon_small, color(p.accent))]
+            .spacing(m.space(1))
+            .align_y(Alignment::Center);
+        about = about.push(
+            text(match &from.package.due {
+                Some(due) => t!("odev.son-tarih", tarih = due.as_str()),
+                None => t!("odev.paket").to_string(),
+            })
+            .size(m.ui_font_size)
+            .style(style::text_color(color(p.muted_text))),
+        );
+        c = c.push(about);
+        if from.package.hand_in.is_some() {
+            c = c.push(muted(app, t!("odev.teslim-acildi").to_string()));
+        }
+    }
+    c = c.push(
         text(exercise.gorev.trim_end().to_string())
             .size(m.ui_font_size)
             .line_height(m.ui_line_height),
-    ]
-    .spacing(m.space(2));
+    );
 
     for (i, case) in exercise.ornek.iter().enumerate() {
         c = c.push(heading(app, t!("alistirma.ornek", sayi = i + 1)));
@@ -208,7 +249,11 @@ fn one<'a>(app: &'a Kodevi, exercise: &'static Exercise, open: &'a Open) -> Elem
             button(text(t!("alistirma.yeniden")).size(m.ui_font_size))
                 .padding([m.space(1), m.space(3)])
                 .style(style::button(app.theme, ButtonKind::Primary))
-                .on_press(Message::ExerciseOpen(exercise.id.clone())),
+                .on_press(if open.package.is_some() {
+                    Message::PackageRestart
+                } else {
+                    Message::ExerciseOpen(exercise.id.clone())
+                }),
         );
         return c.into();
     }
@@ -333,7 +378,83 @@ fn one<'a>(app: &'a Kodevi, exercise: &'static Exercise, open: &'a Open) -> Elem
         }
         None => {}
     }
+    if let Some(from) = &open.package {
+        c = c.push(Space::new().height(m.space(1)));
+        c = c.push(hand_in(app, from, open.result.is_none()));
+    }
     c.into()
+}
+
+/// Teslim: the button that opens the form, or the form itself.
+fn hand_in<'a>(app: &'a Kodevi, from: &'a FromPackage, unchecked: bool) -> Element<'a, Message> {
+    let m = metrics();
+    let p = style::palette(app.theme);
+    let mut c = column![heading(app, t!("odev.teslim").to_string())].spacing(m.space(2));
+    match &from.form {
+        None => {
+            c = c.push(muted(app, t!("odev.teslim-aciklama").to_string()));
+            if unchecked {
+                c = c.push(muted(app, t!("odev.kontrol-once").to_string()));
+            }
+            c = c.push(
+                button(
+                    row![
+                        icon(Icon::Save, m.icon_small, color(p.text)),
+                        text(t!("odev.teslim-olustur")).size(m.ui_font_size),
+                    ]
+                    .spacing(m.space(1))
+                    .align_y(Alignment::Center),
+                )
+                .padding([m.space(1), m.space(3)])
+                .style(style::button(app.theme, ButtonKind::Secondary))
+                .on_press(Message::PackageForm),
+            );
+        }
+        Some(student) => {
+            c = c.push(muted(app, t!("odev.form-aciklama").to_string()));
+            for (field, label) in [
+                (StudentField::Ad, t!("odev.ad")),
+                (StudentField::Sinif, t!("odev.sinif")),
+                (StudentField::No, t!("odev.no")),
+            ] {
+                c = c.push(
+                    column![
+                        text(label).size(m.ui_font_size).font(fonts::UI_MEDIUM),
+                        text_input("", student.get(field))
+                            .on_input(move |v| Message::PackageFormEdit(field, v))
+                            .on_submit(Message::PackageHandIn)
+                            .size(m.ui_font_size + 1.0)
+                            .padding([m.space(1) + 2.0, m.space(2)])
+                            .style(style::search_field(app.theme)),
+                    ]
+                    .spacing(m.space(1)),
+                );
+            }
+            c = c.push(
+                row![
+                    button(text(t!("odev.kaydet")).size(m.ui_font_size))
+                        .padding([m.space(1), m.space(3)])
+                        .style(style::button(app.theme, ButtonKind::Primary))
+                        .on_press(Message::PackageHandIn),
+                    button(text(t!("odev.vazgec")).size(m.ui_font_size))
+                        .padding([m.space(1), m.space(3)])
+                        .style(style::button(app.theme, ButtonKind::Secondary))
+                        .on_press(Message::PackageFormCancel),
+                ]
+                .spacing(m.space(2))
+                .wrap(),
+            );
+        }
+    }
+    container(c)
+        .padding(m.space(3))
+        .width(Fill)
+        .style(style::surface(
+            color(p.editor),
+            Some(color(p.border)),
+            m.radius_small,
+        ))
+        .into()
 }
 
 /// What Kontrol et found, in kind words.

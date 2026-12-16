@@ -96,6 +96,79 @@ impl Student {
     }
 }
 
+/// A field of the Teslim form.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum StudentField {
+    Ad,
+    Sinif,
+    No,
+}
+
+impl Student {
+    pub fn get(&self, field: StudentField) -> &str {
+        match field {
+            StudentField::Ad => &self.ad,
+            StudentField::Sinif => &self.sinif,
+            StudentField::No => &self.no,
+        }
+    }
+
+    pub fn set(&mut self, field: StudentField, value: String) {
+        let value: String = value.chars().take(80).collect();
+        match field {
+            StudentField::Ad => self.ad = value,
+            StudentField::Sinif => self.sinif = value,
+            StudentField::No => self.no = value,
+        }
+    }
+}
+
+/// The path ends in `.kodevi-odev`.
+pub fn is_package(path: &std::path::Path) -> bool {
+    path.extension()
+        .and_then(|e| e.to_str())
+        .is_some_and(|e| e.eq_ignore_ascii_case(EXTENSION))
+}
+
+/// Reads a package file, with the reason in Turkish when it cannot.
+/// Blocking.
+pub fn load(path: &std::path::Path) -> Result<Package, String> {
+    use std::io::Read;
+    let name = crate::files::display_name(path);
+    let opened = std::fs::File::open(path)
+        .map_err(|e| kodevi_i18n::t!("odev.acilamadi", ad = name, hata = e))?;
+    // One byte more than allowed tells a too large file apart.
+    let mut bytes = Vec::new();
+    opened
+        .take(MAX_BYTES as u64 + 1)
+        .read_to_end(&mut bytes)
+        .map_err(|e| kodevi_i18n::t!("odev.acilamadi", ad = name, hata = e))?;
+    if bytes.len() > MAX_BYTES {
+        return Err(kodevi_i18n::t!("odev.cok-buyuk", ad = name));
+    }
+    Package::read(&bytes).map_err(|why| match why {
+        ReadError::TooLarge => kodevi_i18n::t!("odev.cok-buyuk", ad = name),
+        ReadError::Broken => kodevi_i18n::t!("odev.bozuk", ad = name),
+        ReadError::NotKodevi => kodevi_i18n::t!("odev.baska", ad = name),
+        ReadError::Newer => kodevi_i18n::t!("odev.yeni", ad = name),
+        ReadError::BadTask(reason) => {
+            kodevi_i18n::t!("odev.gorev-bozuk", ad = name, neden = reason)
+        }
+    })
+}
+
+/// The file name offered for the hand-in: the package's own name with
+/// "-teslim", so it does not replace the handed-out file.
+pub fn hand_in_name(package: &std::path::Path, id: &str) -> String {
+    let stem = package
+        .file_stem()
+        .and_then(|s| s.to_str())
+        .map(|s| s.trim_end_matches("-teslim"))
+        .filter(|s| !s.is_empty())
+        .unwrap_or(id);
+    format!("{stem}-teslim.{EXTENSION}")
+}
+
 /// The student's part of a handed-back package.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct HandIn {

@@ -204,6 +204,29 @@ pub struct Open {
     pub drawing: bool,
     /// The last Kontrol et, or why it could not start.
     pub result: Option<Result<Report, String>>,
+    /// Set when the exercise came from an Ödev paketi, not the built-in list.
+    pub package: Option<Box<FromPackage>>,
+}
+
+impl Open {
+    /// The exercise being solved: the package's, or the built-in one.
+    pub fn exercise(&self) -> Option<&Exercise> {
+        match &self.package {
+            Some(from) => Some(&from.package.exercise),
+            None => find(&self.id),
+        }
+    }
+}
+
+/// An exercise opened from a `.kodevi-odev` file (see [`crate::package`]).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FromPackage {
+    pub package: crate::package::Package,
+    /// The file it was opened from; the hand-in is offered beside it.
+    pub path: std::path::PathBuf,
+    /// The Teslim form, while it is open. What is typed is never saved on
+    /// the computer, only written into the hand-in file.
+    pub form: Option<crate::package::Student>,
 }
 
 /// Which case: the n-th sample or the n-th hidden check (from 1).

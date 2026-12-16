@@ -182,7 +182,9 @@ mod dialogs {
     }
 
     pub async fn pick_file(folder: Option<PathBuf>) -> Option<PathBuf> {
+        // Only for opening: a save must not offer the package type.
         dialog(folder)
+            .add_filter(t!("odev.dosya-turu"), &[crate::package::EXTENSION])
             .set_title(t!("dosya.ac-baslik"))
             .pick_file()
             .await

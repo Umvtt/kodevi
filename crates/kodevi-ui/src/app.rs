@@ -117,6 +117,8 @@ pub enum Screen {
     Alistirma,
     /// An exercise solved with the flowchart only, before Koda uygula.
     AlistirmaAkis,
+    /// An Ödev paketi beside its file, solved, with the Teslim form open.
+    OdevPaketi,
     /// Sunum modu after a run, for the projector.
     Sunum,
     /// "Kodevi hakkında".
@@ -191,7 +193,7 @@ pub const PREVIEW_MAX_LINES: usize = 20_000;
 const STARTUP_CHECK_DELAY: Duration = Duration::from_secs(3);
 
 impl Screen {
-    pub const ALL: [Screen; 31] = [
+    pub const ALL: [Screen; 32] = [
         Screen::Hosgeldin,
         Screen::Kod,
         Screen::Ara,
@@ -220,6 +222,7 @@ impl Screen {
         Screen::Alistirmalar,
         Screen::Alistirma,
         Screen::AlistirmaAkis,
+        Screen::OdevPaketi,
         Screen::Sunum,
         Screen::Hakkinda,
         Screen::Tanitim,
@@ -256,6 +259,7 @@ impl Screen {
             Screen::Alistirmalar => "alistirmalar",
             Screen::Alistirma => "alistirma",
             Screen::AlistirmaAkis => "alistirma-akis",
+            Screen::OdevPaketi => "odev-paketi",
             Screen::Sunum => "sunum",
             Screen::Hakkinda => "hakkinda",
             Screen::Tanitim => "tanitim",
@@ -738,6 +742,8 @@ pub enum Message {
     ExerciseOpen(String),
     /// Back to the list of exercises.
     ExerciseList,
+    /// From the list back to the open exercise.
+    ExerciseShow,
     /// Shows the next hint.
     ExerciseHint,
     /// Kontrol et: runs the answer against every case.
@@ -747,6 +753,18 @@ pub enum Message {
     /// Koda uygula: show the Python the flowchart wrote and run it.
     ExerciseApply,
     ExerciseChecked(u64, Result<crate::exercise::Report, String>),
+    /// A `.kodevi-odev` file was read, or why it could not be.
+    PackageLoaded(Result<(PathBuf, Box<crate::package::Package>), String>),
+    /// Starts the open package again in a new file.
+    PackageRestart,
+    /// Opens the Teslim form.
+    PackageForm,
+    PackageFormEdit(crate::package::StudentField, String),
+    PackageFormCancel,
+    /// Kaydet in the Teslim form: asks where to save the hand-in file.
+    PackageHandIn,
+    PackageHandInPath(Option<PathBuf>),
+    PackageHandInSaved(Result<PathBuf, String>),
     /// The Hızlı dene box changed.
     QuickInput(String),
     /// Runs the line in the Hızlı dene box.
@@ -1179,6 +1197,35 @@ impl Kodevi {
                     doc.editor.config = config;
                 }
                 let _ = app.update(Message::ExerciseDraw);
+            }
+            Screen::OdevPaketi => {
+                use crate::exercise::Report;
+                use crate::package::{Package, StudentField};
+                app.mode = crate::flow::Mode::Kod;
+                if let Some(exercise) = crate::exercise::find("tek-cift") {
+                    let package = Package::new(exercise.clone(), Some("19.12.2026".into()));
+                    app.open_package(PathBuf::from("ödev-3.kodevi-odev"), package);
+                }
+                let code = "sayi = int(input(\"Sayı: \"))\nif sayi % 2 == 0:\n    print(\"Çift\")\nelse:\n    print(\"Tek\")\n";
+                if let Some(doc) = app.active_document_mut() {
+                    let config = doc.editor.config;
+                    *doc = Document::new(doc.id, doc.name.clone(), code);
+                    doc.editor.config = config;
+                }
+                if let Some(open) = &mut app.exercise {
+                    open.result = Some(Ok(Report {
+                        passed: 6,
+                        total: 6,
+                        problem: None,
+                    }));
+                }
+                let _ = app.update(Message::PackageForm);
+                for (field, value) in [
+                    (StudentField::Ad, "Deniz Yılmaz"),
+                    (StudentField::Sinif, "9-B"),
+                ] {
+                    let _ = app.update(Message::PackageFormEdit(field, value.into()));
+                }
             }
             Screen::HataDefteri => {
                 use crate::notebook::{Day, Entry};
@@ -2246,11 +2293,18 @@ impl Kodevi {
             Message::NotebookKeep => self.notebook_clearing = false,
             Message::ExerciseOpen(id) => self.open_exercise(&id),
             Message::ExerciseList => self.exercise_list = true,
-            Message::ExerciseHint => {
-                if let Some(open) = &mut self.exercise
-                    && let Some(exercise) = crate::exercise::find(&open.id)
+            Message::ExerciseShow => {
+                self.exercise_list = false;
+                if let Some(doc) = self.exercise.as_ref().map(|o| o.doc)
+                    && self.document(doc).is_some()
                 {
-                    open.hints = (open.hints + 1).min(exercise.ipuclari.len());
+                    self.show_document(doc);
+                }
+            }
+            Message::ExerciseHint => {
+                if let Some(open) = &mut self.exercise {
+                    let hints = open.exercise().map_or(0, |e| e.ipuclari.len());
+                    open.hints = (open.hints + 1).min(hints);
                 }
             }
             Message::ExerciseCheck => return self.check_exercise(),
@@ -2277,12 +2331,93 @@ impl Kodevi {
                 if generation == self.exercise_generation
                     && let Some(open) = &mut self.exercise
                 {
-                    if result.as_ref().is_ok_and(crate::exercise::Report::solved) {
+                    // A package is not one of the built-in exercises, even when
+                    // it shares an id with one.
+                    if open.package.is_none()
+                        && result.as_ref().is_ok_and(crate::exercise::Report::solved)
+                    {
                         self.solved.insert(open.id.clone());
                     }
                     open.checking = false;
                     open.result = Some(result);
                 }
+            }
+            Message::PackageLoaded(Ok((path, package))) => self.open_package(path, *package),
+            Message::PackageLoaded(Err(why)) => self.notice = Some(Notice::error(why)),
+            Message::PackageRestart => {
+                if let Some(from) = self.exercise.as_ref().and_then(|o| o.package.as_deref()) {
+                    let (path, package) = (from.path.clone(), from.package.clone());
+                    self.exercise = None;
+                    self.open_package(path, package);
+                }
+            }
+            Message::PackageForm => {
+                if let Some(from) = self
+                    .exercise
+                    .as_mut()
+                    .and_then(|o| o.package.as_deref_mut())
+                {
+                    from.form = Some(crate::package::Student::default());
+                }
+            }
+            Message::PackageFormEdit(field, value) => {
+                if let Some(student) = self
+                    .exercise
+                    .as_mut()
+                    .and_then(|o| o.package.as_deref_mut())
+                    .and_then(|from| from.form.as_mut())
+                {
+                    student.set(field, value);
+                }
+            }
+            Message::PackageFormCancel => {
+                if let Some(from) = self
+                    .exercise
+                    .as_mut()
+                    .and_then(|o| o.package.as_deref_mut())
+                {
+                    from.form = None;
+                }
+            }
+            Message::PackageHandIn => {
+                let Some(from) = self.exercise.as_ref().and_then(|o| o.package.as_deref()) else {
+                    return Task::none();
+                };
+                if !files::HAS_DIALOGS {
+                    self.notice = Some(Notice::error(t!("dosya.pencere-yok")));
+                    return Task::none();
+                }
+                let folder = from.path.parent().map(Path::to_path_buf);
+                let name = crate::package::hand_in_name(&from.path, &from.package.exercise.id);
+                return Task::perform(
+                    files::pick_export_path(
+                        t!("odev.teslim-pencere"),
+                        name,
+                        folder,
+                        t!("odev.dosya-turu"),
+                        crate::package::EXTENSION,
+                    ),
+                    Message::PackageHandInPath,
+                );
+            }
+            Message::PackageHandInPath(None) => {}
+            Message::PackageHandInPath(Some(path)) => return self.save_hand_in(path),
+            Message::PackageHandInSaved(Ok(path)) => {
+                // The form is closed so the name typed in it is gone.
+                if let Some(from) = self
+                    .exercise
+                    .as_mut()
+                    .and_then(|o| o.package.as_deref_mut())
+                {
+                    from.form = None;
+                }
+                self.notice = Some(Notice::info(t!(
+                    "odev.teslim-kaydedildi",
+                    ad = files::display_name(&path)
+                )));
+            }
+            Message::PackageHandInSaved(Err(why)) => {
+                self.notice = Some(Notice::error(t!("odev.teslim-olmadi", neden = why)));
             }
             Message::QuickInput(line) => self.quick.input = line,
             Message::QuickRun => return self.quick_run(),
@@ -2607,6 +2742,13 @@ impl Kodevi {
         {
             self.show_document(id);
             return Task::none();
+        }
+        if crate::package::is_package(&path) {
+            return in_background(
+                "kodevi-odev",
+                move || crate::package::load(&path).map(|package| (path, Box::new(package))),
+                Message::PackageLoaded,
+            );
         }
         let key = path.clone();
         Task::perform(files::load(path), move |result| {
@@ -3628,6 +3770,7 @@ impl Kodevi {
         self.exercise_list = false;
         if let Some(open) = &self.exercise
             && open.id == id
+            && open.package.is_none()
             && self.document(open.doc).is_some()
         {
             let doc = open.doc;
@@ -3643,7 +3786,77 @@ impl Kodevi {
             checking: false,
             drawing: false,
             result: None,
+            package: None,
         });
+    }
+
+    /// Opens a handed-out package in the Alıştırmalar panel with a new file
+    /// beside it, or shows its file again if it is still open.
+    fn open_package(&mut self, path: PathBuf, package: crate::package::Package) {
+        self.panel = Some(Panel::Alistirmalar);
+        self.exercise_list = false;
+        if let Some(open) = &self.exercise
+            && open.package.as_ref().is_some_and(|from| from.path == path)
+            && self.document(open.doc).is_some()
+        {
+            let doc = open.doc;
+            self.show_document(doc);
+            return;
+        }
+        if let Some(folder) = path.parent() {
+            self.last_folder = Some(folder.to_path_buf());
+        }
+        let id = package.exercise.id.clone();
+        let doc = self.add_document(format!("{id}.py"), &package.starting_code());
+        self.exercise_generation += 1;
+        self.exercise = Some(crate::exercise::Open {
+            id,
+            doc,
+            hints: 0,
+            checking: false,
+            drawing: false,
+            result: None,
+            package: Some(Box::new(crate::exercise::FromPackage {
+                package,
+                path,
+                form: None,
+            })),
+        });
+    }
+
+    /// Writes the hand-in file: the package with the student's code, their
+    /// last Kontrol et and what they typed in the form.
+    fn save_hand_in(&mut self, path: PathBuf) -> Task<Message> {
+        let Some(open) = &self.exercise else {
+            return Task::none();
+        };
+        let Some(from) = open.package.as_deref() else {
+            return Task::none();
+        };
+        let Some(doc) = self.document(open.doc) else {
+            return Task::none();
+        };
+        let code = doc.editor.rope().to_string();
+        let summary = match &open.result {
+            Some(Ok(report)) => Some(crate::package::Summary {
+                gecen: report.passed,
+                toplam: report.total,
+                surum: env!("CARGO_PKG_VERSION").to_string(),
+                tarih: crate::notebook::Day::today().key(),
+            }),
+            _ => None,
+        };
+        let student = from.form.clone().unwrap_or_default();
+        let bytes = from.package.write_hand_in(&code, summary, &student);
+        in_background(
+            "kodevi-teslim",
+            move || {
+                kodevi_editor::file::save(&path, &bytes)
+                    .map_err(|e| e.to_string())
+                    .map(|_| path)
+            },
+            Message::PackageHandInSaved,
+        )
     }
 
     /// Kontrol et: the exercise's file, saved to the run folder, against
@@ -3653,7 +3866,7 @@ impl Kodevi {
         let Some(open) = &self.exercise else {
             return Task::none();
         };
-        let Some(exercise) = crate::exercise::find(&open.id) else {
+        let Some(exercise) = open.exercise().cloned() else {
             return Task::none();
         };
         let Some(doc) = self.document(open.doc) else {
@@ -3706,7 +3919,7 @@ impl Kodevi {
         open.checking = true;
         let (sender, receiver) = oneshot::channel();
         std::thread::spawn(move || {
-            let _ = sender.send(crate::exercise::check(exercise, &python, &wrapper, &file));
+            let _ = sender.send(crate::exercise::check(&exercise, &python, &wrapper, &file));
         });
         Task::perform(
             async move {
@@ -5800,6 +6013,96 @@ mod tests {
         // A late result from an older Kontrol et is dropped.
         sim.apply(Message::ExerciseChecked(0, Err("eski".into())));
         assert!(sim.app.exercise.as_ref().unwrap().result.is_none());
+    }
+
+    #[test]
+    fn an_odev_paketi_opens_as_an_exercise_and_hands_in_without_keeping_the_name() {
+        use crate::package::{Package, StudentField};
+        use crate::snapshot::simulator::Simulator;
+
+        let dir = std::env::temp_dir().join(format!("kodevi-odev-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("ödev-1.kodevi-odev");
+        let exercise = crate::exercise::find("iki-sayi").unwrap().clone();
+        std::fs::write(
+            &path,
+            Package::new(exercise, Some("20.12.2026".into())).write(),
+        )
+        .unwrap();
+
+        let mut sim = Simulator::new(Kodevi::new(ThemeKind::Gece));
+        sim.apply(Message::FileDropped(path.clone()));
+        assert_eq!(sim.app.panel, Some(Panel::Alistirmalar));
+        let open = sim.app.exercise.as_ref().unwrap();
+        let from = open.package.as_deref().unwrap();
+        assert_eq!(from.path, path);
+        assert_eq!(from.package.due.as_deref(), Some("20.12.2026"));
+        let doc = open.doc;
+        assert_eq!(sim.app.active_document().unwrap().name, "iki-sayi.py");
+        let tabs = sim.app.tabs.len();
+        // Opening the same file again shows the same tab.
+        sim.apply(Message::FileDropped(path.clone()));
+        assert_eq!(sim.app.tabs.len(), tabs);
+
+        let code = "a = int(input('a: '))\nb = int(input('b: '))\nprint(a + b)\n";
+        {
+            let doc = sim.app.active_document_mut().unwrap();
+            let config = doc.editor.config;
+            *doc = Document::new(doc.id, doc.name.clone(), code);
+            doc.editor.config = config;
+        }
+        sim.apply(Message::ExerciseCheck);
+        let report = sim.app.exercise.as_ref().unwrap().result.clone().unwrap();
+        assert!(report.unwrap().solved());
+        // A package is not a built-in exercise, though it has the same id.
+        assert!(sim.app.solved.is_empty());
+
+        sim.apply(Message::PackageForm);
+        sim.apply(Message::PackageFormEdit(
+            StudentField::Ad,
+            "Deniz Yılmaz".into(),
+        ));
+        sim.apply(Message::PackageFormEdit(StudentField::No, "17".into()));
+        let out = dir.join("ödev-1-teslim.kodevi-odev");
+        sim.apply(Message::PackageHandInPath(Some(out.clone())));
+        let back = Package::read(&std::fs::read(&out).unwrap()).unwrap();
+        let hand_in = back.hand_in.unwrap();
+        assert_eq!(hand_in.code, code);
+        assert_eq!(hand_in.student.ad, "Deniz Yılmaz");
+        assert_eq!(hand_in.student.no, "17");
+        let summary = hand_in.summary.unwrap();
+        assert_eq!(summary.gecen, summary.toplam);
+        assert!(summary.toplam > 0);
+        // The form closes, and nothing typed in it is kept.
+        let from = sim
+            .app
+            .exercise
+            .as_ref()
+            .unwrap()
+            .package
+            .as_deref()
+            .unwrap();
+        assert!(from.form.is_none());
+        let settings = String::from_utf8(state::to_bytes(&sim.app.settings())).unwrap();
+        assert!(!settings.contains("Deniz"), "{settings}");
+
+        // The list leads back to the package; a built-in one opens apart.
+        sim.apply(Message::ExerciseList);
+        sim.apply(Message::ExerciseShow);
+        assert!(!sim.app.exercise_list);
+        assert_eq!(sim.app.active_document().unwrap().id, doc);
+        sim.apply(Message::ExerciseOpen("iki-sayi".into()));
+        assert_eq!(sim.app.tabs.len(), tabs + 1);
+        assert!(sim.app.exercise.as_ref().unwrap().package.is_none());
+
+        // A file that is not a package says so and changes nothing else.
+        let bad = dir.join("bozuk.kodevi-odev");
+        std::fs::write(&bad, b"PK not really").unwrap();
+        sim.apply(Message::FileDropped(bad));
+        assert!(sim.app.notice.is_some());
+        assert!(sim.app.exercise.as_ref().unwrap().package.is_none());
+        assert_eq!(sim.app.tabs.len(), tabs + 1);
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]
