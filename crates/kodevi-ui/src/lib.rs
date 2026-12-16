@@ -19,6 +19,7 @@ pub mod fonts;
 pub mod guide;
 pub mod icons;
 mod notebook;
+pub mod package;
 mod palette;
 mod quick;
 mod recovery;

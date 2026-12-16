@@ -665,8 +665,15 @@ questions. Same hard rules as rounds 1 and 2; CI green before the next push.
    an `ek-kontrol.toml` that is never handed out.
 
 ### Ödev paketi (from docs/ODEV-PAKETI.md)
-- [ ] Package file: write and read `.kodevi-odev` safely (size and entry
+- [x] Package file: write and read `.kodevi-odev` safely (size and entry
       limits, no `..` or absolute paths), without a new dependency.
+      New `kodevi-ui::package`: a ZIP of a few named text files stored
+      without compression, with its own CRC-32 (D-072). Only six fixed
+      names are accepted; compressed, encrypted or foreign ZIPs, cut-off
+      files and wrong CRCs are refused, never a crash (tests cut and flip
+      every byte of a package). Checked that `unzip -t` and Python's
+      `zipfile` read the files Kodevi writes. Not tested: Windows
+      Explorer's own ZIP view (it should open them like any ZIP).
 - [ ] Student: open a package (Dosya aç, drag, command line), solve it in
       the Alıştırmalar panel, Kontrol et, "Teslim dosyası oluştur" with an
       optional name form that is never saved.
