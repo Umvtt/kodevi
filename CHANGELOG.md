@@ -25,6 +25,11 @@
   kaldırıldı; aynı anda tek bir program açık olur. Ctrl+F ile arama
   duruyor.
 
+- **Başlangıç:** Kodevi'nin ana sayfası yenilendi. Yeni program düğmesi,
+  küçük akış resimleriyle Programlarım, Örnekler ve Alıştırmalar burada.
+  Bir programın adını kalem simgesiyle değiştirebilir, çöp kutusuyla
+  silebilirsin; silmeden önce Kodevi sorar.
+
 - **Ödev paketi kaldırıldı:** Ödev paketi kaldırıldı; Kodevi öğrenciler
   için sade kalıyor.
 - **Kontrol et ve Hızlı dene daha güvenli:** Alıştırma kontrolünde ve

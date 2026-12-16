@@ -1452,3 +1452,22 @@ tree) and the rail, tabs and status bar of D-035.
   its × closes it.
 - Side cards (Rehber, Alıştırmalar, Ayarlar) open from ☰ and close with
   their own ×.
+
+## D-078 Başlangıç instead of Hoş geldin (2026-12-16)
+
+Round 5 C. Replaces the Hoş geldin page (D-035's welcome tab, its tip,
+theme and roadmap cards, and the recent-files list).
+
+- **What it shows**: "Merhaba!", Yeni program (the one strong button) and
+  Başka bir dosya aç; Programlarım; Örnekler; Alıştırmalar with how many
+  are solved, and Hatalarım, which opens Hata Defteri.
+- **Programlarım** lists the programs in Belgeler\Kodevi and recently
+  opened files from elsewhere that still exist, newest first, at most 24,
+  each with a small picture of its flowchart (files over 200 KB get an
+  icon instead). The list is read on a background thread each time
+  Başlangıç is shown, after open programs are saved.
+- **Rename and delete** are only offered for programs in Programlarım. A
+  rename keeps the extension and follows an open program. Delete asks
+  first and moves the file to `silinen-programlar` in Kodevi's data folder
+  instead of removing it, so a mistake can be undone by hand.
+- The theme choice lives only in Ayarlar now.

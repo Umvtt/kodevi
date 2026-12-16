@@ -10,7 +10,7 @@ metinleri yazan herkesin aynı sesle konuşması içindir.
 - Kısa cümleler kur. Her cümlede tek bir fikir olsun.
 - Yalnızca neyin yanlış olduğunu değil, ne yapılacağını da söyle.
 - Asla suçlama, alay etme ya da tek başına "Hata!" yazma.
-- Hata mesajlarında şaka yok. Hoş geldin ekranında biraz sıcaklık olabilir.
+- Hata mesajlarında şaka yok. Başlangıç ekranında biraz sıcaklık olabilir.
 - İyi bir Türkçe karşılığı varsa İngilizce kelime kullanma; ama öğrencilerin
   derste öğrendiği terimleri koru.
 

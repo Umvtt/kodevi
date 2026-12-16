@@ -64,7 +64,7 @@ fn settings(app: &Kodevi) -> Element<'_, Message> {
     let themes = column(
         ThemeKind::ALL
             .into_iter()
-            .map(|kind| super::welcome::theme_preview(app, kind)),
+            .map(|kind| theme_preview(app, kind)),
     )
     .spacing(m.space(2));
 
@@ -213,4 +213,98 @@ fn muted<'a>(app: &Kodevi, label: String) -> Element<'a, Message> {
         .line_height(metrics().ui_line_height)
         .style(style::text_color(color(p.muted_text)))
         .into()
+}
+
+/// A tiny picture of a theme: its panel, editor and four lines of colored
+/// code, `width` × `height` pixels.
+/// `frame` is the current theme's border colour, so the picture stands out
+/// from its card even when it shows a theme as dark as the card itself.
+fn theme_picture<'a>(
+    kind: ThemeKind,
+    frame: iced::Color,
+    width: f32,
+    height: f32,
+) -> Element<'a, Message> {
+    let m = metrics();
+    let tp = style::palette(kind);
+    // Bar lengths are fractions of the editor part, so the picture scales.
+    let unit = (width - 10.0) / 48.0;
+    let bar = |c: iced::Color, length: f32| {
+        container(Space::new())
+            .width(Length::Fixed((length * unit).max(2.0)))
+            .height(Length::Fixed((height / 13.0).clamp(2.0, 4.0)))
+            .style(style::surface(c, None, 2.0))
+    };
+    let gap = (height / 17.0).clamp(1.0, 4.0);
+    let code = column![
+        row![
+            bar(color(tp.syntax.keyword), 7.0),
+            bar(color(tp.syntax.function), 15.0)
+        ]
+        .spacing(gap),
+        row![
+            Space::new().width(4.0 * unit),
+            bar(color(tp.text), 8.0),
+            bar(color(tp.syntax.string), 11.0)
+        ]
+        .spacing(gap),
+        row![
+            Space::new().width(4.0 * unit),
+            bar(color(tp.syntax.builtin), 9.0),
+            bar(color(tp.syntax.number), 4.0)
+        ]
+        .spacing(gap),
+        row![bar(color(tp.syntax.comment), 20.0)],
+    ]
+    .spacing(gap);
+    let picture = row![
+        container(Space::new())
+            .width(Length::Fixed((width / 8.0).round()))
+            .height(Fill)
+            .style(style::surface(color(tp.panel), None, 0.0)),
+        container(code)
+            .padding((height / 8.0).round())
+            .width(Fill)
+            .height(Fill)
+            .style(style::surface(color(tp.editor), None, 0.0)),
+    ];
+    // The padding keeps the frame visible around the two filled parts.
+    container(picture)
+        .width(Length::Fixed(width))
+        .height(Length::Fixed(height))
+        .padding(m.border)
+        .style(style::surface(
+            color(tp.background),
+            Some(frame),
+            m.radius_small,
+        ))
+        .clip(true)
+        .into()
+}
+
+/// A theme card for the settings panel: the picture and the name. Clicking
+/// it switches the theme instantly.
+pub(crate) fn theme_preview(app: &Kodevi, kind: ThemeKind) -> Element<'_, Message> {
+    let m = metrics();
+    let p = style::palette(app.theme);
+    let selected = app.theme == kind;
+    button(
+        row![
+            theme_picture(kind, color(p.strong_border), 72.0, 44.0),
+            text(crate::theme_name(kind))
+                .size(m.ui_font_size)
+                .font(if selected {
+                    fonts::UI_MEDIUM
+                } else {
+                    fonts::UI
+                }),
+        ]
+        .spacing(m.space(3))
+        .align_y(Alignment::Center),
+    )
+    .width(Fill)
+    .padding(m.space(2))
+    .style(style::card_button(app.theme, selected))
+    .on_press(Message::ThemeSelected(kind))
+    .into()
 }

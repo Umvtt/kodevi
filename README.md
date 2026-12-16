@@ -44,8 +44,8 @@ açıklar, kodunu akış diyagramına dönüştürür.
 | Akış diyagramı | Hata kartı |
 | --- | --- |
 | ![Akış diyagramı](docs/ekran-goruntuleri/akis-gunduz-1366x768-100.png) | ![Hata kartı](docs/ekran-goruntuleri/hata-gunduz-1366x768-100.png) |
-| **Adım adım çalıştır** | **Hoş geldin** |
-| ![Adım adım çalıştırma](docs/ekran-goruntuleri/akis-adim-gece-1366x768-100.png) | ![Hoş geldin ekranı](docs/ekran-goruntuleri/hosgeldin-gece-1366x768-100.png) |
+| **Adım adım çalıştır** | **Başlangıç** |
+| ![Adım adım çalıştırma](docs/ekran-goruntuleri/akis-adim-gece-1366x768-100.png) | ![Başlangıç ekranı](docs/ekran-goruntuleri/baslangic-gece-1366x768-100.png) |
 
 Bütün ekranların görüntüleri: [docs/ekran-goruntuleri](docs/ekran-goruntuleri).
 
@@ -76,7 +76,7 @@ cargo xtask check
 Bir ekranı pencere açmadan PNG olarak çizmek için:
 
 ```bash
-cargo run --release -p kodevi-app -- --snapshot hosgeldin --tema gunduz
+cargo run --release -p kodevi-app -- --snapshot baslangic --tema gunduz
 ```
 
 ## Katkı

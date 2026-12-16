@@ -37,6 +37,7 @@ use crate::style::{self, color, metrics};
 pub(crate) use chrome::rename_id;
 pub(crate) use output::input_id as output_input_id;
 pub(crate) use quick::input_id as quick_input_id;
+pub(crate) use welcome::home_rename_id;
 
 /// The whole window.
 pub fn workbench(app: &Kodevi) -> Element<'_, Message> {

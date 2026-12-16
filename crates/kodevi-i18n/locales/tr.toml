@@ -7,7 +7,6 @@
 [uygulama]
 ic-sorun = "Kodevi'nin içinde beklenmedik bir sorun oldu. Bir daha dene."
 ad = "Kodevi"
-slogan = "Kod yaz, hatanı anla, akışını gör."
 
 [etkinlik]
 hatalar = "Hatalar"
@@ -70,7 +69,6 @@ yine-de-calistir = "Yine de çalıştır"
 vazgec = "Vazgeç"
 bir-daha-gosterme = "Bu ipucunu bir daha gösterme"
 
-[dosyalar]
 
 [hatalar]
 bos-baslik = "Hiç sorun yok"
@@ -93,30 +91,7 @@ calistirma = "Çalıştırma"
 riskli-kod = "Dosya silen ya da komut çalıştıran koddan önce ipucu göster"
 riskli-kod-aciklama = "İnternetten kopyalanan kod bazen dosyaları siler. Kodevi böyle kodu çalıştırmadan önce sana bir kez sorar."
 
-[hosgeldin]
-baslik = "Kodevi'ye hoş geldin"
-basla = "Başla"
-yeni-dosya = "Yeni kod dosyası"
-dosya-ac = "Dosya aç"
-son-dosyalar = "Son açılanlar"
-akis-ciz = "Akış diyagramı çiz"
-yakinda = "Yakında"
-ornekler = "Örnek programlar"
-ornekler-aciklama = "Birine tıkla, kodunu ve akışını incele."
-ne-var = "Ne var, ne yok?"
-ne-var-metin = "Kodevi'nin kalbi Hata Yardımcısı olacak: Python'un korkutucu İngilizce hata mesajlarını, hatanın nerede olduğunu, neden olduğunu ve nasıl düzelteceğini Türkçe anlatarak açıklayacak."
-yol-haritasi = "Yol haritası"
-gorunum = "Görünüm"
 
-[asama]
-temel = "Temel ve tasarım"
-editor = "Kod editörü"
-calistirma = "Programı çalıştırma"
-hata-yardimcisi = "Hata Yardımcısı"
-akis = "Akış diyagramı"
-kurulum = "Kurulum ve güncelleme"
-tamam = "Tamamlandı"
-siradaki = "Sıradaki"
 
 [ornek]
 toplam = "1'den n'ye toplam"
@@ -746,3 +721,23 @@ akisla = "Akış diyagramıyla çöz"
 akis-acik = "Kod şimdilik gizli. Akış diyagramını + noktalarıyla kur; bitince Koda uygula'ya bas."
 koda-uygula = "Koda uygula"
 kilitli = "Bu alıştırmayı akış diyagramıyla çözüyorsun. Kodu görmek için Alıştırmalar panelinde Koda uygula'ya bas."
+
+[baslangic]
+baslik = "Merhaba!"
+alt-baslik = "Yeni bir program yaz ya da kaldığın yerden devam et."
+yeni = "Yeni program"
+ac = "Başka bir dosya aç"
+programlarim = "Programlarım"
+bos = "Henüz bir programın yok. Yeni program'a bas; yazdıkların burada kendiliğinden saklanır."
+ornekler = "Örnekler"
+alistirmalar = "Alıştırmalar"
+alistirmalar-ac = "Alıştırmalar"
+cozulen = "{toplam} alıştırmadan {cozulen} tanesini çözdün."
+hatalarim = "Hatalarım"
+hatalarim-aciklama = "Karşılaştığın hatalar ve ne anlama geldikleri."
+yeniden-adlandir = "Adını değiştir"
+sil = "Sil"
+sil-baslik = "Program silinsin mi?"
+sil-soru = "{ad} silinecek ve Programlarım'dan kalkacak."
+silindi = "{ad} silindi."
+silinemedi = "{ad} silinemedi: {hata}"

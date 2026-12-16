@@ -179,7 +179,7 @@ fn rust_notices(tree: &str) -> String {
 /// The README's GIF: these snapshot pictures (Gündüz theme, 1366×768,
 /// 100 %) shown one after another, 2.5 seconds each.
 const GIF_FRAMES: [&str; 7] = [
-    "hosgeldin",
+    "baslangic",
     "akis",
     "akis-ekle",
     "akis-adim",
@@ -314,7 +314,7 @@ fn ico(images: &[(u32, Vec<u8>)]) -> Vec<u8> {
 
 /// Screens and themes known to `kodevi --snapshot`.
 const SCREENS: [&str; 29] = [
-    "hosgeldin",
+    "baslangic",
     "kod",
     "ayarlar",
     "akis",

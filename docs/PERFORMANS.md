@@ -28,7 +28,7 @@ Notes:
 - An edit that changes how every later line is coloured (typing `'''` near
   the top of a big file) still redoes the rest of the file once.
 - Performance pass (0.1.5 work, 2026-12-15): the flowchart is worked out
-  only in Akış mode; the example pictures on Hoş geldin are drawn once and
+  only in Akış mode; the example pictures on Başlangıç are drawn once and
   kept (redrawn only for a new theme). Culling more of the flowchart while
   panning was not needed: drawing it is a small part of a frame.
 - Real-window numbers (round 4): "window after" is the time from starting
@@ -41,5 +41,5 @@ Notes:
   all cores.
 - Memory at start (about 100 MB) is over the 80 MB budget. Not looked into
   yet: likely the software renderer's buffers, fonts and the example
-  pictures on Hoş geldin.
+  pictures on Başlangıç.
 - Still not measured: anything on old hardware.

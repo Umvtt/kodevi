@@ -34,6 +34,13 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 - [ ] Kodevi'yi kapatıp aç: en son açık olan program yeniden açılmalı.
 - [ ] Ekran ölçeği %100 ve %125, 1366×768: üst çubukta hiçbir şey taşmamalı ya da üst üste binmemeli.
 
+## Başlangıç
+
+- [ ] Logoya bas: Başlangıç açılmalı; Programlarım'da kaydettiğin programlar en yenisi başta, küçük akış resimleriyle görünmeli.
+- [ ] Bir programın kalemine bas, yeni ad yaz, Enter: Belgeler\Kodevi içindeki dosyanın adı da değişmeli.
+- [ ] Bir programın çöp kutusuna bas: önce soru çıkmalı; Vazgeç programı bırakmalı, Sil listeden kaldırmalı.
+- [ ] Alıştırmalar kartı alıştırma listesini, Hatalarım kartı Hata Defteri'ni açmalı.
+
 ## Kodevi programları (.kdv)
 
 - [ ] Yeni bir program yaz, sonra ☰ → Farklı kaydet: kaydetme penceresi "Kodevi programları" türüyle ve `.kdv` adıyla açılmalı. Kaydedilen dosya Not Defteri'nde düz Python olarak görünmeli.

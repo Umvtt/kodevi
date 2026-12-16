@@ -974,9 +974,17 @@ names only, push to main one step at a time with CI green. Version stays
       Programlarım, an exercise going on from its saved answer, the
       fallback. Not tested: a real OneDrive or network Belgeler on Windows,
       and the save timing by hand.
-- [ ] Başlangıç (home) instead of Hoş geldin: Yeni program, Programlarım
+- [x] Başlangıç (home) instead of Hoş geldin: Yeni program, Programlarım
       with pictures, Örnekler, Alıştırmalar; rename and delete there;
-      Hatalarım link.
+      Hatalarım link (D-078). Delete moves the file to
+      `silinen-programlar` in Kodevi's data folder rather than removing it.
+      Recent files from elsewhere show too, without rename and delete.
+      Screen `hosgeldin` is now `baslangic`. Checklist: "Yeni program" is
+      the one strong button and the first thing read; nothing technical;
+      cards are 40 px targets or bigger; Örnekler and Alıştırmalar need a
+      scroll at 1366×768. Not tested: a Belgeler folder with many programs
+      on a slow PC (the pictures are worked out in the background), and
+      deleting across drives (OneDrive) on Windows.
 - [ ] Output only when it matters; error cards there; variables and İz
       tablosu inside the Adım adım card; Hızlı dene only if it fits the ☰
       menu.

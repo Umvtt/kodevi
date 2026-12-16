@@ -184,6 +184,30 @@ pub fn confirm(app: &Kodevi) -> Option<Element<'_, Message>> {
                 ],
             )
         }
+        Confirm::DeleteProgram => {
+            let name = app
+                .home_delete
+                .as_deref()
+                .map(|path| crate::programs::stem(&crate::files::display_name(path)))
+                .unwrap_or_default();
+            (
+                t!("baslangic.sil-baslik").to_string(),
+                t!("baslangic.sil-soru", ad = name),
+                row![
+                    action(
+                        t!("onay.iptal"),
+                        ButtonKind::Primary,
+                        Message::ConfirmCancel
+                    ),
+                    Space::new().width(Fill),
+                    action(
+                        t!("baslangic.sil"),
+                        ButtonKind::Secondary,
+                        Message::ConfirmDiscard
+                    ),
+                ],
+            )
+        }
         Confirm::OpenLarge => {
             let (name, megabytes) = app
                 .large_pending

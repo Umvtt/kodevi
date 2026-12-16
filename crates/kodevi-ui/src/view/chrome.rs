@@ -26,7 +26,7 @@ pub fn rename_id() -> iced::widget::Id {
     iced::widget::Id::new("kodevi-program-adi")
 }
 
-fn floating_tip<'a>(
+pub(crate) fn floating_tip<'a>(
     app: &Kodevi,
     content: impl Into<Element<'a, Message>>,
     hint: &'a str,
@@ -44,7 +44,7 @@ fn floating_tip<'a>(
 }
 
 /// A labelled button of the bar.
-fn bar_button<'a>(
+pub(crate) fn bar_button<'a>(
     app: &Kodevi,
     glyph: Icon,
     label: &'a str,

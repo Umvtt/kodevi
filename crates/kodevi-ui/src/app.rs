@@ -55,8 +55,8 @@ pub enum BottomTab {
 /// Every screen that can be rendered with `kodevi --snapshot`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Screen {
-    /// Welcome tab with the file panel open.
-    Hosgeldin,
+    /// Başlangıç with a few programs in Programlarım.
+    Baslangic,
     /// An example program open in the code view, bottom panel visible.
     Kod,
     /// The settings panel.
@@ -164,6 +164,8 @@ pub enum Confirm {
     About,
     /// The short tour at the first start: step 0, 1 or 2 of [`TOUR_STEPS`].
     Tour(u8),
+    /// Başlangıç: delete [`Kodevi::home_delete`]?
+    DeleteProgram,
 }
 
 /// How many steps the first-start tour has (kept short on purpose).
@@ -187,7 +189,7 @@ pub const AUTOSAVE_DELAY: Duration = Duration::from_millis(1_500);
 
 impl Screen {
     pub const ALL: [Screen; 29] = [
-        Screen::Hosgeldin,
+        Screen::Baslangic,
         Screen::Kod,
         Screen::Ayarlar,
         Screen::Akis,
@@ -221,7 +223,7 @@ impl Screen {
     /// The name used on the command line.
     pub fn key(self) -> &'static str {
         match self {
-            Screen::Hosgeldin => "hosgeldin",
+            Screen::Baslangic => "baslangic",
             Screen::Kod => "kod",
             Screen::Ayarlar => "ayarlar",
             Screen::Akis => "akis",
@@ -395,6 +397,12 @@ pub struct Kodevi {
     pub(crate) menu: bool,
     /// The new name being typed for the program, while renaming.
     pub(crate) rename: Option<String>,
+    /// Başlangıç's Programlarım, newest first (read in the background).
+    pub(crate) home: Vec<crate::programs::Program>,
+    /// A program being renamed on Başlangıç: its file and the typed name.
+    pub(crate) home_rename: Option<(PathBuf, String)>,
+    /// The program [`Confirm::DeleteProgram`] asks about.
+    pub(crate) home_delete: Option<PathBuf>,
     /// Bumped by every run, so events from an older run are ignored.
     run_generation: u64,
     /// Run this document once its save succeeds (Çalıştır saves first).
@@ -564,6 +572,8 @@ pub(crate) struct ActiveRun {
 pub enum Message {
     /// An activity bar item was clicked: open its panel, or close it if open.
     TogglePanel(Panel),
+    /// Opens a side card (Başlangıç's Alıştırmalar and Hatalarım).
+    OpenPanel(Panel),
     OpenExample(usize),
     /// Ctrl+N: an empty, unsaved Python file.
     NewFile,
@@ -595,6 +605,14 @@ pub enum Message {
     RenameInput(String),
     /// Enter in the name field.
     RenameDone,
+    /// Başlangıç's list of programs was read.
+    HomeListed(Vec<crate::programs::Program>),
+    /// Rename a program on Başlangıç: start, type, Enter.
+    HomeRename(PathBuf),
+    HomeRenameInput(String),
+    HomeRenameDone,
+    /// Delete a program on Başlangıç (asks first).
+    HomeDelete(PathBuf),
     /// Answers to [`Confirm`].
     ConfirmSave,
     ConfirmDiscard,
@@ -849,6 +867,7 @@ impl Kodevi {
         if app.programs.as_ref().is_some_and(|f| f.fallback) && app.notice.is_none() {
             app.notice = Some(Notice::info(t!("programlar.belgeler-yok")));
         }
+        tasks.push(app.refresh_home());
         // A file from the command line; Hoş geldin stays behind it in case
         // the file cannot be opened.
         if !app.session_loading
@@ -1035,6 +1054,9 @@ impl Kodevi {
             autosave_pending: HashSet::new(),
             menu: false,
             rename: None,
+            home: Vec::new(),
+            home_rename: None,
+            home_delete: None,
             risk_ok: HashSet::new(),
             risk_tips: true,
             can_uninstall: false,
@@ -1061,11 +1083,27 @@ impl Kodevi {
             app.mode = Mode::Kod;
         }
         match screen {
-            Screen::Hosgeldin => {
-                app.recent = vec![
-                    PathBuf::from(r"C:\Users\ogrenci\Belgeler\Python\odev-3.py"),
-                    PathBuf::from(r"D:\okul\proje\oyun.py"),
+            Screen::Baslangic => {
+                let folder = PathBuf::from(r"C:\Users\ogrenci\Belgeler\Kodevi");
+                let programs = [
+                    ("Programım 3", 4),
+                    ("Hesap makinesi", 1),
+                    ("Tahmin oyunu", 2),
                 ];
+                app.home = programs
+                    .into_iter()
+                    .map(|(name, example)| crate::programs::Program {
+                        path: folder.join(format!("{name}.kdv")),
+                        name: name.to_string(),
+                        changed: std::time::SystemTime::UNIX_EPOCH,
+                        own: true,
+                        picture: crate::programs::picture(crate::examples::all()[example].code),
+                    })
+                    .collect();
+                app.solved = ["selam", "iki-sayi", "tek-cift"]
+                    .into_iter()
+                    .map(String::from)
+                    .collect();
             }
             Screen::Kod => {
                 let _ = app.update(Message::OpenExample(4));
@@ -1626,45 +1664,113 @@ impl Kodevi {
     /// Gives a program a new name. A program with a file is renamed on
     /// disk; one without a file keeps the name for its first save.
     fn rename_program(&mut self, id: u64, typed: &str) {
-        let typed = typed.trim();
         let Some(doc) = self.document(id) else {
             return;
         };
-        if typed.is_empty() || typed == crate::programs::stem(&doc.name) {
-            return;
+        match doc.path.clone() {
+            Some(old) => {
+                self.rename_path(&old, typed);
+            }
+            None => {
+                let typed = typed.trim();
+                if !typed.is_empty() {
+                    let name = files::save_name(&crate::programs::clean(typed), false, false);
+                    if let Some(doc) = self.document_mut(id) {
+                        doc.name = name;
+                    }
+                }
+            }
+        }
+    }
+
+    /// Renames a program's file, keeping its extension, and follows it in
+    /// an open program and the recent list. Says why when it cannot.
+    fn rename_path(&mut self, old: &std::path::Path, typed: &str) -> Option<PathBuf> {
+        let typed = typed.trim();
+        let current = crate::programs::stem(&files::display_name(old));
+        if typed.is_empty() || typed == current {
+            return None;
         }
         let clean = crate::programs::clean(typed);
-        let Some(old) = doc.path.clone() else {
-            let name = files::save_name(&clean, false, false);
-            if let Some(doc) = self.document_mut(id) {
-                doc.name = name;
-            }
-            return;
-        };
         let extension = old
             .extension()
             .map(|e| e.to_string_lossy().into_owned())
             .unwrap_or_else(|| files::KDV.to_string());
         let new = old.with_file_name(format!("{clean}.{extension}"));
-        if new.exists() && !same_file(&new, &old) {
+        if new.exists() && !same_file(&new, old) {
             self.notice = Some(Notice::error(t!("ust.ad-var", ad = clean)));
-            return;
+            return None;
         }
-        if let Err(error) = std::fs::rename(&old, &new)
+        if let Err(error) = std::fs::rename(old, &new)
             && old.exists()
         {
             self.notice = Some(Notice::error(t!(
                 "ust.ad-degismedi",
                 hata = error.to_string()
             )));
-            return;
+            return None;
         }
-        self.recent.retain(|p| *p != old);
-        if let Some(doc) = self.document_mut(id) {
-            doc.name = files::display_name(&new);
-            doc.path = Some(new.clone());
+        self.recent.retain(|p| p != old);
+        for doc in &mut self.documents {
+            if doc.path.as_deref() == Some(old) {
+                doc.name = files::display_name(&new);
+                doc.path = Some(new.clone());
+            }
         }
         self.remember(&new);
+        Some(new)
+    }
+
+    /// Reads Başlangıç's list of programs in the background.
+    fn refresh_home(&mut self) -> Task<Message> {
+        if self.autosave {
+            self.save_all_now();
+        }
+        let folder = self.programs.as_ref().map(|f| f.path.clone());
+        let recent = self.recent.clone();
+        in_background(
+            "programlar",
+            move || Ok(crate::programs::list(folder.as_deref(), &recent)),
+            |listed| Message::HomeListed(listed.unwrap_or_default()),
+        )
+    }
+
+    /// Deletes the program [`Confirm::DeleteProgram`] asked about: it is
+    /// closed if open, and its file moves to a bin in Kodevi's data folder
+    /// (D-078).
+    fn delete_program(&mut self) -> Task<Message> {
+        let Some(path) = self.home_delete.take() else {
+            return Task::none();
+        };
+        let open: Vec<u64> = self
+            .documents
+            .iter()
+            .filter(|d| d.path.as_ref() == Some(&path))
+            .map(|d| d.id)
+            .collect();
+        for id in open {
+            self.close_document(id);
+        }
+        let bin = match (&self.data_root, &self.programs) {
+            (Some(root), _) => root.join(crate::programs::BIN),
+            (None, Some(folder)) => folder.path.join(crate::programs::BIN),
+            (None, None) => return Task::none(),
+        };
+        let name = crate::programs::stem(&files::display_name(&path));
+        match crate::programs::delete(&path, &bin) {
+            Ok(_) => {
+                self.recent.retain(|p| *p != path);
+                self.notice = Some(Notice::info(t!("baslangic.silindi", ad = name)));
+            }
+            Err(error) => {
+                self.notice = Some(Notice::error(t!(
+                    "baslangic.silinemedi",
+                    ad = name,
+                    hata = error.to_string()
+                )));
+            }
+        }
+        self.refresh_home()
     }
 
     /// One program at a time: before another program comes to the front,
@@ -1762,6 +1868,12 @@ impl Kodevi {
 
     fn update_inner(&mut self, message: Message) -> Task<Message> {
         match message {
+            Message::OpenPanel(panel) => {
+                if panel == Panel::Alistirmalar {
+                    self.exercise_list = true;
+                }
+                self.panel = Some(panel);
+            }
             Message::TogglePanel(panel) => {
                 self.panel = if self.panel == Some(panel) {
                     None
@@ -1782,13 +1894,38 @@ impl Kodevi {
                 }
             }
             Message::Flow(message) => return self.flow_update(message),
-            Message::ShowWelcome => match self.tabs.iter().position(|t| *t == Tab::Welcome) {
-                Some(index) => self.active_tab = index,
-                None => {
-                    self.tabs.insert(0, Tab::Welcome);
-                    self.active_tab = 0;
+            Message::ShowWelcome => {
+                match self.tabs.iter().position(|t| *t == Tab::Welcome) {
+                    Some(index) => self.active_tab = index,
+                    None => {
+                        self.tabs.insert(0, Tab::Welcome);
+                        self.active_tab = 0;
+                    }
                 }
-            },
+                return self.refresh_home();
+            }
+            Message::HomeListed(programs) => self.home = programs,
+            Message::HomeRename(path) => {
+                let name = files::display_name(&path);
+                self.home_rename = Some((path, crate::programs::stem(&name)));
+                return iced::widget::operation::focus(crate::view::home_rename_id());
+            }
+            Message::HomeRenameInput(typed) => {
+                if let Some((_, name)) = &mut self.home_rename {
+                    *name = typed;
+                }
+            }
+            Message::HomeRenameDone => {
+                if let Some((path, typed)) = self.home_rename.take() {
+                    self.rename_path(&path, &typed);
+                    return self.refresh_home();
+                }
+            }
+            Message::HomeDelete(path) => {
+                self.home_rename = None;
+                self.home_delete = Some(path);
+                self.confirm = Some(Confirm::DeleteProgram);
+            }
             Message::NewFileIn(mode) => {
                 self.mode = mode;
                 return self.update_inner(Message::NewFile);
@@ -1921,6 +2058,7 @@ impl Kodevi {
                 Some(Confirm::CloseTab(id)) => self.close_document(id),
                 Some(Confirm::Quit) => return self.quit(),
                 Some(Confirm::Uninstall) => return self.uninstall(),
+                Some(Confirm::DeleteProgram) => return self.delete_program(),
                 Some(
                     Confirm::Recover
                     | Confirm::OpenLarge
@@ -1939,6 +2077,7 @@ impl Kodevi {
                 Some(Confirm::Recover) => self.recovery_found = None,
                 Some(Confirm::OpenLarge) => self.large_pending = None,
                 Some(Confirm::LastWorking) => self.restore = None,
+                Some(Confirm::DeleteProgram) => self.home_delete = None,
                 // Geç, Esc or a click outside: the tour is not shown again.
                 Some(Confirm::Tour(_)) => self.tour_seen = true,
                 _ => {}
@@ -2175,6 +2314,7 @@ impl Kodevi {
             Message::DismissNotice => self.notice = None,
             Message::Escape if self.menu => self.menu = false,
             Message::Escape if self.rename.is_some() => self.rename = None,
+            Message::Escape if self.home_rename.is_some() => self.home_rename = None,
             Message::Escape => {
                 // The same as Vazgeç or a click outside the question.
                 if self.confirm.is_some() {
@@ -2328,9 +2468,12 @@ impl Kodevi {
                     Some(Confirm::Tour(_)) => Message::TourNext,
                     // Here the highlighted button is the safe one: Vazgeç
                     // or Kapat.
-                    Some(Confirm::Quit | Confirm::Uninstall | Confirm::About) => {
-                        Message::ConfirmCancel
-                    }
+                    Some(
+                        Confirm::Quit
+                        | Confirm::Uninstall
+                        | Confirm::About
+                        | Confirm::DeleteProgram,
+                    ) => Message::ConfirmCancel,
                     None => return Task::none(),
                 };
                 return self.update_inner(primary);
@@ -5991,6 +6134,68 @@ mod tests {
         assert_eq!(sim.app.tabs[sim.app.active_tab], Tab::Document(id));
         assert!(matches!(sim.app.output.status, crate::run::Status::Idle));
         assert!(!root.join("silinmesin.txt").exists());
+    }
+
+    #[test]
+    fn baslangic_lists_renames_and_deletes_programs() {
+        use crate::snapshot::simulator::Simulator;
+
+        let root = crate::recovery::tests::temp_root("baslangic");
+        let folder = root.join("Kodevi");
+        std::fs::create_dir_all(&folder).unwrap();
+        std::fs::write(folder.join("Programım 1.kdv"), "print(1)\n").unwrap();
+        std::thread::sleep(Duration::from_millis(20));
+        std::fs::write(folder.join("Oyun.kdv"), "x = input()\nprint(x)\n").unwrap();
+        let mut app = Kodevi::new(ThemeKind::Gece);
+        app.data_root = Some(root.clone());
+        app.programs = Some(crate::programs::Folder {
+            path: folder.clone(),
+            fallback: false,
+        });
+        let mut sim = Simulator::new(app);
+
+        // Newest first, each with a picture.
+        sim.apply(Message::ShowWelcome);
+        let names: Vec<&str> = sim.app.home.iter().map(|p| p.name.as_str()).collect();
+        assert_eq!(names, ["Oyun", "Programım 1"]);
+        assert!(sim.app.home.iter().all(|p| p.picture.is_some()));
+
+        // Rename: the file and the open program follow.
+        sim.apply(Message::OpenRecent(folder.join("Oyun.kdv")));
+        let id = sim.app.active_document().unwrap().id;
+        sim.apply(Message::ShowWelcome);
+        sim.apply(Message::HomeRename(folder.join("Oyun.kdv")));
+        sim.apply(Message::HomeRenameInput("Tahmin: oyunu".into()));
+        sim.apply(Message::HomeRenameDone);
+        assert!(folder.join("Tahmin oyunu.kdv").exists());
+        assert!(!folder.join("Oyun.kdv").exists());
+        assert_eq!(sim.app.document(id).unwrap().name, "Tahmin oyunu.kdv");
+        assert!(sim.app.home.iter().any(|p| p.name == "Tahmin oyunu"));
+        // A taken name is refused with a note.
+        sim.apply(Message::HomeRename(folder.join("Tahmin oyunu.kdv")));
+        sim.apply(Message::HomeRenameInput("Programım 1".into()));
+        sim.apply(Message::HomeRenameDone);
+        assert!(folder.join("Tahmin oyunu.kdv").exists());
+        assert!(sim.app.notice.as_ref().is_some_and(|n| n.error));
+
+        // Delete asks first; Vazgeç keeps it, Sil moves it to the bin and
+        // closes it.
+        sim.apply(Message::HomeDelete(folder.join("Tahmin oyunu.kdv")));
+        assert_eq!(sim.app.confirm, Some(Confirm::DeleteProgram));
+        sim.apply(Message::ConfirmCancel);
+        assert!(folder.join("Tahmin oyunu.kdv").exists());
+        sim.apply(Message::HomeDelete(folder.join("Tahmin oyunu.kdv")));
+        sim.apply(Message::ConfirmDiscard);
+        assert!(!folder.join("Tahmin oyunu.kdv").exists());
+        assert!(
+            root.join(crate::programs::BIN)
+                .join("Tahmin oyunu.kdv")
+                .exists()
+        );
+        assert!(sim.app.document(id).is_none());
+        let names: Vec<&str> = sim.app.home.iter().map(|p| p.name.as_str()).collect();
+        assert_eq!(names, ["Programım 1"]);
+        let _ = std::fs::remove_dir_all(root);
     }
 
     #[test]

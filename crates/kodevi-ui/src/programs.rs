@@ -7,6 +7,8 @@
 //! folder and says so once.
 
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
+use std::time::SystemTime;
 
 use crate::files;
 
@@ -180,6 +182,114 @@ pub fn clean(name: &str) -> String {
     }
 }
 
+/// The folder in Kodevi's data folder that deleted programs move to.
+pub const BIN: &str = "silinen-programlar";
+
+/// How many programs Başlangıç shows.
+pub const SHOWN: usize = 24;
+/// Files bigger than this get no picture on Başlangıç.
+const PICTURE_MAX_BYTES: u64 = 200_000;
+
+/// A small picture of a program's flowchart (its main program).
+pub type Picture = Arc<(kodevi_akis::chart::Diagram, kodevi_akis::layout::Layout)>;
+
+/// One program on Başlangıç.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Program {
+    pub path: PathBuf,
+    pub name: String,
+    pub changed: SystemTime,
+    /// In Programlarım, so it can be renamed and deleted there. Recent
+    /// files from elsewhere are only opened.
+    pub own: bool,
+    pub picture: Option<Picture>,
+}
+
+/// The programs for Başlangıç: those in `folder` (`.kdv` and `.py`) and
+/// recently opened files from elsewhere that still exist, newest first, at
+/// most [`SHOWN`]. Reads the files, so it runs on a background thread.
+pub fn list(folder: Option<&Path>, recent: &[PathBuf]) -> Vec<Program> {
+    let mut programs = Vec::new();
+    if let Some(folder) = folder
+        && let Ok(entries) = std::fs::read_dir(folder)
+    {
+        for entry in entries.flatten() {
+            let path = entry.path();
+            if let Some(program) = program(&path, true) {
+                programs.push(program);
+            }
+        }
+    }
+    for path in recent {
+        let inside = folder.is_some_and(|f| path.parent() == Some(f));
+        if !inside
+            && !programs.iter().any(|p| p.path == *path)
+            && let Some(program) = program(path, false)
+        {
+            programs.push(program);
+        }
+    }
+    programs.sort_by(|a, b| b.changed.cmp(&a.changed).then(a.name.cmp(&b.name)));
+    programs.truncate(SHOWN);
+    for program in &mut programs {
+        program.picture = std::fs::metadata(&program.path)
+            .ok()
+            .filter(|meta| meta.len() <= PICTURE_MAX_BYTES)
+            .and_then(|_| std::fs::read_to_string(&program.path).ok())
+            .and_then(|code| picture(&code));
+    }
+    programs
+}
+
+fn program(path: &Path, own: bool) -> Option<Program> {
+    if !(files::is_kdv(path) || files::is_python(path)) {
+        return None;
+    }
+    let meta = std::fs::metadata(path).ok()?;
+    if !meta.is_file() {
+        return None;
+    }
+    Some(Program {
+        name: stem(&files::display_name(path)),
+        changed: meta.modified().unwrap_or(SystemTime::UNIX_EPOCH),
+        path: path.to_path_buf(),
+        own,
+        picture: None,
+    })
+}
+
+/// The main program of `code` as a laid-out flowchart.
+pub fn picture(code: &str) -> Option<Picture> {
+    use kodevi_akis::layout::{Metrics, Words, layout};
+    let chart = kodevi_akis::chart::chart(code);
+    let diagram = chart.diagrams.into_iter().find(|d| d.function.is_none())?;
+    let laid = layout(&diagram, Words::Turkish, Metrics::default());
+    Some(Arc::new((diagram, laid)))
+}
+
+/// Moves a deleted program into `bin` instead of removing it, so a
+/// mistake can still be undone by hand. Returns where it went.
+pub fn delete(path: &Path, bin: &Path) -> std::io::Result<PathBuf> {
+    std::fs::create_dir_all(bin)?;
+    let name = files::display_name(path);
+    let (base, extension) = match name.rsplit_once('.') {
+        Some((base, extension)) => (base.to_string(), format!(".{extension}")),
+        None => (name.clone(), String::new()),
+    };
+    let mut target = bin.join(&name);
+    let mut n = 2;
+    while target.exists() {
+        target = bin.join(format!("{base} ({n}){extension}"));
+        n += 1;
+    }
+    if std::fs::rename(path, &target).is_err() {
+        // Another drive (a OneDrive Belgeler, say): copy, then remove.
+        std::fs::copy(path, &target)?;
+        std::fs::remove_file(path)?;
+    }
+    Ok(target)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -244,5 +354,45 @@ mod tests {
             Some(PathBuf::from("D:\\Okul\\Belgeler"))
         );
         assert_eq!(parse_reg_value("hata"), None);
+    }
+
+    #[test]
+    fn the_list_has_programs_only_newest_first() {
+        let dir = temp("list");
+        std::fs::write(dir.join("eski.kdv"), "print(1)\n").unwrap();
+        std::fs::write(dir.join("not.txt"), "").unwrap();
+        std::fs::create_dir(dir.join("klasor.kdv")).unwrap();
+        std::thread::sleep(std::time::Duration::from_millis(20));
+        std::fs::write(dir.join("yeni.py"), "print(2)\n").unwrap();
+        let elsewhere = temp("list-baska");
+        std::fs::write(elsewhere.join("odev.py"), "x = 1\n").unwrap();
+        let recent = [
+            elsewhere.join("odev.py"),
+            elsewhere.join("yok.py"),
+            dir.join("eski.kdv"),
+        ];
+        let programs = list(Some(&dir), &recent);
+        let names: Vec<&str> = programs.iter().map(|p| p.name.as_str()).collect();
+        assert_eq!(names, ["odev.py", "yeni.py", "eski"]);
+        assert!(!programs[0].own);
+        assert!(programs[1].own && programs[2].own);
+        assert!(programs.iter().all(|p| p.picture.is_some()));
+        assert!(list(Some(&dir.join("yok")), &[]).is_empty());
+        let _ = std::fs::remove_dir_all(&dir);
+        let _ = std::fs::remove_dir_all(&elsewhere);
+    }
+
+    #[test]
+    fn a_deleted_program_goes_to_the_bin() {
+        let dir = temp("silme");
+        let bin = dir.join("silinenler");
+        for _ in 0..2 {
+            std::fs::write(dir.join("Programım 1.kdv"), "print(1)\n").unwrap();
+            delete(&dir.join("Programım 1.kdv"), &bin).unwrap();
+        }
+        assert!(!dir.join("Programım 1.kdv").exists());
+        assert!(bin.join("Programım 1.kdv").exists());
+        assert!(bin.join("Programım 1 (2).kdv").exists());
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }
