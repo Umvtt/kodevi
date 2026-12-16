@@ -1,6 +1,8 @@
 //! Kodevi's entry point.
 //!
 //! - `kodevi`: opens the editor.
+//! - `kodevi dosya.py` or `kodevi odev.kodevi-odev`: opens the editor with
+//!   that file (nothing runs until the student presses a button).
 //! - `kodevi --yazilim-cizimi`: forces the software renderer (for PCs whose
 //!   graphics driver is too old or broken). Without it, Kodevi tries the GPU
 //!   first and falls back to software drawing on its own.
@@ -29,7 +31,7 @@ fn main() -> ExitCode {
 
     let args: Vec<String> = std::env::args().skip(1).collect();
     match cli::parse(&args) {
-        Ok(cli::Command::Run) => run(),
+        Ok(cli::Command::Run(start)) => run(start),
         Ok(cli::Command::SoftwareRendering(rest)) => cli::rerun_with_software_rendering(&rest),
         Ok(cli::Command::Snapshot(request, path)) => cli::snapshot(request, &path),
         Ok(cli::Command::Update) => cli::update(),
@@ -49,9 +51,9 @@ fn main() -> ExitCode {
     }
 }
 
-fn run() -> ExitCode {
+fn run(start: Option<std::path::PathBuf>) -> ExitCode {
     let mut app = iced::application(
-        kodevi_ui::Kodevi::boot,
+        move || kodevi_ui::Kodevi::boot_with(start.clone()),
         kodevi_ui::Kodevi::update,
         kodevi_ui::Kodevi::view,
     )

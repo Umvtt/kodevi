@@ -391,6 +391,8 @@ pub struct Kodevi {
     /// The files of the last session are still loading; the session file
     /// must not be overwritten with an empty list meanwhile.
     session_loading: bool,
+    /// A file named on the command line, opened once the session has loaded.
+    start_file: Option<PathBuf>,
     /// Set once Kodevi has started closing.
     quitting: bool,
     /// Indent and auto-close, the same for every open file.
@@ -841,7 +843,15 @@ impl Kodevi {
     /// An update downloaded in an earlier session is offered right away.
     /// Otherwise Kodevi checks a few seconds after starting, at most once a day.
     pub fn boot() -> (Self, Task<Message>) {
+        Self::boot_with(None)
+    }
+
+    /// Like [`Kodevi::boot`], then opens `start` (a program or an ödev
+    /// paketi given on the command line) once the last session has loaded.
+    /// Opening never runs anything.
+    pub fn boot_with(start: Option<PathBuf>) -> (Self, Task<Message>) {
         let mut app = Self::new(ThemeKind::Gece);
+        app.start_file = start;
         let mut tasks = vec![iced::system::theme().map(Message::SystemMode)];
         if let Ok(updater) = Updater::new() {
             let pending = updater.pending();
@@ -872,9 +882,15 @@ impl Kodevi {
                 app.confirm = Some(Confirm::Tour(0));
             }
         }
+        // A file from the command line; Hoş geldin stays behind it in case
+        // the file cannot be opened.
+        if !app.session_loading
+            && let Some(path) = app.start_file.take()
+        {
+            tasks.push(app.open_path(path));
         // Nothing to reopen: start straight on an empty program, shown as
         // a flowchart (D-043). Hoş geldin is one click away on the logo.
-        if app.documents.is_empty() && !app.session_loading {
+        } else if app.documents.is_empty() && !app.session_loading {
             let _ = app.update(Message::NewFile);
             app.tabs.retain(|t| *t != Tab::Welcome);
             app.active_tab = app.tabs.len().saturating_sub(1);
@@ -1028,6 +1044,7 @@ impl Kodevi {
             preview_pending: false,
             session_written: Session::default(),
             session_loading: false,
+            start_file: None,
             quitting: false,
             editor_config: kodevi_editor::Config::default(),
             palette: None,
@@ -1946,6 +1963,9 @@ impl Kodevi {
                 self.recent = recent;
                 if let Some(Some(id)) = active.and_then(|i| ids.get(i)).copied() {
                     self.show_document(id);
+                }
+                if let Some(path) = self.start_file.take() {
+                    return self.open_path(path);
                 }
             }
             Message::OpenRecent(path) => return self.open_path(path),
@@ -6623,6 +6643,32 @@ mod tests {
         sim.key(Key::Named(key::Named::F5), Modifiers::empty(), None);
         assert!(sim.app.crash.as_ref().unwrap().first);
         assert_eq!(sim.app.notebook[&rule].sayi, 1);
+    }
+
+    #[test]
+    fn a_file_from_the_command_line_opens_after_the_last_session_and_runs_nothing() {
+        use crate::snapshot::simulator::Simulator;
+
+        let root = crate::recovery::tests::temp_root("komut-satiri");
+        let file = root.join("odev.py");
+        std::fs::write(&file, "open('silinmesin.txt', 'w').write('x')\n").unwrap();
+        let mut app = Kodevi::new(ThemeKind::Gece);
+        app.data_root = Some(root.clone());
+        app.start_file = Some(file.clone());
+        app.session_loading = true;
+        let mut sim = Simulator::new(app);
+        sim.apply(Message::SessionLoaded(Vec::new(), None));
+        assert!(sim.app.start_file.is_none());
+        let id = sim
+            .app
+            .documents
+            .iter()
+            .find(|d| d.path.as_ref() == Some(&file))
+            .map(|d| d.id)
+            .expect("the file is open");
+        assert_eq!(sim.app.tabs[sim.app.active_tab], Tab::Document(id));
+        assert!(matches!(sim.app.output.status, crate::run::Status::Idle));
+        assert!(!root.join("silinmesin.txt").exists());
     }
 
     #[test]

@@ -1342,3 +1342,13 @@ The owner took the recommended answers in docs/ODEV-PAKETI.md.
   `[[kontrol]]` tables as an exercise) next to the hand-ins; it is used
   only on the teacher's computer.
 
+
+## D-073 A file on the command line, for the real-window test (2026-12-16)
+
+Round 4 asks CI to open a program and an ödev paketi in the real installed
+window. `kodevi dosya.py` and `kodevi odev.kodevi-odev` now open that file
+once the last session has loaded, through the same path as Dosya aç, so
+nothing runs until the student presses a button. Only one file is taken;
+unknown flags are still ignored. This is not the double-click file type
+(not in this round): Kodevi registers nothing with Windows. It does make a
+file type later a small step, if the owner wants one.

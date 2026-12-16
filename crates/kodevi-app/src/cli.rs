@@ -9,7 +9,8 @@ use kodevi_ui::Screen;
 use kodevi_ui::snapshot::{self, SnapshotRequest};
 
 pub enum Command {
-    Run,
+    /// Open the window, with a program or an ödev paketi to open, if given.
+    Run(Option<PathBuf>),
     /// Run again with the software renderer forced; holds the other arguments.
     SoftwareRendering(Vec<String>),
     Snapshot(SnapshotRequest, PathBuf),
@@ -23,7 +24,7 @@ pub enum Command {
     RulesTest,
 }
 
-const USAGE: &str = "usage: kodevi [--yazilim-cizimi] | kodevi --guncelle | kodevi --surum \
+const USAGE: &str = "usage: kodevi [--yazilim-cizimi] [file.py | file.kodevi-odev] | kodevi --guncelle | kodevi --surum \
 | kodevi --kaldir | kodevi rules test \
 | kodevi --snapshot <screen> [--tema gece|gunduz|yuksek-kontrast] [--boyut 1366x768] \
 [--olcek 1.5] [--cikti file.png]";
@@ -61,7 +62,13 @@ pub fn parse(args: &[String]) -> Result<Command, String> {
         return Ok(Command::SoftwareRendering(rest));
     }
     let Some(i) = args.iter().position(|a| a == "--snapshot") else {
-        return Ok(Command::Run);
+        // Flags this version does not know are ignored, as before.
+        let files: Vec<&String> = args.iter().filter(|a| !a.starts_with('-')).collect();
+        return match files.as_slice() {
+            [] => Ok(Command::Run(None)),
+            [file] => Ok(Command::Run(Some(PathBuf::from(file)))),
+            _ => Err(USAGE.to_string()),
+        };
     };
     let screen_key = args.get(i + 1).ok_or(USAGE)?;
     let screen = Screen::from_key(screen_key).ok_or_else(|| {
@@ -225,4 +232,28 @@ pub fn version() -> ExitCode {
         Err(_) => println!("not installed"),
     }
     ExitCode::SUCCESS
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn args(list: &[&str]) -> Vec<String> {
+        list.iter().map(|a| a.to_string()).collect()
+    }
+
+    #[test]
+    fn a_file_on_the_command_line_is_opened() {
+        assert!(matches!(parse(&args(&[])), Ok(Command::Run(None))));
+        assert!(matches!(
+            parse(&args(&["odev.kodevi-odev"])),
+            Ok(Command::Run(Some(p))) if p.as_os_str() == "odev.kodevi-odev"
+        ));
+        // Unknown flags are still ignored, and only one file is taken.
+        assert!(matches!(
+            parse(&args(&["--bilinmeyen", "a.py"])),
+            Ok(Command::Run(Some(p))) if p.as_os_str() == "a.py"
+        ));
+        assert!(parse(&args(&["a.py", "b.py"])).is_err());
+    }
 }

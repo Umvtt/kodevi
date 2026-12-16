@@ -17,6 +17,10 @@
   `input()` ve `print()` kullandığı için bir fark görmezsin. Çalıştır (F5)
   ile çalışan programlar eskisi gibi dosya yazabilir.
 
+- **Bir dosyayla başlatma:** `kodevi dosya.py` ya da
+  `kodevi odev.kodevi-odev` Kodevi'yi o dosya açık olarak başlatır. Dosya
+  yalnızca açılır, sen basmadan hiçbir şey çalışmaz.
+
 ## 0.1.6 (2026-12-16)
 
 - **Ödev paketi:** Öğretmenin gönderdiği `.kodevi-odev` dosyasını Dosya aç

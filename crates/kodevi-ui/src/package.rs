@@ -964,6 +964,26 @@ mod tests {
     }
 
     /// Loading hostile files from a folder leaves the folder as it was.
+    /// The Windows installer job opens this file in the real window
+    /// (packaging/e2e-update-test.ps1). It must stay a package that this
+    /// version writes; `KODEVI_FIXTURES=1 cargo test` writes it again.
+    #[test]
+    fn the_package_used_by_the_window_test_is_current() {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../packaging/e2e/selam.kodevi-odev");
+        let exercise = crate::exercise::find("selam").unwrap().clone();
+        let bytes = Package::new(exercise, Some("Cuma".into())).write();
+        if std::env::var_os("KODEVI_FIXTURES").is_some() {
+            std::fs::write(&path, &bytes).unwrap();
+        }
+        assert_eq!(
+            std::fs::read(&path).unwrap(),
+            bytes,
+            "run KODEVI_FIXTURES=1 cargo test to update {}",
+            path.display()
+        );
+    }
+
     #[test]
     fn loading_packages_writes_nothing() {
         let folder = std::env::temp_dir().join(format!("kodevi-odev-yaz-{}", std::process::id()));

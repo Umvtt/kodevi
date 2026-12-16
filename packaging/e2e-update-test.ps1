@@ -7,6 +7,9 @@
 
 .DESCRIPTION
      1. Builds and packs the current version (A) and installs it silently.
+        Then starts the real window three times (a program, the same on one
+        CPU core, an odev paketi): each must draw, answer and close cleanly.
+        Pictures and numbers go to target/e2e/artifacts.
      2. Failure paths: an unreachable server and the real, public feed must
         both end quietly with a known exit code, never a crash or a hang.
      3. Builds and packs the next patch version (B) into the same folder.
@@ -137,6 +140,151 @@ function Stop-Kodevi {
     Get-Process -Name kodevi -ErrorAction SilentlyContinue | Stop-Process -Force
 }
 
+# --- Real window smoke test -------------------------------------------------
+# Starts the installed Kodevi with a file, waits for its window, takes a
+# picture of it, checks the picture is not blank, measures start time,
+# memory and idle CPU, then closes the window like a click on X. Only a
+# crash, a hang or a blank window fails; the numbers are only printed.
+
+Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+public static class KodeviWindow {
+    [StructLayout(LayoutKind.Sequential)]
+    public struct RECT { public int Left, Top, Right, Bottom; }
+    [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr hWnd, out RECT rect);
+    [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr hWnd);
+    [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr hWnd, int cmd);
+}
+'@
+
+# Saves a picture of the window and says whether it shows more than one
+# flat colour (a window that never drew is one colour, often black).
+function Save-Window([System.Diagnostics.Process]$process, [string]$path) {
+    Add-Type -AssemblyName System.Drawing
+    $handle = $process.MainWindowHandle
+    [KodeviWindow]::ShowWindow($handle, 9) | Out-Null # SW_RESTORE
+    [KodeviWindow]::SetForegroundWindow($handle) | Out-Null
+    Start-Sleep -Milliseconds 500
+    $rect = New-Object KodeviWindow+RECT
+    if (-not [KodeviWindow]::GetWindowRect($handle, [ref]$rect)) { return $false }
+    $width = $rect.Right - $rect.Left
+    $height = $rect.Bottom - $rect.Top
+    if ($width -lt 100 -or $height -lt 100) {
+        Write-Host "window is only $width x $height"
+        return $false
+    }
+    $bitmap = New-Object System.Drawing.Bitmap $width, $height
+    try {
+        $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
+        $graphics.CopyFromScreen($rect.Left, $rect.Top, 0, 0, $bitmap.Size)
+        $graphics.Dispose()
+        $bitmap.Save($path, [System.Drawing.Imaging.ImageFormat]::Png)
+        $counts = @{}
+        $samples = 0
+        for ($y = 4; $y -lt $height; $y += 8) {
+            for ($x = 4; $x -lt $width; $x += 8) {
+                $colour = $bitmap.GetPixel($x, $y).ToArgb()
+                $counts[$colour] = 1 + [int]$counts[$colour]
+                $samples++
+            }
+        }
+        $most = ($counts.Values | Measure-Object -Maximum).Maximum
+        $share = [math]::Round(100.0 * $most / $samples, 1)
+        Write-Host "picture: $path ($width x $height, $($counts.Count) colours, the most common one covers $share%)"
+        return ($counts.Count -ge 8 -and $share -lt 99.5)
+    }
+    finally {
+        $bitmap.Dispose()
+    }
+}
+
+function Close-Window([System.Diagnostics.Process]$process, [string]$name) {
+    $process.Refresh()
+    Write-Host "CloseMainWindow returned $($process.CloseMainWindow())"
+    $close = @{ Last = Get-Date }
+    try {
+        Wait-Until {
+            if (-not $process.HasExited -and ((Get-Date) - $close.Last).TotalSeconds -ge 10) {
+                $process.Refresh()
+                Write-Host "closing again: $($process.CloseMainWindow())"
+                $close.Last = Get-Date
+            }
+            $process.HasExited
+        } 40 "the $name window closes"
+    }
+    catch {
+        Save-Screen (Join-Path $artifacts "$name-kapanmadi.png")
+        throw
+    }
+    Assert ($process.ExitCode -eq 0) "the $name window exits with 0 (got $($process.ExitCode))"
+}
+
+function Test-Window([string]$name, [string]$file, [bool]$oneCore) {
+    Write-Step "Real window: $name"
+    Stop-Kodevi
+    # No update check from these windows: they talk to nothing.
+    $env:KODEVI_GUNCELLEME_ADRESI = 'http://127.0.0.1:9'
+    $clock = [System.Diagnostics.Stopwatch]::StartNew()
+    try {
+        $process = Start-Process -FilePath $exe -ArgumentList "`"$file`"" -PassThru
+        # Keeps the handle, so ExitCode can be read after it exits.
+        $null = $process.Handle
+    }
+    finally {
+        Remove-Item Env:KODEVI_GUNCELLEME_ADRESI -ErrorAction SilentlyContinue
+    }
+    if ($oneCore) {
+        # Set right after the start, so the first few milliseconds may
+        # still run on any core.
+        $process.ProcessorAffinity = [IntPtr]1
+    }
+    $deadline = (Get-Date).AddSeconds(60)
+    while ($true) {
+        $process.Refresh()
+        if ($process.HasExited) {
+            Save-Screen (Join-Path $artifacts "$name-coktu.png")
+            throw "FAILED: Kodevi exited before its window was ready (exit code $($process.ExitCode))"
+        }
+        if ($process.MainWindowHandle -ne [IntPtr]::Zero -and $process.MainWindowTitle -ne '') { break }
+        if ((Get-Date) -gt $deadline) {
+            Save-Screen (Join-Path $artifacts "$name-acilmadi.png")
+            throw "FAILED: no window after 60 s"
+        }
+        Start-Sleep -Milliseconds 50
+    }
+    $toWindow = $clock.ElapsedMilliseconds
+    Write-Host "window: '$($process.MainWindowTitle)' after $toWindow ms"
+
+    # A window that has not drawn yet is blank; give it up to 20 s.
+    $picture = Join-Path $artifacts "pencere-$name.png"
+    $drawn = $false
+    $deadline = (Get-Date).AddSeconds(20)
+    while (-not $drawn -and (Get-Date) -lt $deadline) {
+        Start-Sleep -Seconds 2
+        $process.Refresh()
+        Assert (-not $process.HasExited) "Kodevi is still running"
+        $drawn = Save-Window $process $picture
+    }
+    Assert $drawn "the $name window shows something (not one flat colour)"
+
+    Start-Sleep -Seconds 3
+    $process.Refresh()
+    Assert ($process.Responding) "the $name window answers Windows"
+    $workingSet = [math]::Round($process.WorkingSet64 / 1MB)
+    $private = [math]::Round($process.PrivateMemorySize64 / 1MB)
+    $cpuBefore = $process.TotalProcessorTime
+    Start-Sleep -Seconds 10
+    $process.Refresh()
+    Assert (-not $process.HasExited) "Kodevi is still running after 10 s idle"
+    $idle = [math]::Round(100.0 * ($process.TotalProcessorTime - $cpuBefore).TotalSeconds / 10, 1)
+    $cores = if ($oneCore) { '1 core' } else { "all $([Environment]::ProcessorCount) cores" }
+    $line = "$name ($cores): window after $toWindow ms, memory $workingSet MB in use ($private MB private), idle CPU $idle% of one core over 10 s"
+    Write-Host $line -ForegroundColor Yellow
+    Add-Content -Path (Join-Path $artifacts 'pencere-olcumleri.txt') -Value $line
+    Close-Window $process $name
+}
+
 $cargoLock = Join-Path $root 'Cargo.lock'
 $originalToml = Get-Content $cargoToml -Raw
 $originalLock = Get-Content $cargoLock -Raw
@@ -205,6 +353,19 @@ try {
     Wait-Until { $null -ne (& $asking) } 30 'opening the uninstall entry starts kodevi.exe --kaldir'
     & $asking | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
     Assert (Test-Path $exe) 'closing the question leaves Kodevi installed'
+
+    # 1b -----------------------------------------------------------------
+    # The real window, with a program and with an odev paketi (B in round 4).
+    $smoke = Join-Path $work 'pencere'
+    New-Item -ItemType Directory -Path $smoke -Force | Out-Null
+    $program = Join-Path $smoke 'carpim-satiri.py'
+    Copy-Item (Join-Path $root 'alistirmalar/ornek-cozumler/carpim-satiri.py') $program
+    $package = Join-Path $smoke 'selam.kodevi-odev'
+    Copy-Item (Join-Path $root 'packaging/e2e/selam.kodevi-odev') $package
+    Test-Window 'ornek' $program $false
+    Test-Window 'tek-cekirdek' $program $true
+    Test-Window 'odev-paketi' $package $false
+    Get-Content (Join-Path $artifacts 'pencere-olcumleri.txt')
 
     # 2 ------------------------------------------------------------------
     Write-Step 'Failure paths'
