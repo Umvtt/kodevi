@@ -813,7 +813,11 @@ fn an_ordinary_run_may_still_write_files() {
         "open('not.txt', 'w', encoding='utf-8').write('tamam')\nprint('bitti')\n",
     );
     let events = collect(&mut receiver);
-    assert_eq!(output(&events), "bitti\n", "{events:?}");
+    assert_eq!(
+        output(&events).replace("\r\n", "\n"),
+        "bitti\n",
+        "{events:?}"
+    );
     assert_eq!(
         std::fs::read_to_string(dir.join("not.txt")).unwrap(),
         "tamam"
