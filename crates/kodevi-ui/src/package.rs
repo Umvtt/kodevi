@@ -87,11 +87,10 @@ impl Student {
     }
 
     fn trimmed(&self) -> Student {
-        let cut = |s: &str| s.trim().chars().take(80).collect::<String>();
         Student {
-            ad: cut(&self.ad),
-            sinif: cut(&self.sinif),
-            no: cut(&self.no),
+            ad: clean_label(&self.ad, MAX_FIELD),
+            sinif: clean_label(&self.sinif, MAX_FIELD),
+            no: clean_label(&self.no, MAX_FIELD),
         }
     }
 }
@@ -114,13 +113,81 @@ impl Student {
     }
 
     pub fn set(&mut self, field: StudentField, value: String) {
-        let value: String = value.chars().take(80).collect();
+        // Typing keeps its spaces; only characters that could hide or
+        // reorder text are dropped.
+        let value: String = value
+            .chars()
+            .filter(|&c| !is_hidden(c))
+            .take(MAX_FIELD)
+            .collect();
         match field {
             StudentField::Ad => self.ad = value,
             StudentField::Sinif => self.sinif = value,
             StudentField::No => self.no = value,
         }
     }
+}
+
+/// Longest name, class or number, in characters.
+const MAX_FIELD: usize = 80;
+/// Longest due date text, in characters.
+const MAX_DUE: usize = 40;
+
+/// A control character, or one that changes text direction or is
+/// invisible (zero-width, byte-order mark): text from a package may come
+/// from anyone, and these could hide or reorder what the teacher sees.
+fn is_hidden(c: char) -> bool {
+    c.is_control()
+        || matches!(
+            c,
+            '\u{00AD}'
+                | '\u{061C}'
+                | '\u{180E}'
+                | '\u{200B}'..='\u{200F}'
+                | '\u{2028}'..='\u{202E}'
+                | '\u{2060}'..='\u{2069}'
+                | '\u{FEFF}'
+                | '\u{FFF9}'..='\u{FFFB}'
+        )
+}
+
+/// Text from a package or a file name, made safe to show on one line:
+/// hidden characters dropped, line breaks and runs of spaces turned into
+/// one space, and cut to `max` characters with "…".
+pub fn clean_label(text: &str, max: usize) -> String {
+    let mut out = String::new();
+    let mut count = 0;
+    let mut space = false;
+    for c in text.chars() {
+        let c = if c.is_whitespace() || c.is_control() {
+            ' '
+        } else if is_hidden(c) {
+            continue;
+        } else {
+            c
+        };
+        if c == ' ' {
+            space = !out.is_empty();
+            continue;
+        }
+        if count >= max {
+            out.push('…');
+            break;
+        }
+        if space {
+            out.push(' ');
+            count += 1;
+            space = false;
+            if count >= max {
+                out.pop();
+                out.push('…');
+                break;
+            }
+        }
+        out.push(c);
+        count += 1;
+    }
+    out
 }
 
 /// The path ends in `.kodevi-odev`.
@@ -190,7 +257,9 @@ impl Package {
     pub fn new(exercise: Exercise, due: Option<String>) -> Package {
         Package {
             exercise,
-            due: due.filter(|d| !d.trim().is_empty()),
+            due: due
+                .map(|d| clean_label(&d, MAX_DUE))
+                .filter(|d| !d.is_empty()),
             hand_in: None,
         }
     }
@@ -221,11 +290,21 @@ impl Package {
         let mut exercise =
             Exercise::parse(&get(TASK).ok_or(ReadError::NotKodevi)?).map_err(ReadError::BadTask)?;
         if let Some(start) = get(START) {
+            // The same limit as a start code inside the exercise file.
+            if start.len() > crate::exercise::MAX_TEXT {
+                return Err(ReadError::BadTask("baslangic.py çok uzun".into()));
+            }
             exercise.baslangic = Some(start);
         }
         let hand_in = get(ANSWER).map(|code| HandIn {
             code,
-            summary: get(RESULT).and_then(|t| toml::from_str(&t).ok()),
+            summary: get(RESULT)
+                .and_then(|t| toml::from_str::<Summary>(&t).ok())
+                .map(|s| Summary {
+                    surum: clean_label(&s.surum, 20),
+                    tarih: clean_label(&s.tarih, 10),
+                    ..s
+                }),
             student: get(STUDENT)
                 .and_then(|t| toml::from_str::<Student>(&t).ok())
                 .map(|s| s.trimmed())
@@ -233,7 +312,10 @@ impl Package {
         });
         Ok(Package {
             exercise,
-            due: header.son_tarih,
+            due: header
+                .son_tarih
+                .map(|d| clean_label(&d, MAX_DUE))
+                .filter(|d| !d.is_empty()),
             hand_in,
         })
     }
@@ -633,6 +715,290 @@ mod tests {
             let package = Package::new(exercise.clone(), None);
             assert_eq!(Package::read(&package.write()).unwrap(), package);
         }
+    }
+
+    #[test]
+    fn labels_from_a_package_are_one_safe_line() {
+        assert_eq!(clean_label("  Deniz   Yıldız ", 80), "Deniz Yıldız");
+        assert_eq!(clean_label("a\nb\r\nc\td", 80), "a b c d");
+        // Direction overrides and zero-width characters are dropped.
+        assert_eq!(clean_label("ab\u{202E}cd\u{200B}e\u{FEFF}", 80), "abcde");
+        assert_eq!(clean_label("\u{0}\u{7}x", 80), "x");
+        assert_eq!(
+            clean_label(&"ş".repeat(500), 10),
+            format!("{}…", "ş".repeat(10))
+        );
+        assert_eq!(clean_label("", 10), "");
+
+        let mut student = Student::default();
+        student.set(StudentField::Ad, format!("Ada \u{202E}{}", "x".repeat(200)));
+        assert!(!student.ad.contains('\u{202E}'));
+        assert_eq!(student.ad.chars().count(), MAX_FIELD);
+    }
+
+    #[test]
+    fn strange_text_inside_a_hand_in_is_cleaned_when_read() {
+        let package = Package::new(
+            crate::exercise::built_in()[0].clone(),
+            Some(format!("19\nAralık\u{202E}{}", "9".repeat(500))),
+        );
+        let due = package.due.clone().unwrap();
+        assert!(due.starts_with("19 Aralık9"));
+        assert!(due.chars().count() <= MAX_DUE + 1);
+
+        // A hand-in made by a tool other than Kodevi, with odd text.
+        let student = "ad = \"Ada\\u202E\\nYılmaz\"\nsinif = \"9-B\"\n".to_string()
+            + &format!("no = \"{}\"\n", "1".repeat(5000));
+        let result = format!(
+            "gecen = 1\ntoplam = 1\nsurum = \"{}\"\ntarih = \"2026-12-16\\n\\n\\nx\"\n",
+            "9".repeat(5000)
+        );
+        let task = exercise_toml(&package.exercise);
+        let bytes = write_zip(&[
+            (PACKAGE, b"bicim = 1\n"),
+            (TASK, task.as_bytes()),
+            (ANSWER, b"print(1)\n"),
+            (RESULT, result.as_bytes()),
+            (STUDENT, student.as_bytes()),
+        ]);
+        let hand_in = Package::read(&bytes).unwrap().hand_in.unwrap();
+        assert_eq!(hand_in.student.ad, "Ada Yılmaz");
+        assert_eq!(hand_in.student.no.chars().count(), MAX_FIELD + 1);
+        let summary = hand_in.summary.unwrap();
+        assert!(summary.surum.chars().count() <= 21);
+        assert_eq!(summary.tarih, "2026-12-16…");
+
+        // A start code longer than an exercise file may hold.
+        let long = "x = 1\n".repeat(2000);
+        let bytes = write_zip(&[
+            (PACKAGE, b"bicim = 1\n"),
+            (TASK, task.as_bytes()),
+            (START, long.as_bytes()),
+        ]);
+        assert!(matches!(Package::read(&bytes), Err(ReadError::BadTask(_))));
+    }
+
+    #[test]
+    fn path_tricks_and_lying_headers_are_refused() {
+        let task = exercise_toml(&crate::exercise::built_in()[0]);
+        let header: &[u8] = b"bicim = 1\n";
+        // Only the six exact names are read, so no path trick can pass;
+        // the reader never writes a file anyway.
+        let long = "a".repeat(300);
+        for name in [
+            "../odev.toml",
+            "..\\odev.toml",
+            "/odev.toml",
+            "\\odev.toml",
+            "C:odev.toml",
+            "C:\\Windows\\odev.toml",
+            "odev/odev.toml",
+            "CON",
+            "NUL.py",
+            "cevap.py.",
+            "cevap.py ",
+            "CEVAP.PY",
+            "ｃevap.py",
+            "cevap\u{0}.py",
+            "cevap.py\u{200B}",
+            &long,
+            "",
+        ] {
+            let bytes = write_zip(&[(PACKAGE, header), (TASK, task.as_bytes()), (name, b"x")]);
+            assert_eq!(read_zip(&bytes), Err(ReadError::NotKodevi), "{name:?}");
+        }
+        // The same name twice.
+        let twice = write_zip(&[(PACKAGE, header), (TASK, task.as_bytes()), (TASK, b"x")]);
+        assert_eq!(read_zip(&twice), Err(ReadError::NotKodevi));
+        // Too many entries.
+        let names = NAMES.repeat(3);
+        let many: Vec<(&str, &[u8])> = names.iter().map(|n| (*n, &b"x"[..])).collect();
+        assert_eq!(read_zip(&write_zip(&many)), Err(ReadError::NotKodevi));
+
+        let good = write_zip(&[(PACKAGE, header), (TASK, task.as_bytes())]);
+        let end = good.len() - 22;
+        let central = u32_at(&good, end + 16).unwrap() as usize;
+        let lie = |at: usize, value: u32, width: usize| {
+            let mut bad = good.clone();
+            bad[at..at + width].copy_from_slice(&value.to_le_bytes()[..width]);
+            read_zip(&bad)
+        };
+        // A size bigger than the file (a "ZIP bomb" can only lie about
+        // sizes, since nothing is unpacked).
+        assert!(lie(central + 20, u32::MAX, 4).is_err());
+        assert!(lie(central + 24, u32::MAX, 4).is_err());
+        assert!(lie(central + 20, 1 << 30, 4).is_err());
+        // Sizes that disagree.
+        assert!(lie(central + 24, 3, 4).is_err());
+        // A local header offset into the central directory or past the end.
+        assert!(lie(central + 42, central as u32, 4).is_err());
+        assert!(lie(central + 42, u32::MAX - 10, 4).is_err());
+        // More entries than the directory holds, a directory that lies
+        // about its size or place.
+        assert!(lie(end + 10, 3, 2).is_err());
+        assert!(lie(end + 12, 1, 4).is_err());
+        assert!(lie(end + 16, 0, 4).is_err());
+        assert!(lie(end + 16, u32::MAX, 4).is_err());
+        // A name length that runs past the end.
+        assert!(lie(central + 28, u16::MAX.into(), 2).is_err());
+    }
+
+    /// A tiny pseudo-random generator (xorshift64*), so the test needs no
+    /// new crate and always tries the same files.
+    struct Random(u64);
+
+    impl Random {
+        fn next(&mut self) -> u64 {
+            self.0 ^= self.0 >> 12;
+            self.0 ^= self.0 << 25;
+            self.0 ^= self.0 >> 27;
+            self.0.wrapping_mul(0x2545_F491_4F6C_DD1D)
+        }
+
+        fn below(&mut self, n: usize) -> usize {
+            (self.next() % n.max(1) as u64) as usize
+        }
+    }
+
+    /// Thousands of random and broken packages: reading never panics,
+    /// never takes long, and gives back only known names.
+    #[test]
+    fn thousands_of_broken_packages_never_panic_or_hang() {
+        let started = std::time::Instant::now();
+        let mut random = Random(0x6B6F_6465_7669);
+        let exercise = crate::exercise::built_in()[2].clone();
+        let package = Package::new(exercise, Some("19 Aralık".into()));
+        let seeds = [
+            package.write(),
+            package.write_hand_in(
+                "print('merhaba')\n",
+                Some(Summary {
+                    gecen: 1,
+                    toplam: 2,
+                    surum: "0.1.6".into(),
+                    tarih: "2026-12-16".into(),
+                }),
+                &Student {
+                    ad: "Ada Yılmaz".into(),
+                    sinif: "9-B".into(),
+                    no: "12".into(),
+                },
+            ),
+        ];
+        let mut tried = 0;
+        let mut read_ok = 0;
+        for round in 0..20_000 {
+            let seed = &seeds[round % seeds.len()];
+            let mut bytes = seed.clone();
+            match random.below(7) {
+                // Pure noise.
+                0 => {
+                    let len = random.below(600);
+                    bytes = (0..len).map(|_| random.next() as u8).collect();
+                    if random.below(2) == 0 {
+                        bytes.splice(0..0, LOCAL.to_le_bytes());
+                    }
+                }
+                // A few flipped bytes.
+                1 => {
+                    for _ in 0..1 + random.below(8) {
+                        let at = random.below(bytes.len());
+                        bytes[at] = random.next() as u8;
+                    }
+                }
+                // A header field set to a random or extreme number.
+                2 => {
+                    let at = random.below(bytes.len().saturating_sub(4));
+                    let value = match random.below(4) {
+                        0 => 0,
+                        1 => u32::MAX,
+                        2 => bytes.len() as u32,
+                        _ => random.next() as u32,
+                    };
+                    bytes[at..at + 4].copy_from_slice(&value.to_le_bytes());
+                }
+                // Bytes cut out or put in.
+                3 => {
+                    let at = random.below(bytes.len());
+                    let len = random.below(64).min(bytes.len() - at);
+                    bytes.drain(at..at + len);
+                }
+                4 => {
+                    let at = random.below(bytes.len());
+                    let extra: Vec<u8> =
+                        (0..random.below(64)).map(|_| random.next() as u8).collect();
+                    bytes.splice(at..at, extra);
+                }
+                // Cut short, or two packages glued together.
+                5 => bytes.truncate(random.below(bytes.len())),
+                _ => {
+                    let other = &seeds[random.below(seeds.len())];
+                    let at = random.below(bytes.len());
+                    bytes.truncate(at);
+                    bytes.extend_from_slice(&other[random.below(other.len())..]);
+                }
+            }
+            tried += 1;
+            if let Ok(entries) = read_zip(&bytes) {
+                assert!(entries.len() <= MAX_ENTRIES);
+                assert!(entries.iter().all(|(n, _)| NAMES.contains(&n.as_str())));
+            }
+            if let Ok(read) = Package::read(&bytes) {
+                read_ok += 1;
+                assert!(read.exercise.id.len() <= 64);
+                assert!(
+                    read.due
+                        .as_ref()
+                        .is_none_or(|d| d.chars().count() <= MAX_DUE + 1)
+                );
+            }
+        }
+        assert_eq!(tried, 20_000);
+        // Some mutations land in the text and still read; most are refused.
+        assert!(read_ok < tried);
+        assert!(
+            started.elapsed() < std::time::Duration::from_secs(60),
+            "took {:?}",
+            started.elapsed()
+        );
+    }
+
+    /// Loading hostile files from a folder leaves the folder as it was.
+    #[test]
+    fn loading_packages_writes_nothing() {
+        let folder = std::env::temp_dir().join(format!("kodevi-odev-yaz-{}", std::process::id()));
+        std::fs::create_dir_all(&folder).unwrap();
+        let task = exercise_toml(&crate::exercise::built_in()[0]);
+        let files = [
+            ("iyi.kodevi-odev", sample().write()),
+            (
+                "kotu.kodevi-odev",
+                write_zip(&[
+                    (PACKAGE, b"bicim = 1\n"),
+                    (TASK, task.as_bytes()),
+                    ("../x.py", b"x"),
+                ]),
+            ),
+            ("bos.kodevi-odev", Vec::new()),
+        ];
+        for (name, bytes) in &files {
+            std::fs::write(folder.join(name), bytes).unwrap();
+        }
+        let list = || {
+            let mut names: Vec<_> = std::fs::read_dir(&folder)
+                .unwrap()
+                .map(|e| e.unwrap().file_name())
+                .collect();
+            names.sort();
+            names
+        };
+        let before = list();
+        for (name, _) in &files {
+            let _ = load(&folder.join(name));
+        }
+        assert_eq!(list(), before);
+        assert!(!folder.parent().unwrap().join("x.py").exists());
+        std::fs::remove_dir_all(&folder).unwrap();
     }
 
     /// Writes sample packages to `target/odev/` to try with other ZIP tools.

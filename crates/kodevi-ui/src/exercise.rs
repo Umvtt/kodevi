@@ -16,7 +16,9 @@ pub const TIME_LIMIT: Duration = Duration::from_secs(4);
 pub const MAX_OUTPUT: usize = 20_000;
 
 const MAX_CASES: usize = 30;
-const MAX_TEXT: usize = 4_000;
+pub(crate) const MAX_TEXT: usize = 4_000;
+/// Longest id: it becomes part of a file name.
+const MAX_ID: usize = 64;
 
 /// One exercise, as its file describes it.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
@@ -63,6 +65,7 @@ impl Exercise {
 
     fn validate(&self) -> Result<(), String> {
         let id_ok = !self.id.is_empty()
+            && self.id.len() <= MAX_ID
             && self
                 .id
                 .chars()

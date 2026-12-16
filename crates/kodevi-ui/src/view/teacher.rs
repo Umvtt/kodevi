@@ -24,6 +24,7 @@ fn muted<'b>(app: &Kodevi, words: String) -> iced::widget::Text<'b> {
     text(words)
         .size(m.ui_font_size)
         .line_height(m.ui_line_height)
+        .wrapping(iced::widget::text::Wrapping::WordOrGlyph)
         .style(style::text_color(color(p.muted_text)))
 }
 
@@ -186,6 +187,7 @@ fn item_card<'a>(
                 column![
                     text(item.file_name())
                         .size(m.ui_font_size)
+                        .wrapping(iced::widget::text::Wrapping::WordOrGlyph)
                         .font(fonts::UI_MEDIUM),
                     muted(app, why.clone()),
                 ]
@@ -198,8 +200,13 @@ fn item_card<'a>(
         .map(|s| s.ad.trim())
         .filter(|ad| !ad.is_empty())
         .map_or_else(|| item.file_name(), str::to_string);
-    let mut c =
-        column![text(who).size(m.ui_font_size).font(fonts::UI_SEMIBOLD),].spacing(m.space(1));
+    let mut c = column![
+        text(who)
+            .size(m.ui_font_size)
+            .font(fonts::UI_SEMIBOLD)
+            .wrapping(iced::widget::text::Wrapping::WordOrGlyph),
+    ]
+    .spacing(m.space(1));
     let mut details = Vec::new();
     if let Some(s) = student {
         if !s.sinif.trim().is_empty() {

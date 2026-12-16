@@ -36,6 +36,7 @@ fn muted<'b>(app: &Kodevi, words: String) -> iced::widget::Text<'b> {
     text(words)
         .size(m.ui_font_size)
         .line_height(m.ui_line_height)
+        .wrapping(iced::widget::text::Wrapping::WordOrGlyph)
         .style(style::text_color(color(p.muted_text)))
 }
 

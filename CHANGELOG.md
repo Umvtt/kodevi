@@ -2,6 +2,11 @@
 
 ## Yayımlanmadı
 
+- **Ödev paketlerinde garip yazılar:** Paketteki ad, sınıf, numara ve son
+  tarih gibi yazılarda görünmeyen ya da yazının yönünü değiştiren
+  karakterler artık gösterilmez, çok uzun yazılar kısaltılır. Böylece bir
+  teslim dosyası listeyi bozamaz ya da başka bir şeymiş gibi görünemez.
+
 ## 0.1.6 (2026-12-16)
 
 - **Ödev paketi:** Öğretmenin gönderdiği `.kodevi-odev` dosyasını Dosya aç

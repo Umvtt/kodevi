@@ -58,7 +58,7 @@ pub struct Item {
 impl Item {
     /// The file name, as shown.
     pub fn file_name(&self) -> String {
-        crate::files::display_name(&self.path)
+        crate::package::clean_label(&crate::files::display_name(&self.path), 120)
     }
 
     /// The answer inside, if this is a hand-in.
