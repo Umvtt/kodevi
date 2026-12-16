@@ -14,13 +14,16 @@ use crate::style::{self, ButtonKind, color, metrics};
 
 pub fn panel(app: &Kodevi) -> Element<'_, Message> {
     let m = metrics();
-    let body = match &app.exercise {
-        Some(_) if app.exercise_list => list(app),
-        Some(open) => match open.exercise() {
-            Some(exercise) => one(app, exercise, open),
+    let body = match (&app.teacher, &app.exercise) {
+        (Some(teacher), _) => crate::view::teacher::panel(app, teacher),
+        (None, exercise) => match exercise {
+            Some(_) if app.exercise_list => list(app),
+            Some(open) => match open.exercise() {
+                Some(exercise) => one(app, exercise, open),
+                None => list(app),
+            },
             None => list(app),
         },
-        None => list(app),
     };
     scrollable(container(body).padding([m.space(2), m.space(4)]))
         .height(Fill)

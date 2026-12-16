@@ -27,6 +27,7 @@ mod run;
 pub mod snapshot;
 mod state;
 pub mod style;
+pub mod teacher;
 mod templates;
 mod trace;
 mod tree;

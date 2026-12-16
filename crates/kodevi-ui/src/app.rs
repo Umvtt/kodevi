@@ -119,6 +119,8 @@ pub enum Screen {
     AlistirmaAkis,
     /// An Ödev paketi beside its file, solved, with the Teslim form open.
     OdevPaketi,
+    /// Öğretmen: the hand-ins of a folder, some checked.
+    OgretmenTeslimler,
     /// Sunum modu after a run, for the projector.
     Sunum,
     /// "Kodevi hakkında".
@@ -193,7 +195,7 @@ pub const PREVIEW_MAX_LINES: usize = 20_000;
 const STARTUP_CHECK_DELAY: Duration = Duration::from_secs(3);
 
 impl Screen {
-    pub const ALL: [Screen; 32] = [
+    pub const ALL: [Screen; 33] = [
         Screen::Hosgeldin,
         Screen::Kod,
         Screen::Ara,
@@ -223,6 +225,7 @@ impl Screen {
         Screen::Alistirma,
         Screen::AlistirmaAkis,
         Screen::OdevPaketi,
+        Screen::OgretmenTeslimler,
         Screen::Sunum,
         Screen::Hakkinda,
         Screen::Tanitim,
@@ -260,6 +263,7 @@ impl Screen {
             Screen::Alistirma => "alistirma",
             Screen::AlistirmaAkis => "alistirma-akis",
             Screen::OdevPaketi => "odev-paketi",
+            Screen::OgretmenTeslimler => "ogretmen-teslimler",
             Screen::Sunum => "sunum",
             Screen::Hakkinda => "hakkinda",
             Screen::Tanitim => "tanitim",
@@ -363,6 +367,11 @@ pub struct Kodevi {
     pub(crate) solved: std::collections::BTreeSet<String>,
     /// Tells a late Kontrol et result from the current one.
     exercise_generation: u64,
+    /// Öğretmen: making a package or checking hand-ins, shown in the
+    /// Alıştırmalar panel (see [`crate::teacher`]).
+    pub(crate) teacher: Option<crate::teacher::Teacher>,
+    /// Tells a late hand-in check from the current one.
+    teacher_generation: u64,
     /// Hızlı dene (see [`crate::quick`]).
     pub(crate) quick: crate::quick::Quick,
     /// Recently opened or saved files, newest first.
@@ -765,6 +774,24 @@ pub enum Message {
     PackageHandIn,
     PackageHandInPath(Option<PathBuf>),
     PackageHandInSaved(Result<PathBuf, String>),
+    /// F1 "Ödev paketi oluştur".
+    TeacherMake,
+    TeacherDue(String),
+    /// Kaydet… in the package form.
+    TeacherSave,
+    TeacherSavePath(Option<PathBuf>),
+    TeacherSaved(Result<PathBuf, String>),
+    /// F1 "Teslimleri kontrol et": asks for the folder of hand-ins.
+    TeacherHandIns,
+    TeacherFolder(Option<PathBuf>),
+    TeacherScanned(Result<crate::teacher::HandIns, String>),
+    /// Kontrol et on one hand-in, or Hepsini kontrol et.
+    TeacherCheck(usize),
+    TeacherCheckAll,
+    TeacherChecked(u64, usize, crate::teacher::Outcome),
+    /// Opens a hand-in's code as a new file that is not run.
+    TeacherOpenCode(usize),
+    TeacherClose,
     /// The Hızlı dene box changed.
     QuickInput(String),
     /// Runs the line in the Hızlı dene box.
@@ -985,6 +1012,8 @@ impl Kodevi {
             exercise_list: false,
             solved: std::collections::BTreeSet::new(),
             exercise_generation: 0,
+            teacher: None,
+            teacher_generation: 0,
             quick: crate::quick::Quick::default(),
             restore: None,
             guide_query: String::new(),
@@ -1225,6 +1254,66 @@ impl Kodevi {
                     (StudentField::Sinif, "9-B"),
                 ] {
                     let _ = app.update(Message::PackageFormEdit(field, value.into()));
+                }
+            }
+            Screen::OgretmenTeslimler => {
+                use crate::package::{Package, Student, Summary};
+                use crate::teacher::{HandIns, Item, Outcome, Tally, Teacher};
+                app.mode = crate::flow::Mode::Kod;
+                let _ = app.update(Message::OpenExample(0));
+                if let Some(exercise) = crate::exercise::find("tek-cift") {
+                    let package = Package::new(exercise.clone(), Some("19.12.2026".into()));
+                    let item = |file: &str, ad: &str, sinif: &str, gecen: usize, result| {
+                        let bytes = package.write_hand_in(
+                            "print('Çift')\n",
+                            Some(Summary {
+                                gecen,
+                                toplam: 6,
+                                surum: "0.1.5".into(),
+                                tarih: "2026-12-18".into(),
+                            }),
+                            &Student {
+                                ad: ad.into(),
+                                sinif: sinif.into(),
+                                no: String::new(),
+                            },
+                        );
+                        Item {
+                            path: PathBuf::from(file),
+                            package: Package::read(&bytes).map_err(|_| String::new()),
+                            result,
+                        }
+                    };
+                    let tally = |ornek, kontrol| Tally {
+                        samples: (ornek, 2),
+                        checks: (kontrol, 4),
+                        extra: (0, 0),
+                    };
+                    app.teacher = Some(Teacher::HandIns(HandIns {
+                        folder: PathBuf::from("Teslimler 9-B"),
+                        extra: None,
+                        items: vec![
+                            item(
+                                "ada-teslim.kodevi-odev",
+                                "Ada Demir",
+                                "9-B",
+                                6,
+                                Some(Outcome::Done(tally(2, 4))),
+                            ),
+                            item(
+                                "bora-teslim.kodevi-odev",
+                                "Bora Şahin",
+                                "9-B",
+                                3,
+                                Some(Outcome::Done(tally(1, 2))),
+                            ),
+                            item("teslim-3.kodevi-odev", "", "", 0, None),
+                        ],
+                        cut: false,
+                        checking: None,
+                        all: false,
+                    }));
+                    app.panel = Some(Panel::Alistirmalar);
                 }
             }
             Screen::HataDefteri => {
@@ -2418,6 +2507,186 @@ impl Kodevi {
             }
             Message::PackageHandInSaved(Err(why)) => {
                 self.notice = Some(Notice::error(t!("odev.teslim-olmadi", neden = why)));
+            }
+            Message::TeacherMake => {
+                let in_front = self.active_document().map(|doc| {
+                    let is_toml = doc.path.as_ref().is_some_and(|p| {
+                        p.extension()
+                            .is_some_and(|e| e.eq_ignore_ascii_case("toml"))
+                    }) || doc.name.to_lowercase().ends_with(".toml");
+                    (doc.editor.rope().to_string(), is_toml)
+                });
+                let open = self.exercise.as_ref().and_then(|o| o.exercise());
+                match crate::teacher::source(
+                    in_front.as_ref().map(|(text, _)| text.as_str()),
+                    in_front.as_ref().is_some_and(|(_, toml)| *toml),
+                    open,
+                ) {
+                    Ok(exercise) => {
+                        self.teacher = Some(crate::teacher::Teacher::Make(crate::teacher::Maker {
+                            exercise,
+                            due: String::new(),
+                            busy: false,
+                        }));
+                        self.panel = Some(Panel::Alistirmalar);
+                    }
+                    Err(why) => self.notice = Some(Notice::error(why)),
+                }
+            }
+            Message::TeacherDue(due) => {
+                if let Some(crate::teacher::Teacher::Make(maker)) = &mut self.teacher {
+                    maker.due = due.chars().take(40).collect();
+                }
+            }
+            Message::TeacherSave => {
+                let Some(crate::teacher::Teacher::Make(maker)) = &mut self.teacher else {
+                    return Task::none();
+                };
+                if maker.busy {
+                    return Task::none();
+                }
+                if !files::HAS_DIALOGS {
+                    self.notice = Some(Notice::error(t!("dosya.pencere-yok")));
+                    return Task::none();
+                }
+                maker.busy = true;
+                let name = format!("{}.{}", maker.exercise.id, crate::package::EXTENSION);
+                return Task::perform(
+                    files::pick_export_path(
+                        t!("ogretmen.paket-pencere"),
+                        name,
+                        self.last_folder.clone(),
+                        t!("odev.dosya-turu"),
+                        crate::package::EXTENSION,
+                    ),
+                    Message::TeacherSavePath,
+                );
+            }
+            Message::TeacherSavePath(path) => {
+                let Some(crate::teacher::Teacher::Make(maker)) = &mut self.teacher else {
+                    return Task::none();
+                };
+                let Some(path) = path else {
+                    maker.busy = false;
+                    return Task::none();
+                };
+                maker.busy = true;
+                let due = Some(maker.due.trim().to_string());
+                let bytes = crate::package::Package::new(maker.exercise.clone(), due).write();
+                return in_background(
+                    "kodevi-paket",
+                    move || {
+                        kodevi_editor::file::save(&path, &bytes)
+                            .map_err(|e| e.to_string())
+                            .map(|_| path)
+                    },
+                    Message::TeacherSaved,
+                );
+            }
+            Message::TeacherSaved(result) => {
+                if let Some(crate::teacher::Teacher::Make(maker)) = &mut self.teacher {
+                    maker.busy = false;
+                }
+                match result {
+                    Ok(path) => {
+                        if let Some(folder) = path.parent() {
+                            self.last_folder = Some(folder.to_path_buf());
+                        }
+                        self.teacher = None;
+                        self.notice = Some(Notice::info(t!(
+                            "ogretmen.paket-kaydedildi",
+                            ad = files::display_name(&path)
+                        )));
+                    }
+                    Err(why) => {
+                        self.notice = Some(Notice::error(t!("ogretmen.paket-olmadi", neden = why)));
+                    }
+                }
+            }
+            Message::TeacherHandIns => {
+                if !files::HAS_DIALOGS {
+                    self.notice = Some(Notice::error(t!("dosya.pencere-yok")));
+                    return Task::none();
+                }
+                return Task::perform(
+                    files::pick_folder(self.last_folder.clone()),
+                    Message::TeacherFolder,
+                );
+            }
+            Message::TeacherFolder(None) => {}
+            Message::TeacherFolder(Some(folder)) => {
+                return in_background(
+                    "kodevi-teslimler",
+                    move || crate::teacher::scan(&folder),
+                    Message::TeacherScanned,
+                );
+            }
+            Message::TeacherScanned(Ok(hand_ins)) => {
+                self.last_folder = Some(hand_ins.folder.clone());
+                self.teacher_generation += 1;
+                self.teacher = Some(crate::teacher::Teacher::HandIns(hand_ins));
+                self.panel = Some(Panel::Alistirmalar);
+            }
+            Message::TeacherScanned(Err(why)) => self.notice = Some(Notice::error(why)),
+            Message::TeacherCheck(index) => return self.check_hand_in(index, false),
+            Message::TeacherCheckAll => {
+                let next = match &self.teacher {
+                    Some(crate::teacher::Teacher::HandIns(h)) if h.checking.is_none() => h
+                        .items
+                        .iter()
+                        .position(|i| i.code().is_some() && i.result.is_none()),
+                    _ => None,
+                };
+                if let Some(index) = next {
+                    return self.check_hand_in(index, true);
+                }
+            }
+            Message::TeacherChecked(generation, index, outcome) => {
+                let Some(crate::teacher::Teacher::HandIns(hand_ins)) = &mut self.teacher else {
+                    return Task::none();
+                };
+                if generation != self.teacher_generation || hand_ins.checking != Some(index) {
+                    return Task::none();
+                }
+                hand_ins.checking = None;
+                if let Some(item) = hand_ins.items.get_mut(index) {
+                    item.result = Some(outcome);
+                }
+                if hand_ins.all {
+                    let next = hand_ins
+                        .items
+                        .iter()
+                        .position(|i| i.code().is_some() && i.result.is_none());
+                    match next {
+                        Some(next) => return self.check_hand_in(next, true),
+                        None => hand_ins.all = false,
+                    }
+                }
+            }
+            Message::TeacherOpenCode(index) => {
+                let found = match &self.teacher {
+                    Some(crate::teacher::Teacher::HandIns(h)) => {
+                        h.items.get(index).and_then(|item| {
+                            let stem = item
+                                .path
+                                .file_stem()
+                                .and_then(|s| s.to_str())
+                                .unwrap_or("teslim")
+                                .to_string();
+                            item.code()
+                                .map(|code| (format!("{stem}.py"), code.to_string()))
+                        })
+                    }
+                    _ => None,
+                };
+                if let Some((name, code)) = found {
+                    let doc = self.add_document(name, &code);
+                    self.show_document(doc);
+                }
+            }
+            Message::TeacherClose => {
+                self.teacher = None;
+                self.teacher_generation += 1;
             }
             Message::QuickInput(line) => self.quick.input = line,
             Message::QuickRun => return self.quick_run(),
@@ -3822,6 +4091,67 @@ impl Kodevi {
                 form: None,
             })),
         });
+    }
+
+    /// Checks one hand-in in the limited runner, off the UI thread. Code
+    /// that deletes files or runs programs is not run.
+    fn check_hand_in(&mut self, index: usize, all: bool) -> Task<Message> {
+        use crate::teacher::{Outcome, Teacher};
+        use iced::futures::channel::oneshot;
+        let folder = self.run_folder();
+        let app_folder = std::env::current_exe()
+            .ok()
+            .and_then(|exe| exe.parent().map(PathBuf::from));
+        let generation = self.teacher_generation;
+        let Some(Teacher::HandIns(hand_ins)) = &mut self.teacher else {
+            return Task::none();
+        };
+        if hand_ins.checking.is_some() {
+            return Task::none();
+        }
+        let Some(item) = hand_ins.items.get(index) else {
+            return Task::none();
+        };
+        let (Ok(package), Some(code)) = (&item.package, item.code()) else {
+            return Task::none();
+        };
+        hand_ins.all = all;
+        hand_ins.checking = Some(index);
+        if !kodevi_python::risky::find(code).is_empty() {
+            return Task::done(Message::TeacherChecked(generation, index, Outcome::Risky));
+        }
+        let exercise = package.exercise.clone();
+        let extra = match &hand_ins.extra {
+            Some(Ok(cases)) => cases.clone(),
+            _ => Vec::new(),
+        };
+        let code = code.to_string();
+        let (sender, receiver) = oneshot::channel();
+        std::thread::spawn(move || {
+            let run = (|| {
+                let python = kodevi_runner::find_python(app_folder.as_deref())
+                    .ok_or_else(|| t!("calistir.python-yok").to_string())?;
+                let wrapper = kodevi_runner::write_wrapper(&folder)
+                    .map_err(|e| t!("calistir.baslamadi", hata = e))?;
+                let file = folder.join("teslim").join("cevap.py");
+                std::fs::create_dir_all(folder.join("teslim"))
+                    .and_then(|()| std::fs::write(&file, &code))
+                    .map_err(|e| t!("calistir.baslamadi", hata = e))?;
+                crate::exercise::check_all(&exercise, &extra, &python.path, &wrapper, &file)
+            })();
+            let _ = sender.send(match run {
+                Ok(tally) => Outcome::Done(tally),
+                Err(why) => Outcome::Failed(why),
+            });
+        });
+        Task::perform(
+            async move {
+                receiver
+                    .await
+                    .unwrap_or_else(|_| Outcome::Failed(t!("alistirma.durdu").to_string()))
+            },
+            move |outcome| Message::TeacherChecked(generation, index, outcome),
+        )
     }
 
     /// Writes the hand-in file: the package with the student's code, their
@@ -6102,6 +6432,88 @@ mod tests {
         assert!(sim.app.notice.is_some());
         assert!(sim.app.exercise.as_ref().unwrap().package.is_none());
         assert_eq!(sim.app.tabs.len(), tabs + 1);
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn the_teacher_makes_a_package_and_checks_hand_ins_only_on_press() {
+        use crate::package::{Package, Student};
+        use crate::snapshot::simulator::Simulator;
+        use crate::teacher::{Outcome, Teacher};
+
+        let dir = std::env::temp_dir().join(format!("kodevi-ogretmen-app-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let mut sim = Simulator::new(Kodevi::new(ThemeKind::Gece));
+
+        // Nothing to make a package from yet.
+        sim.apply(Message::TeacherMake);
+        assert!(sim.app.teacher.is_none());
+        assert!(sim.app.notice.is_some());
+        sim.apply(Message::ExerciseOpen("tek-cift".into()));
+        sim.apply(Message::TeacherMake);
+        assert!(matches!(&sim.app.teacher, Some(Teacher::Make(m)) if m.exercise.id == "tek-cift"));
+        sim.apply(Message::TeacherDue("20.12.2026".into()));
+        let made = dir.join("tek-cift.kodevi-odev");
+        sim.apply(Message::TeacherSavePath(Some(made.clone())));
+        assert!(sim.app.teacher.is_none());
+        let package = Package::read(&std::fs::read(&made).unwrap()).unwrap();
+        assert_eq!(package.due.as_deref(), Some("20.12.2026"));
+        assert!(package.hand_in.is_none());
+
+        let hand_in = |name: &str, code: &str| {
+            let student = Student {
+                ad: name.into(),
+                ..Student::default()
+            };
+            std::fs::write(
+                dir.join(format!("{name}-teslim.kodevi-odev")),
+                package.write_hand_in(code, None, &student),
+            )
+            .unwrap();
+        };
+        hand_in(
+            "Ada",
+            "s = int(input())\nprint('Çift' if s % 2 == 0 else 'Tek')\n",
+        );
+        hand_in("Bora", "input()\nprint('Çift')\n");
+        hand_in("Cem", "import os\nos.remove('x')\n");
+        sim.apply(Message::TeacherFolder(Some(dir.clone())));
+        let Some(Teacher::HandIns(hand_ins)) = &sim.app.teacher else {
+            panic!("no table");
+        };
+        // The handed-out package itself is listed, but has no answer.
+        assert_eq!(hand_ins.items.len(), 4);
+        assert!(hand_ins.items.iter().all(|i| i.result.is_none()));
+
+        sim.apply(Message::TeacherCheckAll);
+        let Some(Teacher::HandIns(hand_ins)) = &sim.app.teacher else {
+            panic!("no table");
+        };
+        assert!(hand_ins.checking.is_none());
+        let result = |name: &str| {
+            hand_ins
+                .items
+                .iter()
+                .find(|i| i.file_name().starts_with(name))
+                .unwrap()
+                .result
+                .clone()
+        };
+        assert!(matches!(result("Ada"), Some(Outcome::Done(t)) if t.all_passed()));
+        assert!(matches!(result("Bora"), Some(Outcome::Done(t)) if !t.all_passed()));
+        assert_eq!(result("Cem"), Some(Outcome::Risky));
+        assert_eq!(result("tek-cift"), None);
+
+        // Kodu aç: a new file with the answer, not run.
+        let tabs = sim.app.tabs.len();
+        sim.apply(Message::TeacherOpenCode(1));
+        assert_eq!(sim.app.tabs.len(), tabs + 1);
+        assert_eq!(sim.app.active_document().unwrap().name, "Bora-teslim.py");
+        assert!(sim.app.active_document().unwrap().path.is_none());
+        assert!(sim.app.running.is_none());
+        sim.apply(Message::TeacherClose);
+        assert!(sim.app.teacher.is_none());
         std::fs::remove_dir_all(&dir).unwrap();
     }
 

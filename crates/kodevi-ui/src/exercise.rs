@@ -318,6 +318,47 @@ pub fn check(
     })
 }
 
+/// Runs `file` against every case and `extra`, without stopping at a
+/// failure, and counts what passed (for the teacher's table). Blocking;
+/// every run goes through the limited runner.
+pub fn check_all(
+    exercise: &Exercise,
+    extra: &[Case],
+    python: &Path,
+    wrapper: &Path,
+    file: &Path,
+) -> Result<crate::teacher::Tally, String> {
+    let spec = Spec {
+        python: python.to_path_buf(),
+        wrapper: wrapper.to_path_buf(),
+        file: file.to_path_buf(),
+        memory_limit: kodevi_runner::MEMORY_LIMIT,
+        busy_after: kodevi_runner::BUSY_AFTER,
+        step: false,
+        check: true,
+    };
+    let passes = |cases: &[Case], sample: bool| -> Result<(usize, usize), String> {
+        let mut passed = 0;
+        for (i, case) in cases.iter().enumerate() {
+            let finished = kodevi_runner::run_to_end(&spec, &case.girdi, TIME_LIMIT, MAX_OUTPUT)
+                .map_err(|e| e.to_string())?;
+            let case_ref = CaseRef {
+                sample,
+                number: i + 1,
+            };
+            if judge(case_ref, case, &finished).is_none() {
+                passed += 1;
+            }
+        }
+        Ok((passed, cases.len()))
+    };
+    Ok(crate::teacher::Tally {
+        samples: passes(&exercise.ornek, true)?,
+        checks: passes(&exercise.kontrol, false)?,
+        extra: passes(extra, false)?,
+    })
+}
+
 /// Why `finished` does not pass `case`, if it does not.
 pub fn judge(case_ref: CaseRef, case: &Case, finished: &Finished) -> Option<ProblemKind> {
     match finished.ending {
@@ -500,6 +541,32 @@ mod tests {
             assert!(report.solved(), "{}: {report:?}", exercise.id);
             assert_eq!(report.total, exercise.ornek.len() + exercise.kontrol.len());
         }
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn the_teachers_check_counts_every_case_and_the_extra_ones() {
+        let dir = folder("hepsi");
+        let wrapper = kodevi_runner::write_wrapper(&dir.join(".kodevi")).unwrap();
+        let exercise = find("tek-cift").unwrap();
+        let extra = vec![Case {
+            girdi: vec!["-3".into()],
+            cikti: "Tek".into(),
+        }];
+        let file = dir.join("dogru.py");
+        std::fs::write(&file, answer("tek-cift")).unwrap();
+        let tally = check_all(exercise, &extra, &python(), &wrapper, &file).unwrap();
+        assert!(tally.all_passed(), "{tally:?}");
+        assert_eq!(tally.samples.1, exercise.ornek.len());
+        assert_eq!(tally.checks.1, exercise.kontrol.len());
+        assert_eq!(tally.extra, (1, 1));
+        // Always "Çift": the odd cases fail, the even ones still count.
+        let file = dir.join("hep-cift.py");
+        std::fs::write(&file, "input()\nprint('Çift')\n").unwrap();
+        let tally = check_all(exercise, &extra, &python(), &wrapper, &file).unwrap();
+        assert!(!tally.all_passed());
+        assert!(tally.samples.0 + tally.checks.0 > 0, "{tally:?}");
+        assert_eq!(tally.extra, (0, 1));
         let _ = std::fs::remove_dir_all(dir);
     }
 
