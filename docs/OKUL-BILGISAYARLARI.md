@@ -41,7 +41,7 @@ adımlarla (`.github/workflows/release.yml`) üretilir.
   göstermez, çalışmaya devam eder.
 - Güvenlik duvarında izin verilecek adresler: `github.com`,
   `objects.githubusercontent.com`, `release-assets.githubusercontent.com`.
-- Bilişim öğretmenleri güncellemeyi elle başlatabilir:
+- Okulun bilgisayar sorumlusu güncellemeyi elle başlatabilir:
   `"%LocalAppData%\Kodevi\current\kodevi.exe" --guncelle`
   (çıkış kodları: 0 güncelleme uygulanıyor, 3 güncel, 4 kurulu değil,
   5 denetlenemedi).

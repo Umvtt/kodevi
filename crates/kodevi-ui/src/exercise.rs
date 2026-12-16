@@ -14,8 +14,6 @@ pub const TIME_LIMIT: Duration = Duration::from_secs(4);
 
 /// How much one check may print before it is stopped.
 pub const MAX_OUTPUT: usize = 20_000;
-/// After this many cases ran out of time, the teacher's check stops.
-const MAX_TIMEOUTS: usize = 2;
 
 const MAX_CASES: usize = 30;
 pub(crate) const MAX_TEXT: usize = 4_000;
@@ -209,29 +207,13 @@ pub struct Open {
     pub drawing: bool,
     /// The last Kontrol et, or why it could not start.
     pub result: Option<Result<Report, String>>,
-    /// Set when the exercise came from an Ödev paketi, not the built-in list.
-    pub package: Option<Box<FromPackage>>,
 }
 
 impl Open {
-    /// The exercise being solved: the package's, or the built-in one.
-    pub fn exercise(&self) -> Option<&Exercise> {
-        match &self.package {
-            Some(from) => Some(&from.package.exercise),
-            None => find(&self.id),
-        }
+    /// The exercise being solved.
+    pub fn exercise(&self) -> Option<&'static Exercise> {
+        find(&self.id)
     }
-}
-
-/// An exercise opened from a `.kodevi-odev` file (see [`crate::package`]).
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct FromPackage {
-    pub package: crate::package::Package,
-    /// The file it was opened from; the hand-in is offered beside it.
-    pub path: std::path::PathBuf,
-    /// The Teslim form, while it is open. What is typed is never saved on
-    /// the computer, only written into the hand-in file.
-    pub form: Option<crate::package::Student>,
 }
 
 /// Which case: the n-th sample or the n-th hidden check (from 1).
@@ -320,63 +302,6 @@ pub fn check(
         passed: total,
         total,
         problem: None,
-    })
-}
-
-/// Runs `file` against every case and `extra`, without stopping at a
-/// failure, and counts what passed (for the teacher's table). Blocking;
-/// every run goes through the limited runner.
-pub fn check_all(
-    exercise: &Exercise,
-    extra: &[Case],
-    python: &Path,
-    wrapper: &Path,
-    file: &Path,
-) -> Result<crate::teacher::Tally, String> {
-    let spec = Spec {
-        python: python.to_path_buf(),
-        wrapper: wrapper.to_path_buf(),
-        file: file.to_path_buf(),
-        memory_limit: kodevi_runner::MEMORY_LIMIT,
-        busy_after: kodevi_runner::BUSY_AFTER,
-        step: false,
-        check: true,
-    };
-    // A program that runs out of time twice is likely stuck in a loop:
-    // the cases after that are not run and count as not passed, so one
-    // hand-in cannot hold up the whole folder for minutes.
-    let timeouts = std::cell::Cell::new(0);
-    let skipped = std::cell::Cell::new(0);
-    let passes = |cases: &[Case], sample: bool| -> Result<(usize, usize), String> {
-        let mut passed = 0;
-        for (i, case) in cases.iter().enumerate() {
-            if timeouts.get() >= MAX_TIMEOUTS {
-                skipped.set(skipped.get() + 1);
-                continue;
-            }
-            let finished = kodevi_runner::run_to_end(&spec, &case.girdi, TIME_LIMIT, MAX_OUTPUT)
-                .map_err(|e| e.to_string())?;
-            if finished.ending == kodevi_runner::Ending::TimedOut {
-                timeouts.set(timeouts.get() + 1);
-            }
-            let case_ref = CaseRef {
-                sample,
-                number: i + 1,
-            };
-            if judge(case_ref, case, &finished).is_none() {
-                passed += 1;
-            }
-        }
-        Ok((passed, cases.len()))
-    };
-    let samples = passes(&exercise.ornek, true)?;
-    let checks = passes(&exercise.kontrol, false)?;
-    let extra = passes(extra, false)?;
-    Ok(crate::teacher::Tally {
-        samples,
-        checks,
-        extra,
-        skipped: skipped.get(),
     })
 }
 
@@ -562,47 +487,6 @@ mod tests {
             assert!(report.solved(), "{}: {report:?}", exercise.id);
             assert_eq!(report.total, exercise.ornek.len() + exercise.kontrol.len());
         }
-        let _ = std::fs::remove_dir_all(dir);
-    }
-
-    #[test]
-    fn the_teachers_check_counts_every_case_and_the_extra_ones() {
-        let dir = folder("hepsi");
-        let wrapper = kodevi_runner::write_wrapper(&dir.join(".kodevi")).unwrap();
-        let exercise = find("tek-cift").unwrap();
-        let extra = vec![Case {
-            girdi: vec!["-3".into()],
-            cikti: "Tek".into(),
-        }];
-        let file = dir.join("dogru.py");
-        std::fs::write(&file, answer("tek-cift")).unwrap();
-        let tally = check_all(exercise, &extra, &python(), &wrapper, &file).unwrap();
-        assert!(tally.all_passed(), "{tally:?}");
-        assert_eq!(tally.samples.1, exercise.ornek.len());
-        assert_eq!(tally.checks.1, exercise.kontrol.len());
-        assert_eq!(tally.extra, (1, 1));
-        // Always "Çift": the odd cases fail, the even ones still count.
-        let file = dir.join("hep-cift.py");
-        std::fs::write(&file, "input()\nprint('Çift')\n").unwrap();
-        let tally = check_all(exercise, &extra, &python(), &wrapper, &file).unwrap();
-        assert!(!tally.all_passed());
-        assert!(tally.samples.0 + tally.checks.0 > 0, "{tally:?}");
-        assert_eq!(tally.extra, (0, 1));
-        assert_eq!(tally.skipped, 0);
-
-        // Stuck in a loop: two cases run out of time, the rest are not run.
-        let file = dir.join("dongu.py");
-        std::fs::write(&file, "while True:\n    pass\n").unwrap();
-        let started = std::time::Instant::now();
-        let tally = check_all(exercise, &extra, &python(), &wrapper, &file).unwrap();
-        let all = exercise.ornek.len() + exercise.kontrol.len() + 1;
-        assert_eq!(tally.skipped, all - MAX_TIMEOUTS, "{tally:?}");
-        assert_eq!(tally.samples.0 + tally.checks.0 + tally.extra.0, 0);
-        assert!(
-            started.elapsed() < TIME_LIMIT * (MAX_TIMEOUTS as u32 + 2),
-            "{:?}",
-            started.elapsed()
-        );
         let _ = std::fs::remove_dir_all(dir);
     }
 

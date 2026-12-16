@@ -182,9 +182,7 @@ mod dialogs {
     }
 
     pub async fn pick_file(folder: Option<PathBuf>) -> Option<PathBuf> {
-        // Only for opening: a save must not offer the package type.
         dialog(folder)
-            .add_filter(t!("odev.dosya-turu"), &[crate::package::EXTENSION])
             .set_title(t!("dosya.ac-baslik"))
             .pick_file()
             .await
@@ -262,6 +260,21 @@ mod dialogs {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_old_homework_package_gets_the_ordinary_note() {
+        // Ödev paketi is gone (D-074): an old .kodevi-odev file (a ZIP) is
+        // just a file that is not text, like any other.
+        let dir = std::env::temp_dir().join(format!("kodevi-ui-odev-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("selam.kodevi-odev");
+        let mut zip = b"PK\x03\x04\x14\x00\x00\x00\x00\x00".to_vec();
+        zip.extend_from_slice(b"\x00\x00\x00\x00paket.toml\x00\x00bicim = 1\n");
+        std::fs::write(&path, &zip).unwrap();
+        let result = iced::futures::executor::block_on(load(path));
+        assert!(matches!(result, Err(OpenError::NotText)));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 
     #[test]
     fn save_keeps_or_switches_the_encoding() {

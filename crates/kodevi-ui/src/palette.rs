@@ -271,18 +271,6 @@ pub fn commands(app: &Kodevi) -> Vec<Entry> {
             Message::TogglePanel(Panel::Alistirmalar),
         ),
         entry(
-            t!("komut.paket-olustur"),
-            "",
-            "öğretmen ödev paket dağıt kodevi-odev",
-            Message::TeacherMake,
-        ),
-        entry(
-            t!("komut.teslimleri-kontrol"),
-            "",
-            "öğretmen ödev teslim not puan kontrol",
-            Message::TeacherHandIns,
-        ),
-        entry(
             t!("komut.hakkinda"),
             "",
             "sürüm lisans versiyon teşekkür",

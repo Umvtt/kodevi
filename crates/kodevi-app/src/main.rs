@@ -1,7 +1,7 @@
 //! Kodevi's entry point.
 //!
 //! - `kodevi`: opens the editor.
-//! - `kodevi dosya.py` or `kodevi odev.kodevi-odev`: opens the editor with
+//! - `kodevi dosya.py`: opens the editor with
 //!   that file (nothing runs until the student presses a button).
 //! - `kodevi --yazilim-cizimi`: forces the software renderer (for PCs whose
 //!   graphics driver is too old or broken). Without it, Kodevi tries the GPU

@@ -39,12 +39,12 @@ Kodevi kendini [Velopack](https://velopack.io) ile günceller. Akış:
 ## Kod imzalama
 
 Kodevi şimdilik **imzasızdır**. Windows SmartScreen ilk kurulumda
-"Windows bilgisayarınızı korudu" uyarısı gösterebilir. Öğretmenler ve
+"Windows bilgisayarınızı korudu" uyarısı gösterebilir. Okul bilgisayarları
 öğrenciler için açıklama: `OKUL-BILGISAYARLARI.md`.
 
 ## Öğrenci kodu
 
-Bir dosya, alıştırma ya da ödev paketi açıldığında kod hiçbir zaman
+Bir dosya ya da alıştırma açıldığında kod hiçbir zaman
 kendiliğinden çalıştırılmaz. Öğrencinin kodu her zaman Kodevi'den ayrı bir
 Python sürecinde çalışır (`kodevi-runner`). Aşağıdaki sınırlar 0.1.6'daki
 koddan okunmuş ve testlerle denenmiştir (2026-12-16).
@@ -102,34 +102,6 @@ olmadığını söyler; bu yüzden ikinci bir çit olarak görülmelidir. Alış
 cevapları yalnızca `input()` ve `print()` kullandığı için öğrenci farkı
 görmez. Dosya okumak serbesttir (çıktı yalnızca o bilgisayarın ekranında
 görünür).
-
-### Teslimleri kontrol et (öğretmen)
-
-- Klasör seçilince yalnızca dosyalar okunur; hiçbir kod çalışmaz. Kod
-  yalnızca öğretmen "Kontrol et" ya da "Hepsini kontrol et"e basınca,
-  sırayla, her seferinde tek bir teslim çalışır.
-- Her teslim, Kodevi'nin kendi çalışma klasöründe boşaltılıp yeniden
-  açılan bir klasörde çalışır; bir teslimin bıraktığı dosya (örneğin
-  `random.py`) bir sonrakini etkileyemez.
-- Dosya silen ya da program çalıştıran kod hiç çalıştırılmaz; "önce oku"
-  denir. Geri kalanı yukarıdaki Kontrol et sınırlarıyla çalışır.
-- İki durumda 4 saniyeyi aşan bir teslimin kalan durumları çalıştırılmaz
-  ve geçmedi sayılır; takılan bir teslim sırayı 10 saniye kadar bekletir
-  (0.1.6'da her durum ayrı ayrı 4 saniye bekletebiliyordu).
-- Bozuk, çok büyük (2 MB üstü) ya da Kodevi'nin yazmadığı bir dosya
-  listede bir hata satırı olarak görünür, diğerlerini durdurmaz.
-- Paketlerdeki ad, sınıf, numara, son tarih ve dosya adları tek satıra
-  indirilir, görünmez ve yön değiştiren karakterler atılır, uzun olanlar
-  kısaltılır.
-
-### Ödev paketi dosyası (`.kodevi-odev`)
-
-Kodevi kendi yazdığı küçük ZIP biçimini okur (D-072): yalnızca altı
-bilinen dosya adı, her biri bir kez, sıkıştırmasız, en çok 16 kayıt ve
-2 MB. Klasör, `..`, sürücü harfi ya da başka bir ad içeren paket
-reddedilir; paket okunurken diske hiçbir şey yazılmaz. Binlerce bozuk ve
-rastgele paketle yapılan test (`package.rs`) okumanın hiç çökmediğini ve
-uzun sürmediğini denetler.
 
 ## Bildirim
 

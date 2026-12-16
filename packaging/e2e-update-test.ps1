@@ -355,16 +355,13 @@ try {
     Assert (Test-Path $exe) 'closing the question leaves Kodevi installed'
 
     # 1b -----------------------------------------------------------------
-    # The real window, with a program and with an odev paketi (B in round 4).
+    # The real window, with a program (B in round 4).
     $smoke = Join-Path $work 'pencere'
     New-Item -ItemType Directory -Path $smoke -Force | Out-Null
     $program = Join-Path $smoke 'carpim-satiri.py'
     Copy-Item (Join-Path $root 'alistirmalar/ornek-cozumler/carpim-satiri.py') $program
-    $package = Join-Path $smoke 'selam.kodevi-odev'
-    Copy-Item (Join-Path $root 'packaging/e2e/selam.kodevi-odev') $package
     Test-Window 'ornek' $program $false
     Test-Window 'tek-cekirdek' $program $true
-    Test-Window 'odev-paketi' $package $false
     Get-Content (Join-Path $artifacts 'pencere-olcumleri.txt')
 
     # 2 ------------------------------------------------------------------

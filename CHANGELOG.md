@@ -2,23 +2,16 @@
 
 ## Yayımlanmadı
 
-- **Ödev paketlerinde garip yazılar:** Paketteki ad, sınıf, numara ve son
-  tarih gibi yazılarda görünmeyen ya da yazının yönünü değiştiren
-  karakterler artık gösterilmez, çok uzun yazılar kısaltılır. Böylece bir
-  teslim dosyası listeyi bozamaz ya da başka bir şeymiş gibi görünemez.
-- **Teslimleri kontrol etmek daha güvenli:** Her teslim boş bir klasörde
-  tek başına çalışır, böylece bir öğrencinin programının bıraktığı dosyalar
-  bir sonrakini etkilemez. İki kez 4 saniyeyi aşan bir program için kalan
-  durumlar çalıştırılmaz; böylece takılan bir teslim sırayı uzun süre
-  bekletmez.
+- **Ödev paketi kaldırıldı:** Ödev paketi kaldırıldı; Kodevi öğrenciler
+  için sade kalıyor.
 - **Kontrol et ve Hızlı dene daha güvenli:** Alıştırma kontrolünde ve
   Hızlı dene'de program artık dosya yazamaz ya da silemez, başka bir
   program çalıştıramaz ve internete bağlanamaz. Alıştırmalar yalnızca
   `input()` ve `print()` kullandığı için bir fark görmezsin. Çalıştır (F5)
   ile çalışan programlar eskisi gibi dosya yazabilir.
 
-- **Bir dosyayla başlatma:** `kodevi dosya.py` ya da
-  `kodevi odev.kodevi-odev` Kodevi'yi o dosya açık olarak başlatır. Dosya
+- **Bir dosyayla başlatma:** `kodevi dosya.py` Kodevi'yi o dosya açık
+  olarak başlatır. Dosya
   yalnızca açılır, sen basmadan hiçbir şey çalışmaz.
 
 - **Hata Defteri'nde doğru gün:** Gece yarısından sonra yapılan bir hata

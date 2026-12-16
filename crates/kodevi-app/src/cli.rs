@@ -24,7 +24,7 @@ pub enum Command {
     RulesTest,
 }
 
-const USAGE: &str = "usage: kodevi [--yazilim-cizimi] [file.py | file.kodevi-odev] | kodevi --guncelle | kodevi --surum \
+const USAGE: &str = "usage: kodevi [--yazilim-cizimi] [file.py] | kodevi --guncelle | kodevi --surum \
 | kodevi --kaldir | kodevi rules test \
 | kodevi --snapshot <screen> [--tema gece|gunduz|yuksek-kontrast] [--boyut 1366x768] \
 [--olcek 1.5] [--cikti file.png]";
@@ -246,8 +246,8 @@ mod tests {
     fn a_file_on_the_command_line_is_opened() {
         assert!(matches!(parse(&args(&[])), Ok(Command::Run(None))));
         assert!(matches!(
-            parse(&args(&["odev.kodevi-odev"])),
-            Ok(Command::Run(Some(p))) if p.as_os_str() == "odev.kodevi-odev"
+            parse(&args(&["odev.py"])),
+            Ok(Command::Run(Some(p))) if p.as_os_str() == "odev.py"
         ));
         // Unknown flags are still ignored, and only one file is taken.
         assert!(matches!(

@@ -1352,3 +1352,23 @@ nothing runs until the student presses a button. Only one file is taken;
 unknown flags are still ignored. This is not the double-click file type
 (not in this round): Kodevi registers nothing with Windows. It does make a
 file type later a small step, if the owner wants one.
+
+## D-074 No teacher features: Ödev paketi removed (2026-12-16)
+
+Replaces D-072 completely, the teacher line of D-067 ("Teachers' own
+exercise files … belong to the Ödev paketi proposal") and the ödev paketi
+half of D-073. The owner's round 5 says Kodevi is for students only.
+
+- **Removed:** the `.kodevi-odev` reader and writer, opening a package
+  (Dosya aç filter, drag and drop, command line), "Teslim dosyası
+  oluştur", the F1 commands "Ödev paketi oluştur" and "Teslimleri kontrol
+  et", the hand-in screen, `ek-kontrol.toml`, opening an exercise `.toml`
+  from the screen, the package e2e run, two snapshot screens, and
+  docs/OGRETMEN.md and docs/ODEV-PAKETI.md.
+- **Kept:** the 10 built-in Alıştırmalar, Kontrol et in its locked-down
+  runner (D-067 and round 4's A3 limits), Hızlı dene's limits, and
+  docs/ALISTIRMA-YAZMA.md as a page for contributors.
+- **An old `.kodevi-odev` file** is a ZIP, so opening or dropping one gets
+  the ordinary "not a text file" note. No package code is kept for it.
+- No settings or session field belonged to packages, so old settings files
+  still read as before.
