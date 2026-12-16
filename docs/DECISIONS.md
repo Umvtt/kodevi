@@ -1532,3 +1532,29 @@ code.
   Başlangıç or ☰. Shortcut keys stay in ☰ and the F1 list. The tour stays
   three steps.
 
+## D-082 Program bitti line, answer box under the question, İlk adımı ekle (2026-12-16)
+
+Round 5 D. Replaces the small input field at the bottom of the output card
+(D-036) for the moment a program waits for an answer, and adds to D-076's
+Programlarım folder.
+
+- **End line**: a finished run ends with a muted "Program bitti." line
+  under the printed lines, a stopped one with "Program durduruldu.". A
+  failed run has none, because its error card says what happened.
+- **Answer box**: while the program waits for input, a big box with the
+  accent border sits right under the last printed line (the question),
+  inside the scrolling output, with a "Gönder" button beside it that does
+  the same as Enter. Typing ahead while the program runs but does not
+  wait still uses the small field and "Girişi bitir" at the bottom.
+- **İlk adımı ekle**: a flowchart program with only Başla and Bitir shows
+  a 240 px "+ İlk adımı ekle" button under the diagram. It opens the same
+  form as the "+" on the arrow and goes away once there is a step, while a
+  form is open, or while stepping.
+- **Programlarım folder going away**: before a new program gets a file,
+  before Yeni program and before Başlangıç lists programs, Kodevi checks
+  that the folder is still there. If it was deleted it is made again in
+  Belgeler; if Belgeler itself is gone (moved, a USB stick taken out), the
+  fallback folder is used and the student is told once. Kodevi never
+  makes the old Belgeler path again. A program already open with a file
+  in the old place still saves there or shows the usual save error.
+

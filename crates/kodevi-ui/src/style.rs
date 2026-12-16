@@ -326,6 +326,24 @@ pub fn search_field(kind: ThemeKind) -> impl Fn(&Theme, text_input::Status) -> t
     }
 }
 
+/// The answer box while a program waits for `input()`: always outlined in
+/// the accent colour, so it is easy to find.
+pub fn answer_field(kind: ThemeKind) -> impl Fn(&Theme, text_input::Status) -> text_input::Style {
+    let p = palette(kind);
+    move |_, _| text_input::Style {
+        background: Background::Color(color(p.editor)),
+        border: Border {
+            color: color(p.accent),
+            width: metrics().focus_ring,
+            radius: metrics().radius_small.into(),
+        },
+        icon: color(p.muted_text),
+        placeholder: color(p.muted_text),
+        value: color(p.text),
+        selection: color(p.selection),
+    }
+}
+
 /// Moves a color towards white (positive amount) or black (negative).
 pub fn mix(c: Color, amount: f32) -> Color {
     let target = if amount >= 0.0 { 1.0 } else { 0.0 };

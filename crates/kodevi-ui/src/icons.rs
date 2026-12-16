@@ -46,6 +46,7 @@ pub enum Icon {
     /// ☰: the menu.
     Menu,
     Pencil,
+    Send,
 }
 
 impl Icon {
@@ -67,6 +68,7 @@ impl Icon {
             Icon::Close => include_bytes!("../../../assets/icons/x.svg"),
             Icon::Menu => include_bytes!("../../../assets/icons/menu.svg"),
             Icon::Pencil => include_bytes!("../../../assets/icons/pencil.svg"),
+            Icon::Send => include_bytes!("../../../assets/icons/corner-down-left.svg"),
             Icon::House => include_bytes!("../../../assets/icons/house.svg"),
             Icon::Variable => include_bytes!("../../../assets/icons/variable.svg"),
             Icon::Braces => include_bytes!("../../../assets/icons/braces.svg"),

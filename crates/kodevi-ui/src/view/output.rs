@@ -115,25 +115,66 @@ pub fn view(app: &Kodevi) -> Option<Element<'_, Message>> {
             spans.push(span(piece.as_str()).color(color(tint)).font(font));
         }
     }
-    let printed = scrollable(
-        container(rich_text(spans).size(size).font(fonts::CODE))
-            .padding([m.space(2), m.space(4)])
-            .width(Fill),
-    )
-    .anchor_bottom()
-    .height(Fill);
+    // A calm last line once the program is over, so it is clear nothing
+    // more will come.
+    let end = match output.status {
+        Status::Finished(_) => Some(t!("calistir.bitti-satir")),
+        Status::Stopped => Some(t!("calistir.durduruldu-satir")),
+        _ => None,
+    };
+    if let Some(end) = end {
+        if !first {
+            spans.push(span("\n"));
+        }
+        spans.push(span(end).color(color(p.muted_text)).font(fonts::UI));
+    }
+    let printed = container(rich_text(spans).size(size).font(fonts::CODE)).width(Fill);
+    // When the program asks a question, the answer box sits right under it,
+    // big and outlined, with a Gönder button for those who don't think of
+    // Enter.
+    let mut lines = column![printed].spacing(m.space(2));
+    if output.waiting {
+        let answer = text_input(t!("calistir.girdi-yer-tutucu-bekliyor"), &output.input)
+            .id(input_id())
+            .on_input(Message::RunInput)
+            .on_submit(Message::RunInputSubmit)
+            .font(fonts::CODE)
+            .size(size + 3.0)
+            .padding([m.space(3), m.space(3)])
+            .style(style::answer_field(app.theme));
+        let send = button(
+            container(
+                row![
+                    icon(Icon::Send, m.icon_small + 2.0, color(p.text)),
+                    text(t!("calistir.gonder")).size(m.ui_font_size + 1.0),
+                ]
+                .spacing(m.space(2))
+                .align_y(Alignment::Center),
+            )
+            .height(Fill)
+            .align_y(Alignment::Center),
+        )
+        .height(Length::Fixed(super::chrome::TARGET + m.space(2)))
+        .padding([0.0, m.space(4)])
+        .style(style::button(app.theme, ButtonKind::Secondary))
+        .on_press(Message::RunInputSubmit);
+        lines = lines.push(
+            row![answer, send]
+                .spacing(m.space(2))
+                .align_y(Alignment::Center),
+        );
+    }
+    let printed = scrollable(lines.padding([m.space(2), m.space(4)]).width(Fill))
+        .anchor_bottom()
+        .height(Fill);
 
     let mut content = column![printed];
     if output.long_running {
         content = content.push(long_running(app));
     }
-    if app.running.is_some() {
-        let placeholder = if output.waiting {
-            t!("calistir.girdi-yer-tutucu-bekliyor")
-        } else {
-            t!("calistir.girdi-yer-tutucu")
-        };
-        let field = text_input(placeholder, &output.input)
+    if app.running.is_some() && !output.waiting {
+        // Typing ahead, before the program asks.
+        let field = text_input(t!("calistir.girdi-yer-tutucu"), &output.input)
             .id(input_id())
             .on_input(Message::RunInput)
             .on_submit(Message::RunInputSubmit)

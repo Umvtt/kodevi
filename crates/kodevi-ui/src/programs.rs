@@ -40,6 +40,31 @@ pub fn find(data_root: Option<&Path>) -> Option<Folder> {
     find_in(documents_folder().as_deref(), data_root)
 }
 
+/// Checks the programs folder again before a program is saved or listed.
+/// When it was deleted, or Belgeler was moved, while Kodevi was open, it
+/// is found again the same way as at start, which may mean the fallback
+/// folder. `None` when nothing could be found; the caller keeps going
+/// without Programlarım.
+pub fn recheck(current: &Folder, data_root: Option<&Path>) -> Option<Folder> {
+    if current.path.is_dir() {
+        return Some(current.clone());
+    }
+    find(data_root)
+}
+
+/// [`recheck`] with the Belgeler folder given.
+#[cfg(test)]
+fn recheck_in(
+    current: &Folder,
+    documents: Option<&Path>,
+    data_root: Option<&Path>,
+) -> Option<Folder> {
+    if current.path.is_dir() {
+        return Some(current.clone());
+    }
+    find_in(documents, data_root)
+}
+
 /// [`find`] with the Belgeler folder given.
 fn find_in(documents: Option<&Path>, data_root: Option<&Path>) -> Option<Folder> {
     if let Some(documents) = documents {
@@ -343,6 +368,35 @@ mod tests {
         let folder = find_in(Some(&documents), Some(&dir)).unwrap();
         assert!(!folder.fallback);
         assert_eq!(folder.path, documents.join(FOLDER));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_folder_that_goes_away_is_found_again() {
+        let dir = temp("recheck");
+        let documents = dir.join("Belgeler");
+        std::fs::create_dir_all(&documents).unwrap();
+        let first = find_in(Some(&documents), Some(&dir)).unwrap();
+        assert_eq!(first.path, documents.join(FOLDER));
+        // Still there: kept as it is.
+        assert_eq!(
+            recheck_in(&first, Some(&documents), Some(&dir)),
+            Some(first.clone())
+        );
+        // Kodevi's folder deleted while open: made again in Belgeler.
+        std::fs::remove_dir_all(&first.path).unwrap();
+        assert_eq!(
+            recheck_in(&first, Some(&documents), Some(&dir)),
+            Some(first.clone())
+        );
+        assert!(first.path.is_dir());
+        // Belgeler moved away while open: the fallback folder, and the old
+        // Belgeler is not made again.
+        std::fs::rename(&documents, dir.join("Tasinan")).unwrap();
+        let again = recheck_in(&first, Some(&documents), Some(&dir)).unwrap();
+        assert!(again.fallback);
+        assert_eq!(again.path, dir.join(FALLBACK));
+        assert!(!documents.exists());
         let _ = std::fs::remove_dir_all(&dir);
     }
 

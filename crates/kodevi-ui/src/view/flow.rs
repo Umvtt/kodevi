@@ -110,6 +110,7 @@ pub fn view<'a>(app: &'a Kodevi, doc: &'a Document) -> Element<'a, Message> {
     };
     let canvas = container(stack![
         canvas,
+        first_step(app, doc),
         container(corner(app, doc))
             .width(Fill)
             .height(Fill)
@@ -198,6 +199,63 @@ fn functions<'a>(app: &'a Kodevi, doc: &'a Document) -> Option<Element<'a, Messa
             .padding([m.space(1), m.space(3)])
             .into(),
     )
+}
+
+/// Under an empty program's Başla → Bitir: a big "+ İlk adımı ekle", the
+/// same as the small + between them.
+/// An empty program (only Başla and Bitir) gets a big "+ İlk adımı ekle"
+/// under the diagram, so nobody has to find the small slot on the arrow.
+pub(crate) fn offers_first_step(app: &Kodevi, doc: &Document) -> bool {
+    let empty = doc
+        .flow
+        .chart
+        .as_ref()
+        .is_some_and(|chart| chart.diagrams.len() == 1 && chart.diagrams[0].nodes.len() <= 2);
+    empty
+        && !doc.flow.stale
+        && app.step_here(doc).is_none()
+        && matches!(app.flow.pick, Pick::None)
+        && doc
+            .flow
+            .current()
+            .is_some_and(|(_, layout)| !layout.slots.is_empty())
+}
+
+fn first_step<'a>(app: &'a Kodevi, doc: &'a Document) -> Element<'a, Message> {
+    const WIDTH: f32 = 240.0;
+    let m = metrics();
+    let p = style::palette(app.theme);
+    if !offers_first_step(app, doc) {
+        return Space::new().into();
+    }
+    let Some((_, layout)) = doc.flow.current() else {
+        return Space::new().into();
+    };
+    let (zoom, pan) = doc.flow.transform();
+    let x = (pan.x + layout.width / 2.0 * zoom - WIDTH / 2.0).max(m.space(4));
+    let y = pan.y + layout.height * zoom + m.space(4);
+    container(
+        button(
+            container(
+                row![
+                    icon(Icon::Plus, m.icon_small + 4.0, color(p.accent_text)),
+                    text(t!("akis.ilk-adim"))
+                        .size(m.ui_font_size + 2.0)
+                        .font(fonts::UI_MEDIUM),
+                ]
+                .spacing(m.space(2))
+                .align_y(Alignment::Center),
+            )
+            .center(Fill),
+        )
+        .width(Length::Fixed(WIDTH))
+        .height(Length::Fixed(super::chrome::TARGET + m.space(3)))
+        .padding(0)
+        .style(style::button(app.theme, ButtonKind::Secondary))
+        .on_press(msg(FlowMessage::Click(None, Some(0)))),
+    )
+    .padding(iced::Padding::ZERO.top(y.max(0.0)).left(x.max(0.0)))
+    .into()
 }
 
 /// The small box in the diagram's corner: undo and zoom. The mouse wheel

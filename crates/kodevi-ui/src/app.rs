@@ -71,6 +71,11 @@ pub enum Screen {
     AkisAdim,
     /// The same stop in Kod mode: the step card beside the code.
     KodAdim,
+    /// A new, empty program as a flowchart: Başla, Bitir and the big
+    /// "İlk adımı ekle".
+    AkisBos,
+    /// A program waiting for an answer to `input()`.
+    Girdi,
     /// İz tablosu in the bottom panel after a few steps of a loop.
     IzTablosu,
     /// Hızlı dene in the bottom panel with a few lines tried.
@@ -189,7 +194,7 @@ const STARTUP_CHECK_DELAY: Duration = Duration::from_secs(3);
 pub const AUTOSAVE_DELAY: Duration = Duration::from_millis(1_500);
 
 impl Screen {
-    pub const ALL: [Screen; 30] = [
+    pub const ALL: [Screen; 32] = [
         Screen::Baslangic,
         Screen::Kod,
         Screen::Ayarlar,
@@ -198,6 +203,8 @@ impl Screen {
         Screen::AkisKaydet,
         Screen::AkisAdim,
         Screen::KodAdim,
+        Screen::AkisBos,
+        Screen::Girdi,
         Screen::IzTablosu,
         Screen::HizliDene,
         Screen::AkisKontrol,
@@ -233,6 +240,8 @@ impl Screen {
             Screen::AkisKaydet => "akis-kaydet",
             Screen::AkisAdim => "akis-adim",
             Screen::KodAdim => "kod-adim",
+            Screen::AkisBos => "akis-bos",
+            Screen::Girdi => "girdi",
             Screen::IzTablosu => "iz-tablosu",
             Screen::HizliDene => "hizli-dene",
             Screen::AkisKontrol => "akis-kontrol",
@@ -1079,6 +1088,7 @@ impl Kodevi {
                 | Screen::AkisEkle
                 | Screen::AkisKaydet
                 | Screen::AkisAdim
+                | Screen::AkisBos
                 | Screen::IzTablosu
                 | Screen::AkisKontrol
                 | Screen::AkisKalip
@@ -1363,9 +1373,31 @@ impl Kodevi {
                 app.panel = Some(Panel::Ayarlar);
                 let _ = app.update(Message::AboutOpen);
             }
+            Screen::AkisBos => {
+                app.panel = None;
+                let _ = app.update(Message::NewFileIn(Mode::Akis));
+                let _ = app.update(Message::Flow(FlowMessage::Resized(iced::Size::new(
+                    962.0, 488.0,
+                ))));
+            }
+            Screen::Girdi => {
+                use crate::run::Kind;
+                let _ = app.update(Message::OpenExample(1));
+                app.output.start();
+                app.output.push(Kind::Out, "1. sınav notu: ");
+                app.output.typed("85");
+                app.output.push(Kind::Out, "2. sınav notu: ");
+                app.output.waiting = true;
+                app.output.input = "9".into();
+            }
             Screen::Tanitim => {
                 // A first start: an empty program shown as a flowchart.
                 let _ = app.update(Message::NewFileIn(Mode::Akis));
+                // The canvas beside the Akış help card, as the real canvas
+                // reports its size on its first frame.
+                let _ = app.update(Message::Flow(FlowMessage::Resized(iced::Size::new(
+                    1019.0, 698.0,
+                ))));
                 app.tabs.retain(|t| *t != Tab::Welcome);
                 app.active_tab = app.tabs.len().saturating_sub(1);
                 let _ = app.update(Message::TourStart);
@@ -1584,6 +1616,11 @@ impl Kodevi {
                 app.update_prompt = true;
             }
         }
+        // A real run opens the card under the program; so does a screen
+        // that shows one.
+        if app.output.status != crate::run::Status::Idle {
+            app.bottom_open = true;
+        }
         app
     }
 
@@ -1639,9 +1676,26 @@ impl Kodevi {
         Task::batch(tasks)
     }
 
+    /// Finds Programlarım again when its folder went away while Kodevi was
+    /// open (deleted, or Belgeler moved), and says so once when that means
+    /// the fallback folder.
+    fn check_programs(&mut self) {
+        let Some(current) = self.programs.clone() else {
+            return;
+        };
+        if current.path.is_dir() {
+            return;
+        }
+        self.programs = crate::programs::recheck(&current, self.data_root.as_deref());
+        if !current.fallback && self.programs.as_ref().is_some_and(|f| f.fallback) {
+            self.notice = Some(Notice::info(t!("programlar.belgeler-yok")));
+        }
+    }
+
     /// Gives a program that has no file yet one in Programlarım. Returns
     /// whether it has a file now.
     fn give_path(&mut self, id: u64) -> bool {
+        self.check_programs();
         let Some(folder) = self.programs.as_ref().map(|f| f.path.clone()) else {
             return self.document(id).is_some_and(|d| d.path.is_some());
         };
@@ -1730,6 +1784,7 @@ impl Kodevi {
         if self.autosave {
             self.save_all_now();
         }
+        self.check_programs();
         let folder = self.programs.as_ref().map(|f| f.path.clone());
         let recent = self.recent.clone();
         in_background(
@@ -1935,6 +1990,7 @@ impl Kodevi {
                 return self.update_inner(Message::NewFile);
             }
             Message::NewFile if self.programs.is_some() => {
+                self.check_programs();
                 let folder = self
                     .programs
                     .as_ref()
@@ -7005,8 +7061,17 @@ mod tests {
         let id = sim.app.documents[0].id;
         let text = |sim: &Simulator| sim.app.document(id).unwrap().editor.rope().to_string();
 
+        // An empty program offers the big "+ İlk adımı ekle", which opens
+        // the same form as the "+" on the arrow, and goes away once the
+        // program has a step.
+        let offers = |sim: &Simulator| {
+            crate::view::flow::offers_first_step(&sim.app, sim.app.document(id).unwrap())
+        };
+        assert!(offers(&sim));
+
         // Başla → + → Bitir: the "+" adds an input step.
         sim.apply(Message::Flow(F::Click(None, Some(0))));
+        assert!(!offers(&sim), "not while the form is open");
         sim.apply(Message::Flow(F::Choose(FormKind::Girdi)));
         sim.apply(Message::Flow(F::Edit(Field::Var, "yas".into())));
         sim.apply(Message::Flow(F::Edit(
@@ -7016,6 +7081,7 @@ mod tests {
         sim.apply(Message::Flow(F::SetNumber(Some(NumberKind::Int))));
         sim.apply(Message::Flow(F::Apply));
         assert_eq!(text(&sim), "yas = int(input(\"Kaç yaşındasın? \"))\n");
+        assert!(!offers(&sim), "the program has a step now");
 
         // A decision under it, and an output in its Evet branch.
         let slots = sim

@@ -46,6 +46,17 @@
   Küçük akış resmi kod görünümünde artık kapalı başlar; istersen
   Ayarlar'dan açarsın. Eski ayarların korunur.
 
+- **Program bitti satırı:** Program bitince çıktının altında sakin bir
+  "Program bitti." satırı çıkar; durdurulunca "Program durduruldu." yazar.
+- **Büyük cevap kutusu:** Program bir şey sorduğunda cevap kutusu sorunun
+  hemen altında, büyük ve renkli çerçeveli olarak çıkar. Yazıp Enter'a ya
+  da yanındaki Gönder düğmesine basabilirsin.
+- **İlk adımı ekle:** Boş bir akış programında Başla ile Bitir'in altında
+  büyük bir "+ İlk adımı ekle" düğmesi var; küçük "+" işaretini aramana
+  gerek yok.
+- **Belgeler kaybolursa:** Kodevi açıkken Belgeler'deki Kodevi klasörü
+  silinir ya da Belgeler taşınırsa programların kaybolmaz: klasör yeniden
+  açılır ya da programlar Kodevi'nin kendi klasöründe saklanır.
 - **Ödev paketi kaldırıldı:** Ödev paketi kaldırıldı; Kodevi öğrenciler
   için sade kalıyor.
 - **Kontrol et ve Hızlı dene daha güvenli:** Alıştırma kontrolünde ve

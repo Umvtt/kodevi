@@ -20,6 +20,7 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 ## Akış diyagramı ve kod
 
 - [ ] Üstteki Akış diyagramı / Kod düğmeleri ve Ctrl+Shift+A ile geç: ikisi aynı programı göstermeli, imleç yerinde kalmalı.
+- [ ] Yeni bir boş akış programı aç: Başla → Bitir'in altında büyük bir "+ İlk adımı ekle" düğmesi olmalı. Basınca adım seçme kartı açılmalı; ilk adım eklenince düğme kaybolmalı.
 - [ ] Bir oktaki "+" ile Girdi, Çıktı, İşlem, Karar ve Döngü ekle: Kod modunda doğru satırlar çıkmalı.
 - [ ] Bir "+" ile bir Hazır kalıp ekle: tamamı tek seferde gelmeli, Ctrl+Z ile tek adımda geri gitmeli.
 - [ ] Kod modunda kodun yanında küçük akış resmi olmamalı. Ayarlar → "Kodun yanında küçük akış resmini göster"i aç: resim imleçle birlikte değişmeli, bir şekle tıklayınca imleç o satıra gitmeli.
@@ -60,6 +61,11 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 - [ ] Belgeler OneDrive'a taşınmışsa Kodevi klasörü oraya açılıyor.
 - [ ] Belgeler'e yazılamıyorsa bir kez not çıkıyor ve programlar yine
       saklanıyor.
+- [ ] Kodevi açıkken Belgeler\Kodevi klasörünü sil, sonra yeni bir
+      program yaz: klasör yeniden oluşmalı ve program oraya kaydedilmeli.
+- [ ] Kodevi açıkken Belgeler'in yerini değiştir (ya da USB'deki Belgeler'i
+      çıkar), sonra yeni bir program yaz: bir kez not çıkmalı ve program
+      Kodevi'nin kendi klasörüne kaydedilmeli; Başlangıç onu göstermeli.
 
 ## Çalıştırma ve adım adım
 
@@ -67,6 +73,8 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 - [ ] Aynı örneği F10 ile adım adım çalıştır: sıradaki şekil yanmalı, yandaki karttaki değişkenler güncellenmeli ve türleri Türkçe yazmalı ("tam sayı", "yazı").
 - [ ] Kod görünümünde Adım adım'a bas: kart kodun yanında açılmalı, imleç çalışan satıra gitmeli, alttaki kart açılmamalı.
 - [ ] Karttaki "Tabloyu göster"e bas: İz tablosu açılmalı.
+- [ ] Örneklerden "Not hesaplama"yı çalıştır: soru Çıktı'da görününce hemen altında büyük, renkli çerçeveli bir kutu ve Gönder düğmesi olmalı. Bir sayı yazıp Gönder'e bas (sonra bir de Enter ile dene): program devam etmeli.
+- [ ] Bir program bitince çıktının altında soluk renkte "Program bitti." yazmalı; Durdur ile durdurulunca "Program durduruldu." yazmalı. Hata ile bitince bu satır olmamalı, hata kartı çıkmalı.
 - [ ] `while True: pass` yaz ve çalıştır: "Uzun süredir çalışıyor" uyarısı çıkmalı, Durdur programı durdurmalı.
 
 ## Hata kartı ve Düzelt

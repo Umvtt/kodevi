@@ -1032,10 +1032,19 @@ names only, push to main one step at a time with CI green. Version stays
 - [ ] README, screenshots, GIF, TEST-LISTESI and SCREENS updated.
 
 ### D. Additions
-- [ ] A calm "Program bitti" line; an obvious, big input box under the
-      question.
-- [ ] An empty program shows Başla → Bitir and one big "+ İlk adımı ekle".
-- [ ] Programlarım survives a missing or moved Belgeler folder.
+- [x] A calm "Program bitti" line; an obvious, big input box under the
+      question (D-082). Muted end line ("Program bitti." or "Program
+      durduruldu."); the answer box sits right under the question with an
+      accent border and a Gönder button. New snapshot `girdi`. Also fixed:
+      the snapshots with output never opened the output card, so their
+      pictures showed no output since C2.
+- [x] An empty program shows Başla → Bitir and one big "+ İlk adımı ekle"
+      (D-082). New snapshot `akis-bos`; tested in the flowchart test.
+- [x] Programlarım survives a missing or moved Belgeler folder (D-082). At
+      start this was already handled (C1 fallback); now also while Kodevi
+      is open: the folder is made again, or the fallback is used with one
+      notice. Test `a_folder_that_goes_away_is_found_again`. Not tested on
+      a real OneDrive or network Belgeler.
 
 ### E. Leftovers moved from round 4
 - [x] Hata Defteri uses local time for "bugün" (a5e6eb2): the computer's
