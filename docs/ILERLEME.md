@@ -644,6 +644,45 @@ Each item above has its own "Not tested" note. Together:
    go; old `break`/`continue` lines can cross other symbols; a very wide
    diagram is still one shrunk PDF page.
 
+## Release 0.1.5
+
+Released 2026-12-16 on the owner's yes, as the one exception to "never
+change the version". Commit `d25df7d` ("Release 0.1.5": CHANGELOG heading,
+version 0.1.4 → 0.1.5 in Cargo.toml and Cargo.lock, nothing else). Before
+it: `b0beba5` merged and reordered the release notes (no round 3 entry),
+and all 6 CI jobs were green on it, including the Windows installer and
+auto-update test. Locally: fmt, clippy, all tests and `cargo xtask check`
+passed (cargo-deny and cargo-audit are not installed here; CI ran both).
+
+**In it (short):** Alıştırmalar with Kontrol et and Koda uygula, Adım adım
+çalıştır with İz tablosu, homework export (PNG, PDF over several pages,
+SVG, Kopyala), syntax-error cards and Düzelt, Hata Defteri, flowchart
+checks and Hazır kalıplar, the side flowchart, Açıklama notları, Son
+çalışan sürüme dön, Python Rehberi, Hızlı dene, Sunum modu, code
+pictures, the welcome tour and examples, Kodevi hakkında with licenses.
+
+**Checks after the release (all passed, 2026-12-16):**
+- Release workflow and the update-channel job both finished green; nothing
+  was pushed to main while they ran.
+- Release v0.1.5 is published (not a draft), marked latest, and its tag
+  points at `d25df7d`.
+- Its assets are exactly Kodevi-win-Setup.exe (34.5 MB; 0.1.4: 34.1 MB)
+  and Kodevi-win-Portable.zip (27.0 MB; 0.1.4: 26.6 MB).
+- The update channel feed that installed copies read
+  (`.../releases/download/guncellemeler/releases.win.json`), downloaded
+  from the public address, lists 0.1.5 (full and delta packages) as the
+  newest version.
+- Portable.zip opens without errors and holds `current/kodevi.exe`, the
+  bundled Python (`current/python/python.exe`, `python315.dll`, tkinter)
+  and `current/licenses/rust.html`.
+- The release page text is exactly the 0.1.5 CHANGELOG section, in
+  Turkish, with no names or internal details.
+
+**Not tested:** nothing was tried by hand on Windows. Installing 0.1.5,
+and an installed 0.1.4 updating itself to 0.1.5, were not tried on a real
+computer (CI's end-to-end test covers install and update with a local
+feed). docs/TEST-LISTESI.md is still for the owner.
+
 ## Round 3
 
 Started 2026-12-16. The owner took the recommended answer to all 6 open
