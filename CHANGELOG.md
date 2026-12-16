@@ -2,6 +2,8 @@
 
 ## Yayımlanmadı
 
+## 0.1.5 (2026-12-16)
+
 - **Alıştırmalar:** Soldaki yeni Alıştırmalar düğmesi (ya da Ctrl+Shift+L)
   10 küçük alıştırma açar. Görev panelde durur, cevap yandaki yeni dosyaya
   yazılır. "Kontrol et" cevabı örneklerle ve gizli kontrollerle sınar,
