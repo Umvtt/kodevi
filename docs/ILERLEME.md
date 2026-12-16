@@ -588,6 +588,9 @@ it was. Same hard rules; CI must be green before the next push.
 
 ### Questions for the owner (round 2)
 
+All answered 2026-12-16: the owner took the recommended default for each
+(see Round 3).
+
 1. **The 10 exercises are drafts.** Are the topics, wording and level right
    for the class? Recommended default: keep them as they are and change
    any you don't like in `alistirmalar/`.
@@ -640,3 +643,42 @@ Each item above has its own "Not tested" note. Together:
 4. Small leftovers from the notes: a comment above `else:` has no place to
    go; old `break`/`continue` lines can cross other symbols; a very wide
    diagram is still one shrunk PDF page.
+
+## Round 3
+
+Started 2026-12-16. The owner took the recommended answer to all 6 open
+questions. Same hard rules as rounds 1 and 2; CI green before the next push.
+
+### Answered (owner, 2026-12-16)
+
+1. **The 10 exercises:** keep them as they are (still marked drafts; the
+   owner changes any in `alistirmalar/`).
+2. **Exercise check time limit:** stays 4 s.
+3. **Hızlı dene:** keeps forgetting variables between lines.
+4. **ZIP for Ödev paketi:** the recommendation was the `zip` crate, but
+   the hard rules allow no new dependency. Built instead with Kodevi's own
+   small ZIP code (files stored without compression, D-072). New question 1
+   below.
+5. **Teacher view:** in the same app, behind F1 commands, not on the main
+   screen.
+6. **Hidden checks:** no real hiding; the teacher may keep extra checks in
+   an `ek-kontrol.toml` that is never handed out.
+
+### Ödev paketi (from docs/ODEV-PAKETI.md)
+- [ ] Package file: write and read `.kodevi-odev` safely (size and entry
+      limits, no `..` or absolute paths), without a new dependency.
+- [ ] Student: open a package (Dosya aç, drag, command line), solve it in
+      the Alıştırmalar panel, Kontrol et, "Teslim dosyası oluştur" with an
+      optional name form that is never saved.
+- [ ] Teacher (F1): "Ödev paketi oluştur" from an exercise; "Teslimleri
+      kontrol et" for a folder of hand-ins, with `ek-kontrol.toml`.
+- [ ] A short teacher guide in Turkish; snapshots; hand-test lines.
+
+### Questions for the owner (round 3)
+
+(filled in as found)
+
+### Not tested (round 3)
+
+(filled in per item)
+

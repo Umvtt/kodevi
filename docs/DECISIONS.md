@@ -1324,3 +1324,21 @@ Round 2 F, round 1 proposal 10.
   Kodevi's own Turkish title and Python's class name; Hata Defteri does
   not count them.
 
+## D-072 Ödev paketi: owner's answers and a ZIP without a new dependency (2026-12-16)
+
+The owner took the recommended answers in docs/ODEV-PAKETI.md.
+
+- **ZIP:** the recommendation was the `zip` crate, but the hard rules allow
+  no new dependency. Kodevi writes and reads its own small subset of ZIP:
+  entries stored without compression (method 0), CRC-32 checked, at most 16
+  entries and 2 MB in all, names only from a short fixed list (so no `..`,
+  folders or absolute paths). Packages hold a few small text files, so no
+  compression is needed, and any ZIP tool can still open them. A ZIP made
+  by another tool with compression is refused with a plain message. The
+  question of the `zip` crate goes back to the owner.
+- **Teacher view:** F1 commands only ("Ödev paketi oluştur", "Teslimleri
+  kontrol et"), not on the main screen.
+- **Hidden checks:** none. The teacher may put an `ek-kontrol.toml` (same
+  `[[kontrol]]` tables as an exercise) next to the hand-ins; it is used
+  only on the teacher's computer.
+

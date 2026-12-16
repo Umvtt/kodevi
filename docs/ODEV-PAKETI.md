@@ -1,7 +1,8 @@
 # Ödev paketi: proposal
 
-Status: **proposal only** (round 2 F). Nothing here is built. The owner
-decides; open questions are at the end.
+Status: **being built** (round 3). The owner took the recommended answer
+to the three questions at the end on 2026-12-16; how each was built is in
+D-072.
 
 ## What it is for
 
