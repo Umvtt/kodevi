@@ -747,6 +747,11 @@ questions. Same hard rules as rounds 1 and 2; CI green before the next push.
 
 ### Questions for the owner (round 3)
 
+**Answered (owner, 2026-12-16): the recommended answer for all three.**
+Kodevi keeps its own ZIP code; double-click opening waits for a later
+round, after the Windows hand-test; the teacher commands stay in F1.
+None of these needs a code change now.
+
 1. **ZIP: keep Kodevi's own code or add the `zip` crate later?** The
    hard rules allow no new dependency, so Kodevi reads and writes its own
    small, strict ZIP subset (D-072). Recommended: keep it; it only has to
