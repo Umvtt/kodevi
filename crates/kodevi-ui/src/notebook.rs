@@ -26,18 +26,15 @@ pub type Notebook = BTreeMap<String, Entry>;
 /// Far more than there are rules, so it only guards a damaged file.
 const MAX_KINDS: usize = 400;
 
-/// A calendar day, as days since 1970-01-01 (UTC).
+/// A calendar day, as days since 1970-01-01.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Day(pub i64);
 
 impl Day {
-    /// Today, by the computer's clock in UTC. Near midnight in Türkiye
-    /// (UTC+3) this can be the day before; it only moves "bugün"/"dün".
+    /// Today on the computer's local clock (see [`crate::clock`]), so a
+    /// mistake made at 01:00 in Türkiye counts as today, not yesterday.
     pub fn today() -> Self {
-        let seconds = std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .map_or(0, |d| d.as_secs() as i64);
-        Day(seconds.div_euclid(86_400))
+        Day(crate::clock::local_days())
     }
 
     /// `(year, month, day)`, from Howard Hinnant's `civil_from_days`.

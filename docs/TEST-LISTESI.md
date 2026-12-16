@@ -37,6 +37,7 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 - [ ] Karttaki Düzelt'e bas: önce/sonra görünmeli; Uygula satırı düzeltmeli, Ctrl+Z geri almalı.
 - [ ] Hata kartı açıkken kodu biraz değiştir: Düzelt artık görünmemeli.
 - [ ] `print(1 / 0)` çalıştır: kartta Düzelt olmamalı, Satıra git doğru satıra gitmeli.
+- [ ] Gece 00:00 ile 03:00 arasında bir hata yap, sonra Hata Defteri'ni aç: hata "bugün" altında görünmeli, "dün" değil.
 
 ## Son çalışan sürüme dön
 

@@ -21,6 +21,10 @@
   `kodevi odev.kodevi-odev` Kodevi'yi o dosya açık olarak başlatır. Dosya
   yalnızca açılır, sen basmadan hiçbir şey çalışmaz.
 
+- **Hata Defteri'nde doğru gün:** Gece yarısından sonra yapılan bir hata
+  artık "dün" değil "bugün" sayılır; Kodevi bilgisayarın kendi saatini
+  kullanır.
+
 ## 0.1.6 (2026-12-16)
 
 - **Ödev paketi:** Öğretmenin gönderdiği `.kodevi-odev` dosyasını Dosya aç

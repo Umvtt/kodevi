@@ -820,14 +820,10 @@ fn base64(bytes: &[u8]) -> String {
     out
 }
 
-/// Today's date in Türkiye (UTC+3 all year since 2016), as `GG.AA.YYYY`.
-/// The student can change it before saving.
+/// Today's date on the local clock (see [`crate::clock`]), as
+/// `GG.AA.YYYY`. The student can change it before saving.
 pub fn today() -> String {
-    let seconds = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map_or(0, |d| d.as_secs() as i64)
-        + 3 * 3600;
-    let (year, month, day) = civil(seconds.div_euclid(86_400));
+    let (year, month, day) = civil(crate::clock::local_days());
     kodevi_i18n::format::date(year, month, day)
 }
 

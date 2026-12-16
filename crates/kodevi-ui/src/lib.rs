@@ -6,6 +6,7 @@
 pub(crate) mod about;
 pub mod app;
 mod clipboard;
+mod clock;
 mod code_image;
 mod code_view;
 mod document;

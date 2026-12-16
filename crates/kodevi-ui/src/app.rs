@@ -852,6 +852,12 @@ impl Kodevi {
     pub fn boot_with(start: Option<PathBuf>) -> (Self, Task<Message>) {
         let mut app = Self::new(ThemeKind::Gece);
         app.start_file = start;
+        let app_folder = std::env::current_exe()
+            .ok()
+            .and_then(|exe| exe.parent().map(PathBuf::from));
+        if let Some(python) = kodevi_runner::find_python(app_folder.as_deref()) {
+            crate::clock::learn_in_background(&python.path);
+        }
         let mut tasks = vec![iced::system::theme().map(Message::SystemMode)];
         if let Ok(updater) = Updater::new() {
             let pending = updater.pending();
