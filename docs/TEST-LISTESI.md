@@ -12,7 +12,7 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 
 - [ ] Kurulum dosyasını yönetici olmayan bir hesapla çalıştır: yönetici izni istemeden kurulmalı.
 - [ ] Başlat menüsünde "Kodevi" ve "Kodevi'yi kaldır" görünmeli.
-- [ ] Kodevi'yi ilk kez aç: üç adımlık tanıtım çıkmalı; İleri, Geri ve Geç çalışmalı.
+- [ ] Kodevi'yi ilk kez aç: üç adımlık tanıtım çıkmalı; İleri, Geri ve Geç çalışmalı. Yazılarda kısayol tuşu ya da artık olmayan bir yer (Dosyalar paneli) geçmemeli.
 - [ ] Kodevi'yi kapatıp yeniden aç: tanıtım bir daha çıkmamalı.
 - [ ] Açılış iki saniyeden kısa sürmeli; yazılar ve Türkçe harfler (ğ, ş, ı, İ) düzgün görünmeli.
 - [ ] Ekran ölçeğini %125 ve %150 yapıp Kodevi'yi aç: yazılar keskin, düğmeler taşmamış olmalı.
@@ -22,8 +22,9 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 - [ ] Üstteki Akış diyagramı / Kod düğmeleri ve Ctrl+Shift+A ile geç: ikisi aynı programı göstermeli, imleç yerinde kalmalı.
 - [ ] Bir oktaki "+" ile Girdi, Çıktı, İşlem, Karar ve Döngü ekle: Kod modunda doğru satırlar çıkmalı.
 - [ ] Bir "+" ile bir Hazır kalıp ekle: tamamı tek seferde gelmeli, Ctrl+Z ile tek adımda geri gitmeli.
-- [ ] Kod modunda sağdaki küçük akış önizlemesi imleçle birlikte değişmeli; bir şekle tıklayınca imleç o satıra gitmeli.
-- [ ] Önizlemedeki × ile kapat, F1'den "önizleme" yazıp yeniden aç; Kodevi'yi yeniden açınca seçim hatırlanmalı.
+- [ ] Kod modunda kodun yanında küçük akış resmi olmamalı. Ayarlar → "Kodun yanında küçük akış resmini göster"i aç: resim imleçle birlikte değişmeli, bir şekle tıklayınca imleç o satıra gitmeli.
+- [ ] Küçük akış resmini × ile kapat; Kodevi'yi yeniden açınca kapalı kalmalı. Ayarlar'dan açıp Kodevi'yi yeniden aç: açık kalmalı.
+- [ ] Eski bir Kodevi'de (0.1.6) ayar değiştirmiş bir bilgisayarda yeni sürümü aç: tema, yazı boyutu ve akış sözleri aynı kalmalı, hiçbir hata çıkmamalı.
 
 ## Üst çubuk ve ☰ menüsü
 
@@ -87,6 +88,7 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 - [ ] Ctrl+Shift+R ile Python Rehberi'ni aç, "liste" ara: sonuçlar Türkçe olmalı.
 - [ ] F11 ile Sunum modunu aç ve kapat: yazılar büyümeli, projeksiyonda okunmalı.
 - [ ] Ayarlar'da Gece, Gündüz ve Yüksek kontrast temalarını dene: her yazı okunur olmalı.
+- [ ] Ayarlar tek sayfada kaydırmadan sığmalı (1366×768): Tema, Yazı boyutu, Akış diyagramındaki sözler, Kod görünümü, Güncellemeler ve kurulu Kodevi'de Kodevi'yi kaldır.
 - [ ] Yalnız klavyeyle bir kaydetme kartını doldur: Tab alanlar arasında gezmeli, Enter vurgulu düğmeye basmalı.
 
 ## Alıştırmalar

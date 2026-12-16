@@ -1508,3 +1508,27 @@ card's "Python kodu" preview and "Kodda göster" button.
 - **Side card**: the fields, Ekle/Değiştir and Vazgeç, and Sil; a simple
   symbol also has "Python olarak düzenle". The buttons are 40 px high.
 
+## D-081 Ayarlar on one page; the small flowchart in Kod mode is off (2026-12-16)
+
+Round 5 C. Replaces the longer Ayarlar side card (D-030, D-032 and later
+additions) and D-061's default of showing the flowchart preview beside the
+code.
+
+- **Six choices**: Tema (three small pictures in a row), Yazı boyutu,
+  Akış diyagramındaki sözler (Türkçe / Python), Kod görünümü (the small
+  flowchart beside the code), Güncellemeler, and Kodevi'yi kaldır on an
+  installed Kodevi. It fits at 1366×768 without scrolling.
+- **Gone from Ayarlar**: indentation, closing brackets by itself, the
+  İpucu before risky code, and the Kodevi hakkında button (it is in ☰).
+  They keep the values in the settings file (4 spaces, on, on by
+  default); students rarely changed them.
+- **Small flowchart in Kod mode** is off unless turned on. The setting
+  `onizleme` now means "on" when `true`; a missing value or an old
+  `false` means off. Old settings files still read: unknown keys are
+  skipped and every old key keeps its meaning (test
+  `an_old_settings_file_still_reads`).
+- **Words**: tooltips and the tour no longer show shortcut keys; texts that
+  named the removed Dosyalar panel, tabs or "disk" now say program,
+  Başlangıç or ☰. Shortcut keys stay in ☰ and the F1 list. The tour stays
+  three steps.
+

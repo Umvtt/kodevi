@@ -55,6 +55,7 @@ pub fn view(app: &Kodevi, panel: Panel) -> Element<'_, Message> {
         .into()
 }
 
+/// Ayarlar: one short page with six choices (D-081).
 fn settings(app: &Kodevi) -> Element<'_, Message> {
     let m = metrics();
     let group_title = |label: &str| {
@@ -62,18 +63,17 @@ fn settings(app: &Kodevi) -> Element<'_, Message> {
             .size(m.ui_font_size + 1.0)
             .font(fonts::UI_SEMIBOLD)
     };
+    let target = Length::Fixed(super::chrome::TARGET);
 
-    let themes = column(
-        ThemeKind::ALL
-            .into_iter()
-            .map(|kind| theme_preview(app, kind)),
-    )
+    let themes = row(ThemeKind::ALL
+        .into_iter()
+        .map(|kind| theme_choice(app, kind)))
     .spacing(m.space(2));
 
     let size_button = |glyph: &'static str, change: SizeChange| {
         button(container(text(glyph).size(m.ui_font_size + 3.0).font(fonts::CODE)).center(Fill))
-            .width(Length::Fixed(m.row_height + m.space(1)))
-            .height(Length::Fixed(m.row_height + m.space(1)))
+            .width(target)
+            .height(target)
             .padding(0)
             .style(style::button(app.theme, ButtonKind::Secondary))
             .on_press(Message::CodeSize(change))
@@ -97,9 +97,10 @@ fn settings(app: &Kodevi) -> Element<'_, Message> {
         } else {
             ButtonKind::Secondary
         };
-        button(container(text(label).size(m.ui_font_size)).center_x(Fill))
+        button(container(text(label).size(m.ui_font_size)).center(Fill))
             .width(Fill)
-            .padding([m.space(1), m.space(2)])
+            .height(target)
+            .padding([0.0, m.space(2)])
             .style(style::button(app.theme, kind))
             .on_press(Message::Flow(FlowMessage::SetWords(which)))
     };
@@ -109,73 +110,42 @@ fn settings(app: &Kodevi) -> Element<'_, Message> {
     ]
     .spacing(m.space(2));
 
-    let indent_button = |label: &'static str, indent: kodevi_editor::Indent| {
-        let kind = if app.editor_config.indent == indent {
-            ButtonKind::Primary
-        } else {
-            ButtonKind::Secondary
-        };
-        button(container(text(label).size(m.ui_font_size)).center_x(Fill))
-            .width(Fill)
-            .padding([m.space(1), m.space(2)])
-            .style(style::button(app.theme, kind))
-            .on_press(Message::SetIndent(indent))
-    };
-    let indent_row = row![
-        indent_button(t!("ayarlar.girinti-4"), kodevi_editor::Indent::Spaces(4)),
-        indent_button(t!("ayarlar.girinti-2"), kodevi_editor::Indent::Spaces(2)),
-        indent_button(t!("ayarlar.girinti-sekme"), kodevi_editor::Indent::Tab),
-    ]
-    .spacing(m.space(2));
-    let auto_close = checkbox(app.editor_config.auto_close)
-        .label(t!("ayarlar.otomatik-kapat"))
-        .size(m.ui_font_size + 2.0)
+    let small_chart = checkbox(app.preview)
+        .label(t!("ayarlar.kucuk-akis"))
+        .size(m.ui_font_size + 4.0)
         .text_size(m.ui_font_size)
-        .on_toggle(Message::SetAutoClose);
-    let risk_tips = checkbox(app.risk_tips)
-        .label(t!("ayarlar.riskli-kod"))
-        .size(m.ui_font_size + 2.0)
-        .text_size(m.ui_font_size)
-        .on_toggle(Message::SetRiskTips);
+        .on_toggle(|_| Message::PreviewToggle);
 
     scrollable(
         column![
-            group_title(t!("ayarlar.gorunum")),
-            muted(app, t!("ayarlar.tema-aciklama").to_string()),
+            group_title(t!("ayarlar.tema")),
             themes,
-            Space::new().height(m.space(3)),
-            group_title(t!("ayarlar.akis")),
-            muted(app, t!("akis.yazi-ipucu").to_string()),
-            words_row,
-            Space::new().height(m.space(3)),
-            group_title(t!("ayarlar.kod-boyutu")),
-            muted(app, t!("ayarlar.kod-boyutu-aciklama").to_string()),
+            Space::new().height(m.space(2)),
+            group_title(t!("ayarlar.yazi-boyutu")),
             size_row,
-            Space::new().height(m.space(3)),
-            group_title(t!("ayarlar.yazarken")),
-            muted(app, t!("ayarlar.girinti-aciklama").to_string()),
-            indent_row,
-            auto_close,
-            Space::new().height(m.space(3)),
-            group_title(t!("ayarlar.calistirma")),
-            muted(app, t!("ayarlar.riskli-kod-aciklama").to_string()),
-            risk_tips,
-            Space::new().height(m.space(3)),
+            Space::new().height(m.space(2)),
+            group_title(t!("ayarlar.akis")),
+            words_row,
+            Space::new().height(m.space(2)),
+            group_title(t!("ayarlar.kod")),
+            small_chart,
+            Space::new().height(m.space(2)),
             super::update::settings_group(app),
-            button(text(t!("hakkinda.dugme")).size(m.ui_font_size))
-                .padding([m.space(2), m.space(3)])
-                .style(style::button(app.theme, ButtonKind::Secondary))
-                .on_press(Message::AboutOpen),
         ]
         .extend(app.can_uninstall.then(|| {
             column![
-                Space::new().height(m.space(3)),
+                Space::new().height(m.space(2)),
                 group_title(t!("kaldir.baslik")),
                 muted(app, t!("kaldir.aciklama").to_string()),
-                button(text(t!("kaldir.dugme")).size(m.ui_font_size))
-                    .padding([m.space(2), m.space(3)])
-                    .style(style::button(app.theme, ButtonKind::Secondary))
-                    .on_press(Message::UninstallAsk),
+                button(
+                    container(text(t!("kaldir.dugme")).size(m.ui_font_size))
+                        .height(Fill)
+                        .align_y(Alignment::Center)
+                )
+                .height(target)
+                .padding([0.0, m.space(3)])
+                .style(style::button(app.theme, ButtonKind::Secondary))
+                .on_press(Message::UninstallAsk),
             ]
             .spacing(m.space(3))
             .into()
@@ -191,6 +161,33 @@ fn settings(app: &Kodevi) -> Element<'_, Message> {
     )
     // Same background as the other side panels and the panel title above.
     .height(Fill)
+    .into()
+}
+
+/// One theme as a small picture with its name under it.
+fn theme_choice(app: &Kodevi, kind: ThemeKind) -> Element<'_, Message> {
+    let m = metrics();
+    let p = style::palette(app.theme);
+    let selected = app.theme == kind;
+    button(
+        column![
+            theme_picture(kind, color(p.strong_border), 64.0, 36.0),
+            text(crate::theme_name(kind))
+                .size(m.ui_font_size - 1.0)
+                .font(if selected {
+                    fonts::UI_MEDIUM
+                } else {
+                    fonts::UI
+                })
+                .center(),
+        ]
+        .spacing(m.space(1))
+        .align_x(Alignment::Center),
+    )
+    .width(Fill)
+    .padding(m.space(1))
+    .style(style::card_button(app.theme, selected))
+    .on_press(Message::ThemeSelected(kind))
     .into()
 }
 
@@ -304,31 +301,4 @@ fn theme_picture<'a>(
         ))
         .clip(true)
         .into()
-}
-
-/// A theme card for the settings panel: the picture and the name. Clicking
-/// it switches the theme instantly.
-pub(crate) fn theme_preview(app: &Kodevi, kind: ThemeKind) -> Element<'_, Message> {
-    let m = metrics();
-    let p = style::palette(app.theme);
-    let selected = app.theme == kind;
-    button(
-        row![
-            theme_picture(kind, color(p.strong_border), 72.0, 44.0),
-            text(crate::theme_name(kind))
-                .size(m.ui_font_size)
-                .font(if selected {
-                    fonts::UI_MEDIUM
-                } else {
-                    fonts::UI
-                }),
-        ]
-        .spacing(m.space(3))
-        .align_y(Alignment::Center),
-    )
-    .width(Fill)
-    .padding(m.space(2))
-    .style(style::card_button(app.theme, selected))
-    .on_press(Message::ThemeSelected(kind))
-    .into()
 }

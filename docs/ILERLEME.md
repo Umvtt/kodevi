@@ -1010,12 +1010,25 @@ names only, push to main one step at a time with CI green. Version stays
       bottom right until the diagram is moved. Not tested by hand: the
       wheel on a real mouse and a touchpad on Windows (owner question
       below).
-- [ ] Kod mode calm: the small flowchart beside the code off by default.
-- [ ] Ayarlar: one simple page, about 6 choices; old settings files still
-      read without errors.
-- [ ] Words: no jargon on screen; shortcut badges only in ☰ and F1.
-- [ ] First-start tour: at most 3 steps.
-- [ ] F1 command list stays as the keyboard way to everything.
+- [x] Kod mode calm: the small flowchart beside the code off by default.
+      Off unless turned on in Ayarlar; an old "off" stays off. Tests
+      updated. D-081. Checklist (kod-*.png): only code and the top bar.
+- [x] Ayarlar: one simple page, about 6 choices; old settings files still
+      read without errors. Tema, Yazı boyutu, Akış diyagramındaki sözler,
+      Kod görünümü, Güncellemeler, Kodevi'yi kaldır; fits at 1366×768
+      without a scroll. Indentation, auto-close, the risky-code İpucu and
+      Kodevi hakkında left the page (values kept). New test
+      `an_old_settings_file_still_reads`. D-081. Before/after:
+      ayarlar-*.png. Not tested: a real 0.1.6 settings file on Windows.
+- [x] Words: no jargon on screen; shortcut badges only in ☰ and F1.
+      Tooltips and the tour lost shortcut keys; texts naming the removed
+      Dosyalar panel, tabs and "disk" were rewritten; "UTF-8/kodlama"
+      became plain words. Ctrl+Z stays in the undo notices and F11/Esc in
+      Sunum modu, where they are the way out.
+- [x] First-start tour: at most 3 steps. Still 3; texts now point to
+      Başlangıç and ☰ instead of the old panels.
+- [x] F1 command list stays as the keyboard way to everything. Unchanged;
+      its names for the small flowchart and Başlangıç were updated.
 - [ ] README, screenshots, GIF, TEST-LISTESI and SCREENS updated.
 
 ### D. Additions

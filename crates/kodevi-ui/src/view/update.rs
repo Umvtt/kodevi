@@ -140,7 +140,7 @@ pub fn settings_group(app: &Kodevi) -> Element<'_, Message> {
     let action = match &app.update {
         UpdateState::Ready { .. } => {
             button(text(t!("guncelleme.yeniden-baslat")).size(m.ui_font_size))
-                .padding([m.space(2), m.space(3)])
+                .padding([m.space(3), m.space(3)])
                 .style(style::button(app.theme, ButtonKind::Primary))
                 .on_press(Message::RestartToUpdate)
         }
@@ -152,7 +152,7 @@ pub fn settings_group(app: &Kodevi) -> Element<'_, Message> {
             .spacing(m.space(2))
             .align_y(Alignment::Center),
         )
-        .padding([m.space(2), m.space(3)])
+        .padding([m.space(3), m.space(3)])
         .style(style::button(app.theme, ButtonKind::Secondary))
         .on_press_maybe(
             matches!(

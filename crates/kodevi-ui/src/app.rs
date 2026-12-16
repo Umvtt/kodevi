@@ -950,7 +950,8 @@ impl Kodevi {
         self.notebook.clone_from(&settings.hata_defteri);
         self.solved.clone_from(&settings.alistirmalar_cozulen);
         self.tour_seen = settings.tanitim == Some(true);
-        self.preview = settings.onizleme != Some(false);
+        // Off unless the student turned it on (D-081); an old "off" stays off.
+        self.preview = settings.onizleme == Some(true);
         self.settings_written = settings;
         let session: Session = state::load(&state::session_path(root));
         self.recent = session.son.clone();
@@ -1028,7 +1029,7 @@ impl Kodevi {
             recent: Vec::new(),
             settings_written: Settings::default(),
             tour_seen: true,
-            preview: true,
+            preview: false,
             preview_pending: false,
             session_written: Session::default(),
             session_loading: false,
@@ -3739,7 +3740,7 @@ impl Kodevi {
             hata_defteri: self.notebook.clone(),
             alistirmalar_cozulen: self.solved.clone(),
             tanitim: self.tour_seen.then_some(true),
-            onizleme: (!self.preview).then_some(false),
+            onizleme: self.preview.then_some(true),
         }
     }
 
@@ -6752,7 +6753,10 @@ mod tests {
         let mut sim = Simulator::new(Kodevi::new(ThemeKind::Gece));
         sim.ctrl("n");
         sim.kod_modu();
-        assert!(sim.app.preview_shown(), "on by default in Kod mode");
+        assert!(!sim.app.preview_shown(), "off by default in Kod mode");
+        sim.apply(Message::PreviewToggle);
+        assert!(sim.app.preview_shown());
+        assert_eq!(sim.app.settings().onizleme, Some(true));
         sim.type_text("x = 1\nif x > 0:\n    print(x)");
         let id = sim.app.documents[0].id;
         let current = |sim: &Simulator| {
@@ -6781,12 +6785,12 @@ mod tests {
         // Hidden: not worked out any more, and remembered.
         sim.apply(Message::PreviewToggle);
         assert!(!sim.app.preview_shown());
-        assert_eq!(sim.app.settings().onizleme, Some(false));
+        assert_eq!(sim.app.settings().onizleme, None);
         sim.type_text("y");
         assert!(!current(&sim));
         sim.apply(Message::PreviewToggle);
         assert!(current(&sim), "shown again, up to date at once");
-        assert_eq!(sim.app.settings().onizleme, None);
+        assert_eq!(sim.app.settings().onizleme, Some(true));
 
         // Sunum modu shows only code and output.
         sim.apply(Message::TogglePresentation);
@@ -6796,6 +6800,7 @@ mod tests {
     #[test]
     fn a_large_files_preview_waits_for_a_pause() {
         let mut app = Kodevi::new(ThemeKind::Gece);
+        app.preview = true;
         let big = "x = 1\n".repeat(PREVIEW_NOW_LINES + 10);
         let id = app.add_document("buyuk.py".into(), &big);
         let _ = app.update(Message::Flow(FlowMessage::SetMode(Mode::Kod)));
@@ -6817,6 +6822,7 @@ mod tests {
     #[test]
     fn a_very_long_files_preview_stays_off() {
         let mut app = Kodevi::new(ThemeKind::Gece);
+        app.preview = true;
         let huge = "x = 1\n".repeat(PREVIEW_MAX_LINES + 10);
         let id = app.add_document("cok-buyuk.py".into(), &huge);
         let _ = app.update(Message::Flow(FlowMessage::SetMode(Mode::Kod)));

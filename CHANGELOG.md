@@ -41,6 +41,11 @@
   Ayarlar'dan seçersin; diyagramı kaydetmek ☰ menüsünde. Fonksiyonların
   varsa üstte yalnızca onları seçtiğin ince bir sıra görünür.
 
+- **Kısa Ayarlar:** Ayarlar artık tek sayfa: tema, yazı boyutu, akış
+  diyagramındaki sözler, kodun yanındaki küçük akış resmi, güncellemeler.
+  Küçük akış resmi kod görünümünde artık kapalı başlar; istersen
+  Ayarlar'dan açarsın. Eski ayarların korunur.
+
 - **Ödev paketi kaldırıldı:** Ödev paketi kaldırıldı; Kodevi öğrenciler
   için sade kalıyor.
 - **Kontrol et ve Hızlı dene daha güvenli:** Alıştırma kontrolünde ve

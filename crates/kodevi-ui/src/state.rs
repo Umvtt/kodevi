@@ -58,7 +58,8 @@ pub struct Settings {
     pub alistirmalar_cozulen: std::collections::BTreeSet<String>,
     /// The short tour at the first start was finished or skipped.
     pub tanitim: Option<bool>,
-    /// `false` when the student hid the flowchart preview beside the code.
+    /// `true` when the student turned on the small flowchart beside the
+    /// code. Off when missing (D-081); before D-081 `false` meant hidden.
     pub onizleme: Option<bool>,
 }
 
@@ -151,6 +152,23 @@ mod tests {
         assert_eq!(load::<Settings>(&settings_path(&root)), Settings::default());
         assert_eq!(load::<Session>(&root.join("yok.toml")), Session::default());
         let _ = std::fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn an_old_settings_file_still_reads() {
+        // Written by 0.1.6, with keys later versions no longer use.
+        let old = "tema = \"gunduz\"\nkod-boyutu = 18.0\ngirinti = \"2\"\n\
+                   otomatik-kapat = false\nriskli-kod-ipucu = false\n\
+                   gorunum = \"kod\"\nakis-yazi = \"python\"\nonizleme = false\n\
+                   tanitim = true\nodev-ogretmen = true\n\n[eski-bolum]\nx = 1\n";
+        let settings: Settings = toml::from_str(old).expect("reads");
+        assert_eq!(settings.tema.as_deref(), Some("gunduz"));
+        assert_eq!(settings.kod_boyutu, Some(18.0));
+        assert_eq!(settings.girinti.as_deref(), Some("2"));
+        assert_eq!(settings.otomatik_kapat, Some(false));
+        assert_eq!(settings.akis_yazi.as_deref(), Some("python"));
+        assert_eq!(settings.onizleme, Some(false));
+        assert_eq!(settings.tanitim, Some(true));
     }
 
     #[test]
