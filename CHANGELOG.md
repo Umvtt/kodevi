@@ -11,7 +11,7 @@
 - **Öğretmenler için:** Komut listesinde (F1) "Ödev paketi oluştur" bir
   alıştırmadan paket hazırlar; "Teslimleri kontrol et" bir klasördeki
   teslim dosyalarını listeler ve yalnızca öğretmen basınca, sırayla
-  kontrol eder. Ayrıntılar öğretmen rehberinde.
+  kontrol eder. Ayrıntılar proje sayfasındaki öğretmen rehberinde.
 
 ## 0.1.5 (2026-12-16)
 
