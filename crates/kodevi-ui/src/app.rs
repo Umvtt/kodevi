@@ -835,6 +835,7 @@ impl Kodevi {
     /// paketi given on the command line) once the last session has loaded.
     /// Opening never runs anything.
     pub fn boot_with(start: Option<PathBuf>) -> (Self, Task<Message>) {
+        crate::acilis::mark("boot");
         let mut app = Self::new(ThemeKind::Gece);
         app.start_file = start;
         let app_folder = std::env::current_exe()
@@ -893,6 +894,7 @@ impl Kodevi {
             app.tabs.retain(|t| *t != Tab::Welcome);
             app.active_tab = app.tabs.len().saturating_sub(1);
         }
+        crate::acilis::mark("boot-bitti");
         (app, Task::batch(tasks))
     }
 
@@ -4311,6 +4313,7 @@ impl Kodevi {
     }
 
     pub fn view(&self) -> Element<'_, Message> {
+        crate::acilis::first_view();
         crate::view::workbench(self)
     }
 

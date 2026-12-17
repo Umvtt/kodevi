@@ -225,6 +225,10 @@ function Test-Window([string]$name, [string]$file, [bool]$oneCore, [bool]$viaShe
     Stop-Kodevi
     # No update check from these windows: they talk to nothing.
     $env:KODEVI_GUNCELLEME_ADRESI = 'http://127.0.0.1:9'
+    # Kodevi writes when each start-up step began (round 15).
+    $steps = Join-Path $artifacts "acilis-$name.txt"
+    Remove-Item $steps -ErrorAction SilentlyContinue
+    $env:KODEVI_ACILIS_SURELERI = $steps
     $clock = [System.Diagnostics.Stopwatch]::StartNew()
     try {
         if ($viaShell) {
@@ -246,6 +250,7 @@ function Test-Window([string]$name, [string]$file, [bool]$oneCore, [bool]$viaShe
     }
     finally {
         Remove-Item Env:KODEVI_GUNCELLEME_ADRESI -ErrorAction SilentlyContinue
+        Remove-Item Env:KODEVI_ACILIS_SURELERI -ErrorAction SilentlyContinue
     }
     if ($oneCore) {
         # Set right after the start, so the first few milliseconds may
@@ -295,6 +300,17 @@ function Test-Window([string]$name, [string]$file, [bool]$oneCore, [bool]$viaShe
     $line = "$name ($cores): window after $toWindow ms, memory $workingSet MB in use ($private MB private), idle CPU $idle% of one core over 10 s"
     Write-Host $line -ForegroundColor Yellow
     Add-Content -Path (Join-Path $artifacts 'pencere-olcumleri.txt') -Value $line
+    if (Test-Path $steps) {
+        # Each step as milliseconds after Windows started the process.
+        $started = [DateTimeOffset]::new($process.StartTime.ToUniversalTime()).ToUnixTimeMilliseconds()
+        $parts = Get-Content $steps | ForEach-Object {
+            $step, $sinceMain, $wall = $_ -split ' '
+            "$step $([long]$wall - $started) ms"
+        }
+        $line = "  $name steps after the process started: $($parts -join ', ')"
+        Write-Host $line -ForegroundColor Yellow
+        Add-Content -Path (Join-Path $artifacts 'pencere-olcumleri.txt') -Value $line
+    }
     Close-Window $process $name
 }
 

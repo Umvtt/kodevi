@@ -25,9 +25,11 @@ mod cli;
 use std::process::ExitCode;
 
 fn main() -> ExitCode {
+    kodevi_ui::acilis::begin();
     // Must come first: the installer and the updater start Kodevi with
     // special arguments to run install, update and uninstall steps.
     kodevi_update::startup();
+    kodevi_ui::acilis::mark("velopack");
 
     let args: Vec<String> = std::env::args().skip(1).collect();
     match cli::parse(&args) {
@@ -66,6 +68,7 @@ fn run(start: Option<std::path::PathBuf>) -> ExitCode {
     for file in kodevi_ui::fonts::all_files() {
         app = app.font(file);
     }
+    kodevi_ui::acilis::mark("pencere-hazirligi");
     match app.run() {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {

@@ -4,6 +4,7 @@
 //! could be swapped (see docs/DECISIONS.md).
 
 pub(crate) mod about;
+pub mod acilis;
 pub mod app;
 mod clipboard;
 mod clock;
