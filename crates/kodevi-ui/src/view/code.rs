@@ -1,7 +1,7 @@
 //! The editor area for an open program: the code view, with the find bar
 //! and the small flowchart when they are on.
 
-use iced::widget::{Space, button, column, container, row, scrollable, stack, text, tooltip};
+use iced::widget::{Space, column, container, row, scrollable, stack, text, tooltip};
 use iced::{Alignment, Element, Fill, Length};
 use kodevi_i18n::t;
 
@@ -151,8 +151,7 @@ fn preview_header(app: &Kodevi, title: String) -> Element<'_, Message> {
     let m = metrics();
     let p = style::palette(app.theme);
     let close = tooltip(
-        button(icon(Icon::Close, m.icon_small - 2.0, color(p.muted_text)))
-            .padding(m.space(1))
+        super::chrome::square_button(icon(Icon::Close, m.icon_small, color(p.muted_text)))
             .style(style::icon_button(app.theme))
             .on_press(Message::PreviewToggle),
         container(text(t!("onizleme.gizle")).size(m.ui_font_size))

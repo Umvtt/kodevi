@@ -117,22 +117,18 @@ pub fn quick_tab(app: &Kodevi) -> Element<'_, Message> {
         .id(input_id())
         .font(fonts::CODE)
         .size(size)
-        .padding([m.space(1) + 2.0, m.space(2)])
+        .padding(super::chrome::field_padding())
         .style(style::search_field(app.theme));
     if !quick.running {
         field = field
             .on_input(Message::QuickInput)
             .on_submit(Message::QuickRun);
     }
-    let run = button(text(t!("hizli.dene")).size(m.ui_font_size))
-        .padding([m.space(1) + 2.0, m.space(3)])
-        .style(style::button(app.theme, ButtonKind::Secondary))
+    let run = super::chrome::text_button(app, t!("hizli.dene"), ButtonKind::Secondary)
         .on_press_maybe(
             (!quick.running && !quick.input.trim().is_empty()).then_some(Message::QuickRun),
         );
-    let clear = button(text(t!("hizli.temizle")).size(m.ui_font_size))
-        .padding([m.space(1) + 2.0, m.space(3)])
-        .style(style::button(app.theme, ButtonKind::Ghost))
+    let clear = super::chrome::text_button(app, t!("hizli.temizle"), ButtonKind::Ghost)
         .on_press_maybe(
             (!quick.running && !quick.history.is_empty()).then_some(Message::QuickClear),
         );

@@ -1,7 +1,7 @@
 //! The İz tablosu tab of the bottom panel (see [`crate::trace`]).
 
 use iced::widget::scrollable::{Direction, Scrollbar};
-use iced::widget::{Space, button, column, container, row, scrollable, text};
+use iced::widget::{Space, column, container, row, scrollable, text};
 use iced::{Alignment, Color, Element, Fill, Length};
 use kodevi_i18n::t;
 
@@ -34,9 +34,7 @@ pub fn trace_tab(app: &Kodevi) -> Option<Element<'_, Message>> {
     let top = row![
         muted(summary),
         Space::new().width(Fill),
-        button(text(t!("iz.kopyala")).size(m.ui_font_size))
-            .padding([m.space(1) / 2.0, m.space(2)])
-            .style(style::button(app.theme, ButtonKind::Secondary))
+        super::chrome::text_button(app, t!("iz.kopyala"), ButtonKind::Secondary)
             .on_press(Message::TraceCopy),
     ]
     .spacing(m.space(2))

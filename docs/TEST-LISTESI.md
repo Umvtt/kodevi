@@ -153,6 +153,11 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 
 - [ ] Kaydedilmemiş bir programı kapat, bir şekli sil ve ☰ → Kodevi hakkında'yı aç: kutulardaki düğmeler diğer düğmeler kadar büyük olmalı; her kutuda yalnızca bir dolu (turuncu) düğme olmalı.
 
+## Küçük düğmeler
+
+- [ ] Ctrl+F ve Ctrl+H ile Bul çubuğunu aç: kutular ve düğmeler (Aa, ab, oklar, ×, Değiştir, Tümünü değiştir) rahat basılır büyüklükte olmalı; çubuk açıkken kodun ilk satırları görünmeli.
+- [ ] Hızlı dene'de bir şey yaz ve Dene'ye bas; Adım adım'da İz tablosu'nu açıp Kopyala'ya bas; Rehber'de "Örneği kopyala"ya ve İlgili kelimelerden birine bas: hepsi rahat basılmalı ve çalışmalı.
+
 ## Pencere açan örnekler
 
 - [ ] "Renkli yıldız" (turtle) örneğini çalıştır: bir pencerede yıldız çizilmeli; pencereyi kapatınca program bitmeli.

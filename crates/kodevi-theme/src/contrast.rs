@@ -108,6 +108,19 @@ pub fn check_contrast(tokens: &Tokens) -> Vec<ContrastProblem> {
                 bg,
                 MIN_UI_CONTRAST,
             );
+            // Yüksek kontrast promises edges that stand out: an outlined
+            // button's edge must show on every surface there. In Gece and
+            // Gündüz the button's words and icon show it is a button, so
+            // the edge may stay soft (D-086).
+            if kind == ThemeKind::YuksekKontrast {
+                check(
+                    "strong_border (button edge)",
+                    p.strong_border,
+                    bg_name,
+                    bg,
+                    MIN_UI_CONTRAST,
+                );
+            }
         }
 
         // Labels on primary buttons.

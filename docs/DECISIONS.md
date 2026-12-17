@@ -1648,3 +1648,30 @@ Round 8. Builds on D-083 and D-084.
   the picture, as the real window does before the student sees it, so
   views that learn their size (the editor) report it first. Without this
   the error card in the pictures did not know its room.
+
+## D-086 The last small targets are 40 px, a button-edge contrast check (2026-12-17)
+
+Round 9. Builds on D-085.
+
+- **Find bar, Hızlı dene, İz tablosu, Rehber, code preview**: the find
+  and replace fields and their buttons (Aa, ab, .*, the arrows, ×,
+  Değiştir, Tümünü değiştir), Satıra git's field, Hızlı dene's field with
+  Dene and Temizle, İz tablosu's Kopyala, the typing-ahead field under
+  the output with its button, Rehber's "Örneği kopyala" and its related
+  words, and the code preview's × are 40 px. Two helpers join D-085's:
+  `chrome::square_button` (40×40) and `chrome::field_padding` (a 40 px
+  one-line field). Replaces the 24–32 px sizes these places had. The find
+  bar is taller because of it; the code area is a little shorter while it
+  is open.
+- **Button edges in Yüksek kontrast**: the contrast test now also checks
+  `strong_border`, the edge of an outlined button, against every surface
+  at 3:1, in Yüksek kontrast only. That theme promises edges that stand
+  out, and it passes. In Gece and Gündüz the edge is soft (about 1.3–1.8:1)
+  on purpose: the button's words and icon show it is a button, as WCAG
+  1.4.11 allows. A stronger edge there is a look change for the owner to
+  decide after a hand test.
+- **Snapshots keep what the screen set up**: D-085's layout pass before a
+  picture now only passes on the editor's size, and puts back the Rehber
+  card and the screen's scroll. In round 8 the pass had cleared the Rehber
+  card and moved the flowchart and menu pictures (akis-*, alistirma-akis,
+  menu, rehber-kart); they now match round 7's again.

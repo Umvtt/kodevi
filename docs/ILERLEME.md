@@ -1366,13 +1366,72 @@ releases wait for the owner). Built from the round 8 next steps 2–4; step
 1 (hand test and 0.1.7) is the owner's. No release, version stays 0.1.6,
 same hard rules and conventions.
 
-- [ ] Every screen at 125 % in gece, gunduz and yuksek-kontrast: fix
-      anything cut off or below the fold.
-- [ ] The code preview's × and the guide's related word buttons: 40 px.
-- [ ] High contrast: contrast numbers for outlined buttons with accent
-      words, fixed where under 4.5 : 1.
-- [ ] Pictures, TEST-LISTESI, CHANGELOG and the round 9 summary.
+- [x] Every screen at 125 % in gece, gunduz and yuksek-kontrast: fix
+      anything cut off or below the fold. Nothing blocking found: every
+      button and field is in view. Some panels are just short at 125 %
+      (see Round 10).
+- [x] The code preview's × and the guide's related word buttons: 40 px.
+      Also the whole find bar, Satıra git, Hızlı dene, İz tablosu's
+      Kopyala, the typing-ahead field and Rehber's "Örneği kopyala"
+      (D-086).
+- [x] High contrast: contrast numbers for outlined buttons with accent
+      words, fixed where under 4.5 : 1. Accent words were already held to
+      4.5 : 1 on every surface by the test; the button edge is now held
+      to 3 : 1 in Yüksek kontrast too, and passes. Nothing needed fixing.
+- [x] Pictures, TEST-LISTESI, CHANGELOG and the round 9 summary.
 
 ### Not tested (round 9)
+
+- Nothing was tried by hand on Windows. The 40 px find bar, Hızlı dene,
+  İz tablosu and Rehber were checked only in pictures Kodevi draws itself
+  (gece, gunduz and yuksek-kontrast, 1366×768 at 100 % and 125 %).
+- Typing in the taller find and replace fields with a real keyboard and
+  IME was not tried.
+
+### Round 9 summary
+
+**What changed:** the last buttons and fields under 40 px are now 40 px:
+the find bar, Satıra git, Hızlı dene, İz tablosu's Kopyala, the
+typing-ahead field, Rehber's "Örneği kopyala" and related words, and the
+code preview's ×. Yüksek kontrast's button edges are now checked by the
+test. Round 8's pictures were partly wrong because of a snapshot bug
+(no Rehber card, flowchart and menu pictures shifted); fixed, and they
+match round 7's again (D-086).
+
+**Simplicity check (1366×768, 100 % and 125 %, all three themes):**
+
+| Screens | 5 s | ≤ 7 things, one strong colour | No tech words | 2 clicks | 40 px | Fits |
+|---|---|---|---|---|---|---|
+| bul | yes | yes | yes | yes | yes, now | yes |
+| hizli-dene, iz-tablosu | yes | yes | yes | yes | yes, now | yes, short panel at 125 % |
+| rehber, rehber-kart | yes | yes | yes | yes | yes, now | yes |
+| all others | yes | yes | yes | yes | yes | yes |
+
+**What was removed:** nothing.
+
+**Not tested (round 9):** see "Not tested (round 9)" above.
+
+**Questions:** none new.
+
+**Next steps I'd suggest:**
+1. Hand-test rounds 5 to 9 on a school PC with docs/TEST-LISTESI.md.
+2. At 125 %, Hızlı dene's history and İz tablosu show only a few rows:
+   give the bottom panel more room when one of them is open.
+3. Gece and Gündüz button edges are soft (about 1.5 : 1); after a hand
+   test, decide whether a stronger edge looks better.
+
+## Round 10
+
+Started on the owner's standing word (2026-12-17). Built from the round 9
+next steps 2–3; step 1 is the owner's. No release after 0.1.7, same hard
+rules and conventions.
+
+- [ ] At 125 %, give the bottom panel more room while Hızlı dene or
+      İz tablosu is open, so more rows show.
+- [ ] Gece and Gündüz: measure a stronger button edge and show both in
+      pictures; keep the soft one unless the new one is clearly better.
+- [ ] Pictures, TEST-LISTESI, CHANGELOG and the round 10 summary.
+
+### Not tested (round 10)
 
 (filled in per item)

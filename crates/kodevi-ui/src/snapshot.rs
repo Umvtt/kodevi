@@ -68,8 +68,8 @@ pub fn render(request: SnapshotRequest) -> Result<Picture, String> {
 }
 
 /// One layout pass before the picture, as the real window has before the
-/// student sees it: views that learn their size (the editor) report it,
-/// so what depends on it (the error card's room) is placed as in use.
+/// student sees it: the editor reports its size, so what depends on it
+/// (the error card's room) is placed as in use.
 fn settle(app: &mut Kodevi, size: Size) -> Result<(), String> {
     let mut renderer = software_renderer()?;
     let mut messages = Vec::new();
@@ -85,8 +85,23 @@ fn settle(app: &mut Kodevi, size: Size) -> Result<(), String> {
             &mut messages,
         );
     }
+    // Only the editor's size: a hover or a click in this pass would undo
+    // what the screen set up. Learning the size also clears the Rehber card
+    // under the mouse and moves the code to the cursor, so the card and
+    // the screen's own scroll are put back.
+    let hover = app.hover;
+    let scrolls: Vec<iced::Vector> = app.documents.iter().map(|d| d.scroll).collect();
     for message in messages {
-        let _ = app.update(message);
+        if matches!(
+            message,
+            crate::app::Message::Editor(_, crate::code_view::Action::Resize(_))
+        ) {
+            let _ = app.update(message);
+        }
+    }
+    app.hover = hover;
+    for (doc, scroll) in app.documents.iter_mut().zip(scrolls) {
+        doc.scroll = scroll;
     }
     Ok(())
 }

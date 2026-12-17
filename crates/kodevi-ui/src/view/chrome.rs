@@ -53,6 +53,23 @@ pub(crate) fn text_button<'a>(
     tall_button(app, text(label).size(metrics().ui_font_size), kind)
 }
 
+/// A 40×40 button around one icon or a short label, centred (D-086).
+pub(crate) fn square_button<'a>(
+    content: impl Into<Element<'a, Message>>,
+) -> iced::widget::Button<'a, Message> {
+    button(container(content).center(Fill))
+        .width(Length::Fixed(TARGET))
+        .height(Length::Fixed(TARGET))
+        .padding(0)
+}
+
+/// Padding that makes a one-line text field 40 px tall (D-086).
+pub(crate) fn field_padding() -> iced::Padding {
+    let m = metrics();
+    let line = m.ui_font_size * 1.3;
+    iced::Padding::from([((TARGET - line) / 2.0).max(0.0), m.space(2)])
+}
+
 /// The same 40 px button for any content, such as an icon beside words (D-085).
 pub(crate) fn tall_button<'a>(
     app: &Kodevi,

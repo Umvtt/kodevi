@@ -138,16 +138,16 @@ fn detail<'a>(app: &'a Kodevi, e: &'a Entry) -> Element<'a, Message> {
         ),
     };
     content = content.push(
-        button(
+        super::chrome::tall_button(
+            app,
             row![
                 icon(Icon::Files, m.icon_small, color(p.text)),
                 text(t!("rehber.kopyala")).size(m.ui_font_size),
             ]
             .spacing(m.space(2))
             .align_y(Alignment::Center),
+            ButtonKind::Secondary,
         )
-        .padding([m.space(1) + 2.0, m.space(3)])
-        .style(style::button(app.theme, ButtonKind::Secondary))
         .on_press(Message::GuideCopy(e.ornek.clone())),
     );
     let related: Vec<usize> = e
@@ -159,13 +159,13 @@ fn detail<'a>(app: &'a Kodevi, e: &'a Entry) -> Element<'a, Message> {
         let mut chips = row![].spacing(m.space(1));
         for index in related {
             chips = chips.push(
-                button(
+                super::chrome::tall_button(
+                    app,
                     text(entries()[index].ad.as_str())
                         .size(m.ui_font_size - 1.0)
                         .font(fonts::CODE),
+                    ButtonKind::Secondary,
                 )
-                .padding([m.space(1), m.space(2)])
-                .style(style::button(app.theme, ButtonKind::Secondary))
                 .on_press(Message::GuideShow(index)),
             );
         }

@@ -197,11 +197,9 @@ pub fn view(app: &Kodevi) -> Option<Element<'_, Message>> {
             .on_submit(Message::RunInputSubmit)
             .font(fonts::CODE)
             .size(size)
-            .padding([m.space(1) + 2.0, m.space(2)])
+            .padding(super::chrome::field_padding())
             .style(style::search_field(app.theme));
-        let end = button(text(t!("calistir.girisi-bitir")).size(m.ui_font_size))
-            .padding([m.space(1) + 2.0, m.space(3)])
-            .style(style::button(app.theme, ButtonKind::Ghost))
+        let end = super::chrome::text_button(app, t!("calistir.girisi-bitir"), ButtonKind::Ghost)
             .on_press(Message::RunInputEnd);
         content = content.push(
             row![field, end]

@@ -12,7 +12,7 @@
 //! Everything sits on the window background without dividing lines; the
 //! program and its output are rounded cards on it (D-035).
 
-mod chrome;
+pub(crate) mod chrome;
 mod code;
 mod dialogs;
 pub(crate) mod error_card;

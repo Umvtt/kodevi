@@ -3,7 +3,7 @@
 
 use std::ops::Range;
 
-use iced::widget::{Id, Space, button, container, row, text, text_input, tooltip};
+use iced::widget::{Id, Space, container, row, text, text_input, tooltip};
 use iced::{Alignment, Element, Fill, Length, Task};
 use kodevi_editor::search::Query;
 use kodevi_i18n::t;
@@ -90,8 +90,7 @@ pub fn view(app: &Kodevi) -> Option<Element<'_, Message>> {
             .into()
         };
     let close = tip(
-        button(icon(Icon::Close, m.icon_small - 2.0, color(p.muted_text)))
-            .padding(m.space(1))
+        crate::view::chrome::square_button(icon(Icon::Close, m.icon_small, color(p.muted_text)))
             .style(style::icon_button(app.theme))
             .on_press(Message::CloseBar)
             .into(),
@@ -106,7 +105,7 @@ pub fn view(app: &Kodevi) -> Option<Element<'_, Message>> {
                 .on_input(Message::GoToInput)
                 .on_submit(Message::GoToSubmit)
                 .size(m.ui_font_size)
-                .padding([m.space(1), m.space(2)])
+                .padding(crate::view::chrome::field_padding())
                 .width(Length::Fixed(160.0))
                 .style(style::search_field(app.theme)),
             Space::new().width(Fill),
@@ -118,18 +117,19 @@ pub fn view(app: &Kodevi) -> Option<Element<'_, Message>> {
         Bar::Find(find) => {
             let toggle = |label: &'static str, on: bool, option: FindOption, hint: &'static str| {
                 tip(
-                    button(text(label).size(m.ui_font_size - 1.0).font(fonts::CODE))
-                        .padding([2.0, m.space(1) + 2.0])
-                        .style(style::button(
-                            app.theme,
-                            if on {
-                                ButtonKind::Primary
-                            } else {
-                                ButtonKind::Ghost
-                            },
-                        ))
-                        .on_press(Message::FindToggle(option))
-                        .into(),
+                    crate::view::chrome::square_button(
+                        text(label).size(m.ui_font_size - 1.0).font(fonts::CODE),
+                    )
+                    .style(style::button(
+                        app.theme,
+                        if on {
+                            ButtonKind::Primary
+                        } else {
+                            ButtonKind::Ghost
+                        },
+                    ))
+                    .on_press(Message::FindToggle(option))
+                    .into(),
                     hint,
                 )
             };
@@ -148,8 +148,7 @@ pub fn view(app: &Kodevi) -> Option<Element<'_, Message>> {
             };
             let arrow = |glyph: Icon, message: Message, hint: &'static str| {
                 tip(
-                    button(icon(glyph, m.icon_small, color(p.text)))
-                        .padding(m.space(1))
+                    crate::view::chrome::square_button(icon(glyph, m.icon_small, color(p.text)))
                         .style(style::icon_button(app.theme))
                         .on_press(message)
                         .into(),
@@ -162,7 +161,7 @@ pub fn view(app: &Kodevi) -> Option<Element<'_, Message>> {
                     .on_input(Message::FindQuery)
                     .on_submit(Message::FindNext)
                     .size(m.ui_font_size)
-                    .padding([m.space(1), m.space(2)])
+                    .padding(crate::view::chrome::field_padding())
                     .width(field_width)
                     .style(style::search_field(app.theme)),
                 toggle(
@@ -201,17 +200,21 @@ pub fn view(app: &Kodevi) -> Option<Element<'_, Message>> {
                         .on_input(Message::ReplaceText)
                         .on_submit(Message::ReplaceOne)
                         .size(m.ui_font_size)
-                        .padding([m.space(1), m.space(2)])
+                        .padding(crate::view::chrome::field_padding())
                         .width(field_width)
                         .style(style::search_field(app.theme)),
-                    button(text(t!("bul.degistir")).size(m.ui_font_size - 1.0))
-                        .padding([m.space(1), m.space(2)])
-                        .style(style::button(app.theme, ButtonKind::Secondary))
-                        .on_press(Message::ReplaceOne),
-                    button(text(t!("bul.tumunu-degistir")).size(m.ui_font_size - 1.0))
-                        .padding([m.space(1), m.space(2)])
-                        .style(style::button(app.theme, ButtonKind::Secondary))
-                        .on_press(Message::ReplaceAll),
+                    crate::view::chrome::text_button(
+                        app,
+                        t!("bul.degistir"),
+                        ButtonKind::Secondary
+                    )
+                    .on_press(Message::ReplaceOne),
+                    crate::view::chrome::text_button(
+                        app,
+                        t!("bul.tumunu-degistir"),
+                        ButtonKind::Secondary
+                    )
+                    .on_press(Message::ReplaceAll),
                     small(replaced),
                 ]
                 .spacing(m.space(1))

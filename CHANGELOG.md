@@ -84,6 +84,10 @@
   içinde kayar.
 - **Alıştırma sonucu hemen görünür:** Kontrol et'e basınca sonuç
   düğmelerin hemen altında çıkar, kaydırmaya gerek kalmaz.
+- **Bul çubuğu ve küçük düğmeler daha rahat:** Bul ve değiştir, Satıra
+  git, Hızlı dene, İz tablosu, Rehber'deki "Örneği kopyala" ile ilgili
+  kelimeler ve kod önizlemesinin × düğmesi artık diğer düğmeler gibi
+  rahat basılır büyüklükte.
 - **Ödev paketi kaldırıldı:** Ödev paketi kaldırıldı; Kodevi öğrenciler
   için sade kalıyor.
 - **Kontrol et ve Hızlı dene daha güvenli:** Alıştırma kontrolünde ve
