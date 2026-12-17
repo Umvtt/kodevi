@@ -68,7 +68,7 @@ fn settings(app: &Kodevi) -> Element<'_, Message> {
     let themes = row(ThemeKind::ALL
         .into_iter()
         .map(|kind| theme_choice(app, kind)))
-    .spacing(m.space(2));
+    .spacing(m.space(1));
 
     let size_button = |glyph: &'static str, change: SizeChange| {
         button(container(text(glyph).size(m.ui_font_size + 3.0).font(fonts::CODE)).center(Fill))
@@ -91,17 +91,14 @@ fn settings(app: &Kodevi) -> Element<'_, Message> {
     .spacing(m.space(2))
     .align_y(Alignment::Center);
 
+    // The chosen one gets the same accent edge as the chosen theme, so the
+    // page has no filled button of its own (D-083).
     let words_button = |label: &'static str, which: Words| {
-        let kind = if app.words == which {
-            ButtonKind::Primary
-        } else {
-            ButtonKind::Secondary
-        };
         button(container(text(label).size(m.ui_font_size)).center(Fill))
             .width(Fill)
             .height(target)
             .padding([0.0, m.space(2)])
-            .style(style::button(app.theme, kind))
+            .style(style::card_button(app.theme, app.words == which))
             .on_press(Message::Flow(FlowMessage::SetWords(which)))
     };
     let words_row = row![
@@ -116,25 +113,17 @@ fn settings(app: &Kodevi) -> Element<'_, Message> {
         .text_size(m.ui_font_size)
         .on_toggle(|_| Message::PreviewToggle);
 
+    // Short gaps, so the whole page fits at 1366×768 even at 125 % (D-083).
     scrollable(
         column![
-            group_title(t!("ayarlar.tema")),
-            themes,
-            Space::new().height(m.space(2)),
-            group_title(t!("ayarlar.yazi-boyutu")),
-            size_row,
-            Space::new().height(m.space(2)),
-            group_title(t!("ayarlar.akis")),
-            words_row,
-            Space::new().height(m.space(2)),
-            group_title(t!("ayarlar.kod")),
-            small_chart,
-            Space::new().height(m.space(2)),
+            column![group_title(t!("ayarlar.tema")), themes].spacing(m.space(2)),
+            column![group_title(t!("ayarlar.yazi-boyutu")), size_row].spacing(m.space(2)),
+            column![group_title(t!("ayarlar.akis")), words_row].spacing(m.space(2)),
+            column![group_title(t!("ayarlar.kod")), small_chart].spacing(m.space(2)),
             super::update::settings_group(app),
         ]
         .extend(app.can_uninstall.then(|| {
             column![
-                Space::new().height(m.space(2)),
                 group_title(t!("kaldir.baslik")),
                 muted(app, t!("kaldir.aciklama").to_string()),
                 button(
@@ -147,10 +136,10 @@ fn settings(app: &Kodevi) -> Element<'_, Message> {
                 .style(style::button(app.theme, ButtonKind::Secondary))
                 .on_press(Message::UninstallAsk),
             ]
-            .spacing(m.space(3))
+            .spacing(m.space(2))
             .into()
         }))
-        .spacing(m.space(3))
+        .spacing(m.space(5))
         // A little room under the panel title and after the last group.
         .padding(
             iced::Padding::ZERO

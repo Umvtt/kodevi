@@ -106,16 +106,22 @@ pub fn settings_group(app: &Kodevi) -> Element<'_, Message> {
             .style(style::text_color(tint))
     };
 
+    // The installed version sits beside the title, so the group stays short.
     let mut group = column![
-        text(t!("ayarlar.guncelleme"))
-            .size(m.ui_font_size + 1.0)
-            .font(fonts::UI_SEMIBOLD),
-        line(
-            t!("guncelleme.kurulu-surum", surum = app.installed_version()),
-            color(p.muted_text)
-        ),
+        row![
+            text(t!("ayarlar.guncelleme"))
+                .size(m.ui_font_size + 1.0)
+                .font(fonts::UI_SEMIBOLD)
+                .width(Fill),
+            line(
+                t!("guncelleme.kurulu-surum", surum = app.installed_version()),
+                color(p.muted_text)
+            ),
+        ]
+        .spacing(m.space(2))
+        .align_y(Alignment::Center),
     ]
-    .spacing(m.space(3));
+    .spacing(m.space(2));
 
     let status = match &app.update {
         UpdateState::Unavailable => Some((t!("guncelleme.kurulu-degil").to_string(), p.muted_text)),
@@ -138,21 +144,30 @@ pub fn settings_group(app: &Kodevi) -> Element<'_, Message> {
     }
 
     let action = match &app.update {
-        UpdateState::Ready { .. } => {
-            button(text(t!("guncelleme.yeniden-baslat")).size(m.ui_font_size))
-                .padding([m.space(3), m.space(3)])
-                .style(style::button(app.theme, ButtonKind::Primary))
-                .on_press(Message::RestartToUpdate)
-        }
+        UpdateState::Ready { .. } => button(
+            container(text(t!("guncelleme.yeniden-baslat")).size(m.ui_font_size))
+                .height(Fill)
+                .align_y(Alignment::Center),
+        )
+        .height(Length::Fixed(super::chrome::TARGET))
+        .padding([0.0, m.space(3)])
+        // Outlined: the note in the corner has the filled one (D-083).
+        .style(style::button(app.theme, ButtonKind::Secondary))
+        .on_press(Message::RestartToUpdate),
         state => button(
-            row![
-                icon(Icon::Refresh, m.icon_small - 2.0, color(p.text)),
-                text(t!("guncelleme.denetle")).size(m.ui_font_size)
-            ]
-            .spacing(m.space(2))
+            container(
+                row![
+                    icon(Icon::Refresh, m.icon_small - 2.0, color(p.text)),
+                    text(t!("guncelleme.denetle")).size(m.ui_font_size)
+                ]
+                .spacing(m.space(2))
+                .align_y(Alignment::Center),
+            )
+            .height(Fill)
             .align_y(Alignment::Center),
         )
-        .padding([m.space(3), m.space(3)])
+        .height(Length::Fixed(super::chrome::TARGET))
+        .padding([0.0, m.space(3)])
         .style(style::button(app.theme, ButtonKind::Secondary))
         .on_press_maybe(
             matches!(

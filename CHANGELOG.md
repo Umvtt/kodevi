@@ -61,6 +61,14 @@
 - **Belgeler kaybolursa:** Kodevi açıkken Belgeler'deki Kodevi klasörü
   silinir ya da Belgeler taşınırsa programların kaybolmaz: klasör yeniden
   açılır ya da programlar Kodevi'nin kendi klasöründe saklanır.
+- **Küçük ekranlarda daha çok yer:** 1366×768 ekranda, %125 ölçekte de
+  Başlangıç'taki bütün başlıklar ve Ayarlar kaydırmadan görünür. Çıktı
+  kartı ekranın yarısını değil, aşağıdaki küçük bir kısmını kaplar.
+- **Yakınlaştırma düğmeleri yana geçti:** Akış diyagramındaki Geri al,
+  +, − ve Sığdır artık diyagramın sağ kenarında ince bir sütunda; hiçbir
+  adımın üstünü kapatmaz.
+- **Daha sakin alıştırma kartı:** Kontrol et ve İpucu düğmeleri büyüdü ve
+  çerçeveli oldu; ekranda tek dolu düğme üstteki Çalıştır.
 - **Ödev paketi kaldırıldı:** Ödev paketi kaldırıldı; Kodevi öğrenciler
   için sade kalıyor.
 - **Kontrol et ve Hızlı dene daha güvenli:** Alıştırma kontrolünde ve

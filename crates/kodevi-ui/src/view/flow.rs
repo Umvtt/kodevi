@@ -108,20 +108,11 @@ pub fn view<'a>(app: &'a Kodevi, doc: &'a Document) -> Element<'a, Message> {
         }
         None => Space::new().width(Fill).height(Fill).into(),
     };
-    let canvas = container(stack![
-        canvas,
-        first_step(app, doc),
-        container(corner(app, doc))
-            .width(Fill)
-            .height(Fill)
-            .align_x(Alignment::End)
-            .align_y(Alignment::End)
-            .padding(m.space(3)),
-    ])
-    .width(Fill)
-    .height(Fill)
-    .clip(true)
-    .style(style::surface(color(p.editor), None, 0.0));
+    let canvas = container(stack![canvas, first_step(app, doc)])
+        .width(Fill)
+        .height(Fill)
+        .clip(true)
+        .style(style::surface(color(p.editor), None, 0.0));
     let side = container(
         scrollable(container(side(app, doc)).padding(iced::Padding::ZERO.right(m.space(3))))
             .direction(scrollable::Direction::Vertical(
@@ -137,7 +128,7 @@ pub fn view<'a>(app: &'a Kodevi, doc: &'a Document) -> Element<'a, Message> {
         .width(Length::Fixed(m.border))
         .height(Fill)
         .style(style::surface(color(p.border), None, 0.0));
-    let body = row![canvas, divider, side].height(Fill);
+    let body = row![canvas, zoom_strip(app, doc), divider, side].height(Fill);
     match functions(app, doc) {
         Some(picker) => column![picker, super::horizontal_line(color(p.border)), body].into(),
         None => body.into(),
@@ -258,9 +249,10 @@ fn first_step<'a>(app: &'a Kodevi, doc: &'a Document) -> Element<'a, Message> {
     .into()
 }
 
-/// The small box in the diagram's corner: undo and zoom. The mouse wheel
-/// zooms too.
-fn corner<'a>(app: &'a Kodevi, doc: &'a Document) -> Element<'a, Message> {
+/// The slim strip at the diagram's right edge: undo and zoom. It sits beside
+/// the drawing, never on top of it, so it can't cover a step (D-083). The
+/// mouse wheel zooms too.
+fn zoom_strip<'a>(app: &'a Kodevi, doc: &'a Document) -> Element<'a, Message> {
     let m = metrics();
     let p = style::palette(app.theme);
     let (zoom, _) = doc.flow.transform();
@@ -270,26 +262,26 @@ fn corner<'a>(app: &'a Kodevi, doc: &'a Document) -> Element<'a, Message> {
         .align_x(Alignment::Center)
         .style(style::text_color(color(p.muted_text)));
     container(
-        row![
+        column![
             tool(
                 app,
                 Icon::Undo,
                 t!("akis.geri-al"),
                 doc.editor.can_undo().then(|| msg(FlowMessage::Undo))
             ),
-            Space::new().width(m.space(1)),
-            tool(
-                app,
-                Icon::Minus,
-                t!("akis.uzaklastir"),
-                (zoom > ZOOM_MIN + 0.01).then(|| msg(FlowMessage::ZoomOut))
-            ),
-            percent,
+            Space::new().height(m.space(2)),
             tool(
                 app,
                 Icon::Plus,
                 t!("akis.yakinlastir"),
                 (zoom < ZOOM_MAX - 0.01).then(|| msg(FlowMessage::ZoomIn))
+            ),
+            percent,
+            tool(
+                app,
+                Icon::Minus,
+                t!("akis.uzaklastir"),
+                (zoom > ZOOM_MIN + 0.01).then(|| msg(FlowMessage::ZoomOut))
             ),
             tool(
                 app,
@@ -299,14 +291,11 @@ fn corner<'a>(app: &'a Kodevi, doc: &'a Document) -> Element<'a, Message> {
             ),
         ]
         .spacing(m.space(1))
-        .align_y(Alignment::Center),
+        .align_x(Alignment::Center),
     )
-    .padding(m.space(1))
-    .style(style::surface(
-        color(p.panel),
-        Some(color(p.border)),
-        m.radius_panel,
-    ))
+    .height(Fill)
+    .padding([m.space(3), m.space(1)])
+    .style(style::surface(color(p.editor), None, 0.0))
     .into()
 }
 

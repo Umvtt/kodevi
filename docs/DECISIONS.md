@@ -1564,3 +1564,34 @@ Programlarım folder.
   red traceback lines shown since D-036. A run that fails without an
   error card (memory limit) still shows its text.
 
+## D-083 Room on a 1366×768 screen at 125 % (2026-12-17)
+
+Round 6. Every screen was looked at on a 1366×768 screen at 100 % and at
+125 % (Windows' "Ölçek"). These changes fix what did not fit.
+
+- **Output card height**: the output card under the program takes 3 parts
+  of the height and the program 7, instead of a fixed seven lines. At
+  125 % the card took about half the screen; now the program keeps about
+  70 %. Replaces the fixed height from D-036.
+- **Zoom buttons**: undo, +, the percent, − and Sığdır stand in a slim
+  column at the diagram's right edge, beside the drawing, instead of a
+  box floating over the diagram's bottom-right corner (D-079). They can no
+  longer cover a step.
+- **Başlangıç**: "Yeni program" and "Başka bir dosya aç" sit beside the
+  greeting on a wide page, program cards are shorter (136 px) and
+  Alıştırmalar comes before Örnekler. At 1366×768, at 100 % and 125 %,
+  every heading shows without scrolling; the examples go on below.
+  Changes the order from D-078.
+- **Exercise card**: Kontrol et, İpucu, Koda uygula and Yeniden aç are
+  outlined buttons with an accent icon, so Çalıştır at the top stays the
+  one filled button on the screen. Every button there, and each row of
+  the exercise list, is 40 px tall.
+- **Ayarlar**: shorter gaps between the groups, the installed version
+  beside the Güncellemeler title, and the chosen "Akış diyagramındaki
+  sözler" shown with the accent edge (like the chosen theme) instead of a
+  filled button. The update buttons are 40 px tall, and "Yeniden başlat
+  ve güncelle" is outlined there, because the note in the corner has the
+  filled one. At 125 % everything down to the update button fits without
+  scrolling; on an installed Kodevi, "Kodevi'yi kaldır" is below it and
+  may need a short scroll. Keeps the groups from D-081.
+

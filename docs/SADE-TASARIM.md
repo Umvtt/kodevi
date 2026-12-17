@@ -53,7 +53,7 @@ listeyle denetlenir (sonuçlar `docs/ILERLEME.md` içinde).
 | Hızlı dene | ☰ içinde küçük bir pencere olarak sığarsa kalır, sığmazsa kaldırılır. |
 | Kaydet düğmesi | Yok. Kodevi kendisi kaydeder; Ctrl+S yine hemen kaydeder. |
 | Akış araç çubuğu: Türkçe/Python | Ayarlar'a taşındı. |
-| Akış araç çubuğu: yakınlaştırma | Fare tekerleği ve sağ alttaki küçük bir kutu. |
+| Akış araç çubuğu: yakınlaştırma | Fare tekerleği ve diyagramın sağ kenarındaki ince bir sütun (D-083). |
 | Akış araç çubuğu: Dışa aktar | ☰ → Resim / PDF olarak kaydet. |
 | Fonksiyon seçici | Yalnızca programda fonksiyon varsa görünür. |
 | Yan kart: "Python kodu" kutusu | Yalnızca sade alan; altta "Python olarak düzenle" bağlantısı. |

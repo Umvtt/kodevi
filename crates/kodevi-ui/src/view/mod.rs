@@ -56,7 +56,7 @@ pub fn workbench(app: &Kodevi) -> Element<'_, Message> {
     // card's rounded border (at 4 px down a radius-8 corner is ~1 px in).
     let card = container(editor_area)
         .width(Fill)
-        .height(Fill)
+        .height(Length::FillPortion(chrome::PROGRAM_PORTION))
         .padding([m.radius_panel / 2.0, m.border])
         .clip(true)
         .style(style::surface(

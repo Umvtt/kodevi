@@ -2,9 +2,10 @@
 //! (see [`crate::exercise`]).
 
 use iced::widget::{Space, button, column, container, row, scrollable, text};
-use iced::{Alignment, Element, Fill};
+use iced::{Alignment, Element, Fill, Length};
 use kodevi_i18n::t;
 
+use super::chrome::TARGET;
 use crate::app::{Kodevi, Message};
 use crate::exercise::{self, Exercise, Open, ProblemKind, Report};
 use crate::fonts;
@@ -58,7 +59,7 @@ fn list(app: &Kodevi) -> Element<'_, Message> {
             t!("alistirma.ilerleme", toplam = all.len(), tamam = done)
         ),
     ]
-    .spacing(m.space(2));
+    .spacing(m.space(1));
     let mut level = 0;
     for exercise in all {
         if exercise.seviye != level {
@@ -89,9 +90,10 @@ fn list(app: &Kodevi) -> Element<'_, Message> {
             );
         }
         c = c.push(
-            button(label)
+            button(middle(label))
                 .width(Fill)
-                .padding([m.space(1), m.space(2)])
+                .height(Length::Fixed(TARGET))
+                .padding([0.0, m.space(2)])
                 .style(style::row_button(
                     app.theme,
                     app.exercise.as_ref().is_some_and(|o| o.id == exercise.id),
@@ -146,18 +148,21 @@ fn boxed(
 }
 
 /// One exercise: the task, its samples, Kontrol et, İpucu and the result.
+/// Its buttons are outlined, so Çalıştır at the top stays the one strong
+/// button on the screen, and each is 40 px tall (D-083).
 fn one<'a>(app: &'a Kodevi, exercise: &'a Exercise, open: &'a Open) -> Element<'a, Message> {
     let m = metrics();
     let p = style::palette(app.theme);
-    let back = button(
+    let back = button(middle(
         row![
             icon(Icon::ChevronLeft, m.icon_small, color(p.muted_text)),
             text(t!("alistirma.geri")).size(m.ui_font_size),
         ]
         .spacing(m.space(1))
         .align_y(Alignment::Center),
-    )
-    .padding([m.space(1), m.space(1)])
+    ))
+    .height(Length::Fixed(TARGET))
+    .padding([0.0, m.space(1)])
     .style(style::row_button(app.theme, false))
     .on_press(Message::ExerciseList);
 
@@ -204,9 +209,10 @@ fn one<'a>(app: &'a Kodevi, exercise: &'a Exercise, open: &'a Open) -> Element<'
     if app.document(open.doc).is_none() {
         c = c.push(muted(app, t!("alistirma.dosya-kapali").to_string()));
         c = c.push(
-            button(text(t!("alistirma.yeniden")).size(m.ui_font_size))
-                .padding([m.space(1), m.space(3)])
-                .style(style::button(app.theme, ButtonKind::Primary))
+            button(middle(text(t!("alistirma.yeniden")).size(m.ui_font_size)))
+                .height(Length::Fixed(TARGET))
+                .padding([0.0, m.space(3)])
+                .style(style::button(app.theme, ButtonKind::Secondary))
                 .on_press(Message::ExerciseOpen(exercise.id.clone())),
         );
         return c.into();
@@ -217,16 +223,17 @@ fn one<'a>(app: &'a Kodevi, exercise: &'a Exercise, open: &'a Open) -> Element<'
     } else {
         t!("alistirma.kontrol-et")
     };
-    let check = button(
+    let check = button(middle(
         row![
-            icon(Icon::Play, m.icon_small, color(p.on_accent)),
+            icon(Icon::Play, m.icon_small, color(p.accent_text)),
             text(check_label).size(m.ui_font_size),
         ]
         .spacing(m.space(1))
         .align_y(Alignment::Center),
-    )
-    .padding([m.space(1), m.space(3)])
-    .style(style::button(app.theme, ButtonKind::Primary))
+    ))
+    .height(Length::Fixed(TARGET))
+    .padding([0.0, m.space(3)])
+    .style(style::button(app.theme, ButtonKind::Secondary))
     .on_press_maybe((!open.checking).then_some(Message::ExerciseCheck));
     let total_hints = exercise.ipuclari.len();
     let hint_label = if open.hints < total_hints {
@@ -238,15 +245,16 @@ fn one<'a>(app: &'a Kodevi, exercise: &'a Exercise, open: &'a Open) -> Element<'
     } else {
         t!("alistirma.ipuclari-bitti").to_string()
     };
-    let hint = button(
+    let hint = button(middle(
         row![
             icon(Icon::Lightbulb, m.icon_small, color(p.text)),
             text(hint_label).size(m.ui_font_size),
         ]
         .spacing(m.space(1))
         .align_y(Alignment::Center),
-    )
-    .padding([m.space(1), m.space(3)])
+    ))
+    .height(Length::Fixed(TARGET))
+    .padding([0.0, m.space(3)])
     .style(style::button(app.theme, ButtonKind::Secondary))
     .on_press_maybe((open.hints < total_hints).then_some(Message::ExerciseHint));
     c = c.push(Space::new().height(m.space(1)));
@@ -257,16 +265,17 @@ fn one<'a>(app: &'a Kodevi, exercise: &'a Exercise, open: &'a Open) -> Element<'
                     text(t!("alistirma.akis-acik"))
                         .size(m.ui_font_size)
                         .line_height(m.ui_line_height),
-                    button(
+                    button(middle(
                         row![
-                            icon(Icon::Code, m.icon_small, color(p.on_accent)),
+                            icon(Icon::Code, m.icon_small, color(p.accent_text)),
                             text(t!("alistirma.koda-uygula")).size(m.ui_font_size),
                         ]
                         .spacing(m.space(1))
-                        .align_y(Alignment::Center),
-                    )
-                    .padding([m.space(1), m.space(3)])
-                    .style(style::button(app.theme, ButtonKind::Primary))
+                        .align_y(Alignment::Center)
+                    ))
+                    .height(Length::Fixed(TARGET))
+                    .padding([0.0, m.space(3)])
+                    .style(style::button(app.theme, ButtonKind::Secondary))
                     .on_press(Message::ExerciseApply),
                 ]
                 .spacing(m.space(2)),
@@ -283,15 +292,16 @@ fn one<'a>(app: &'a Kodevi, exercise: &'a Exercise, open: &'a Open) -> Element<'
     c = c.push(row![check, hint].spacing(m.space(2)).wrap());
     if !open.drawing {
         c = c.push(
-            button(
+            button(middle(
                 row![
                     icon(Icon::Workflow, m.icon_small, color(p.muted_text)),
                     text(t!("alistirma.akisla")).size(m.ui_font_size),
                 ]
                 .spacing(m.space(1))
                 .align_y(Alignment::Center),
-            )
-            .padding([m.space(1), m.space(1)])
+            ))
+            .height(Length::Fixed(TARGET))
+            .padding([0.0, m.space(1)])
             .style(style::row_button(app.theme, false))
             .on_press(Message::ExerciseDraw),
         );
@@ -440,5 +450,13 @@ fn result(app: &Kodevi, report: &Report) -> Element<'static, Message> {
             Some(color(p.border)),
             m.radius_small,
         ))
+        .into()
+}
+
+/// Centers a button's content in the 40 px height its button is given.
+fn middle<'a>(content: impl Into<Element<'a, Message>>) -> Element<'a, Message> {
+    container(content)
+        .height(Fill)
+        .align_y(Alignment::Center)
         .into()
 }

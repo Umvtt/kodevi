@@ -360,6 +360,12 @@ pub fn menu(app: &Kodevi) -> Option<Element<'_, Message>> {
     Some(mouse_area(placed).on_press(Message::Menu(false)).into())
 }
 
+/// The output card's share of the height under the top bar; the program's
+/// card takes [`PROGRAM_PORTION`].
+pub const OUTPUT_PORTION: u16 = 3;
+/// The program's share of the height while the output card shows.
+pub const PROGRAM_PORTION: u16 = 7;
+
 /// What the program printed, the variables or Hızlı dene: a card under the
 /// program, shown only when it has something in it. Its × hides it until
 /// the next run.
@@ -400,9 +406,12 @@ pub fn output_card(app: &Kodevi) -> Option<Element<'_, Message>> {
         container(column![
             container(header).padding([m.space(1), m.space(2)]),
             horizontal_line(color(p.border)),
-            container(body).height(Length::Fixed(m.row_height * 7.0)),
+            container(body).height(Fill),
         ])
         .width(Fill)
+        // About three tenths of the height beside the program (D-083), so
+        // the program keeps most of a small or 125 % screen.
+        .height(Length::FillPortion(OUTPUT_PORTION))
         .style(style::surface(
             color(p.editor),
             Some(color(p.border)),

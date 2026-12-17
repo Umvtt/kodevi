@@ -1156,3 +1156,32 @@ question, about the mouse wheel).
    diagram up when they overlap).
 4. A calmer exercise card: one strong button, 40 px buttons, less to
    scroll.
+
+## Round 6
+
+The owner's direction (2026-12-17): go on without waiting, built from the
+round 5 next steps; no release (version stays 0.1.6), same hard rules and
+conventions as round 5. The round 5 question about the mouse wheel takes
+its recommended answer: the plain wheel keeps zooming the flowchart.
+
+- [x] Başlangıç: Örnekler and Alıştırmalar fit at 1366×768 without a
+      scroll (smaller cards or "Tümünü gör"). Buttons beside the greeting,
+      shorter program cards, Alıştırmalar before Örnekler: every heading
+      shows at 100 % and 125 % (D-083).
+- [x] Flowchart: the corner zoom box never covers a step. The buttons are
+      now a slim column beside the drawing (D-083).
+- [x] A calmer exercise card: one strong button, 40 px buttons, less to
+      scroll. Outlined Kontrol et / İpucu / Koda uygula, 40 px buttons and
+      list rows (D-083).
+- [x] Every screen checked at 1366×768 and 125 %; fix what overflows.
+      Also: the output card takes 3 of 10 parts of the height, and Ayarlar
+      fits down to the update button at 125 % (D-083).
+- [x] Pictures, TEST-LISTESI, CHANGELOG and the round 6 summary.
+
+### Not tested (round 6)
+
+- Nothing here was tried on a real Windows PC or with Windows' own 125 %
+  setting; the 125 % look comes from snapshots drawn at 1093×614 logical
+  pixels with scale 1.25.
+- Ayarlar on an installed Kodevi (with "Kodevi'yi kaldır") was not drawn;
+  that row may need a short scroll at 125 %.

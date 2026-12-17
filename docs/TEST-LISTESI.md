@@ -42,6 +42,7 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 - [ ] Bir programın kalemine bas, yeni ad yaz, Enter: Belgeler\Kodevi içindeki dosyanın adı da değişmeli.
 - [ ] Bir programın çöp kutusuna bas: önce soru çıkmalı; Vazgeç programı bırakmalı, Sil listeden kaldırmalı.
 - [ ] Alıştırmalar kartı alıştırma listesini, Hatalarım kartı Hata Defteri'ni açmalı.
+- [ ] Ekranı 1366×768 ve Windows'ta Ölçek %125 yap: Başlangıç'ta Programlarım, Alıştırmalar ve Örnekler başlıkları kaydırmadan görünmeli.
 
 ## Kodevi programları (.kdv)
 
@@ -97,12 +98,13 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 - [ ] Ctrl+Shift+R ile Python Rehberi'ni aç, "liste" ara: sonuçlar Türkçe olmalı.
 - [ ] F11 ile Sunum modunu aç ve kapat: yazılar büyümeli, projeksiyonda okunmalı.
 - [ ] Ayarlar'da Gece, Gündüz ve Yüksek kontrast temalarını dene: her yazı okunur olmalı.
-- [ ] Ayarlar tek sayfada kaydırmadan sığmalı (1366×768): Tema, Yazı boyutu, Akış diyagramındaki sözler, Kod görünümü, Güncellemeler ve kurulu Kodevi'de Kodevi'yi kaldır.
+- [ ] Ayarlar tek sayfada kaydırmadan sığmalı (1366×768): Tema, Yazı boyutu, Akış diyagramındaki sözler, Kod görünümü, Güncellemeler ve kurulu Kodevi'de Kodevi'yi kaldır. Ölçek %125'te Güncellemeleri denetle düğmesine kadar her şey kaydırmadan görünmeli; Kodevi'yi kaldır için biraz kaydırmak gerekebilir.
 - [ ] Yalnız klavyeyle bir kaydetme kartını doldur: Tab alanlar arasında gezmeli, Enter vurgulu düğmeye basmalı.
 
 ## Alıştırmalar
 
 - [ ] Ctrl+Shift+L ile Alıştırmalar'ı aç, "Tek mi, çift mi?"yi seç: yeni bir dosya açılmalı, görev solda durmalı.
+- [ ] Bir alıştırma açıkken ekranda yalnızca üstteki Çalıştır dolu (turuncu) olmalı; Kontrol et ve İpucu çerçeveli, rahat basılır büyüklükte olmalı.
 - [ ] Yanlış bir cevapla Kontrol et'e bas: hangi örneğin geçmediği, beklenen ve gelen çıktı görünmeli. Doğru cevapla ✓ çıkmalı; Kodevi kapanıp açılınca ✓ kalmalı.
 - [ ] Cevaba `while True: pass` yazıp Kontrol et'e bas: birkaç saniye sonra "bitmedi" açıklaması çıkmalı, bilgisayar yavaşlamamalı.
 - [ ] Bir alıştırmada "Akış diyagramıyla çöz"e bas: Kod düğmesi kod göstermemeli, yan kartta Python kodu görünmemeli. "Koda uygula"ya basınca kod açılıp çalışmalı.
@@ -132,7 +134,7 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 
 - [ ] Fonksiyonu olmayan bir program aç: diyagramın üstünde hiçbir çubuk olmamalı. Fonksiyonu olan bir örnek (faktöriyel) aç: Ana program ve fonksiyonlar üstte görünmeli.
 - [ ] Fare tekerleğini çevir: diyagram imlecin olduğu yere doğru büyüyüp küçülmeli. Shift'e basılıyken tekerlek diyagramı yukarı aşağı kaydırmalı; boş yerden sürüklemek de kaydırmalı.
-- [ ] Sağ alttaki küçük kutu: Geri al, −, +, Sığdır çalışmalı; yüzde değişmeli.
+- [ ] Diyagramın sağ kenarındaki ince sütun: Geri al, +, −, Sığdır çalışmalı; yüzde değişmeli. Uzun bir diyagramı sağa doğru kaydır: düğmeler hiçbir adımın üstünü kapatmamalı.
 - [ ] Bir şekle tıkla: yan kartta yalnızca alan(lar), Değiştir / Vazgeç ve Sil olmalı; "Python kodu" kutusu olmamalı. Basit bir şekilde "Python olarak düzenle" bağlantısı olmalı.
 - [ ] Ayarlar → Akış diyagramındaki sözler: Python seçince şekillerde Python yazmalı; Kodevi'yi kapatıp açınca seçim kalmalı.
 

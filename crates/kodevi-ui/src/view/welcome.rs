@@ -1,6 +1,7 @@
 //! Başlangıç, the home page (D-078): a new program, the student's own
-//! programs with small pictures of their flowcharts, the examples and the
-//! exercises. Nothing else.
+//! programs with small pictures of their flowcharts, the exercises and the
+//! examples. Nothing else. At 1366×768 every heading shows without
+//! scrolling (D-083).
 
 use iced::widget::{
     Space, button, column, container, responsive, row, scrollable, text, text_input,
@@ -16,7 +17,7 @@ use crate::style::{self, ButtonKind, color, metrics};
 /// The page never grows wider than this, so lines stay easy to read.
 const MAX_WIDTH: f32 = 1000.0;
 /// A program card: the picture on top, the name under it.
-const PROGRAM_HEIGHT: f32 = 168.0;
+const PROGRAM_HEIGHT: f32 = 136.0;
 /// Example tiles show a small picture of the flowchart on the right.
 const EXAMPLE_HEIGHT: f32 = 96.0;
 const THUMBNAIL_WIDTH: f32 = 72.0;
@@ -63,56 +64,64 @@ fn page(app: &Kodevi, available: f32) -> Element<'_, Message> {
     };
 
     let content = column![
-        start(app),
+        start(app, width >= 660.0),
         section(app, t!("baslangic.programlarim"), programs(app, columns)),
+        section(app, t!("baslangic.alistirmalar"), exercises(app)),
         section(
             app,
             t!("baslangic.ornekler"),
             examples(app, example_columns)
         ),
-        section(app, t!("baslangic.alistirmalar"), exercises(app)),
     ]
-    .spacing(m.space(8))
+    .spacing(m.space(6))
     .width(Length::Fixed(width));
 
-    scrollable(container(content).center_x(Fill).padding([m.space(8), 0.0]))
+    scrollable(container(content).center_x(Fill).padding([m.space(6), 0.0]))
         .height(Fill)
         .into()
 }
 
 /// The greeting and the two ways in: a new program (the one strong
-/// button) and opening a file from elsewhere.
-fn start(app: &Kodevi) -> Element<'_, Message> {
+/// button) and opening a file from elsewhere. On a wide page the buttons
+/// sit beside the greeting, so the lists below start higher.
+fn start(app: &Kodevi, wide: bool) -> Element<'_, Message> {
     let m = metrics();
     let p = style::palette(app.theme);
-    column![
+    let greeting = column![
         text(t!("baslangic.baslik"))
             .size(m.title_font_size + 6.0)
             .font(fonts::UI_SEMIBOLD),
         text(t!("baslangic.alt-baslik"))
             .size(m.ui_font_size + 2.0)
             .style(style::text_color(color(p.muted_text))),
-        Space::new().height(m.space(3)),
-        row![
-            super::chrome::bar_button(
-                app,
-                Icon::Plus,
-                t!("baslangic.yeni"),
-                ButtonKind::Primary,
-                Message::NewFile,
-            ),
-            super::chrome::bar_button(
-                app,
-                Icon::FolderOpen,
-                t!("baslangic.ac"),
-                ButtonKind::Secondary,
-                Message::OpenFile,
-            ),
-        ]
-        .spacing(m.space(3)),
     ]
     .spacing(m.space(1))
-    .into()
+    .width(Fill);
+    let buttons = row![
+        super::chrome::bar_button(
+            app,
+            Icon::Plus,
+            t!("baslangic.yeni"),
+            ButtonKind::Primary,
+            Message::NewFile,
+        ),
+        super::chrome::bar_button(
+            app,
+            Icon::FolderOpen,
+            t!("baslangic.ac"),
+            ButtonKind::Secondary,
+            Message::OpenFile,
+        ),
+    ]
+    .spacing(m.space(3));
+    if wide {
+        row![greeting, buttons]
+            .spacing(m.space(4))
+            .align_y(Alignment::Center)
+            .into()
+    } else {
+        column![greeting, buttons].spacing(m.space(4)).into()
+    }
 }
 
 /// A heading above a group.
