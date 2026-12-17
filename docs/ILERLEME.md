@@ -719,6 +719,41 @@ installing 0.1.6, an installed 0.1.5 updating itself, and the homework
 package windows (open, save, folder). docs/TEST-LISTESI.md is still for
 the owner.
 
+## Release 0.1.7
+
+Released 2026-12-17 on the owner's word "You can release if everything is
+fully checked and tested, and ready to release", after round 9. Commit
+`658541f` ("Release 0.1.7": CHANGELOG heading, version 0.1.6 → 0.1.7 in
+Cargo.toml and Cargo.lock, nothing else). Before it: all 7 CI jobs were
+green on round 8 (`39158d1`) and round 9 (`d7b77ba`), including the
+Windows installer, auto-update and real-window test. Locally: fmt, clippy
+(Linux and Windows), 346 tests and `cargo xtask check` passed (cargo-deny
+and cargo-audit are not installed here; CI ran both).
+
+**In it (short):** rounds 4 to 9: `.kdv` program files, the teacher
+features and Ödev paketi removed, a much simpler screen, safer Kontrol et
+and Hızlı dene, and everything fitting 1366×768 at 125 % with 40 px
+buttons.
+
+**Checks after the release (all passed, 2026-12-17):**
+- The Release workflow, with its update-channel job, finished green;
+  nothing was pushed to main while it ran. CI on the release commit is
+  green too.
+- Release v0.1.7 is published (not a draft), marked latest, and its tag
+  points at `658541f`.
+- Its assets are exactly Kodevi-win-Setup.exe (34.5 MB; 0.1.6: 34.6 MB)
+  and Kodevi-win-Portable.zip (27.0 MB; 0.1.6: 27.0 MB).
+- The update channel feed, downloaded from the public address, lists
+  0.1.7 (full and delta packages) as the newest version.
+- Portable.zip opens without errors and holds `current/kodevi.exe`, the
+  bundled Python (`current/python/python.exe`, `python315.dll`) and
+  `current/licenses/rust.html`.
+- The release page text is exactly the 0.1.7 CHANGELOG section.
+
+**Not tested:** nothing was tried by hand on a real Windows PC, including
+installing 0.1.7 and an installed 0.1.6 updating itself.
+docs/TEST-LISTESI.md is still for the owner.
+
 ## Round 3
 
 Started 2026-12-16. The owner took the recommended answer to all 6 open
