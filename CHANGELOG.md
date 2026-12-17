@@ -69,6 +69,13 @@
   adımın üstünü kapatmaz.
 - **Daha sakin alıştırma kartı:** Kontrol et ve İpucu düğmeleri büyüdü ve
   çerçeveli oldu; ekranda tek dolu düğme üstteki Çalıştır.
+- **Akış diyagramında tek dolu düğme:** Yan karttaki Ekle, Değiştir,
+  Kaydet ve Sonraki adım çerçeveli oldu ve büyüdü; ekranda tek dolu düğme
+  üstteki Çalıştır.
+- **Daha kısa Ayarlar:** "Kodevi'yi kaldır…" güncelleme düğmesinin altında
+  sade bir düğme oldu; Ayarlar %125 ölçekte de kaydırmadan sığar.
+- **Alıştırma örnekleri tek tabloda:** Girdi ve Çıktı bir kez yazılır,
+  her örnek bir satırdır.
 - **Ödev paketi kaldırıldı:** Ödev paketi kaldırıldı; Kodevi öğrenciler
   için sade kalıyor.
 - **Kontrol et ve Hızlı dene daha güvenli:** Alıştırma kontrolünde ve

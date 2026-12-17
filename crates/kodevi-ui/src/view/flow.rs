@@ -426,10 +426,13 @@ pub(crate) fn step_card<'a>(
     ]
     .spacing(m.space(2));
     let button_with = |glyph: Icon, label: &'a str, kind: ButtonKind, message: Option<Message>| {
+        // The card's main button is outlined with an accent icon, so
+        // Çalıştır stays the one filled button on the screen (D-084).
         let tint = match kind {
-            ButtonKind::Primary => p.on_accent,
+            ButtonKind::Primary => p.accent_text,
             _ => p.text,
         };
+        let kind = ButtonKind::Secondary;
         button(
             container(
                 row![
@@ -573,6 +576,28 @@ fn heading<'a>(app: &'a Kodevi, shape: Option<Shape>, title: String) -> Element<
             .font(fonts::UI_SEMIBOLD),
     )
     .into()
+}
+
+/// A 40 px button in the side card. The card's main one (`main`) has its
+/// words in the accent colour; both are outlined, so Çalıştır at the top
+/// stays the one filled button on the screen (D-084).
+fn card_action<'a>(
+    app: &Kodevi,
+    label: impl text::IntoFragment<'a>,
+    main: bool,
+) -> iced::widget::Button<'a, Message> {
+    let m = metrics();
+    let p = style::palette(app.theme);
+    let mut words = text(label).size(m.ui_font_size);
+    if main {
+        words = words
+            .font(fonts::UI_SEMIBOLD)
+            .style(style::text_color(color(p.accent_text)));
+    }
+    button(container(words).height(Fill).align_y(Alignment::Center))
+        .height(Length::Fixed(super::chrome::TARGET))
+        .padding([0.0, m.space(4)])
+        .style(style::button(app.theme, ButtonKind::Secondary))
 }
 
 fn muted<'a>(app: &Kodevi, words: impl text::IntoFragment<'a>) -> iced::widget::Text<'a> {
@@ -837,14 +862,8 @@ fn template_view(app: &Kodevi, index: usize) -> Element<'_, Message> {
             .font(fonts::UI_MEDIUM),
         code_box(app, &template_steps(&template.code, app.words)),
         row![
-            button(text(t!("kalip.ekle")).size(m.ui_font_size))
-                .padding([m.space(1), m.space(3)])
-                .style(style::button(app.theme, ButtonKind::Primary))
-                .on_press(msg(FlowMessage::TemplateAdd)),
-            button(text(t!("akis.vazgec")).size(m.ui_font_size))
-                .padding([m.space(1), m.space(3)])
-                .style(style::button(app.theme, ButtonKind::Secondary))
-                .on_press(msg(FlowMessage::Cancel)),
+            card_action(app, t!("kalip.ekle"), true).on_press(msg(FlowMessage::TemplateAdd)),
+            card_action(app, t!("akis.vazgec"), false).on_press(msg(FlowMessage::Cancel)),
         ]
         .spacing(m.space(2)),
     ]
@@ -1013,14 +1032,8 @@ fn ask_delete(app: &Kodevi) -> Element<'_, Message> {
         heading(app, None, t!("akis.sil-baslik").to_string()),
         text(t!("akis.sil-soru")).size(m.ui_font_size),
         row![
-            button(text(t!("akis.sil")).size(m.ui_font_size))
-                .padding([m.space(1), m.space(4)])
-                .style(style::button(app.theme, ButtonKind::Primary))
-                .on_press(msg(FlowMessage::DeleteConfirmed)),
-            button(text(t!("akis.vazgec")).size(m.ui_font_size))
-                .padding([m.space(1), m.space(4)])
-                .style(style::button(app.theme, ButtonKind::Secondary))
-                .on_press(msg(FlowMessage::Cancel)),
+            card_action(app, t!("akis.sil"), true).on_press(msg(FlowMessage::DeleteConfirmed)),
+            card_action(app, t!("akis.vazgec"), false).on_press(msg(FlowMessage::Cancel)),
         ]
         .spacing(m.space(2)),
     ]
@@ -1125,20 +1138,17 @@ fn export_view<'a>(app: &'a Kodevi, form: &'a ExportForm) -> Element<'a, Message
                 .width(Fill),
         );
     }
-    let save = button(
-        text(if form.busy {
+    let save = card_action(
+        app,
+        if form.busy {
             t!("disa-aktar.kaydediliyor")
         } else {
             t!("disa-aktar.kaydet")
-        })
-        .size(m.ui_font_size),
+        },
+        true,
     )
-    .padding([m.space(1), m.space(4)])
-    .style(style::button(app.theme, ButtonKind::Primary))
     .on_press_maybe((!form.busy).then(|| msg(FlowMessage::ExportSave)));
-    let copy = button(text(t!("disa-aktar.kopyala")).size(m.ui_font_size))
-        .padding([m.space(1), m.space(3)])
-        .style(style::button(app.theme, ButtonKind::Secondary))
+    let copy = card_action(app, t!("disa-aktar.kopyala"), false)
         .on_press_maybe((!form.busy).then(|| msg(FlowMessage::ExportCopy)));
     c.push(
         row![
@@ -1151,10 +1161,7 @@ fn export_view<'a>(app: &'a Kodevi, form: &'a ExportForm) -> Element<'a, Message
                     .style(style::floating(app.theme)),
                 tooltip::Position::Top,
             ),
-            button(text(t!("akis.vazgec")).size(m.ui_font_size))
-                .padding([m.space(1), m.space(4)])
-                .style(style::button(app.theme, ButtonKind::Secondary))
-                .on_press(msg(FlowMessage::Cancel)),
+            card_action(app, t!("akis.vazgec"), false).on_press(msg(FlowMessage::Cancel)),
         ]
         .spacing(m.space(2)),
     )
@@ -1450,24 +1457,8 @@ fn form_view<'a>(app: &'a Kodevi, form: &'a Form) -> Element<'a, Message> {
     };
     parts = parts.push(
         row![
-            button(
-                container(text(apply).size(m.ui_font_size).font(fonts::UI_MEDIUM))
-                    .height(Fill)
-                    .align_y(Alignment::Center)
-            )
-            .height(Length::Fixed(super::chrome::TARGET))
-            .padding([0.0, m.space(5)])
-            .style(style::button(app.theme, ButtonKind::Primary))
-            .on_press(msg(FlowMessage::Apply)),
-            button(
-                container(text(t!("akis.vazgec")).size(m.ui_font_size))
-                    .height(Fill)
-                    .align_y(Alignment::Center)
-            )
-            .height(Length::Fixed(super::chrome::TARGET))
-            .padding([0.0, m.space(4)])
-            .style(style::button(app.theme, ButtonKind::Secondary))
-            .on_press(msg(FlowMessage::Cancel)),
+            card_action(app, apply, true).on_press(msg(FlowMessage::Apply)),
+            card_action(app, t!("akis.vazgec"), false).on_press(msg(FlowMessage::Cancel)),
         ]
         .spacing(m.space(2)),
     );

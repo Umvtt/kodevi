@@ -1415,7 +1415,13 @@ impl Kodevi {
                 let _ = app.update(Message::TogglePresentation);
                 app.notice = None;
             }
-            Screen::Ayarlar => app.panel = Some(Panel::Ayarlar),
+            Screen::Ayarlar => {
+                // As on an installed Kodevi: updates work and "Kodevi'yi
+                // kaldır" is there, the longest Ayarlar a student sees.
+                app.panel = Some(Panel::Ayarlar);
+                app.update = UpdateState::Idle;
+                app.can_uninstall = true;
+            }
             Screen::Akis => {
                 app.panel = None;
                 let _ = app.update(Message::OpenExample(2));
@@ -1612,6 +1618,7 @@ impl Kodevi {
                     version: "0.2.0".to_string(),
                 };
                 app.update_prompt = true;
+                app.can_uninstall = true;
             }
         }
         // A real run opens the card under the program; so does a screen

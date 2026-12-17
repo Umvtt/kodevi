@@ -147,6 +147,55 @@ fn boxed(
     .into()
 }
 
+/// The samples in one small table: Girdi and Çıktı once at the top, then a
+/// row for each sample (D-084). Two boxes per sample took a lot of room.
+fn samples<'a>(app: &Kodevi, exercise: &Exercise) -> Element<'a, Message> {
+    let m = metrics();
+    let p = style::palette(app.theme);
+    let label = |words: &'static str| {
+        text(words)
+            .size(m.ui_font_size - 1.0)
+            .font(fonts::UI_SEMIBOLD)
+            .style(style::text_color(color(p.muted_text)))
+            .width(Fill)
+    };
+    let code = |words: String| {
+        text(words)
+            .size(m.ui_font_size)
+            .font(fonts::CODE)
+            .style(style::text_color(color(p.text)))
+            .width(Fill)
+    };
+    let mut table = column![
+        row![label(t!("alistirma.girdi")), label(t!("alistirma.cikti"))].spacing(m.space(2))
+    ]
+    .spacing(m.space(1));
+    for case in &exercise.ornek {
+        table = table.push(
+            container(Space::new())
+                .width(Fill)
+                .height(Length::Fixed(m.border))
+                .style(style::surface(color(p.border), None, 0.0)),
+        );
+        table = table.push(
+            row![
+                code(input_lines(&case.girdi)),
+                code(exercise::normalize(&case.cikti)),
+            ]
+            .spacing(m.space(2)),
+        );
+    }
+    container(table)
+        .padding(m.space(2))
+        .width(Fill)
+        .style(style::surface(
+            color(p.editor),
+            Some(color(p.border)),
+            m.radius_small,
+        ))
+        .into()
+}
+
 /// One exercise: the task, its samples, Kontrol et, İpucu and the result.
 /// Its buttons are outlined, so Çalıştır at the top stays the one strong
 /// button on the screen, and each is 40 px tall (D-083).
@@ -185,25 +234,9 @@ fn one<'a>(app: &'a Kodevi, exercise: &'a Exercise, open: &'a Open) -> Element<'
             .line_height(m.ui_line_height),
     );
 
-    for (i, case) in exercise.ornek.iter().enumerate() {
-        c = c.push(heading(app, t!("alistirma.ornek", sayi = i + 1)));
-        c = c.push(
-            row![
-                boxed(
-                    app,
-                    t!("alistirma.girdi").to_string(),
-                    input_lines(&case.girdi),
-                    color(p.muted_text)
-                ),
-                boxed(
-                    app,
-                    t!("alistirma.cikti").to_string(),
-                    exercise::normalize(&case.cikti),
-                    color(p.muted_text)
-                ),
-            ]
-            .spacing(m.space(2)),
-        );
+    if !exercise.ornek.is_empty() {
+        c = c.push(heading(app, t!("alistirma.ornekler").to_string()));
+        c = c.push(samples(app, exercise));
     }
 
     if app.document(open.doc).is_none() {

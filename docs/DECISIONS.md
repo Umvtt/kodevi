@@ -1595,3 +1595,27 @@ Round 6. Every screen was looked at on a 1366×768 screen at 100 % and at
   scrolling; on an installed Kodevi, "Kodevi'yi kaldır" is below it and
   may need a short scroll. Keeps the groups from D-081.
 
+## D-084 One filled button on the flowchart, a shorter Ayarlar (2026-12-17)
+
+Round 7. Builds on D-083.
+
+- **Flowchart side card**: Ekle, Değiştir, the template's Ekle, Sil's
+  confirm, Kaydet in Diyagramı kaydet and Sonraki adım / Baştan başlat are
+  outlined, with the main one's words or icon in the accent colour. Every
+  button in the side card is 40 px tall. Çalıştır at the top stays the
+  one filled button on the flowchart screen. Replaces the filled side-card
+  buttons used since the side card came in.
+- **Ayarlar on an installed Kodevi**: "Kodevi'yi kaldır…" is a quiet
+  button (bin icon, muted words) right under the update button, instead
+  of its own group with a title and a line of text; its question already
+  says the programs stay. Gaps between groups are a little shorter. The
+  Ayarlar snapshot is now drawn as on an installed Kodevi, so the pictures
+  show the longest Ayarlar a student sees. At 125 % everything fits
+  without scrolling; when an update is ready (one more line) the last
+  button needs a short scroll. Replaces the uninstall group from D-081.
+- **Yeni sürüm hazır note**: its two buttons are 40 px tall, and the small
+  × is gone because "Sonra" does the same.
+- **Exercise samples**: one small table with Girdi and Çıktı at the top and
+  a row per sample, instead of an "Örnek N" heading and two boxes for
+  each sample.
+

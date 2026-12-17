@@ -105,6 +105,7 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 
 - [ ] Ctrl+Shift+L ile Alıştırmalar'ı aç, "Tek mi, çift mi?"yi seç: yeni bir dosya açılmalı, görev solda durmalı.
 - [ ] Bir alıştırma açıkken ekranda yalnızca üstteki Çalıştır dolu (turuncu) olmalı; Kontrol et ve İpucu çerçeveli, rahat basılır büyüklükte olmalı.
+- [ ] Bir alıştırmada örnekler tek bir küçük tabloda görünmeli: üstte Girdi ve Çıktı, her örnek bir satır.
 - [ ] Yanlış bir cevapla Kontrol et'e bas: hangi örneğin geçmediği, beklenen ve gelen çıktı görünmeli. Doğru cevapla ✓ çıkmalı; Kodevi kapanıp açılınca ✓ kalmalı.
 - [ ] Cevaba `while True: pass` yazıp Kontrol et'e bas: birkaç saniye sonra "bitmedi" açıklaması çıkmalı, bilgisayar yavaşlamamalı.
 - [ ] Bir alıştırmada "Akış diyagramıyla çöz"e bas: Kod düğmesi kod göstermemeli, yan kartta Python kodu görünmemeli. "Koda uygula"ya basınca kod açılıp çalışmalı.
@@ -136,6 +137,7 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 - [ ] Fare tekerleğini çevir: diyagram imlecin olduğu yere doğru büyüyüp küçülmeli. Shift'e basılıyken tekerlek diyagramı yukarı aşağı kaydırmalı; boş yerden sürüklemek de kaydırmalı.
 - [ ] Diyagramın sağ kenarındaki ince sütun: Geri al, +, −, Sığdır çalışmalı; yüzde değişmeli. Uzun bir diyagramı sağa doğru kaydır: düğmeler hiçbir adımın üstünü kapatmamalı.
 - [ ] Bir şekle tıkla: yan kartta yalnızca alan(lar), Değiştir / Vazgeç ve Sil olmalı; "Python kodu" kutusu olmamalı. Basit bir şekilde "Python olarak düzenle" bağlantısı olmalı.
+- [ ] Bir şekle tıkla, sonra Adım adım çalıştır: ekranda yalnızca üstteki Çalıştır dolu (turuncu) olmalı; yan karttaki Ekle, Değiştir ve Sonraki adım çerçeveli ama kolay bulunur olmalı.
 - [ ] Ayarlar → Akış diyagramındaki sözler: Python seçince şekillerde Python yazmalı; Kodevi'yi kapatıp açınca seçim kalmalı.
 
 ## Dışa aktarma ve kopyalama
@@ -153,5 +155,7 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 ## Güncelleme ve kaldırma
 
 - [ ] Ayarlar → Güncellemeler → Güncellemeleri denetle'ye bas: "Kodevi güncel." ya da yeni sürüm haberi çıkmalı; internet yokken kibar bir mesaj çıkmalı.
+- [ ] Kurulu Kodevi'de Ayarlar'ı aç: "Kodevi'yi kaldır…" güncelleme düğmesinin altında olmalı; basınca önce soru çıkmalı, Vazgeç hiçbir şey yapmamalı.
+- [ ] "Yeni sürüm hazır" notunda "Sonra"ya bas: not kapanmalı, Ayarlar'da "Yeniden başlat ve güncelle" kalmalı.
 - [ ] Başlat menüsündeki "Kodevi'yi kaldır" ile kaldır: Kodevi silinmeli, Belgeler\Kodevi içindeki programların yerinde kalmalı.
 - [ ] Taşınabilir (Portable.zip) sürümü bir klasöre aç ve çalıştır: kurulum istemeden açılmalı.

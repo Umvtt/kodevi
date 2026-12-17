@@ -1,7 +1,7 @@
 //! The update parts of the window: the "new version ready" card, the status
 //! bar item and the settings group.
 
-use iced::widget::{Space, button, column, container, row, text, tooltip};
+use iced::widget::{Space, button, column, container, row, text};
 use iced::{Alignment, Element, Fill, Length};
 use kodevi_i18n::t;
 
@@ -29,17 +29,6 @@ pub fn prompt(app: &Kodevi) -> Option<Element<'_, Message>> {
         .padding(m.space(2))
         .style(style::surface(color(p.accent), None, m.radius_small));
 
-    let close = tooltip(
-        button(icon(Icon::Close, m.icon_small - 2.0, color(p.muted_text)))
-            .padding(m.space(1))
-            .style(style::icon_button(app.theme))
-            .on_press(Message::HideUpdatePrompt),
-        container(text(t!("guncelleme.kapat")).size(m.ui_font_size))
-            .padding([m.space(1), m.space(2)])
-            .style(style::floating(app.theme)),
-        tooltip::Position::Top,
-    );
-
     let body = if app.update_apply_failed {
         text(t!("guncelleme.uygulanamadi")).style(style::text_color(color(p.warning)))
     } else {
@@ -47,13 +36,22 @@ pub fn prompt(app: &Kodevi) -> Option<Element<'_, Message>> {
             .style(style::text_color(color(p.muted_text)))
     };
 
+    // Both 40 px tall, like every other button (D-084).
+    let target = Length::Fixed(super::chrome::TARGET);
+    let label = |words: &'static str| {
+        container(text(words).size(m.ui_font_size))
+            .height(Fill)
+            .align_y(Alignment::Center)
+    };
     let actions = row![
-        button(text(t!("guncelleme.yeniden-baslat")).size(m.ui_font_size))
-            .padding([m.space(2), m.space(3)])
+        button(label(t!("guncelleme.yeniden-baslat")))
+            .height(target)
+            .padding([0.0, m.space(3)])
             .style(style::button(app.theme, ButtonKind::Primary))
             .on_press(Message::RestartToUpdate),
-        button(text(t!("guncelleme.sonra")).size(m.ui_font_size))
-            .padding([m.space(2), m.space(3)])
+        button(label(t!("guncelleme.sonra")))
+            .height(target)
+            .padding([0.0, m.space(3)])
             .style(style::button(app.theme, ButtonKind::Secondary))
             .on_press(Message::HideUpdatePrompt),
     ]
@@ -63,14 +61,11 @@ pub fn prompt(app: &Kodevi) -> Option<Element<'_, Message>> {
         row![
             badge,
             column![
-                row![
-                    text(t!("guncelleme.hazir-baslik"))
-                        .size(m.ui_font_size + 2.0)
-                        .font(fonts::UI_SEMIBOLD)
-                        .width(Fill),
-                    close
-                ]
-                .align_y(Alignment::Center),
+                // No × here: "Sonra" below closes the note (D-084).
+                text(t!("guncelleme.hazir-baslik"))
+                    .size(m.ui_font_size + 2.0)
+                    .font(fonts::UI_SEMIBOLD)
+                    .width(Fill),
                 body.size(m.ui_font_size).line_height(m.ui_line_height),
                 Space::new().height(m.space(1)),
                 actions,

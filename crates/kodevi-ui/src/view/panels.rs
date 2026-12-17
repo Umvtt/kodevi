@@ -58,6 +58,7 @@ pub fn view(app: &Kodevi, panel: Panel) -> Element<'_, Message> {
 /// Ayarlar: one short page with six choices (D-081).
 fn settings(app: &Kodevi) -> Element<'_, Message> {
     let m = metrics();
+    let p = style::palette(app.theme);
     let group_title = |label: &str| {
         text(label.to_string())
             .size(m.ui_font_size + 1.0)
@@ -120,32 +121,40 @@ fn settings(app: &Kodevi) -> Element<'_, Message> {
             column![group_title(t!("ayarlar.yazi-boyutu")), size_row].spacing(m.space(2)),
             column![group_title(t!("ayarlar.akis")), words_row].spacing(m.space(2)),
             column![group_title(t!("ayarlar.kod")), small_chart].spacing(m.space(2)),
-            super::update::settings_group(app),
-        ]
-        .extend(app.can_uninstall.then(|| {
-            column![
-                group_title(t!("kaldir.baslik")),
-                muted(app, t!("kaldir.aciklama").to_string()),
-                button(
-                    container(text(t!("kaldir.dugme")).size(m.ui_font_size))
+            // On an installed Kodevi, "Kodevi'yi kaldır…" is a quiet button
+            // under the update button; its question says the programs stay
+            // (D-084).
+            column![super::update::settings_group(app)]
+                .extend(app.can_uninstall.then(|| {
+                    button(
+                        container(
+                            row![
+                                icon(Icon::Trash, m.icon_small, color(p.muted_text)),
+                                text(t!("kaldir.dugme"))
+                                    .size(m.ui_font_size)
+                                    .style(style::text_color(color(p.muted_text))),
+                            ]
+                            .spacing(m.space(2))
+                            .align_y(Alignment::Center),
+                        )
                         .height(Fill)
-                        .align_y(Alignment::Center)
-                )
-                .height(target)
-                .padding([0.0, m.space(3)])
-                .style(style::button(app.theme, ButtonKind::Secondary))
-                .on_press(Message::UninstallAsk),
-            ]
-            .spacing(m.space(2))
-            .into()
-        }))
-        .spacing(m.space(5))
+                        .align_y(Alignment::Center),
+                    )
+                    .height(target)
+                    .padding([0.0, m.space(3)])
+                    .style(style::button(app.theme, ButtonKind::Ghost))
+                    .on_press(Message::UninstallAsk)
+                    .into()
+                }))
+                .spacing(m.space(2)),
+        ]
+        .spacing(m.space(4))
         // A little room under the panel title and after the last group.
         .padding(
             iced::Padding::ZERO
                 .horizontal(m.space(4))
                 .top(m.space(1))
-                .bottom(m.space(4)),
+                .bottom(m.space(2)),
         ),
     )
     // Same background as the other side panels and the panel title above.
@@ -214,15 +223,6 @@ pub(crate) fn empty_state<'a>(
     .padding([m.space(10), m.space(5)])
     .width(Fill)
     .into()
-}
-
-fn muted<'a>(app: &Kodevi, label: String) -> Element<'a, Message> {
-    let p = style::palette(app.theme);
-    text(label)
-        .size(metrics().ui_font_size)
-        .line_height(metrics().ui_line_height)
-        .style(style::text_color(color(p.muted_text)))
-        .into()
 }
 
 /// A tiny picture of a theme: its panel, editor and four lines of colored

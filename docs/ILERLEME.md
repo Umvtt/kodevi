@@ -1225,3 +1225,29 @@ filled "Türkçe/Python" and exercise buttons.
 4. On the flowchart, the side card's Ekle/Değiştir is filled next to
    Çalıştır; keep one filled button per screen.
 5. Exercise samples take a lot of room; show each sample on one short row.
+
+## Round 7
+
+Started on the owner's standing word (2026-12-17: go on without waiting;
+releases wait for the owner). Built from the round 6 next steps 2–5; step
+1 (hand test and 0.1.7) is the owner's. No release, version stays 0.1.6,
+same hard rules and conventions.
+
+- [x] Ayarlar drawn as on an installed Kodevi (with "Kodevi'yi kaldır") in
+      the snapshots, and it fits at 125 %. "Kodevi'yi kaldır…" is a quiet
+      button under the update button (D-084).
+- [x] The "Yeni sürüm hazır" note's buttons are 40 px tall; its × is gone
+      because "Sonra" does the same (D-084).
+- [x] Flowchart: one filled button per screen (the side card's Ekle and
+      Değiştir next to Çalıştır). All side-card buttons are outlined and
+      40 px (D-084).
+- [x] Exercise samples take less room: one small Girdi / Çıktı table
+      (D-084).
+- [x] Pictures, TEST-LISTESI, CHANGELOG and the round 7 summary.
+
+### Not tested (round 7)
+
+- Nothing was tried on a real Windows PC. The 125 % look comes from
+  snapshots at 1093×614 with scale 1.25.
+- With an update ready, Ayarlar at 125 % needs a short scroll for the last
+  button; not changed.
