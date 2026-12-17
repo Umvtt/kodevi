@@ -1725,7 +1725,7 @@ Windows runner:
 | --- | --- | --- |
 | wgpu, every backend (the default) | 96–101 MB (102–109 MB) | 0.3 s, first start 2–3 s |
 | wgpu, DX12 only (`WGPU_BACKEND=dx12`) | 97 MB (106 MB) | 0.3 s |
-| tiny-skia software renderer (`ICED_BACKEND=tiny-skia`) | 31 MB (11 MB) | 0.08 s |
+| tiny-skia software renderer (`ICED_BACKEND=tiny-skia`, as `--yazilim-cizimi`) | 31 MB (11 MB) | 0.08 s |
 
 Kodevi's own memory is about 30 MB; about 70 MB is wgpu and Windows'
 graphics stack. Limiting wgpu to DX12 saves only 3 MB.
@@ -1734,9 +1734,11 @@ graphics stack. Limiting wgpu to DX12 saves only 3 MB.
 **Rejected:** software rendering by default. It would meet the budget,
 but whole frames cost 22–31 ms in software on a fast cloud machine
 (PERFORMANS.md), so panning the flowchart and scrolling would stutter on
-a weak school PC. Choosing it would also mean building iced without
-wgpu (no app setting picks the renderer, and setting an environment
-variable from inside the program needs `unsafe` in Rust 2024).
+a weak school PC. Choosing it would also mean either building iced
+without wgpu (no fallback left) or starting Kodevi twice on every start,
+since iced reads the renderer only from the `ICED_BACKEND` environment
+variable. `kodevi --yazilim-cizimi` does the second for IT staff on a PC
+whose drawing is broken (OKUL-BILGISAYARLARI.md), and it stays that way.
 
 The runner has no graphics card, so its 70 MB is Windows' software
 stand-in; a real school PC may differ, which only a hand test shows. The

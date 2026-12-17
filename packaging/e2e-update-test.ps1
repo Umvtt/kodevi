@@ -400,6 +400,16 @@ try {
     New-Item -ItemType Directory -Path $smoke -Force | Out-Null
     $program = Join-Path $smoke 'carpim-satiri.py'
     Copy-Item (Join-Path $root 'alistirmalar/ornek-cozumler/carpim-satiri.py') $program
+    # The same window drawn by the software renderer, the one iced falls
+    # back to on a PC whose graphics card cannot be used (D-089). It must
+    # open and draw; its memory shows what Kodevi itself uses, without the
+    # graphics card's share. Only written down, not checked. It runs
+    # first, so its time is a cold start too: if it is fast and the next
+    # window is slow, the first start waits for the graphics card stack,
+    # not for Kodevi (round 15).
+    $env:ICED_BACKEND = 'tiny-skia'
+    try { Test-Window 'yazilim-cizimi' $program $false }
+    finally { Remove-Item Env:ICED_BACKEND -ErrorAction SilentlyContinue }
     Test-Window 'ornek' $program $false
     Test-Window 'tek-cekirdek' $program $true
     $kdv = Join-Path $smoke 'carpim satiri.kdv'
@@ -409,13 +419,6 @@ try {
     [IO.File]::WriteAllText($kdv, $code, (New-Object System.Text.UTF8Encoding $false))
     Test-Window 'kdv' $kdv $false $true
     Assert (-not (Test-Path $marker)) 'opening a .kdv file does not run it'
-    # The same window drawn by the software renderer, the one iced falls
-    # back to on a PC whose graphics card cannot be used (D-089). It must
-    # open and draw; its memory shows what Kodevi itself uses, without the
-    # graphics card's share. Only written down, not checked.
-    $env:ICED_BACKEND = 'tiny-skia'
-    try { Test-Window 'yazilim-cizimi' $program $false }
-    finally { Remove-Item Env:ICED_BACKEND -ErrorAction SilentlyContinue }
     Get-Content (Join-Path $artifacts 'pencere-olcumleri.txt')
 
     # 2 ------------------------------------------------------------------
