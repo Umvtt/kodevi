@@ -1853,12 +1853,43 @@ Started on the owner's standing word (2026-12-17). Built from the round
 17 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
 same hard rules and conventions.
 
-- [ ] Real-window run: in the installer job, open the example program,
+- [x] Real-window run: in the installer job, open the example program,
       press F5, type an answer to its question and check that Kodevi
       notes the program ended well. Kodevi writes these notes only when
-      the installer job asks.
-- [ ] Pictures, TEST-LISTESI, CHANGELOG and the round 18 summary.
+      the installer job asks. It passed on Windows: the question came,
+      the typed 7 reached the program and it ended well. A picture of
+      the window after the run is kept with the job's files
+      (pencere-calistirma.png).
+- [x] Pictures, TEST-LISTESI, CHANGELOG and the round 18 summary. No
+      picture or app text changed, so CHANGELOG and TEST-LISTESI have
+      nothing new.
 
 ### Not tested (round 18)
 
-(filled in per item)
+- The check knows the program ended well, not what it printed; the
+  printed lines are only in the picture. The run uses the Python on the
+  GitHub runner, not a school PC's.
+- One online check failed on the round 16 typing check: it read the
+  saved program while Kodevi was still writing it. It now reads again;
+  fixed on the second try.
+
+### Round 18 summary
+
+**What changed:** the installer job runs a program in the real window
+and answers its question. Kodevi notes when a program asks a question
+and how it ended, only when the job asks. Nothing a student sees
+changed.
+
+**Simplicity check:** no change on screen.
+
+**What was removed:** nothing.
+
+**Not tested (round 18):** see "Not tested (round 18)" above.
+
+**Questions:** none.
+
+**Next steps I'd suggest:**
+1. Hand-test 0.1.7 on a school PC with docs/TEST-LISTESI.md (owner).
+2. Real-window mistake: in the installer job, run a program with a
+   mistake in the real window and check that Kodevi notes the error help
+   card was shown, so the error help is checked on real Windows too.
