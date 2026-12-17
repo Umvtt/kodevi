@@ -1251,3 +1251,62 @@ same hard rules and conventions.
   snapshots at 1093×614 with scale 1.25.
 - With an update ready, Ayarlar at 125 % needs a short scroll for the last
   button; not changed.
+
+### Round 7 summary
+
+**Commits (CI green):** 1889358 (all four items; D-084, CHANGELOG,
+TEST-LISTESI, pictures and GIF).
+
+**Before / after:** the flowchart side card had a filled Ekle / Değiştir /
+Sonraki adım next to the filled Çalıştır; now only Çalıştır is filled.
+Ayarlar on an installed Kodevi had a fourth group for uninstalling, cut
+off at 125 %; now it is one quiet button and the page fits. Each exercise
+sample took a heading and two boxes; now all samples share one small
+table.
+
+**Simplicity checklist per changed screen** (1366×768 at 100 % and 125 %,
+gece / gunduz / yuksek-kontrast):
+
+| Screen | 5-second rule | ≤ 7 things, 1 strong colour | No technical words | ≤ 2 clicks | 40 px | 1366×768 / 125 % |
+| --- | --- | --- | --- | --- | --- | --- |
+| akis, akis-ekle, akis-kalip, akis-kaydet | yes | yes, only Çalıştır | yes | yes | yes | yes |
+| akis-adim, kod-adim | yes | yes, only Çalıştır | yes | yes | yes | yes |
+| ayarlar | yes | yes | yes | yes | yes | yes |
+| guncelleme | yes | the note's button is filled (it is the one thing to do) | yes | yes | yes | Ayarlar needs a short scroll |
+| alistirma, alistirma-akis | yes | yes | yes | yes | yes | yes |
+
+**What was removed:** the uninstall group's title and text in Ayarlar (the
+question still says the programs stay), the × on the update note, and the
+"Örnek N" headings in the exercise card.
+
+**Not tested (round 7):** see "Not tested (round 7)" above.
+
+**Questions:** none new.
+
+**Next steps I'd suggest:**
+1. Hand-test rounds 5 to 7 on a school PC with docs/TEST-LISTESI.md,
+   then decide on a 0.1.7 release (owner's call).
+2. The pop-up boxes (save question, delete question, tour) still have
+   buttons under 40 px; make them 40 px.
+3. The error card's Düzelt and other buttons: check the 40 px rule and
+   the one filled button there.
+4. A snapshot of the exercise card after a wrong answer at 125 %, so the
+   result box is checked too.
+
+## Round 8
+
+Started on the owner's standing word (2026-12-17: go on without waiting;
+releases wait for the owner). Built from the round 7 next steps 2–4; step
+1 (hand test and 0.1.7) is the owner's. No release, version stays 0.1.6,
+same hard rules and conventions.
+
+- [ ] Pop-up boxes (save question, delete question, tour and the rest):
+      buttons 40 px tall.
+- [ ] Error card: buttons 40 px tall, one filled button.
+- [ ] A snapshot of the exercise card after a wrong answer, checked at
+      125 %.
+- [ ] Pictures, TEST-LISTESI, CHANGELOG and the round 8 summary.
+
+### Not tested (round 8)
+
+(filled in per item)
