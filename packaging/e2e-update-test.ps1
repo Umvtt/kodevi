@@ -570,7 +570,7 @@ try {
         Write-Host "Kodevi's own steps:"
         if (Test-Path $closeSteps) { Get-Content $closeSteps | ForEach-Object { Write-Host "  $_" } }
         Write-Host "packages folder:"
-        Get-ChildItem $packages -ErrorAction SilentlyContinue | ForEach-Object { Write-Host "  $($_.Name) $($_.Length)" }
+        Get-ChildItem $packages -ErrorAction SilentlyContinue | ForEach-Object { Write-Host "  $($_.Name)" } # folders have no size
     }
     Wait-Until {
         @(Get-ChildItem $packages -Filter "*$versionB*full.nupkg" -ErrorAction SilentlyContinue).Count -gt 0
