@@ -1846,3 +1846,19 @@ closing with a downloaded update; the test waits for Kodevi's own
    the real window, type an answer to its question, and check that
    Kodevi notes the program ended well, so writing and running a
    program are both checked on real Windows on every change.
+
+## Round 18
+
+Started on the owner's standing word (2026-12-17). Built from the round
+17 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [ ] Real-window run: in the installer job, open the example program,
+      press F5, type an answer to its question and check that Kodevi
+      notes the program ended well. Kodevi writes these notes only when
+      the installer job asks.
+- [ ] Pictures, TEST-LISTESI, CHANGELOG and the round 18 summary.
+
+### Not tested (round 18)
+
+(filled in per item)

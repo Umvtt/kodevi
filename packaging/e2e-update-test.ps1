@@ -194,6 +194,54 @@ function Test-Typing([string]$file) {
     Close-Window $process 'yazma'
 }
 
+# --- Real-window run (round 18) ---------------------------------------------
+# Opens a copy of the example program, presses F5, types an answer to the
+# program's question and checks that Kodevi itself notes the program ended
+# well. Kodevi writes these notes only because the test asks for them.
+function Test-Running([string]$file) {
+    Stop-Kodevi
+    $steps = Join-Path $artifacts 'calistirma-adimlari.txt'
+    Remove-Item $steps -ErrorAction SilentlyContinue
+    $env:KODEVI_GUNCELLEME_ADRESI = 'http://127.0.0.1:9'
+    $env:KODEVI_ACILIS_SURELERI = $steps
+    try {
+        $process = Start-Process -FilePath $exe -ArgumentList "`"$file`"" -PassThru
+        $null = $process.Handle
+    }
+    finally {
+        Remove-Item Env:KODEVI_GUNCELLEME_ADRESI -ErrorAction SilentlyContinue
+        Remove-Item Env:KODEVI_ACILIS_SURELERI -ErrorAction SilentlyContinue
+    }
+    $noted = { param($step) (Test-Path $steps) -and ((Get-Content $steps -Raw) -match "(?m)^$step ") }
+    try {
+        Wait-Until {
+            $process.Refresh()
+            $process.MainWindowHandle -ne [IntPtr]::Zero -and $process.MainWindowTitle -ne ''
+        } 60 'the run window opens'
+        Start-Sleep -Seconds 3
+        $handle = $process.MainWindowHandle
+        [KodeviWindow]::ShowWindow($handle, 9) | Out-Null # SW_RESTORE
+        [KodeviWindow]::SetForegroundWindow($handle) | Out-Null
+        Start-Sleep -Milliseconds 500
+        [KodeviKeys]::Chord(@(), 0x1B) # Esc, in case the tour is open
+        Start-Sleep -Milliseconds 500
+        [KodeviKeys]::Chord(@(), 0x74) # F5
+        Wait-Until { & $noted 'program-girdi-bekliyor' } 60 'the program asks its question in the window'
+        Start-Sleep -Milliseconds 500
+        [KodeviKeys]::Text('7')
+        [KodeviKeys]::Chord(@(), 0x0D) # Enter
+        Wait-Until { & $noted 'program-bitti-[a-z]+' } 60 'the program ends'
+        Assert (& $noted 'program-bitti-tamam') 'the program ends well after the answer typed into the window'
+        Save-Window $process (Join-Path $artifacts 'pencere-calistirma.png') | Out-Null
+    }
+    catch {
+        Save-Screen (Join-Path $artifacts 'calistirma-basarisiz.png')
+        if (Test-Path $steps) { Get-Content $steps | ForEach-Object { Write-Host "  $_" } }
+        throw
+    }
+    Close-Window $process 'calistirma'
+}
+
 # --- Real window smoke test -------------------------------------------------
 # Starts the installed Kodevi with a file, waits for its window, takes a
 # picture of it, checks the picture is not blank, measures start time,
@@ -535,6 +583,10 @@ try {
     Get-Content (Join-Path $artifacts 'pencere-olcumleri.txt')
     # Typing Turkish letters into the real window (round 16).
     Test-Typing $program
+    # Running a program in the real window and answering it (round 18).
+    $runFile = Join-Path $smoke 'calistirma.py'
+    Copy-Item (Join-Path $root 'alistirmalar/ornek-cozumler/carpim-satiri.py') $runFile
+    Test-Running $runFile
 
     # 2 ------------------------------------------------------------------
     Write-Step 'Failure paths'

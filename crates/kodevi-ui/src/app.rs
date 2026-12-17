@@ -3603,6 +3603,7 @@ impl Kodevi {
             Event::Output(text) => self.output.push(Kind::Out, &text),
             Event::Stderr(text) => self.output.push(Kind::Err, &text),
             Event::WaitingForInput => {
+                crate::acilis::mark("program-girdi-bekliyor");
                 self.output.waiting = true;
                 // The answer is typed under the output.
                 self.bottom_open = true;
@@ -3649,6 +3650,12 @@ impl Kodevi {
                 } else {
                     Status::Failed(exit.elapsed)
                 };
+                crate::acilis::mark(match self.output.status {
+                    Status::Finished(_) => "program-bitti-tamam",
+                    Status::Stopped => "program-bitti-durduruldu",
+                    Status::OutOfMemory => "program-bitti-bellek",
+                    _ => "program-bitti-hata",
+                });
             }
         }
         Task::none()
