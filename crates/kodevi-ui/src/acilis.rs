@@ -36,7 +36,9 @@ pub fn mark(step: &str) {
         .append(true)
         .open(path)
     {
-        let _ = writeln!(file, "{step} {since_main} {wall}");
+        // One write per line, so two threads cannot mix their lines.
+        let line = format!("{step} {since_main} {wall}\n");
+        let _ = file.write_all(line.as_bytes());
     }
 }
 
