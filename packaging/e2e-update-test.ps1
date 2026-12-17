@@ -411,7 +411,9 @@ function Test-KeyTiming([string]$name, [string]$file) {
         }
         if ($delays.Count -gt 0) {
             $stats = $delays | Measure-Object -Average -Maximum
-            $line = "$name typing: $($delays.Count) keys, $([math]::Round($stats.Average, 1)) ms on average from sending the key to the drawn code, the slowest $($stats.Maximum) ms"
+            # Which keys took longer than one frame at 60 per second.
+            $slow = @(0..($delays.Count - 1) | Where-Object { $delays[$_] -gt 16 } | ForEach-Object { "key $($_ + 1): $($delays[$_]) ms" })
+            $line = "$name typing: $($delays.Count) keys, $([math]::Round($stats.Average, 1)) ms on average from sending the key to the drawn code, the slowest $($stats.Maximum) ms; over 16 ms: $($slow.Count) ($($slow -join ', '))"
             Write-Host $line
             Add-Content (Join-Path $artifacts 'pencere-olcumleri.txt') $line
         }
