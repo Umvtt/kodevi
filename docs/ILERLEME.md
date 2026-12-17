@@ -2084,9 +2084,47 @@ Started on the owner's standing word (2026-12-17). Built from the round
 22 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
 same hard rules and conventions.
 
-- [ ] Key to drawn code: in the installer job, also count the time from
+- [x] Key to drawn code: in the installer job, also count the time from
       the test sending each key to Kodevi drawing it, so the time Windows
       takes to hand the key over is in the number too. Kodevi notes each
       draw that ends a key's time, with the wall clock, only when the
       test asks for it. Only written down, not checked against a limit.
-- [ ] Pictures, TEST-LISTESI, CHANGELOG and the round 23 summary.
+      On the runner: the 5,000-line program 1.4 ms on average, but 5 of
+      200 keys took 17–44 ms; the short program 0.8 ms, 1 key took 21 ms.
+      Kodevi's own work stayed under 1.3 ms for every key, so those keys
+      waited before Kodevi got them. The test names the slow keys. Written
+      in PERFORMANS.md.
+- [x] Pictures, TEST-LISTESI, CHANGELOG and the round 23 summary. No
+      picture or app text changed, so CHANGELOG and TEST-LISTESI have
+      nothing new.
+
+### Not tested (round 23)
+
+- What held up the few slow keys: Kodevi busy with other work (for
+  example the small flowchart beside the code), Windows, or the test
+  script itself pausing between reading the clock and sending the key.
+  The clocks give whole milliseconds. The time the graphics card takes
+  to put the picture on the screen is still not in it. One run on a fast
+  computer.
+
+### Round 23 summary
+
+**What changed:** the installer job now also times each key from the
+moment the test sends it. Most keys take 1–2 ms, but a few keys in the
+5,000-line program took 17–44 ms, longer than one frame. Kodevi's own
+work for each key stays under 1.3 ms, so those keys waited before Kodevi
+got them. Nothing a student sees changed.
+
+**Simplicity check:** no change on screen.
+
+**What was removed:** nothing.
+
+**Not tested (round 23):** see "Not tested (round 23)" above.
+
+**Questions:** none.
+
+**Next steps I'd suggest:**
+1. Hand-test 0.1.7 on a school PC with docs/TEST-LISTESI.md (owner).
+2. Find what holds up the slow keys: when the test asks, have Kodevi
+   note any other work that keeps it busy for more than 8 ms, and when
+   each key reaches it, then fix the cause if it is Kodevi's.
