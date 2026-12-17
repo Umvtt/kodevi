@@ -1900,12 +1900,41 @@ Started on the owner's standing word (2026-12-17). Built from the round
 18 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
 same hard rules and conventions.
 
-- [ ] Real-window mistake: in the installer job, run a program that uses
+- [x] Real-window mistake: in the installer job, run a program that uses
       a name with no value and check that Kodevi notes the program ended
       with an error and showed the error help card. Kodevi writes these
-      notes only when the installer job asks.
-- [ ] Pictures, TEST-LISTESI, CHANGELOG and the round 19 summary.
+      notes only when the installer job asks. It passed on Windows on
+      the first try; the card was the one for a name with no value
+      (calisma-zamani/isim-tanimsiz). A picture of the window with the
+      card is kept with the job's files (pencere-calistirma-hata.png).
+- [x] Pictures, TEST-LISTESI, CHANGELOG and the round 19 summary. No
+      picture or app text changed, so CHANGELOG and TEST-LISTESI have
+      nothing new.
 
 ### Not tested (round 19)
 
-(filled in per item)
+- The check knows a card was shown and which rule made it, not how the
+  card looks; that is only in the picture. One kind of mistake was
+  tried; the other rules are checked by `kodevi rules test` without a
+  window.
+
+### Round 19 summary
+
+**What changed:** the installer job runs a program with a mistake in
+the real window and checks that the error help card is shown. Kodevi
+notes which card it showed, only when the job asks. Nothing a student
+sees changed.
+
+**Simplicity check:** no change on screen.
+
+**What was removed:** nothing.
+
+**Not tested (round 19):** see "Not tested (round 19)" above.
+
+**Questions:** none.
+
+**Next steps I'd suggest:**
+1. Hand-test 0.1.7 on a school PC with docs/TEST-LISTESI.md (owner).
+2. Real-window flowchart: in the installer job, switch the real window
+   to Akış diyagramı and back, and check that Kodevi notes the
+   flowchart was drawn and the code is unchanged.
