@@ -1185,3 +1185,43 @@ its recommended answer: the plain wheel keeps zooming the flowchart.
   pixels with scale 1.25.
 - Ayarlar on an installed Kodevi (with "Kodevi'yi kaldır") was not drawn;
   that row may need a short scroll at 125 %.
+
+### Round 6 summary
+
+**Commits (CI green):** d707755 (all five items: output card height, zoom
+column, Başlangıç, exercise card, Ayarlar; D-083, CHANGELOG, TEST-LISTESI,
+pictures and GIF).
+
+**Before / after:** at 125 % the output card used to take about half the
+screen; now the program keeps about 70 %. The zoom box no longer floats
+over the diagram. Başlangıç showed only Programlarım and the top of
+Örnekler; now all three headings show. Ayarlar ended at the update
+version line; now the update button shows too.
+
+**Simplicity checklist per changed screen** (1366×768 at 100 % and 125 %,
+gece / gunduz / yuksek-kontrast):
+
+| Screen | 5-second rule | ≤ 7 things, 1 strong colour | No technical words | ≤ 2 clicks | 40 px | 1366×768 / 125 % |
+| --- | --- | --- | --- | --- | --- | --- |
+| baslangic | yes | cards are a list; 1 filled | yes | yes | yes | yes |
+| akis, akis-ekle, akis-adim | yes | Çalıştır plus the side card's Ekle/Değiştir (see next steps) | yes | yes | yes | yes |
+| alistirma, alistirma-akis | yes | yes, only Çalıştır | yes | yes | yes | yes, the hint text scrolls |
+| ayarlar | yes | yes | yes | yes | yes | yes down to the update button |
+| cikti, girdi | yes | yes | yes | yes | yes | yes |
+
+**What was removed:** the floating zoom box over the diagram, and the
+filled "Türkçe/Python" and exercise buttons.
+
+**Not tested (round 6):** see "Not tested (round 6)" above.
+
+**Questions:** none new. The mouse wheel keeps zooming (round 5 default).
+
+**Next steps I'd suggest:**
+1. Hand-test rounds 5 and 6 on a school PC with docs/TEST-LISTESI.md,
+   then decide on a 0.1.7 release (owner's call).
+2. Draw Ayarlar as on an installed Kodevi (with "Kodevi'yi kaldır") in
+   the snapshots, and make it fit at 125 % too.
+3. The "Yeni sürüm hazır" note's buttons are under 40 px; make them 40 px.
+4. On the flowchart, the side card's Ekle/Değiştir is filled next to
+   Çalıştır; keep one filled button per screen.
+5. Exercise samples take a lot of room; show each sample on one short row.
