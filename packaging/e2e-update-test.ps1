@@ -140,6 +140,60 @@ function Stop-Kodevi {
     Get-Process -Name kodevi -ErrorAction SilentlyContinue | Stop-Process -Force
 }
 
+# --- Real window typing check (round 16) ----------------------------------
+# Opens a program in the installed Kodevi, closes the first-run tour with
+# Esc, switches to Kod with Ctrl+Shift+A, types a comment with every
+# Turkish letter, saves with Ctrl+S and checks the file on disk has it.
+function Test-Typing([string]$file) {
+    Stop-Kodevi
+    $env:KODEVI_GUNCELLEME_ADRESI = 'http://127.0.0.1:9'
+    try {
+        $process = Start-Process -FilePath $exe -ArgumentList "`"$file`"" -PassThru
+        $null = $process.Handle
+    }
+    finally {
+        Remove-Item Env:KODEVI_GUNCELLEME_ADRESI -ErrorAction SilentlyContinue
+    }
+    # "# ğüşıöç İĞÜŞÖÇ @~₺", built from code points so this file's own
+    # encoding cannot change it.
+    $typed = -join ([char[]]@(0x23, 0x20, 0x11F, 0xFC, 0x15F, 0x131, 0xF6, 0xE7, 0x20,
+            0x130, 0x11E, 0xDC, 0x15E, 0xD6, 0xC7, 0x20, 0x40, 0x7E, 0x20BA))
+    try {
+        Wait-Until {
+            $process.Refresh()
+            $process.MainWindowHandle -ne [IntPtr]::Zero -and $process.MainWindowTitle -ne ''
+        } 60 'the typing window opens'
+        Start-Sleep -Seconds 3
+        $handle = $process.MainWindowHandle
+        [KodeviWindow]::ShowWindow($handle, 9) | Out-Null # SW_RESTORE
+        [KodeviWindow]::SetForegroundWindow($handle) | Out-Null
+        Start-Sleep -Milliseconds 500
+        $settings = Join-Path $install 'ayarlar.toml'
+        $inCode = (Test-Path $settings) -and ((Get-Content $settings -Raw) -match 'gorunum\s*=\s*"kod"')
+        [KodeviKeys]::Chord(@(), 0x1B) # Esc
+        Start-Sleep -Milliseconds 500
+        if (-not $inCode) {
+            [KodeviKeys]::Chord(@(0x11, 0x10), 0x41) # Ctrl+Shift+A
+            Start-Sleep -Milliseconds 800
+        }
+        [KodeviKeys]::Text($typed)
+        [KodeviKeys]::Chord(@(), 0x0D) # Enter
+        Start-Sleep -Milliseconds 500
+        [KodeviKeys]::Chord(@(0x11), 0x53) # Ctrl+S
+        Wait-Until {
+            [IO.File]::ReadAllText($file, [Text.Encoding]::UTF8).Contains($typed)
+        } 10 'the saved program has the Turkish letters typed into the window'
+        $first = ([IO.File]::ReadAllLines($file, [Text.Encoding]::UTF8))[0]
+        Assert ($first -eq $typed) "the typed line is the program's first line (got '$first')"
+        Save-Window $process (Join-Path $artifacts 'pencere-yazma.png') | Out-Null
+    }
+    catch {
+        Save-Screen (Join-Path $artifacts 'yazma-basarisiz.png')
+        throw
+    }
+    Close-Window $process 'yazma'
+}
+
 # --- Real window smoke test -------------------------------------------------
 # Starts the installed Kodevi with a file, waits for its window, takes a
 # picture of it, checks the picture is not blank, measures start time,
@@ -155,6 +209,50 @@ public static class KodeviWindow {
     [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr hWnd, out RECT rect);
     [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr hWnd);
     [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr hWnd, int cmd);
+}
+'@
+
+# Key presses for the typing check (round 16): letters go in as Unicode,
+# the way Windows passes on text from any keyboard layout; shortcut keys
+# go in as keys with their scan codes, like a real keyboard.
+Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+public static class KodeviKeys {
+    [StructLayout(LayoutKind.Sequential)]
+    struct MOUSEINPUT { public int dx, dy; public uint mouseData, dwFlags, time; public IntPtr extra; }
+    [StructLayout(LayoutKind.Sequential)]
+    struct KEYBDINPUT { public ushort wVk, wScan; public uint dwFlags, time; public IntPtr extra; }
+    [StructLayout(LayoutKind.Explicit)]
+    struct UNION { [FieldOffset(0)] public MOUSEINPUT mi; [FieldOffset(0)] public KEYBDINPUT ki; }
+    [StructLayout(LayoutKind.Sequential)]
+    struct INPUT { public uint type; public UNION u; }
+    [DllImport("user32.dll", SetLastError = true)]
+    static extern uint SendInput(uint count, INPUT[] inputs, int size);
+    [DllImport("user32.dll")]
+    static extern uint MapVirtualKey(uint code, uint mapType);
+    const uint KEYUP = 0x2, UNICODE = 0x4;
+    static INPUT Make(ushort vk, ushort scan, uint flags) {
+        var input = new INPUT { type = 1 };
+        input.u.ki = new KEYBDINPUT { wVk = vk, wScan = scan, dwFlags = flags };
+        return input;
+    }
+    static void Send(INPUT[] inputs) {
+        uint sent = SendInput((uint)inputs.Length, inputs, Marshal.SizeOf(typeof(INPUT)));
+        if (sent != inputs.Length) throw new Exception("SendInput sent " + sent + " of " + inputs.Length);
+    }
+    public static void Text(string text) {
+        foreach (char c in text) Send(new[] { Make(0, c, UNICODE), Make(0, c, UNICODE | KEYUP) });
+    }
+    public static void Chord(ushort[] modifiers, ushort key) {
+        var inputs = new System.Collections.Generic.List<INPUT>();
+        foreach (var m in modifiers) inputs.Add(Make(m, (ushort)MapVirtualKey(m, 0), 0));
+        inputs.Add(Make(key, (ushort)MapVirtualKey(key, 0), 0));
+        inputs.Add(Make(key, (ushort)MapVirtualKey(key, 0), KEYUP));
+        for (int i = modifiers.Length - 1; i >= 0; i--)
+            inputs.Add(Make(modifiers[i], (ushort)MapVirtualKey(modifiers[i], 0), KEYUP));
+        Send(inputs.ToArray());
+    }
 }
 '@
 
@@ -435,6 +533,8 @@ try {
     try { Test-Window 'yazilim-cizimi' $program $false }
     finally { Remove-Item Env:ICED_BACKEND -ErrorAction SilentlyContinue }
     Get-Content (Join-Path $artifacts 'pencere-olcumleri.txt')
+    # Typing Turkish letters into the real window (round 16).
+    Test-Typing $program
 
     # 2 ------------------------------------------------------------------
     Write-Step 'Failure paths'
