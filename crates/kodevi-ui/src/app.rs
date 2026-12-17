@@ -1632,6 +1632,13 @@ impl Kodevi {
     }
 
     pub fn update(&mut self, message: Message) -> Task<Message> {
+        let busy = crate::acilis::Busy::start(&message);
+        let task = self.update_with_message(message);
+        busy.finish();
+        task
+    }
+
+    fn update_with_message(&mut self, message: Message) -> Task<Message> {
         let task = self.update_inner(message);
         // An exercise solved with the flowchart keeps its code hidden, even
         // when its tab comes back to the front in Kod mode.
@@ -4333,7 +4340,10 @@ impl Kodevi {
 
     pub fn view(&self) -> Element<'_, Message> {
         crate::acilis::first_view();
-        crate::view::workbench(self)
+        let busy = crate::acilis::Busy::named("Gorunum");
+        let view = crate::view::workbench(self);
+        busy.finish();
+        view
     }
 
     /// Keyboard shortcuts. Keys are matched by their Latin letter, so they

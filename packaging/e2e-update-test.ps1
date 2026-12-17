@@ -401,25 +401,42 @@ function Test-KeyTiming([string]$name, [string]$file) {
         # draw with the number of keys typed so far; every key up to that
         # number that was not drawn before is drawn then.
         $delays = New-Object 'System.Collections.Generic.List[long]'
+        # For the first key of each draw, when Kodevi got it (round 24).
+        $got = @{}
         $done = 0
-        foreach ($draw in [regex]::Matches((& $text), '(?m)^yazi-cizildi-(\d+) \d+ (\d+)$')) {
+        foreach ($draw in [regex]::Matches((& $text), '(?m)^yazi-cizildi-(\d+)-geldi-(\d+) \d+ (\d+)$')) {
             $upTo = [math]::Min([int]$draw.Groups[1].Value, $sent.Count)
+            if ($done -lt $upTo) { $got[$done] = [int64]$draw.Groups[2].Value - $sent[$done] }
             for ($k = $done; $k -lt $upTo; $k++) {
-                $delays.Add([int64]$draw.Groups[2].Value - $sent[$k])
+                $delays.Add([int64]$draw.Groups[3].Value - $sent[$k])
             }
             $done = [math]::Max($done, $upTo)
         }
         if ($delays.Count -gt 0) {
             $stats = $delays | Measure-Object -Average -Maximum
-            # Which keys took longer than one frame at 60 per second.
-            $slow = @(0..($delays.Count - 1) | Where-Object { $delays[$_] -gt 16 } | ForEach-Object { "key $($_ + 1): $($delays[$_]) ms" })
-            $line = "$name typing: $($delays.Count) keys, $([math]::Round($stats.Average, 1)) ms on average from sending the key to the drawn code, the slowest $($stats.Maximum) ms; over 16 ms: $($slow.Count) ($($slow -join ', '))"
+            # Which keys took longer than one frame at 60 per second, and
+            # when Kodevi got the key, if it was the first of its draw.
+            $slow = @(0..($delays.Count - 1) | Where-Object { $delays[$_] -gt 16 } | ForEach-Object {
+                    if ($got.ContainsKey($_)) { "key $($_ + 1): $($delays[$_]) ms, Kodevi got it after $($got[$_]) ms" }
+                    else { "key $($_ + 1): $($delays[$_]) ms" }
+                })
+            $line = "$name typing: $($delays.Count) keys, $([math]::Round($stats.Average, 1)) ms on average from sending the key to the drawn code, the slowest $($stats.Maximum) ms; over 16 ms: $($slow.Count) ($($slow -join '; '))"
             Write-Host $line
             Add-Content (Join-Path $artifacts 'pencere-olcumleri.txt') $line
         }
         else {
             Write-Host "$name typing: Kodevi noted no drawn keys"
         }
+        # Steps that kept the window busy for more than 8 ms while the keys
+        # were typed (round 24).
+        $busy = @([regex]::Matches((& $text), '(?m)^mesgul-(\S+) \d+ (\d+)$') |
+                Where-Object { [int64]$_.Groups[2].Value -ge $sent[0] } | ForEach-Object {
+                    "$($_.Groups[1].Value) ended $([int64]$_.Groups[2].Value - $sent[0]) ms after the first key"
+                })
+        $line = "$name typing: steps that kept the window busy over 8 ms: $($busy.Count)"
+        if ($busy.Count -gt 0) { $line += " ($($busy -join '; '))" }
+        Write-Host $line
+        Add-Content (Join-Path $artifacts 'pencere-olcumleri.txt') $line
         [KodeviKeys]::Chord(@(0x11), 0x53) # Ctrl+S
         $saved = @{ Text = '' }
         Wait-Until {

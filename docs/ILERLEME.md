@@ -2128,3 +2128,16 @@ got them. Nothing a student sees changed.
 2. Find what holds up the slow keys: when the test asks, have Kodevi
    note any other work that keeps it busy for more than 8 ms, and when
    each key reaches it, then fix the cause if it is Kodevi's.
+
+## Round 24
+
+Started on the owner's standing word (2026-12-17). Built from the round
+23 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [ ] Find what holds up the slow keys: when the test asks, Kodevi notes
+      every message it handles and every view it builds that takes more
+      than 8 ms (by the message's name only), and when each key reaches
+      it. The installer job prints both. Then fix the cause if it is
+      Kodevi's.
+- [ ] Pictures, TEST-LISTESI, CHANGELOG and the round 24 summary.

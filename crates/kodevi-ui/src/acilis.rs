@@ -1,8 +1,9 @@
 //! Start-up timings for the developer tests (round 15), and the steps of
 //! closing with a downloaded update (round 17), of running a program
 //! (round 18), of the error help card it shows (round 19), of
-//! switching to the flowchart (round 20) and how long a typed key takes to
-//! be drawn (rounds 22 and 23).
+//! switching to the flowchart (round 20), how long a typed key takes to
+//! be drawn (rounds 22 and 23), and any step that keeps the window busy
+//! for long (round 24).
 //!
 //! Only when the environment variable `KODEVI_ACILIS_SURELERI` names a
 //! file, Kodevi appends one line per step to it: the step, milliseconds
@@ -10,10 +11,11 @@
 //! test can compare it with the process start time). Nothing is written
 //! otherwise, and nothing ever leaves the computer.
 
+use std::fmt;
 use std::io::Write;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, OnceLock};
-use std::time::{Instant, SystemTime, UNIX_EPOCH};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 const VARIABLE: &str = "KODEVI_ACILIS_SURELERI";
 
@@ -23,6 +25,7 @@ static FIRST_FLOWCHART: AtomicBool = AtomicBool::new(false);
 static ENABLED: OnceLock<bool> = OnceLock::new();
 static TYPING: Mutex<Typing> = Mutex::new(Typing {
     waiting: None,
+    arrived: 0,
     typed: 0,
     draws: 0,
     total_us: 0,
@@ -38,6 +41,8 @@ pub const TYPING_SAMPLE: u32 = 200;
 /// Two quick keys can share one draw; they count as one time.
 struct Typing {
     waiting: Option<Instant>,
+    /// The wall clock when the oldest waiting key arrived, in ms.
+    arrived: u128,
     typed: u32,
     draws: u32,
     total_us: u128,
@@ -61,9 +66,7 @@ pub fn mark(step: &str) {
         return;
     };
     let since_main = BEGAN.get().map_or(0, |t| t.elapsed().as_millis());
-    let wall = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map_or(0, |d| d.as_millis());
+    let wall = wall_ms();
     if let Ok(mut file) = std::fs::OpenOptions::new()
         .create(true)
         .append(true)
@@ -72,6 +75,66 @@ pub fn mark(step: &str) {
         // One write per line, so two threads cannot mix their lines.
         let line = format!("{step} {since_main} {wall}\n");
         let _ = file.write_all(line.as_bytes());
+    }
+}
+
+fn wall_ms() -> u128 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0, |d| d.as_millis())
+}
+
+/// A step that kept the window busy longer than this is written down.
+const BUSY: Duration = Duration::from_millis(8);
+
+/// Times one step of the window, such as handling one message or building
+/// the view. Does nothing unless a test asked for timings.
+pub struct Busy(Option<(Instant, String)>);
+
+impl Busy {
+    /// Starts timing the step called `what`. Only the first word of its
+    /// debug text is kept (the message's name), and the rest is never
+    /// formatted, so a message that carries a whole file stays cheap.
+    pub fn start(what: &dyn fmt::Debug) -> Self {
+        if !enabled() {
+            return Self(None);
+        }
+        let mut name = Name(String::new());
+        let _ = fmt::write(&mut name, format_args!("{what:?}"));
+        Self(Some((Instant::now(), name.0)))
+    }
+
+    /// Starts timing a step with a fixed name.
+    pub fn named(name: &str) -> Self {
+        if !enabled() {
+            return Self(None);
+        }
+        Self(Some((Instant::now(), name.to_string())))
+    }
+
+    /// Ends the step, and writes it down if it took longer than [`BUSY`].
+    pub fn finish(self) {
+        if let Some((began, name)) = self.0 {
+            let took = began.elapsed();
+            if took > BUSY {
+                mark(&format!("mesgul-{name}-{}ms", took.as_millis()));
+            }
+        }
+    }
+}
+
+/// Keeps letters, digits and `_` up to the first other character.
+struct Name(String);
+
+impl fmt::Write for Name {
+    fn write_str(&mut self, text: &str) -> fmt::Result {
+        for c in text.chars() {
+            if !(c.is_ascii_alphanumeric() || c == '_') || self.0.len() >= 40 {
+                return Err(fmt::Error);
+            }
+            self.0.push(c);
+        }
+        Ok(())
     }
 }
 
@@ -98,6 +161,7 @@ pub fn key_typed() {
         typing.typed += 1;
         if typing.waiting.is_none() {
             typing.waiting = Some(Instant::now());
+            typing.arrived = wall_ms();
         }
     }
 }
@@ -122,6 +186,7 @@ pub fn code_drawn() {
     typing.total_us += us;
     typing.slowest_us = typing.slowest_us.max(us);
     let typed = typing.typed;
+    let arrived = typing.arrived;
     let summary = (typed >= TYPING_SAMPLE && !typing.written).then(|| {
         typing.written = true;
         let average = typing.total_us / u128::from(typing.draws);
@@ -134,7 +199,7 @@ pub fn code_drawn() {
     // With the wall clock, so a test can add the time Windows took to hand
     // the keys over (round 23).
     if typed <= TYPING_SAMPLE {
-        mark(&format!("yazi-cizildi-{typed}"));
+        mark(&format!("yazi-cizildi-{typed}-geldi-{arrived}"));
     }
     if let Some(step) = summary {
         mark(&step);
@@ -154,5 +219,26 @@ mod tests {
         super::key_typed();
         super::code_drawn();
         assert_eq!(super::TYPING.lock().map(|t| t.typed).unwrap_or(1), 0);
+        super::Busy::start(&"deneme").finish();
+        super::Busy::named("deneme").finish();
+    }
+
+    #[test]
+    fn a_step_is_named_by_its_first_word_only() {
+        #[derive(Debug)]
+        #[allow(dead_code)]
+        enum Example {
+            FileLoaded(String),
+            Save,
+        }
+        let mut name = super::Name(String::new());
+        let _ = std::fmt::write(
+            &mut name,
+            format_args!("{:?}", Example::FileLoaded("x".repeat(100_000))),
+        );
+        assert_eq!(name.0, "FileLoaded");
+        let mut name = super::Name(String::new());
+        let _ = std::fmt::write(&mut name, format_args!("{:?}", Example::Save));
+        assert_eq!(name.0, "Save");
     }
 }
