@@ -1893,3 +1893,19 @@ changed.
 2. Real-window mistake: in the installer job, run a program with a
    mistake in the real window and check that Kodevi notes the error help
    card was shown, so the error help is checked on real Windows too.
+
+## Round 19
+
+Started on the owner's standing word (2026-12-17). Built from the round
+18 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [ ] Real-window mistake: in the installer job, run a program that uses
+      a name with no value and check that Kodevi notes the program ended
+      with an error and showed the error help card. Kodevi writes these
+      notes only when the installer job asks.
+- [ ] Pictures, TEST-LISTESI, CHANGELOG and the round 19 summary.
+
+### Not tested (round 19)
+
+(filled in per item)

@@ -3223,6 +3223,7 @@ impl Kodevi {
             crate::notebook::Day::today(),
         );
         let last_working = self.last_working(target.doc).is_some();
+        crate::acilis::mark(&format!("hata-karti-{}", card.rule));
         self.crash = Some(Crash {
             card,
             doc,

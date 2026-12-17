@@ -198,13 +198,16 @@ function Test-Typing([string]$file) {
     Close-Window $process 'yazma'
 }
 
-# --- Real-window run (round 18) ---------------------------------------------
-# Opens a copy of the example program, presses F5, types an answer to the
-# program's question and checks that Kodevi itself notes the program ended
-# well. Kodevi writes these notes only because the test asks for them.
-function Test-Running([string]$file) {
+# --- Real-window run (rounds 18 and 19) -------------------------------------
+# Opens a program, presses F5 and, if $answer is given, types it as the
+# answer to the program's question. Kodevi itself notes how the program
+# ended and, for a mistake, which error help card it showed; it writes these
+# notes only because the test asks for them. With $mistake the program must
+# end with an error and show a card; otherwise it must end well.
+function Test-Running([string]$name, [string]$file, [string]$answer, [bool]$mistake) {
+    Write-Step "Real-window run: $name"
     Stop-Kodevi
-    $steps = Join-Path $artifacts 'calistirma-adimlari.txt'
+    $steps = Join-Path $artifacts "calistirma-$name.txt"
     Remove-Item $steps -ErrorAction SilentlyContinue
     $env:KODEVI_GUNCELLEME_ADRESI = 'http://127.0.0.1:9'
     $env:KODEVI_ACILIS_SURELERI = $steps
@@ -221,7 +224,7 @@ function Test-Running([string]$file) {
         Wait-Until {
             $process.Refresh()
             $process.MainWindowHandle -ne [IntPtr]::Zero -and $process.MainWindowTitle -ne ''
-        } 60 'the run window opens'
+        } 60 "the $name window opens"
         Start-Sleep -Seconds 3
         $handle = $process.MainWindowHandle
         [KodeviWindow]::ShowWindow($handle, 9) | Out-Null # SW_RESTORE
@@ -230,20 +233,30 @@ function Test-Running([string]$file) {
         [KodeviKeys]::Chord(@(), 0x1B) # Esc, in case the tour is open
         Start-Sleep -Milliseconds 500
         [KodeviKeys]::Chord(@(), 0x74) # F5
-        Wait-Until { & $noted 'program-girdi-bekliyor' } 60 'the program asks its question in the window'
-        Start-Sleep -Milliseconds 500
-        [KodeviKeys]::Text('7')
-        [KodeviKeys]::Chord(@(), 0x0D) # Enter
+        if ($answer -ne '') {
+            Wait-Until { & $noted 'program-girdi-bekliyor' } 60 'the program asks its question in the window'
+            Start-Sleep -Milliseconds 500
+            [KodeviKeys]::Text($answer)
+            [KodeviKeys]::Chord(@(), 0x0D) # Enter
+        }
         Wait-Until { & $noted 'program-bitti-[a-z]+' } 60 'the program ends'
-        Assert (& $noted 'program-bitti-tamam') 'the program ends well after the answer typed into the window'
-        Save-Window $process (Join-Path $artifacts 'pencere-calistirma.png') | Out-Null
+        if ($mistake) {
+            Assert (& $noted 'program-bitti-hata') 'the program with a mistake ends with an error'
+            Assert (& $noted 'hata-karti-\S+') 'the window shows an error help card'
+            $card = [regex]::Match((Get-Content $steps -Raw), '(?m)^hata-karti-(\S+) ').Groups[1].Value
+            Write-Host "error help card: $card"
+        }
+        else {
+            Assert (& $noted 'program-bitti-tamam') 'the program ends well after the answer typed into the window'
+        }
+        Save-Window $process (Join-Path $artifacts "pencere-calistirma-$name.png") | Out-Null
     }
     catch {
-        Save-Screen (Join-Path $artifacts 'calistirma-basarisiz.png')
+        Save-Screen (Join-Path $artifacts "calistirma-$name-basarisiz.png")
         if (Test-Path $steps) { Get-Content $steps | ForEach-Object { Write-Host "  $_" } }
         throw
     }
-    Close-Window $process 'calistirma'
+    Close-Window $process "calistirma-$name"
 }
 
 # --- Real window smoke test -------------------------------------------------
@@ -590,7 +603,12 @@ try {
     # Running a program in the real window and answering it (round 18).
     $runFile = Join-Path $smoke 'calistirma.py'
     Copy-Item (Join-Path $root 'alistirmalar/ornek-cozumler/carpim-satiri.py') $runFile
-    Test-Running $runFile
+    Test-Running 'cevap' $runFile '7' $false
+    # A program with a mistake: a name that was never given a value
+    # (round 19). It must end with an error and show the error help card.
+    $mistakeFile = Join-Path $smoke 'hatali.py'
+    [IO.File]::WriteAllText($mistakeFile, "sayi = 5`nprint(toplam)`n", (New-Object System.Text.UTF8Encoding $false))
+    Test-Running 'hata' $mistakeFile '' $true
 
     # 2 ------------------------------------------------------------------
     Write-Step 'Failure paths'
