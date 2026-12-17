@@ -1,4 +1,5 @@
-//! Start-up timings for the developer tests (round 15).
+//! Start-up timings for the developer tests (round 15), and the steps of
+//! closing with a downloaded update (round 17).
 //!
 //! Only when the environment variable `KODEVI_ACILIS_SURELERI` names a
 //! file, Kodevi appends one line per step to it: the step, milliseconds

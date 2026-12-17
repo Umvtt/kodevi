@@ -2826,6 +2826,7 @@ impl Kodevi {
                 }
             }
             Message::CloseRequested(_) => {
+                crate::acilis::mark("kapatma-istegi");
                 if self.autosave && !self.quitting {
                     self.save_all_now();
                 }
@@ -2855,6 +2856,7 @@ impl Kodevi {
         };
         match result {
             Ok(CheckOutcome::Ready { version }) => {
+                crate::acilis::mark("guncelleme-hazir");
                 record(&self.updater);
                 self.update_failures = 0;
                 self.update = UpdateState::Ready { version };
@@ -2945,10 +2947,16 @@ impl Kodevi {
             session.finish();
         }
         self.recovery_sent.clear();
-        if let Some(updater) = &self.updater
-            && updater.pending().is_some()
-        {
-            let _ = updater.apply_after_exit();
+        crate::acilis::mark("kapanis");
+        match &self.updater {
+            Some(updater) if updater.pending().is_some() => {
+                crate::acilis::mark(match updater.apply_after_exit() {
+                    Ok(()) => "kapanis-guncelleme-basladi",
+                    Err(_) => "kapanis-guncelleme-hatasi",
+                });
+            }
+            Some(_) => crate::acilis::mark("kapanis-guncelleme-yok"),
+            None => crate::acilis::mark("kapanis-guncelleyici-yok"),
         }
         iced::exit()
     }

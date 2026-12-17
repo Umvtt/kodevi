@@ -1794,3 +1794,21 @@ window and checks the saved file. Nothing in the app changed.
    wait for Kodevi's own "update ready" state before closing, and make
    sure closing at any moment either applies the update or leaves it for
    the next close.
+
+## Round 17
+
+Started on the owner's standing word (2026-12-17). Built from the round
+16 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [ ] Update on close: find out why the update was not started once
+      when the window closed right after the download. Kodevi now notes,
+      only when the installer job asks, when it knows the update is
+      ready, when the close arrives and whether it started the update.
+      The test waits for Kodevi's own "ready" before closing, and prints
+      these steps and the packages folder.
+- [ ] Pictures, TEST-LISTESI, CHANGELOG and the round 17 summary.
+
+### Not tested (round 17)
+
+(filled in per item)

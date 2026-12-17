@@ -553,16 +553,33 @@ try {
     # A fresh check is due: forget the time of the last check.
     Remove-Item (Join-Path $install 'son-guncelleme-denetimi.txt') -ErrorAction SilentlyContinue
     $env:KODEVI_GUNCELLEME_ADRESI = $releases
+    # Kodevi writes its own steps here: when it sees the update is ready,
+    # when the close arrives and whether it started the update (round 17).
+    $closeSteps = Join-Path $artifacts 'guncelleme-kapanis.txt'
+    Remove-Item $closeSteps -ErrorAction SilentlyContinue
+    $env:KODEVI_ACILIS_SURELERI = $closeSteps
     try {
         $window = Start-Process -FilePath $exe -PassThru
     }
     finally {
         Remove-Item Env:KODEVI_GUNCELLEME_ADRESI -ErrorAction SilentlyContinue
+        Remove-Item Env:KODEVI_ACILIS_SURELERI -ErrorAction SilentlyContinue
     }
     $packages = Join-Path $install 'packages'
+    $showSteps = {
+        Write-Host "Kodevi's own steps:"
+        if (Test-Path $closeSteps) { Get-Content $closeSteps | ForEach-Object { Write-Host "  $_" } }
+        Write-Host "packages folder:"
+        Get-ChildItem $packages -ErrorAction SilentlyContinue | ForEach-Object { Write-Host "  $($_.Name) $($_.Length)" }
+    }
     Wait-Until {
         @(Get-ChildItem $packages -Filter "*$versionB*full.nupkg" -ErrorAction SilentlyContinue).Count -gt 0
     } 120 "the open window downloaded $versionB in the background"
+    # The file can appear a moment before Kodevi itself knows; a student
+    # sees the update only after that. Wait for Kodevi's own word.
+    Wait-Until {
+        (Test-Path $closeSteps) -and ((Get-Content $closeSteps -Raw) -match '(?m)^guncelleme-hazir ')
+    } 30 "the window knows $versionB is ready"
     Assert (-not $window.HasExited) 'the window is still open after downloading'
     Assert ((Get-InstalledVersion) -eq $versionA) "nothing is applied while the window is open"
 
@@ -595,7 +612,12 @@ try {
         Save-Screen (Join-Path $artifacts 'kapanmayan-pencere.png')
         throw
     }
-    Wait-Until { (Get-InstalledVersion) -eq $versionB } 120 "Kodevi $versionB is installed after closing"
+    try {
+        Wait-Until { (Get-InstalledVersion) -eq $versionB } 120 "Kodevi $versionB is installed after closing"
+    }
+    finally {
+        & $showSteps
+    }
 
     # 5 ------------------------------------------------------------------
     Write-Step "Kodevi $versionB"
