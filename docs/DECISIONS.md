@@ -1715,3 +1715,31 @@ every icon-only button for screen readers.
 - The step card's "Tabloyu göster" link is 40 px tall like every other
   button.
 
+## D-089 Memory at start: the graphics card renderer stays (2026-12-17)
+
+Round 14 looked at why memory at start is about 100 MB (budget 80 MB).
+The installer job opened the real window three ways on the GitHub
+Windows runner:
+
+| Renderer | Memory in use (private) | Window after |
+| --- | --- | --- |
+| wgpu, every backend (the default) | 96–101 MB (102–109 MB) | 0.3 s, first start 2–3 s |
+| wgpu, DX12 only (`WGPU_BACKEND=dx12`) | 97 MB (106 MB) | 0.3 s |
+| tiny-skia software renderer (`ICED_BACKEND=tiny-skia`) | 31 MB (11 MB) | 0.08 s |
+
+Kodevi's own memory is about 30 MB; about 70 MB is wgpu and Windows'
+graphics stack. Limiting wgpu to DX12 saves only 3 MB.
+
+**Chosen:** keep D-003 (wgpu first, tiny-skia when wgpu cannot start).
+**Rejected:** software rendering by default. It would meet the budget,
+but whole frames cost 22–31 ms in software on a fast cloud machine
+(PERFORMANS.md), so panning the flowchart and scrolling would stutter on
+a weak school PC. Choosing it would also mean building iced without
+wgpu (no app setting picks the renderer, and setting an environment
+variable from inside the program needs `unsafe` in Rust 2024).
+
+The runner has no graphics card, so its 70 MB is Windows' software
+stand-in; a real school PC may differ, which only a hand test shows. The
+installer job keeps measuring the software renderer on every run, which
+also checks that the fallback renderer opens and draws on Windows.
+

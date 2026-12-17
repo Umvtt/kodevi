@@ -1650,9 +1650,59 @@ Started on the owner's standing word (2026-12-17). Built from the round
 13 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
 same hard rules and conventions.
 
-- [ ] Memory at start: find what uses the memory and cut what can go.
-- [ ] Pictures, TEST-LISTESI, CHANGELOG and the round 14 summary.
+- [x] Memory at start: find what uses the memory and cut what can go.
+      The installer job opened the real window three ways. Kodevi itself
+      uses about 30 MB (31 MB with the software renderer); about 70 MB
+      is the graphics card renderer. Limiting it to DX12 saves only
+      3 MB. Software drawing alone would meet the budget but would make
+      the flowchart and scrolling stutter on weak PCs, so the graphics
+      card renderer stays (D-089). The installer job now measures the
+      software renderer on every run, which also checks that it works
+      on Windows.
+- [x] Pictures, TEST-LISTESI, CHANGELOG and the round 14 summary. No
+      picture or app text changed, so CHANGELOG has nothing new;
+      TEST-LISTESI asks for the memory number from Task Manager.
 
 ### Not tested (round 14)
+
+- The numbers come from a GitHub Windows runner, which has no graphics
+  card; a school PC with one may use more or less. Nothing was tried by
+  hand.
+- How smooth the software renderer would be on a weak PC was not
+  measured; the stutter is judged from the cloud numbers in
+  PERFORMANS.md.
+
+### Round 14 summary
+
+**What changed:** nothing in the app. The memory at start is explained
+(D-089) and measured on every run.
+
+**Simplicity check:** no change on screen.
+
+**What was removed:** nothing.
+
+**Not tested (round 14):** see "Not tested (round 14)" above.
+
+**Questions:** none. The choice to keep the graphics card renderer is
+written in D-089 and can be changed later if a school PC shows a
+problem.
+
+**Next steps I'd suggest:**
+1. Hand-test 0.1.7 on a school PC with docs/TEST-LISTESI.md, including
+   the new memory line (owner).
+2. First start after installing takes 2–3 s on the runner (budget 2 s;
+   later starts 0.3 s). Find out what the first start waits for.
+
+## Round 15
+
+Started on the owner's standing word (2026-12-17). Built from the round
+14 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [ ] First start: find out why the first start after installing takes
+      2–3 s and shorten it if Kodevi is the cause.
+- [ ] Pictures, TEST-LISTESI, CHANGELOG and the round 15 summary.
+
+### Not tested (round 15)
 
 (filled in per item)

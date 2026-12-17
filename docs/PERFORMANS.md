@@ -21,7 +21,7 @@ Real numbers from old hardware will come from `kodevi --bench` (not built yet).
 | Typing in Kod mode, big file | < 16 ms | before 0.1.5: the flowchart was worked out again after every key in Kod mode too (17 ms extra at 5,700 lines); now only in Akış mode and for the small preview beside the code: files up to 1,500 lines refresh it with every key (a few ms, see the row above), larger ones at most every 300 ms, so a key never pays the 17 ms | same test; `a_large_files_preview_waits_for_a_pause` |
 | Whole 1366×768 frame with a 200-symbol flowchart, software, nothing cached (pan) | 60 fps | 22–26 ms median; the same frame with an empty program takes 20 ms, so the flowchart itself costs about 3–6 ms (the rest is the whole window and starting the renderer, which a real window does once) | `cargo test --release -p kodevi-ui app::speed -- --ignored --nocapture`, Linux VM |
 | A 4,200-line program opened as a flowchart, then whole 1366×768 frames, software | — | 12 ms to open and lay out (3,502 symbols); 40 ms first frame, then about 31 ms | a throwaway release test (not committed), Linux VM, 2026-12-17 |
-| Cold start, memory at start, idle CPU | < 2 s, < 80 MB, ≈ 0 % | Real installed window on a GitHub Windows runner (4 cores), 2026-12-16: first start after install 2.2 s to a window, later starts 0.19–0.25 s; memory 99–103 MB in use (103–134 MB private); idle CPU 0 % of one core over 10 s. Also on 1 core: 0.19 s, 99 MB, 0 %. **Memory is about 20 MB over the budget.** | Installer job, `packaging/e2e-update-test.ps1` step 1b; numbers in the job log and `pencere-olcumleri.txt` in the `kodevi-kurulum` artifact |
+| Cold start, memory at start, idle CPU | < 2 s, < 80 MB, ≈ 0 % | Real installed window on a GitHub Windows runner (4 cores), 2026-12-16: first start after install 2.2 s to a window, later starts 0.19–0.25 s; memory 99–103 MB in use (103–134 MB private); idle CPU 0 % of one core over 10 s. Also on 1 core: 0.19 s, 99 MB, 0 %. **Memory is about 20 MB over the budget.** 2026-12-17 (round 14), same runner: 96–101 MB with the graphics card renderer (97 MB with DX12 alone); **31 MB in use (11 MB private) with the software renderer**, window after 76 ms. So Kodevi itself is well under the budget; about 70 MB is the graphics card renderer (D-089). | Installer job, `packaging/e2e-update-test.ps1` step 1b; numbers in the job log and `pencere-olcumleri.txt` in the `kodevi-kurulum` artifact |
 
 Notes:
 - The spike numbers include rasterizing the whole 1366×768 frame in software
@@ -41,7 +41,10 @@ Notes:
   machine; a school PC will be slower. One core is set with process
   affinity right after start, so the first few milliseconds still ran on
   all cores.
-- Memory at start (about 100 MB) is over the 80 MB budget. Not looked into
-  yet: likely the software renderer's buffers, fonts and the example
-  pictures on Başlangıç.
+- Memory at start (about 100 MB) is over the 80 MB budget. Round 14 found
+  why: with the software renderer the same window uses 31 MB, so about
+  70 MB is the graphics card renderer (wgpu and Windows' graphics
+  drivers; the cloud runner has no graphics card, so Windows draws with
+  its software stand-in). Kept on purpose (D-089). The installer job now
+  writes the software renderer's number on every run.
 - Still not measured: anything on old hardware.

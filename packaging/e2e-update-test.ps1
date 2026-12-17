@@ -409,14 +409,13 @@ try {
     [IO.File]::WriteAllText($kdv, $code, (New-Object System.Text.UTF8Encoding $false))
     Test-Window 'kdv' $kdv $false $true
     Assert (-not (Test-Path $marker)) 'opening a .kdv file does not run it'
-    # Round 14: the same window drawn two other ways, only to see where
-    # the memory at start goes (D-089). Nothing about the numbers is
-    # checked; the window must still open and draw.
-    foreach ($way in @(@('tiny-skia', 'ICED_BACKEND', 'tiny-skia'), @('dx12', 'WGPU_BACKEND', 'dx12'))) {
-        Set-Item -Path "Env:$($way[1])" -Value $way[2]
-        try { Test-Window "cizim-$($way[0])" $program $false }
-        finally { Remove-Item -Path "Env:$($way[1])" -ErrorAction SilentlyContinue }
-    }
+    # The same window drawn by the software renderer, the one iced falls
+    # back to on a PC whose graphics card cannot be used (D-089). It must
+    # open and draw; its memory shows what Kodevi itself uses, without the
+    # graphics card's share. Only written down, not checked.
+    $env:ICED_BACKEND = 'tiny-skia'
+    try { Test-Window 'yazilim-cizimi' $program $false }
+    finally { Remove-Item Env:ICED_BACKEND -ErrorAction SilentlyContinue }
     Get-Content (Join-Path $artifacts 'pencere-olcumleri.txt')
 
     # 2 ------------------------------------------------------------------
