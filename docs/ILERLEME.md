@@ -1801,14 +1801,48 @@ Started on the owner's standing word (2026-12-17). Built from the round
 16 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
 same hard rules and conventions.
 
-- [ ] Update on close: find out why the update was not started once
+- [x] Update on close: find out why the update was not started once
       when the window closed right after the download. Kodevi now notes,
       only when the installer job asks, when it knows the update is
       ready, when the close arrives and whether it started the update.
       The test waits for Kodevi's own "ready" before closing, and prints
-      these steps and the packages folder.
-- [ ] Pictures, TEST-LISTESI, CHANGELOG and the round 17 summary.
+      these steps and the packages folder. In both runs since, the close
+      started the update and 0.1.8 was installed. The round 16 failure
+      did not come back, so its cause is still not known; if it comes
+      back, the printed steps show which step was missed.
+- [x] Pictures, TEST-LISTESI, CHANGELOG and the round 17 summary. No
+      picture or app text changed, so CHANGELOG and TEST-LISTESI have
+      nothing new.
 
 ### Not tested (round 17)
 
-(filled in per item)
+- The round 16 failure was seen once in four runs and not since; two
+  green runs do not prove it is gone.
+- The updater's log says it could not wait for Kodevi to close ("Access
+  is denied") and went on at once. On the runner Kodevi had already
+  closed. On a slow PC the updater would stop Kodevi itself; Kodevi has
+  saved everything before it starts the updater, so no work is lost,
+  but this was not tried.
+- One online check failed on my own mistake (the test asked a folder
+  for its size); fixed on the second try.
+
+### Round 17 summary
+
+**What changed:** when the installer job asks, Kodevi notes the steps of
+closing with a downloaded update; the test waits for Kodevi's own
+"ready" and prints those steps. Nothing a student sees changed.
+
+**Simplicity check:** no change on screen.
+
+**What was removed:** nothing.
+
+**Not tested (round 17):** see "Not tested (round 17)" above.
+
+**Questions:** none.
+
+**Next steps I'd suggest:**
+1. Hand-test 0.1.7 on a school PC with docs/TEST-LISTESI.md (owner).
+2. Real-window run: in the installer job, run the example program in
+   the real window, type an answer to its question, and check that
+   Kodevi notes the program ended well, so writing and running a
+   program are both checked on real Windows on every change.
