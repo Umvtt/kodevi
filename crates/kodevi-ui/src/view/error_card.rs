@@ -46,9 +46,16 @@ pub fn floating<'a>(
     }
     let gutter = m.gutter(doc.editor.len_lines());
     let left = (gutter + m.padding - doc.scroll.x).max(metrics().space(2));
-    let body = card(app, crash, error);
     // Below the line when there is room, else above it.
-    let placed = if bottom < height * 0.55 {
+    let below = bottom < height * 0.55;
+    // The room the card has, so its buttons are never cut off.
+    let room = if below {
+        height - bottom - 4.0 - metrics().space(2)
+    } else {
+        top - 4.0 - metrics().space(2)
+    };
+    let body = card(app, crash, error, room);
+    let placed = if below {
         container(body).padding(Padding {
             top: bottom + 4.0,
             left,
@@ -69,7 +76,12 @@ pub fn floating<'a>(
 }
 
 /// The card itself.
-fn card<'a>(app: &'a Kodevi, crash: &'a Crash, error: &'a PythonError) -> Element<'a, Message> {
+fn card<'a>(
+    app: &'a Kodevi,
+    crash: &'a Crash,
+    error: &'a PythonError,
+    room: f32,
+) -> Element<'a, Message> {
     let m = metrics();
     let p = style::palette(app.theme);
     let c = &crash.card;
@@ -134,7 +146,7 @@ fn card<'a>(app: &'a Kodevi, crash: &'a Crash, error: &'a PythonError) -> Elemen
             ),
         ]
         .spacing(m.space(2));
-        return frame(app, body.push(fix_preview(app, fix)).push(buttons));
+        return frame(app, body.push(fix_preview(app, fix)), buttons.into(), room);
     }
     body = body.push(section(app, t!("hata-karti.ne-oldu"), &c.ne_oldu));
     if !c.neden.is_empty() {
@@ -189,16 +201,16 @@ fn card<'a>(app: &'a Kodevi, crash: &'a Crash, error: &'a PythonError) -> Elemen
     } else {
         Icon::ChevronRight
     };
-    let raw = button(
+    let raw = super::chrome::tall_button(
+        app,
         row![
             icon(raw_icon, m.icon_small, color(p.muted_text)),
             text(t!("hata-karti.ham")).size(m.ui_font_size),
         ]
         .spacing(m.space(1))
         .align_y(Alignment::Center),
+        ButtonKind::Ghost,
     )
-    .padding([m.space(1) + 2.0, m.space(2)])
-    .style(style::button(app.theme, ButtonKind::Ghost))
     .on_press(Message::CrashToggleRaw);
     let buttons = if crash.fix.is_some() && app.crash_fix_ready() {
         row![
@@ -232,13 +244,11 @@ fn card<'a>(app: &'a Kodevi, crash: &'a Crash, error: &'a PythonError) -> Elemen
             ),
         ]
     };
-    body = body.push(
-        buttons
-            .push(Space::new().width(Fill))
-            .push(raw)
-            .spacing(m.space(2))
-            .align_y(Alignment::Center),
-    );
+    let buttons = buttons
+        .push(Space::new().width(Fill))
+        .push(raw)
+        .spacing(m.space(2))
+        .align_y(Alignment::Center);
     if crash.raw {
         body = body.push(
             container(
@@ -263,17 +273,45 @@ fn card<'a>(app: &'a Kodevi, crash: &'a Crash, error: &'a PythonError) -> Elemen
         );
     }
 
-    frame(app, body)
+    frame(app, body, buttons.into(), room)
 }
 
-/// The card's floating frame around its `body`.
-fn frame<'a>(app: &Kodevi, body: iced::widget::Column<'a, Message>) -> Element<'a, Message> {
+/// The card's floating frame around its `body`. The buttons stay under
+/// the scrolling part, so they are always in view, also at 125 % (D-085).
+fn frame<'a>(
+    app: &Kodevi,
+    body: iced::widget::Column<'a, Message>,
+    buttons: Element<'a, Message>,
+    room: f32,
+) -> Element<'a, Message> {
     let m = metrics();
-    container(scrollable(body.padding([m.space(3), m.space(4)])).height(Length::Shrink))
-        .max_width(CARD_WIDTH)
-        .max_height(m.row_height * 16.0)
-        .style(style::floating(app.theme))
-        .into()
+    let footer = m.space(2) + super::chrome::TARGET + m.space(3);
+    let tallest = (m.row_height * 16.0).min(room) - footer;
+    let text = container(
+        scrollable(body.padding(Padding {
+            top: m.space(3),
+            right: m.space(4),
+            bottom: 0.0,
+            left: m.space(4),
+        }))
+        .height(Length::Shrink),
+    )
+    .max_height(tallest.max(m.row_height * 2.0));
+    container(
+        column![
+            text,
+            container(buttons).padding(Padding {
+                top: m.space(2),
+                right: m.space(4),
+                bottom: m.space(3),
+                left: m.space(4),
+            }),
+        ]
+        .width(Fill),
+    )
+    .max_width(CARD_WIDTH)
+    .style(style::floating(app.theme))
+    .into()
 }
 
 /// One of the card's small buttons.
@@ -283,11 +321,7 @@ fn small<'a>(
     kind: ButtonKind,
     message: Message,
 ) -> iced::widget::Button<'a, Message> {
-    let m = metrics();
-    button(text(label).size(m.ui_font_size))
-        .padding([m.space(1) + 2.0, m.space(3)])
-        .style(style::button(app.theme, kind))
-        .on_press(message)
+    super::chrome::text_button(app, label, kind).on_press(message)
 }
 
 fn severity(app: &Kodevi, severity: Severity) -> (Icon, iced::Color, &'static str) {

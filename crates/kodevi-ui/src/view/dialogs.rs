@@ -105,10 +105,7 @@ pub fn confirm(app: &Kodevi) -> Option<Element<'_, Message>> {
     let m = metrics();
     let p = style::palette(app.theme);
     let action = |label: &'static str, kind: ButtonKind, message: Message| {
-        button(text(label).size(m.ui_font_size))
-            .padding([m.space(2), m.space(3)])
-            .style(style::button(app.theme, kind))
-            .on_press(message)
+        super::chrome::text_button(app, label, kind).on_press(message)
     };
 
     let (title, body, buttons) = match question {
@@ -418,10 +415,14 @@ pub fn notice(app: &Kodevi) -> Option<Element<'_, Message>> {
                 .line_height(m.ui_line_height)
                 .width(Fill),
             tooltip(
-                button(icon(Icon::Close, m.icon_small - 2.0, color(p.muted_text)))
-                    .padding(m.space(1))
-                    .style(style::icon_button(app.theme))
-                    .on_press(Message::DismissNotice),
+                button(
+                    container(icon(Icon::Close, m.icon_small, color(p.muted_text))).center(Fill),
+                )
+                .width(Length::Fixed(super::chrome::TARGET))
+                .height(Length::Fixed(super::chrome::TARGET))
+                .padding(0)
+                .style(style::icon_button(app.theme))
+                .on_press(Message::DismissNotice),
                 container(text(t!("bildirim.kapat")).size(m.ui_font_size))
                     .padding([m.space(1), m.space(2)])
                     .style(style::floating(app.theme)),
@@ -459,9 +460,7 @@ fn about(app: &Kodevi) -> Element<'_, Message> {
             .font(fonts::CODE)
             .style(style::text_color(color(p.accent_text))),
         Space::new().width(Fill),
-        button(text(t!("hakkinda.baglanti-kopyala")).size(m.ui_font_size))
-            .padding([m.space(1), m.space(3)])
-            .style(style::button(app.theme, ButtonKind::Secondary))
+        super::chrome::text_button(app, t!("hakkinda.baglanti-kopyala"), ButtonKind::Secondary)
             .on_press(Message::AboutCopyLink),
     ]
     .spacing(m.space(2))
@@ -498,9 +497,7 @@ fn about(app: &Kodevi) -> Element<'_, Message> {
     .spacing(m.space(2));
     if crate::about::rust_licenses().is_some() {
         c = c.push(
-            button(text(t!("hakkinda.lisanslar-ac")).size(m.ui_font_size))
-                .padding([m.space(1), m.space(3)])
-                .style(style::button(app.theme, ButtonKind::Secondary))
+            super::chrome::text_button(app, t!("hakkinda.lisanslar-ac"), ButtonKind::Secondary)
                 .on_press(Message::AboutOpenLicenses),
         );
     }

@@ -84,16 +84,16 @@ fn list(app: &Kodevi) -> Element<'_, Message> {
 fn detail<'a>(app: &'a Kodevi, e: &'a Entry) -> Element<'a, Message> {
     let m = metrics();
     let p = style::palette(app.theme);
-    let back = button(
+    let back = super::chrome::tall_button(
+        app,
         row![
             icon(Icon::ChevronLeft, m.icon_small, color(p.muted_text)),
             text(t!("rehber.tum-maddeler")).size(m.ui_font_size),
         ]
         .spacing(m.space(1))
         .align_y(Alignment::Center),
+        ButtonKind::Ghost,
     )
-    .padding([m.space(1), m.space(2)])
-    .style(style::button(app.theme, ButtonKind::Ghost))
     .on_press(Message::GuideBack);
     let title = column![
         text(e.ad.as_str())

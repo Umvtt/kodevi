@@ -323,6 +323,19 @@ fn one<'a>(app: &'a Kodevi, exercise: &'a Exercise, open: &'a Open) -> Element<'
         );
     }
     c = c.push(row![check, hint].spacing(m.space(2)).wrap());
+    // The result sits right under Kontrol et, so it is in view without
+    // scrolling, also at 125 % (D-085).
+    match &open.result {
+        Some(Ok(report)) => c = c.push(result(app, report)),
+        Some(Err(why)) => {
+            c = c.push(
+                text(t!("alistirma.baslamadi", hata = why))
+                    .size(m.ui_font_size)
+                    .style(style::text_color(color(p.error))),
+            );
+        }
+        None => {}
+    }
     if !open.drawing {
         c = c.push(
             button(middle(
@@ -364,17 +377,6 @@ fn one<'a>(app: &'a Kodevi, exercise: &'a Exercise, open: &'a Open) -> Element<'
         );
     }
 
-    match &open.result {
-        Some(Ok(report)) => c = c.push(result(app, report)),
-        Some(Err(why)) => {
-            c = c.push(
-                text(t!("alistirma.baslamadi", hata = why))
-                    .size(m.ui_font_size)
-                    .style(style::text_color(color(p.error))),
-            );
-        }
-        None => {}
-    }
     c.into()
 }
 

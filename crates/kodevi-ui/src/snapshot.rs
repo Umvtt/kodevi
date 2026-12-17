@@ -59,11 +59,36 @@ fn software_renderer() -> Result<iced::Renderer, String> {
 
 /// Renders a screen with the software renderer.
 pub fn render(request: SnapshotRequest) -> Result<Picture, String> {
-    let app = Kodevi::for_screen(request.theme, request.screen);
-    let theme = app.theme();
+    let mut app = Kodevi::for_screen(request.theme, request.screen);
     let size = Size::new(request.width as f32, request.height as f32);
+    settle(&mut app, size)?;
+    let theme = app.theme();
     let background = theme.palette().background;
     draw(app.view(), &theme, size, request.scale, background)
+}
+
+/// One layout pass before the picture, as the real window has before the
+/// student sees it: views that learn their size (the editor) report it,
+/// so what depends on it (the error card's room) is placed as in use.
+fn settle(app: &mut Kodevi, size: Size) -> Result<(), String> {
+    let mut renderer = software_renderer()?;
+    let mut messages = Vec::new();
+    {
+        let mut ui = UserInterface::build(app.view(), size, Cache::default(), &mut renderer);
+        let _ = ui.update(
+            &[Event::Window(iced::window::Event::RedrawRequested(
+                Instant::now(),
+            ))],
+            mouse::Cursor::Unavailable,
+            &mut renderer,
+            &mut iced::advanced::clipboard::Null,
+            &mut messages,
+        );
+    }
+    for message in messages {
+        let _ = app.update(message);
+    }
+    Ok(())
 }
 
 /// Draws any element with the software renderer: a screen for a snapshot,

@@ -629,10 +629,7 @@ fn notice_box<'a>(
             .spacing(m.space(2))
             .align_y(Alignment::Center),
             text(body).size(m.ui_font_size),
-            button(text(action).size(m.ui_font_size))
-                .padding([m.space(1), m.space(3)])
-                .style(style::button(app.theme, ButtonKind::Secondary))
-                .on_press(message),
+            super::chrome::text_button(app, action, ButtonKind::Secondary).on_press(message),
         ]
         .spacing(m.space(2)),
     )
@@ -839,9 +836,7 @@ fn chooser(app: &Kodevi) -> Element<'_, Message> {
         heading(app, None, t!("akis.ne-eklensin").to_string()),
         list,
         templates,
-        button(text(t!("akis.vazgec")).size(m.ui_font_size))
-            .padding([m.space(1), m.space(3)])
-            .style(style::button(app.theme, ButtonKind::Secondary))
+        super::chrome::text_button(app, t!("akis.vazgec"), ButtonKind::Secondary)
             .on_press(msg(FlowMessage::Cancel)),
     ]
     .spacing(m.space(4))

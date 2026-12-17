@@ -43,6 +43,29 @@ pub(crate) fn floating_tip<'a>(
     .into()
 }
 
+/// A plain button with words, 40 px tall like everything else that can be
+/// clicked (D-085). Add `on_press` at the call.
+pub(crate) fn text_button<'a>(
+    app: &Kodevi,
+    label: impl text::IntoFragment<'a>,
+    kind: ButtonKind,
+) -> iced::widget::Button<'a, Message> {
+    tall_button(app, text(label).size(metrics().ui_font_size), kind)
+}
+
+/// The same 40 px button for any content, such as an icon beside words (D-085).
+pub(crate) fn tall_button<'a>(
+    app: &Kodevi,
+    content: impl Into<Element<'a, Message>>,
+    kind: ButtonKind,
+) -> iced::widget::Button<'a, Message> {
+    let m = metrics();
+    button(container(content).height(Fill).align_y(Alignment::Center))
+        .height(Length::Fixed(TARGET))
+        .padding([0.0, m.space(3)])
+        .style(style::button(app.theme, kind))
+}
+
 /// A labelled button of the bar.
 pub(crate) fn bar_button<'a>(
     app: &Kodevi,

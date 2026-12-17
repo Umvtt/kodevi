@@ -1619,3 +1619,32 @@ Round 7. Builds on D-083.
   a row per sample, instead of an "Örnek N" heading and two boxes for
   each sample.
 
+## D-085 40 px buttons in pop-ups, error card buttons always in view (2026-12-17)
+
+Round 8. Builds on D-083 and D-084.
+
+- **Pop-ups and small buttons**: the buttons in pop-up boxes (save and
+  delete questions, Kurtar, the tour, Kodevi hakkında), the error card,
+  the flowchart notes, Hata Defteri's Temizle question, the guide's
+  "Tüm maddeler" and "Son çalışan sürüm" are 40 px tall, like the rest of
+  the app since D-083. The notice's × is a 40×40 target. One shared helper
+  (`chrome::text_button` / `chrome::tall_button`) draws them. Replaces the
+  shorter buttons (about 28 px) these places had.
+- **One filled button per pop-up**: a pop-up or the error card keeps one
+  filled button for its main step (Geri getir, Uygula, Düzelt or Satıra
+  git), because the student's eyes are on the pop-up then. The rest stay
+  outlined. On the screen itself Çalıştır stays the only filled button
+  (D-084).
+- **Error card buttons always in view**: the card's buttons sit under its
+  scrolling text instead of at the end of it, and the card is never
+  taller than the room it has in the editor. At 125 % the buttons used to
+  be below the fold; now they always show. Replaces the single scrolling
+  card.
+- **Exercise result right under Kontrol et**: after Kontrol et the result
+  (which sample failed, expected and got) comes straight under the
+  buttons, before the hints, so at 125 % it is in view without scrolling.
+  Replaces the result at the end of the card.
+- **Snapshots measure first**: a snapshot now does one layout pass before
+  the picture, as the real window does before the student sees it, so
+  views that learn their size (the editor) report it first. Without this
+  the error card in the pictures did not know its room.

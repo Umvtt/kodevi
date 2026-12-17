@@ -43,16 +43,16 @@ pub fn status(app: &Kodevi) -> Option<Element<'static, Message>> {
     if matches!(app.output.status, Status::Failed(_))
         && app.crash.as_ref().is_some_and(|c| c.last_working)
     {
-        let back = button(
+        let back = super::chrome::tall_button(
+            app,
             row![
                 icon(Icon::Undo, m.icon_small, color(p.text)),
                 text(t!("hata-karti.son-calisan")).size(m.ui_font_size),
             ]
             .spacing(m.space(1))
             .align_y(Alignment::Center),
+            ButtonKind::Secondary,
         )
-        .padding([m.space(1), m.space(2)])
-        .style(style::button(app.theme, ButtonKind::Secondary))
         .on_press(Message::LastWorkingPreview);
         return Some(
             row![back, label]

@@ -76,6 +76,14 @@
   sade bir düğme oldu; Ayarlar %125 ölçekte de kaydırmadan sığar.
 - **Alıştırma örnekleri tek tabloda:** Girdi ve Çıktı bir kez yazılır,
   her örnek bir satırdır.
+- **Açılan kutulardaki düğmeler daha büyük:** Kaydetme ve silme soruları,
+  kurtarma kutusu, tanıtım, Kodevi hakkında ve hata kartındaki düğmeler
+  artık diğer düğmeler gibi rahat basılır büyüklükte.
+- **Hata kartının düğmeleri hep görünür:** Ekran küçükken bile Düzelt,
+  Satıra git ve Raporu kopyala kaydırmadan görünür; uzun açıklama kendi
+  içinde kayar.
+- **Alıştırma sonucu hemen görünür:** Kontrol et'e basınca sonuç
+  düğmelerin hemen altında çıkar, kaydırmaya gerek kalmaz.
 - **Ödev paketi kaldırıldı:** Ödev paketi kaldırıldı; Kodevi öğrenciler
   için sade kalıyor.
 - **Kontrol et ve Hızlı dene daha güvenli:** Alıştırma kontrolünde ve

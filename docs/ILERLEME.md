@@ -1300,13 +1300,79 @@ releases wait for the owner). Built from the round 7 next steps 2–4; step
 1 (hand test and 0.1.7) is the owner's. No release, version stays 0.1.6,
 same hard rules and conventions.
 
-- [ ] Pop-up boxes (save question, delete question, tour and the rest):
-      buttons 40 px tall.
-- [ ] Error card: buttons 40 px tall, one filled button.
-- [ ] A snapshot of the exercise card after a wrong answer, checked at
-      125 %.
-- [ ] Pictures, TEST-LISTESI, CHANGELOG and the round 8 summary.
+- [x] Pop-up boxes (save question, delete question, tour and the rest):
+      buttons 40 px tall. Also the flowchart notes, Hata Defteri's Temizle
+      question, the guide's back button and Son çalışan sürüm (D-085).
+- [x] Error card: buttons 40 px tall, one filled button. The buttons now
+      stay in view under the scrolling text; at 125 % they were below the
+      fold before.
+- [x] A snapshot of the exercise card after a wrong answer, checked at
+      125 %. The existing "alistirma" screen already shows it; the result
+      was below the fold, so it now comes right under Kontrol et.
+- [x] Pictures, TEST-LISTESI, CHANGELOG and the round 8 summary.
 
 ### Not tested (round 8)
+
+- Nothing was tried by hand on Windows. The pop-ups, the error card and
+  the exercise card were checked only in pictures Kodevi draws itself
+  (gece, gunduz and yuksek-kontrast, 1366×768 at 100 % and 125 %).
+- The error card's room is worked out from the editor's size; the
+  pictures now measure the editor first, but a real window being resized
+  while the card is open was not tried.
+
+### Round 8 summary
+
+**What changed:** pop-up boxes, the error card, the flowchart notes, Hata
+Defteri's Temizle question, the guide's back button and Son çalışan
+sürüm have 40 px buttons. The error card's buttons stay in view under its
+scrolling text (at 125 % they were below the fold). After Kontrol et the
+exercise result comes right under the buttons. Snapshots do one layout
+pass first, so the pictures place the error card as the real app does.
+Decision D-085.
+
+**Checks:** clippy (Linux and Windows) clean, 346 tests passed, xtask
+check passed, all 96 pictures and the GIF re-drawn.
+
+**Simplicity checklist per changed screen** (1366×768 at 100 % and 125 %):
+
+| Screen | 5-second rule | ≤ 7 things, 1 strong colour | No technical words | ≤ 2 clicks | 40 px | 1366×768 / 125 % |
+| --- | --- | --- | --- | --- | --- | --- |
+| kurtar, hakkinda, tanitim | yes | yes, one filled button in the box | yes | yes | yes | yes |
+| hata, duzelt | yes | one filled button in the card | "Ham Python çıktısı" stays hidden until asked | yes | yes | yes, buttons now in view |
+| son-calisan, hata-defteri, rehber-kart | yes | yes | yes | yes | yes | yes |
+| alistirma | yes | yes, only Çalıştır | yes | yes | yes | yes, result now in view |
+
+**What was removed:** nothing; the error card's single scrolling box is
+now text that scrolls with the buttons fixed under it.
+
+**Not tested (round 8):** see "Not tested (round 8)" above.
+
+**Questions:** none new.
+
+**Next steps I'd suggest:**
+1. Hand-test rounds 5 to 8 on a school PC with docs/TEST-LISTESI.md,
+   then decide on a 0.1.7 release (owner's call).
+2. Every screen at 125 % in all three themes: fix anything cut off or
+   below the fold.
+3. The last small targets: the code preview's × and the guide's related
+   word buttons are under 40 px.
+4. High contrast: check by numbers that outlined buttons with accent
+   words are easy to read.
+
+## Round 9
+
+Started on the owner's standing word (2026-12-17: go on without waiting;
+releases wait for the owner). Built from the round 8 next steps 2–4; step
+1 (hand test and 0.1.7) is the owner's. No release, version stays 0.1.6,
+same hard rules and conventions.
+
+- [ ] Every screen at 125 % in gece, gunduz and yuksek-kontrast: fix
+      anything cut off or below the fold.
+- [ ] The code preview's × and the guide's related word buttons: 40 px.
+- [ ] High contrast: contrast numbers for outlined buttons with accent
+      words, fixed where under 4.5 : 1.
+- [ ] Pictures, TEST-LISTESI, CHANGELOG and the round 9 summary.
+
+### Not tested (round 9)
 
 (filled in per item)

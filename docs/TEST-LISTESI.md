@@ -84,6 +84,7 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 - [ ] `if x > 5` (iki nokta olmadan) yazıp çalıştır: Türkçe hata kartı çıkmalı, ilk kez görülen hatada "İlk kez karşılaştın, normal." yazmalı.
 - [ ] Karttaki Düzelt'e bas: önce/sonra görünmeli; Uygula satırı düzeltmeli, Ctrl+Z geri almalı.
 - [ ] Hata kartı açıkken kodu biraz değiştir: Düzelt artık görünmemeli.
+- [ ] Windows'ta Ölçek %125 yapıp "Not hesaplama"da bir nota "doksan" yaz: hata kartının düğmeleri (Satıra git, Raporu kopyala) kaydırmadan görünmeli; uzun açıklama kartın içinde kaymalı.
 - [ ] `print(1 / 0)` çalıştır: kartta Düzelt olmamalı, Satıra git doğru satıra gitmeli.
 - [ ] Gece 00:00 ile 03:00 arasında bir hata yap, sonra Hata Defteri'ni aç: hata "bugün" altında görünmeli, "dün" değil.
 
@@ -107,6 +108,7 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 - [ ] Bir alıştırma açıkken ekranda yalnızca üstteki Çalıştır dolu (turuncu) olmalı; Kontrol et ve İpucu çerçeveli, rahat basılır büyüklükte olmalı.
 - [ ] Bir alıştırmada örnekler tek bir küçük tabloda görünmeli: üstte Girdi ve Çıktı, her örnek bir satır.
 - [ ] Yanlış bir cevapla Kontrol et'e bas: hangi örneğin geçmediği, beklenen ve gelen çıktı görünmeli. Doğru cevapla ✓ çıkmalı; Kodevi kapanıp açılınca ✓ kalmalı.
+- [ ] Ölçek %125'te yanlış bir cevapla Kontrol et'e bas: sonuç Kontrol et düğmesinin hemen altında, kaydırmadan görünmeli.
 - [ ] Cevaba `while True: pass` yazıp Kontrol et'e bas: birkaç saniye sonra "bitmedi" açıklaması çıkmalı, bilgisayar yavaşlamamalı.
 - [ ] Bir alıştırmada "Akış diyagramıyla çöz"e bas: Kod düğmesi kod göstermemeli, yan kartta Python kodu görünmemeli. "Koda uygula"ya basınca kod açılıp çalışmalı.
 
@@ -146,6 +148,10 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 - [ ] PDF'i yazıcıdan A4 bastır (ya da PDF'e yazdır): diyagram sayfaya sığmalı, başlık alanları doğru olmalı.
 - [ ] Akış diyagramında Kopyala'ya bas, Word'e yapıştır: resim beyaz zeminli ve net görünmeli.
 - [ ] F1'den "Kodu resim olarak kopyala"yı seç, Word'e yapıştır: renkler ve satır numaraları görünmeli.
+
+## Açılan kutular
+
+- [ ] Kaydedilmemiş bir programı kapat, bir şekli sil ve ☰ → Kodevi hakkında'yı aç: kutulardaki düğmeler diğer düğmeler kadar büyük olmalı; her kutuda yalnızca bir dolu (turuncu) düğme olmalı.
 
 ## Pencere açan örnekler
 

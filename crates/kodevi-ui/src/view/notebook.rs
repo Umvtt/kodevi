@@ -150,29 +150,25 @@ fn panel_on(app: &Kodevi, today: Day) -> Element<'_, Message> {
         );
         book = book.push(
             row![
-                button(text(t!("defter.evet-temizle")).size(m.ui_font_size))
-                    .padding([m.space(1), m.space(3)])
-                    .style(style::button(app.theme, ButtonKind::Primary))
+                super::chrome::text_button(app, t!("defter.evet-temizle"), ButtonKind::Primary)
                     .on_press(Message::NotebookClear),
-                button(text(t!("defter.vazgec")).size(m.ui_font_size))
-                    .padding([m.space(1), m.space(3)])
-                    .style(style::button(app.theme, ButtonKind::Secondary))
+                super::chrome::text_button(app, t!("defter.vazgec"), ButtonKind::Secondary)
                     .on_press(Message::NotebookKeep),
             ]
             .spacing(m.space(2)),
         );
     } else {
         book = book.push(
-            button(
+            super::chrome::tall_button(
+                app,
                 row![
                     icon(Icon::Trash, m.icon_small, color(p.muted_text)),
                     text(t!("defter.temizle")).size(m.ui_font_size),
                 ]
                 .spacing(m.space(1))
                 .align_y(Alignment::Center),
+                ButtonKind::Secondary,
             )
-            .padding([m.space(1), m.space(3)])
-            .style(style::button(app.theme, ButtonKind::Secondary))
             .on_press(Message::NotebookClear),
         );
     }
