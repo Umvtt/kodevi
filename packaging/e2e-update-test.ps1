@@ -180,10 +180,14 @@ function Test-Typing([string]$file) {
         [KodeviKeys]::Chord(@(), 0x0D) # Enter
         Start-Sleep -Milliseconds 500
         [KodeviKeys]::Chord(@(0x11), 0x53) # Ctrl+S
+        # Kodevi may be saving at the moment the test reads: read again then.
+        $saved = @{ Text = '' }
         Wait-Until {
-            [IO.File]::ReadAllText($file, [Text.Encoding]::UTF8).Contains($typed)
+            try { $saved.Text = [IO.File]::ReadAllText($file, [Text.Encoding]::UTF8) }
+            catch { return $false }
+            $saved.Text.Contains($typed)
         } 10 'the saved program has the Turkish letters typed into the window'
-        $first = ([IO.File]::ReadAllLines($file, [Text.Encoding]::UTF8))[0]
+        $first = ($saved.Text -split "`r?`n")[0]
         Assert ($first -eq $typed) "the typed line is the program's first line (got '$first')"
         Save-Window $process (Join-Path $artifacts 'pencere-yazma.png') | Out-Null
     }
