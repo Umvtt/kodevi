@@ -1773,3 +1773,24 @@ also needed for letters our own two fonts lack, such as emoji.
 
 A cold start like this comes after installing or after Windows starts;
 later starts read the fonts from Windows' memory in about 10 ms.
+
+## D-091 The window title has no "unsaved" dot while auto-save is on (2026-12-17)
+
+**Found:** in the installer job's real window (round 24), a few typed keys
+out of 200 took 17–49 ms from being sent to being drawn, though Kodevi's
+own work for every key stayed under 1.5 ms and no message or view took
+more than 8 ms. Each slow key came 15–50 ms after an auto-save: the save
+made the program "saved", so the title lost its ● and the next key put it
+back. Windows redraws the title bar each time the title changes, and the
+key typed just then waited for it. Auto-save runs every 1.5 s while the
+student types (D-076), so the dot came and went all the time.
+
+**Chosen:** while auto-save is on (always, in the real app), the title
+shows only the program's name, and it stays the same while the student
+types. The word "Kaydedildi" beside the program's name at the top of
+the window still shows when the program is saved. Without
+auto-save (only in tests and with no Programlarım folder), the title keeps
+its ●.
+**Rejected:** saving less often (a crash would lose more), and leaving
+it (the dot flickered for no reason a student can act on).
+

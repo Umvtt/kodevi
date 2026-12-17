@@ -21,6 +21,7 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 ## Akış diyagramı ve kod
 
 - [ ] Kod modunda Türkçe Q klavyeyle yaz: ğ ü ş ı ö ç İ Ğ Ü Ş Ö Ç ve AltGr ile @ ~ ₺. Kaydet, kapat, yeniden aç: harflerin hepsi aynı kalmalı.
+- [ ] Uzun bir programda birkaç saniye hiç durmadan yaz: harfler takılmadan gelmeli, pencerenin başlığı değişmemeli; durunca üstte "Kaydedildi" görünmeli.
 - [ ] Üstteki Akış diyagramı / Kod düğmeleri ve Ctrl+Shift+A ile geç: ikisi aynı programı göstermeli, imleç yerinde kalmalı.
 - [ ] Yeni bir boş akış programı aç: Başla → Bitir'in altında büyük bir "+ İlk adımı ekle" düğmesi olmalı. Basınca adım seçme kartı açılmalı; ilk adım eklenince düğme kaybolmalı.
 - [ ] Bir oktaki "+" ile Girdi, Çıktı, İşlem, Karar ve Döngü ekle: Kod modunda doğru satırlar çıkmalı.

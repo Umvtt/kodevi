@@ -2139,5 +2139,8 @@ same hard rules and conventions.
       every message it handles and every view it builds that takes more
       than 8 ms (by the message's name only), and when each key reaches
       it. The installer job prints both. Then fix the cause if it is
-      Kodevi's.
+      Kodevi's. Found: no message or view took over 8 ms; each slow key
+      came just after an auto-save, when the window title lost its ●
+      and got it back with the next key. Fix (D-091): while auto-save is
+      on, the title has no ● and stays the same while typing.
 - [ ] Pictures, TEST-LISTESI, CHANGELOG and the round 24 summary.

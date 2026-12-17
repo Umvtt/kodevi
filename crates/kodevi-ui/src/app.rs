@@ -4338,7 +4338,14 @@ impl Kodevi {
             Tab::Document(_) => match self.active_document() {
                 Some(doc) => format!(
                     "{}{} — {}",
-                    if doc.is_modified() { "● " } else { "" },
+                    // With auto-save the dot would come and go every 1.5 s
+                    // while the student types, and on Windows the key typed
+                    // just after the title changes waited 20-50 ms (D-091).
+                    if doc.is_modified() && !self.autosave {
+                        "● "
+                    } else {
+                        ""
+                    },
                     doc.name,
                     t!("uygulama.ad")
                 ),
@@ -6809,7 +6816,23 @@ mod tests {
         let doc = app.document(id).unwrap();
         assert_eq!(doc.editor.rope().to_string(), "if x:\n    ş");
         assert!(doc.is_modified());
+        // Without auto-save, the title shows that there is something to save.
         assert!(app.title().starts_with("● adsız-2.kdv"));
+        // With it (the real app, D-076), the title stays the same (D-091).
+        app.autosave = true;
+        assert!(app.title().starts_with("adsız-2.kdv"), "{}", app.title());
+    }
+
+    #[test]
+    fn the_title_stays_the_same_while_typing_with_auto_save() {
+        let mut app = Kodevi::new(ThemeKind::Gece);
+        app.autosave = true;
+        let _ = app.update(Message::NewFile);
+        let id = app.documents[0].id;
+        let before = app.title();
+        let _ = app.update(Message::Editor(id, Action::Type("x = 1".into())));
+        assert!(app.document(id).is_some_and(Document::is_modified));
+        assert_eq!(app.title(), before);
     }
 
     #[test]
