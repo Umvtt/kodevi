@@ -1604,11 +1604,55 @@ Started on the owner's standing word (2026-12-17). Built from the round
 12 next steps 2–3; step 1 is the owner's. No release, version stays
 0.1.7, same hard rules and conventions.
 
-- [ ] Speed: a 5,000-line program opens and shows as a flowchart in
-      time; a test measures it.
-- [ ] Exercises: wording check of the 20 exercises' texts and hints.
-- [ ] Pictures, TEST-LISTESI, CHANGELOG and the round 13 summary.
+- [x] Speed: a 5,000-line program opens and shows as a flowchart in
+      time; a test measures it. A 4,200-line program (3,502 symbols)
+      opens and lays out as a flowchart in about 12 ms; the first frame
+      takes about 40 ms, later frames about 31 ms. A new online check
+      keeps a 5,000-symbol chart under 250 ms (it takes about 12 ms).
+      Nothing was slow, so nothing needed fixing.
+- [x] Exercises: wording check of the exercises' texts and hints. There
+      are 10 on main, not 20 (11–20 were dropped in round 5). No
+      sentence has 17 words or more. One hint said "ifade"; it now says
+      "işlem". One long hint was split in two. Python words the
+      exercises teach (değişken, döngü, `input()`) stay.
+- [x] Pictures, TEST-LISTESI, CHANGELOG and the round 13 summary.
 
 ### Not tested (round 13)
+
+- Nothing was tried by hand on Windows. The flowchart frame times come
+  from a throwaway local test on the cloud computer (not committed),
+  not from a school PC.
+- Whether a 12-year-old understands the exercise hints was judged only
+  by me.
+
+### Round 13 summary
+
+**What changed:** a new online check that a very long program still
+shows as a flowchart quickly; two exercise hints use simpler words.
+
+**Simplicity check:** no change on screen; all screens still pass as in
+round 9.
+
+**What was removed:** nothing.
+
+**Not tested (round 13):** see "Not tested (round 13)" above.
+
+**Questions:** none new.
+
+**Next steps I'd suggest:**
+1. Hand-test 0.1.7 on a school PC with docs/TEST-LISTESI.md (owner).
+2. Memory at start: about 100 MB, about 20 MB over the 80 MB budget.
+   Find what uses it and cut what can go without a new dependency.
+
+## Round 14
+
+Started on the owner's standing word (2026-12-17). Built from the round
+13 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [ ] Memory at start: find what uses the memory and cut what can go.
+- [ ] Pictures, TEST-LISTESI, CHANGELOG and the round 14 summary.
+
+### Not tested (round 14)
 
 (filled in per item)

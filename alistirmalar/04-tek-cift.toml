@@ -9,7 +9,7 @@ Bir tam sayı al. Sayı çiftse Çift, tekse Tek yaz.
 """
 ipuclari = [
     "Bir sayının 2'ye bölümünden kalan, sayının tek mi çift mi olduğunu söyler.",
-    "Kalanı bulmak için % işareti kullanılır: 7 % 2 ifadesinin değeri 1'dir.",
+    "Kalanı bulmak için % işareti kullanılır: 7 % 2 işleminin sonucu 1'dir.",
     "if ile kalanın 0 olup olmadığına bak; olmuyorsa else kısmı çalışır.",
 ]
 

@@ -29,8 +29,8 @@ jobs:
         run: cargo test --workspace
       - name: Hata Yardımcısı rules (every example really triggers its rule)
         run: cargo run -p kodevi-app -- rules test
-      - name: Flowchart layout speed (200 symbols under 150 ms, release build)
-        run: cargo test --release -p kodevi-akis -- a_200_symbol_layout_is_fast golden_layouts_match
+      - name: Flowchart speed (200 symbols under 150 ms, 5,000 under 250 ms, release build)
+        run: cargo test --release -p kodevi-akis -- a_200_symbol_layout_is_fast a_5000_symbol_program_charts_in_time golden_layouts_match
 
   windows:
     name: Build and test (Windows)

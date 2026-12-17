@@ -2,6 +2,7 @@
 
 ## Yayımlanmadı
 
+- **Alıştırma ipuçları:** İki ipucu daha basit sözcüklerle yazıldı.
 - **Daha kısa hata açıklamaları:** Hata kartındaki birkaç uzun cümle
   (fonksiyondaki değişken, bulunamayan modül, `None` dönen liste
   komutları) daha kısa cümlelere bölündü.

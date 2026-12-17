@@ -11,7 +11,7 @@ Pozitif bir tam sayı al ve rakamlarının toplamını yaz.
 ipuclari = [
     "Bir sayının son rakamı, 10'a bölümünden kalandır: 2025 % 10 değeri 5'tir.",
     "Son rakamı attıktan sonra kalan sayı // ile bulunur: 2025 // 10 değeri 202'dir.",
-    "Bu iki adımı sayı 0 olana kadar bir döngüde tekrarla ve her rakamı bir toplama ekle.",
+    "Bu iki adımı sayı 0 olana kadar bir döngüde tekrarla. Her rakamı bir toplama ekle.",
 ]
 
 [[ornek]]

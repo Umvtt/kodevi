@@ -481,3 +481,35 @@ fn a_200_symbol_layout_is_fast() {
         "{symbols} symbols took {best:?} (limit {limit:?})"
     );
 }
+
+/// A very long program (5,000 symbols, about 5,700 lines) is turned into a
+/// flowchart, chart and layout together, in under 250 ms in a release
+/// build; it takes about 12 ms here, so this only catches a big slowdown.
+/// A debug build only has to stay under 10 s.
+#[test]
+fn a_5000_symbol_program_charts_in_time() {
+    let code = crate::tests::big_program(5000);
+    let limit = if cfg!(debug_assertions) {
+        std::time::Duration::from_secs(10)
+    } else {
+        std::time::Duration::from_millis(250)
+    };
+    let mut symbols = 0;
+    let best = (0..3)
+        .map(|_| {
+            let t = std::time::Instant::now();
+            let c = chart(&code);
+            for d in &c.diagrams {
+                let _ = layout(d, Words::Turkish, Metrics::default());
+            }
+            symbols = c.diagrams.iter().map(|d| d.nodes.len()).sum();
+            t.elapsed()
+        })
+        .min()
+        .unwrap();
+    assert!(symbols >= 5000, "only {symbols} symbols");
+    assert!(
+        best < limit,
+        "{symbols} symbols took {best:?} (limit {limit:?})"
+    );
+}
