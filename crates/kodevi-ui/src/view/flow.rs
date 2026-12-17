@@ -2146,10 +2146,11 @@ impl canvas::Program<Message> for ChartView<'_> {
             state.cache.clear();
             state.key.set(self.key);
         }
-        crate::acilis::first_flowchart(self.layout.boxes.len());
         let base = state.cache.draw(renderer, bounds.size(), |frame| {
             self.paint(frame, bounds.size())
         });
+        // After the shapes are painted, so a test can time the first chart.
+        crate::acilis::first_flowchart(self.layout.boxes.len());
         let mut over = Frame::new(renderer, bounds.size());
         let p = style::palette(self.theme);
         match state.hover {

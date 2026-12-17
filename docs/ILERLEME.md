@@ -1983,3 +1983,19 @@ job asks. Nothing a student sees changed.
    program in the real window, switch to the flowchart, and write down
    how long the first drawing takes on Windows (only written down, not
    checked against a limit at first).
+
+## Round 21
+
+Started on the owner's standing word (2026-12-17). Built from the round
+20 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [ ] Real-window long program: in the installer job, open a 5,000-line
+      program in the real window, switch to the flowchart, and write
+      down how long the first chart takes to paint on Windows. Only
+      written down, not checked against a limit.
+- [ ] Pictures, TEST-LISTESI, CHANGELOG and the round 21 summary.
+
+### Not tested (round 21)
+
+(filled in per item)

@@ -259,15 +259,16 @@ function Test-Running([string]$name, [string]$file, [string]$answer, [bool]$mist
     Close-Window $process "calistirma-$name"
 }
 
-# --- Real-window flowchart (round 20) ---------------------------------------
+# --- Real-window flowchart (rounds 20 and 21) -------------------------------
 # Opens a program, switches the window to Akış diyagramı with Ctrl+Shift+A,
 # waits until Kodevi notes the flowchart was drawn, switches back and closes.
-# The program file must be byte for byte what it was.
-function Test-Flowchart([string]$file) {
-    Write-Step 'Real-window flowchart'
+# The program file must be byte for byte what it was. The time from the
+# switch to the first painted chart is written down, not checked.
+function Test-Flowchart([string]$name, [string]$file, [int]$minShapes, [int]$seconds) {
+    Write-Step "Real-window flowchart: $name"
     Stop-Kodevi
     $before = (Get-FileHash $file -Algorithm SHA256).Hash
-    $steps = Join-Path $artifacts 'akis-adimlari.txt'
+    $steps = Join-Path $artifacts "akis-$name.txt"
     Remove-Item $steps -ErrorAction SilentlyContinue
     $env:KODEVI_GUNCELLEME_ADRESI = 'http://127.0.0.1:9'
     $env:KODEVI_ACILIS_SURELERI = $steps
@@ -288,7 +289,7 @@ function Test-Flowchart([string]$file) {
         Wait-Until {
             $process.Refresh()
             $process.MainWindowHandle -ne [IntPtr]::Zero -and $process.MainWindowTitle -ne ''
-        } 60 'the flowchart window opens'
+        } 60 "the $name flowchart window opens"
         Start-Sleep -Seconds 3
         $handle = $process.MainWindowHandle
         [KodeviWindow]::ShowWindow($handle, 9) | Out-Null # SW_RESTORE
@@ -296,30 +297,43 @@ function Test-Flowchart([string]$file) {
         Start-Sleep -Milliseconds 500
         [KodeviKeys]::Chord(@(), 0x1B) # Esc, in case the tour is open
         Start-Sleep -Milliseconds 500
-        # The window may open in either view; switch until it shows the
-        # flowchart (at most twice).
-        foreach ($try in 1..2) {
-            if ((& $text) -match '(?m)^akis-cizildi-') { break }
-            [KodeviKeys]::Chord(@(0x11, 0x10), 0x41) # Ctrl+Shift+A
-            Start-Sleep -Seconds 2
+        # The window may open in either view; switch until Kodevi says it
+        # shows the flowchart (at most twice).
+        $switches = { ([regex]::Matches((& $text), '(?m)^gorunum-')).Count }
+        if (-not ((& $text) -match '(?m)^akis-cizildi-')) {
+            foreach ($try in 1..2) {
+                $count = & $switches
+                [KodeviKeys]::Chord(@(0x11, 0x10), 0x41) # Ctrl+Shift+A
+                Wait-Until { (& $switches) -gt $count } 20 'the window switches view'
+                if ((& $lastMode) -eq 'akis') { break }
+            }
         }
-        Wait-Until { (& $text) -match '(?m)^akis-cizildi-\d+ ' } 20 'the window draws the flowchart'
+        Wait-Until { (& $text) -match '(?m)^akis-cizildi-\d+ ' } $seconds 'the window draws the flowchart'
         $shapes = [int][regex]::Match((& $text), '(?m)^akis-cizildi-(\d+) ').Groups[1].Value
         Write-Host "flowchart shapes: $shapes"
-        # At least the question, the loop and the line it prints.
-        Assert ($shapes -ge 3) "the flowchart has the program's shapes (got $shapes)"
-        Save-Window $process (Join-Path $artifacts 'pencere-akis.png') | Out-Null
+        Assert ($shapes -ge $minShapes) "the flowchart has the program's shapes (got $shapes, at least $minShapes)"
+        $switched = [regex]::Match((& $text), '(?m)^gorunum-akis \d+ (\d+)$')
+        $drawn = [regex]::Match((& $text), '(?m)^akis-cizildi-\d+ \d+ (\d+)$')
+        if ($switched.Success -and $drawn.Success) {
+            $ms = [int64]$drawn.Groups[1].Value - [int64]$switched.Groups[1].Value
+            Write-Host "$name flowchart: first chart painted $ms ms after the switch"
+            Add-Content (Join-Path $artifacts 'pencere-olcumleri.txt') "$name flowchart: first chart painted $ms ms after the switch ($shapes shapes on the first page)"
+        }
+        else {
+            Write-Host "$name flowchart: the window opened in the flowchart; no switch to time"
+        }
+        Save-Window $process (Join-Path $artifacts "pencere-akis-$name.png") | Out-Null
         if ((& $lastMode) -ne 'kod') {
             [KodeviKeys]::Chord(@(0x11, 0x10), 0x41) # Ctrl+Shift+A
-            Wait-Until { (& $lastMode) -eq 'kod' } 20 'the window switches back to Kod'
+            Wait-Until { (& $lastMode) -eq 'kod' } $seconds 'the window switches back to Kod'
         }
     }
     catch {
-        Save-Screen (Join-Path $artifacts 'akis-basarisiz.png')
+        Save-Screen (Join-Path $artifacts "akis-$name-basarisiz.png")
         Write-Host (& $text)
         throw
     }
-    Close-Window $process 'akis'
+    Close-Window $process "akis-$name"
     $after = (Get-FileHash $file -Algorithm SHA256).Hash
     Assert ($after -eq $before) 'switching to the flowchart and back leaves the program file unchanged'
 }
@@ -677,7 +691,17 @@ try {
     # The flowchart in the real window (round 20).
     $flowFile = Join-Path $smoke 'akis.py'
     Copy-Item (Join-Path $root 'alistirmalar/ornek-cozumler/carpim-satiri.py') $flowFile
-    Test-Flowchart $flowFile
+    # At least the question, the loop and the line it prints.
+    Test-Flowchart 'ornek' $flowFile 3 20
+    # A long program: 5,000 lines, the same kind as the speed test in
+    # kodevi-akis (round 21). Only its time is written down.
+    $longFile = Join-Path $smoke 'uzun.py'
+    $block = 0..624 | ForEach-Object {
+        "sayi$_ = int(input(`"Sayi $_`: `"))`ntoplam$_ = 0`nfor k in range(sayi$_):`n    if k % 2 == 0:`n        toplam$_ = toplam$_ + k`n    else:`n        print(`"tek`", k)`nprint(`"Toplam:`", toplam$_)`n"
+    }
+    [IO.File]::WriteAllText($longFile, (-join $block), (New-Object System.Text.UTF8Encoding $false))
+    Assert (@(Get-Content $longFile).Count -eq 5000) 'the long program has 5,000 lines'
+    Test-Flowchart 'uzun' $longFile 3 60
 
     # 2 ------------------------------------------------------------------
     Write-Step 'Failure paths'
