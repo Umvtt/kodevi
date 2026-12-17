@@ -9,7 +9,7 @@ use kodevi_editor::search::fold;
 use kodevi_i18n::t;
 use kodevi_theme::ThemeKind;
 
-use crate::app::{Kodevi, Message, Panel, SizeChange};
+use crate::app::{BottomTab, Kodevi, Message, Panel, SizeChange};
 use crate::code_view::{Action, Command};
 use crate::flow::{FlowMessage, Mode};
 use crate::fonts;
@@ -122,6 +122,22 @@ pub fn commands(app: &Kodevi) -> Vec<Entry> {
                 "png fotoğraf görüntü pano yapıştır",
                 Message::CodeImageCopy,
             ),
+            entry(
+                t!("komut.hizli-dene"),
+                "",
+                "deneme hesap hesapla python",
+                Message::SelectBottomTab(BottomTab::HizliDene),
+            ),
+            entry(
+                if app.bottom_open {
+                    t!("komut.alt-kart-gizle")
+                } else {
+                    t!("komut.alt-kart-goster")
+                },
+                "",
+                "çıktı sonuç alt panel",
+                Message::ToggleBottomPanel,
+            ),
             entry(t!("komut.geri-al"), "Ctrl Z", "", edit(Command::Undo)),
             entry(t!("komut.yinele"), "Ctrl Y", "", edit(Command::Redo)),
             entry(
@@ -181,6 +197,14 @@ pub fn commands(app: &Kodevi) -> Vec<Entry> {
                 edit(Command::Dedent),
             ),
         ]);
+        if !app.trace.is_empty() {
+            list.push(entry(
+                t!("komut.iz-tablosu"),
+                "",
+                "adım adım değişken tablo",
+                Message::SelectBottomTab(BottomTab::IzTablosu),
+            ));
+        }
         if app.mode == Mode::Akis {
             let (label, words) = match app.words {
                 Words::Turkish => (t!("komut.akis-python"), Words::Python),

@@ -536,13 +536,15 @@ pub(crate) fn step_card<'a>(
                 .size(m.ui_font_size)
                 .font(fonts::UI_MEDIUM),
             Space::new().width(Fill),
-            button(
+            // 40 px tall like every other button (D-088).
+            crate::view::chrome::tall_button(
+                app,
                 text(t!("adim.iz-tablosu"))
                     .size(m.ui_font_size)
                     .style(style::text_color(color(p.accent_text))),
+                ButtonKind::Ghost,
             )
-            .padding(0)
-            .style(style::icon_button(app.theme))
+            .padding([0.0, m.space(1)])
             .on_press(Message::SelectBottomTab(BottomTab::IzTablosu)),
         ]
         .align_y(Alignment::Center),

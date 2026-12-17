@@ -6560,6 +6560,7 @@ mod tests {
         sim.key(Key::Named(key::Named::F1), Modifiers::empty(), None);
         assert!(sim.app.palette.is_some(), "F1 opens the palette");
         assert!(crate::palette::filtered(&sim.app, "kaydet").is_empty());
+        assert!(crate::palette::filtered(&sim.app, "hizli dene").is_empty());
         sim.key(Key::Named(key::Named::Escape), Modifiers::empty(), None);
         assert!(sim.app.palette.is_none(), "Esc closes it");
 
@@ -6617,6 +6618,24 @@ mod tests {
         assert_eq!(sim.app.palette.as_ref().unwrap().selected, go_to);
         sim.key(Key::Named(key::Named::Enter), Modifiers::empty(), None);
         assert!(matches!(sim.app.bar, Some(Bar::GoTo(_))), "Satıra git ran");
+
+        // Buttons cannot take the keyboard, so their actions are here
+        // (D-060, D-088): Hızlı dene, the bottom card; İz tablosu only
+        // once a step run has rows.
+        let run = |sim: &mut Simulator, words: &str| {
+            let entry = crate::palette::filtered(&sim.app, words)
+                .into_iter()
+                .next()
+                .unwrap_or_else(|| panic!("no command for {words}"));
+            sim.apply(entry.message);
+        };
+        assert!(crate::palette::filtered(&sim.app, "iz tablosu").is_empty());
+        run(&mut sim, "hizli dene");
+        assert!(sim.app.bottom_open && sim.app.bottom_tab == BottomTab::HizliDene);
+        run(&mut sim, "alttaki kart");
+        assert!(!sim.app.bottom_open);
+        run(&mut sim, "alttaki kart");
+        assert!(sim.app.bottom_open);
     }
 
     #[test]
@@ -7207,6 +7226,12 @@ mod tests {
             .collect();
         assert_eq!(names, ["n", "toplam"]);
         assert_eq!(sim.app.trace.rows[2].line, 6);
+        // With rows to show, F1 lists the table too (D-088).
+        assert!(
+            crate::palette::filtered(&sim.app, "iz tablosu")
+                .iter()
+                .any(|e| e.label == t!("komut.iz-tablosu"))
+        );
 
         // The link on the step card opens the tab; it draws.
         sim.apply(Message::SelectBottomTab(BottomTab::IzTablosu));

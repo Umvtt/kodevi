@@ -159,6 +159,9 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 - [ ] Hızlı dene'de bir şey yaz ve Dene'ye bas; Adım adım'da İz tablosu'nu açıp Kopyala'ya bas; Rehber'de "Örneği kopyala"ya ve İlgili kelimelerden birine bas: hepsi rahat basılmalı ve çalışmalı.
 - [ ] %125 ölçekte Hızlı dene'yi ve Adım adım'da İz tablosu'nu aç: birkaç satır geçmiş ya da tablo satırı görünmeli; programın ilk satırları da görünmeli.
 
+- [ ] F1'e bas, "hızlı" yaz, Enter: Hızlı dene açılmalı. F1, "alttaki", Enter: alttaki kart gizlenmeli; bir daha: geri gelmeli. Adım adım çalışırken F1, "iz", Enter: İz tablosu açılmalı.
+- [ ] Yan panelin (Ayarlar, Rehber) ve hata kartının × düğmesinin üstüne gel: "Paneli kapat" ve "Kartı kapat" yazmalı.
+
 ## Pencere açan örnekler
 
 - [ ] "Renkli yıldız" (turtle) örneğini çalıştır: bir pencerede yıldız çizilmeli; pencereyi kapatınca program bitmeli.

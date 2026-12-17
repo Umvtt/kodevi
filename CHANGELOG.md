@@ -2,6 +2,11 @@
 
 ## Yayımlanmadı
 
+- **F1 listesinde daha çok komut:** Hızlı dene, alttaki kartı gizleme ve
+  gösterme, Adım adım sırasında İz tablosu artık F1 ile klavyeden de
+  açılır.
+- **Simgeli düğmelerin adı:** Yan panelin ve hata kartının × düğmesinin
+  üstüne gelince ne yaptığı yazar; hata kartının × düğmesi de büyüdü.
 - **Hızlı dene ve İz tablosu için daha çok yer:** Bu ikisi açıkken alttaki
   kart biraz daha uzun; küçük ekranlarda daha çok satır görünür.
 

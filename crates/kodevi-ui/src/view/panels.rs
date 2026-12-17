@@ -32,12 +32,15 @@ pub fn view(app: &Kodevi, panel: Panel) -> Element<'_, Message> {
                 .font(fonts::UI_SEMIBOLD)
                 .style(style::text_color(color(p.text))),
             Space::new().width(Fill),
-            button(container(icon(Icon::Close, m.icon_large, color(p.muted_text))).center(Fill))
-                .width(Length::Fixed(super::chrome::TARGET))
-                .height(Length::Fixed(super::chrome::TARGET))
-                .padding(0)
-                .style(style::icon_button(app.theme))
-                .on_press(Message::TogglePanel(panel)),
+            // Its name shows on hover, like every icon-only button (D-088).
+            super::chrome::floating_tip(
+                app,
+                super::chrome::square_button(icon(Icon::Close, m.icon_large, color(p.muted_text)))
+                    .style(style::icon_button(app.theme))
+                    .on_press(Message::TogglePanel(panel)),
+                t!("etkinlik.kapat"),
+                iced::widget::tooltip::Position::Left,
+            ),
         ]
         .align_y(Alignment::Center),
     )

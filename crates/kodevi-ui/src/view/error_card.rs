@@ -87,10 +87,15 @@ fn card<'a>(
     let c = &crash.card;
     let (glyph, tint, label) = severity(app, c.severity);
 
-    let close = button(icon(Icon::Close, m.icon_small, color(p.muted_text)))
-        .padding(m.space(1))
-        .style(style::icon_button(app.theme))
-        .on_press(Message::CrashClose);
+    // 40×40 with its name on hover (D-088).
+    let close = super::chrome::floating_tip(
+        app,
+        super::chrome::square_button(icon(Icon::Close, m.icon_small, color(p.muted_text)))
+            .style(style::icon_button(app.theme))
+            .on_press(Message::CrashClose),
+        t!("hata-karti.kapat"),
+        iced::widget::tooltip::Position::Left,
+    );
     let header = row![
         icon(glyph, m.icon_small + 4.0, tint),
         column![

@@ -1694,3 +1694,24 @@ Round 10.
   one-strong-colour rule. Words and icons already show what a button is
   (D-086), so the soft edges stay. Yüksek kontrast keeps its white edges.
 
+## D-088 Keyboard and screen readers: what iced 0.14 allows (2026-12-17)
+
+Round 11 asked for every screen with Tab and Enter, and a Turkish name on
+every icon-only button for screen readers.
+
+- **Keyboard**: iced 0.14 buttons still cannot take the keyboard focus
+  (D-060), so Tab cannot reach them. D-060's promise is kept instead:
+  every button's action is in the command list (F1) or has a shortcut.
+  Three were missing and are added: Hızlı dene, Alttaki kartı gizle /
+  göster, and İz tablosunu göster (only while a step run has rows). A
+  test runs them from F1.
+- **Screen readers**: iced 0.14 has no accessibility tree, and adding one
+  (for example AccessKit) is a new dependency, which the rules do not
+  allow; nothing like it is in Cargo.lock. So screen readers cannot read
+  Kodevi's buttons yet. What can be done is done: every icon-only button
+  shows its Turkish name on hover. The side panel's × and the error
+  card's × had none and now say "Paneli kapat" and "Kartı kapat"; the
+  error card's × is also 40×40 now.
+- The step card's "Tabloyu göster" link is 40 px tall like every other
+  button.
+

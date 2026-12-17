@@ -1507,11 +1507,62 @@ Started on the owner's standing word (2026-12-17). Built from the round
 10 next steps 2–3; step 1 is the owner's. No release, version stays
 0.1.7, same hard rules and conventions.
 
-- [ ] Keyboard only: every screen with Tab and Enter; focus ring always
-      visible, order makes sense.
-- [ ] Every icon-only button has a Turkish name for screen readers.
-- [ ] Pictures, TEST-LISTESI, CHANGELOG and the round 11 summary.
+- [x] Keyboard only: every screen with Tab and Enter; focus ring always
+      visible, order makes sense. Buttons in iced 0.14 cannot take the
+      focus (D-060), so instead every button's action is now reachable
+      from F1 or a shortcut: Hızlı dene, the bottom card and İz tablosu
+      were missing and are added, with a test (D-088).
+- [x] Every icon-only button has a Turkish name for screen readers.
+      Not possible: iced 0.14 has no screen reader support and adding it
+      is a new dependency. Instead every icon-only button has a Turkish
+      name on hover; two were missing and are added (D-088).
+- [x] Pictures, TEST-LISTESI, CHANGELOG and the round 11 summary.
 
 ### Not tested (round 11)
+
+- Nothing was tried by hand on Windows. The new F1 commands are covered
+  by a test; the hover names were checked only in the code, since
+  pictures do not show hover.
+- Screen readers (Narrator, NVDA) still cannot read Kodevi's buttons.
+
+### Round 11 summary
+
+**What changed:** Hızlı dene, the bottom card and İz tablosu can be
+opened from F1. The side panel's and the error card's × show their name
+on hover, and the error card's × and the step card's "Tabloyu göster"
+are 40 px.
+
+**What could not be done:** real Tab focus on buttons and screen reader
+names; both need things iced 0.14 does not have (D-088).
+
+**Simplicity check:** no new buttons on screen; all screens still pass
+as in round 9.
+
+**What was removed:** nothing.
+
+**Not tested (round 11):** see "Not tested (round 11)" above.
+
+**Questions:** none new.
+
+**Next steps I'd suggest:**
+1. Hand-test 0.1.7 on a school PC with docs/TEST-LISTESI.md (owner).
+2. Words: read every Turkish sentence in the app for technical words
+   and long sentences, and make them simpler where a 12-year-old would
+   stop.
+3. The first-run tour: check each of its steps at 125 % in all three
+   themes, so nothing it points at is hidden.
+
+## Round 12
+
+Started on the owner's standing word (2026-12-17). Built from the round
+11 next steps 2–3; step 1 is the owner's. No release, version stays
+0.1.7, same hard rules and conventions.
+
+- [ ] Words: every Turkish sentence checked for technical words and
+      long sentences; simpler where needed.
+- [ ] First-run tour: every step at 125 % in all three themes.
+- [ ] Pictures, TEST-LISTESI, CHANGELOG and the round 12 summary.
+
+### Not tested (round 12)
 
 (filled in per item)

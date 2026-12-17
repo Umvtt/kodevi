@@ -9,6 +9,7 @@ ic-sorun = "Kodevi'nin içinde beklenmedik bir sorun oldu. Bir daha dene."
 ad = "Kodevi"
 
 [etkinlik]
+kapat = "Paneli kapat"
 hatalar = "Hatalar"
 ayarlar = "Ayarlar"
 rehber = "Rehber"
@@ -175,6 +176,10 @@ satira-git = "Satıra git"
 satir-ipucu = "1 ile {sayi} arası"
 
 [komut]
+hizli-dene = "Hızlı dene"
+alt-kart-gizle = "Alttaki kartı gizle"
+alt-kart-goster = "Alttaki kartı göster"
+iz-tablosu = "İz tablosunu göster"
 python-kaydet = "Python dosyası olarak kaydet (.py)"
 rehber = "Python Rehberi"
 alistirmalar = "Alıştırmalar"
@@ -342,6 +347,7 @@ kurulu-surum = "Kurulu sürüm: {surum}"
 uygulanamadi = "Güncelleme şu an uygulanamadı. Kodevi'yi kapatıp yeniden açtığında tekrar denenecek."
 
 [hata-karti]
+kapat = "Kartı kapat"
 son-calisan = "Son çalışan sürüme dön"
 konum = "{dosya}, {satir}. satır"
 hata = "Hata"
