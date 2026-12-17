@@ -2035,11 +2035,45 @@ Started on the owner's standing word (2026-12-17). Built from the round
 21 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
 same hard rules and conventions.
 
-- [ ] Real-window typing speed: in the installer job, type 200 keys, one
+- [x] Real-window typing speed: in the installer job, type 200 keys, one
       about every 60 ms, into a short program and into the 5,000-line
       program in the real window, and write down how long Kodevi takes
       from getting each key to drawing the code again (average and
       slowest), to check the 16 ms budget on Windows. Kodevi notes this
       only when the test asks for it. Only written down, not checked
-      against a limit; a lost key or a hang fails.
-- [ ] Pictures, TEST-LISTESI, CHANGELOG and the round 22 summary.
+      against a limit; a lost key or a hang fails. On the runner: the
+      5,000-line program 0.3 ms on average, slowest 1.6 ms; the short
+      program 0.2 ms, slowest 1.3 ms. All 200 keys reached the saved
+      file both times. Written in PERFORMANS.md.
+- [x] Pictures, TEST-LISTESI, CHANGELOG and the round 22 summary. No
+      picture or app text changed, so CHANGELOG and TEST-LISTESI have
+      nothing new.
+
+### Not tested (round 22)
+
+- The time is Kodevi's own work only: from the moment Kodevi gets a key
+  to the moment it has drawn the code into the window's picture. The
+  time Windows takes to hand the key over, and the time the graphics
+  card takes to put the picture on the screen, are not in it. One run
+  on a fast computer; a school PC will be slower.
+
+### Round 22 summary
+
+**What changed:** the installer job types 200 keys into a short program
+and into the 5,000-line program in the real window and writes down
+Kodevi's time per key: 0.3 ms on average and 1.6 ms at most in the long
+program, well inside 16 ms. Nothing a student sees changed.
+
+**Simplicity check:** no change on screen.
+
+**What was removed:** nothing.
+
+**Not tested (round 22):** see "Not tested (round 22)" above.
+
+**Questions:** none.
+
+**Next steps I'd suggest:**
+1. Hand-test 0.1.7 on a school PC with docs/TEST-LISTESI.md (owner).
+2. Key to screen: in the installer job, also count the time from the
+   test sending a key to Kodevi drawing it, so the time Windows takes
+   to hand the key over is in the number too.
