@@ -2077,3 +2077,16 @@ program, well inside 16 ms. Nothing a student sees changed.
 2. Key to screen: in the installer job, also count the time from the
    test sending a key to Kodevi drawing it, so the time Windows takes
    to hand the key over is in the number too.
+
+## Round 23
+
+Started on the owner's standing word (2026-12-17). Built from the round
+22 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [ ] Key to drawn code: in the installer job, also count the time from
+      the test sending each key to Kodevi drawing it, so the time Windows
+      takes to hand the key over is in the number too. Kodevi notes each
+      draw that ends a key's time, with the wall clock, only when the
+      test asks for it. Only written down, not checked against a limit.
+- [ ] Pictures, TEST-LISTESI, CHANGELOG and the round 23 summary.

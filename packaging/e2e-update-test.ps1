@@ -343,6 +343,7 @@ function Test-Flowchart([string]$name, [string]$file, [int]$minShapes, [int]$sec
 # Kodevi itself notes, for each key, the time from getting the key to
 # drawing the code again, and writes the average and the slowest key once
 # 200 keys are drawn; it writes this only because the test asks for it.
+# The test also counts from sending each key (round 23).
 # Only a hang or a lost key fails; the times are only written down.
 function Test-KeyTiming([string]$name, [string]$file) {
     Write-Step "Real-window typing speed: $name"
@@ -381,7 +382,10 @@ function Test-KeyTiming([string]$name, [string]$file) {
             [KodeviKeys]::Chord(@(0x11, 0x10), 0x41) # Ctrl+Shift+A
             Start-Sleep -Milliseconds 800
         }
+        # When each key was sent, by the same clock Kodevi writes (round 23).
+        $sent = New-Object 'System.Collections.Generic.List[long]'
         foreach ($key in $typed.ToCharArray()) {
+            $sent.Add([DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds())
             [KodeviKeys]::Text([string]$key)
             Start-Sleep -Milliseconds 60
         }
@@ -392,6 +396,28 @@ function Test-KeyTiming([string]$name, [string]$file) {
         $line = "$name typing: $($found.Groups[1].Value) keys, $average ms on average from the key to the drawn code, the slowest $slowest ms"
         Write-Host $line
         Add-Content (Join-Path $artifacts 'pencere-olcumleri.txt') $line
+        # From the test sending each key to Kodevi drawing it, so the time
+        # Windows takes to hand the key over is in it too. Kodevi notes each
+        # draw with the number of keys typed so far; every key up to that
+        # number that was not drawn before is drawn then.
+        $delays = New-Object 'System.Collections.Generic.List[long]'
+        $done = 0
+        foreach ($draw in [regex]::Matches((& $text), '(?m)^yazi-cizildi-(\d+) \d+ (\d+)$')) {
+            $upTo = [math]::Min([int]$draw.Groups[1].Value, $sent.Count)
+            for ($k = $done; $k -lt $upTo; $k++) {
+                $delays.Add([int64]$draw.Groups[2].Value - $sent[$k])
+            }
+            $done = [math]::Max($done, $upTo)
+        }
+        if ($delays.Count -gt 0) {
+            $stats = $delays | Measure-Object -Average -Maximum
+            $line = "$name typing: $($delays.Count) keys, $([math]::Round($stats.Average, 1)) ms on average from sending the key to the drawn code, the slowest $($stats.Maximum) ms"
+            Write-Host $line
+            Add-Content (Join-Path $artifacts 'pencere-olcumleri.txt') $line
+        }
+        else {
+            Write-Host "$name typing: Kodevi noted no drawn keys"
+        }
         [KodeviKeys]::Chord(@(0x11), 0x53) # Ctrl+S
         $saved = @{ Text = '' }
         Wait-Until {

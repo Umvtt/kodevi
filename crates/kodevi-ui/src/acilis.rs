@@ -2,7 +2,7 @@
 //! closing with a downloaded update (round 17), of running a program
 //! (round 18), of the error help card it shows (round 19), of
 //! switching to the flowchart (round 20) and how long a typed key takes to
-//! reach the screen (round 22).
+//! be drawn (rounds 22 and 23).
 //!
 //! Only when the environment variable `KODEVI_ACILIS_SURELERI` names a
 //! file, Kodevi appends one line per step to it: the step, milliseconds
@@ -103,8 +103,9 @@ pub fn key_typed() {
 }
 
 /// Called when the code is drawn. The first draw after a typed key ends
-/// that key's time. Once `TYPING_SAMPLE` typed keys are drawn, writes one
-/// line, once, with the number of keys, the average and the slowest time in
+/// that key's time. Writes one line per such draw with the number of keys
+/// typed so far, and once `TYPING_SAMPLE` typed keys are drawn, one line
+/// with the number of keys, the average and the slowest time in
 /// microseconds.
 pub fn code_drawn() {
     if !enabled() {
@@ -120,14 +121,22 @@ pub fn code_drawn() {
     typing.draws += 1;
     typing.total_us += us;
     typing.slowest_us = typing.slowest_us.max(us);
-    if typing.typed >= TYPING_SAMPLE && !typing.written {
+    let typed = typing.typed;
+    let summary = (typed >= TYPING_SAMPLE && !typing.written).then(|| {
         typing.written = true;
         let average = typing.total_us / u128::from(typing.draws);
-        let step = format!(
-            "yazi-{}-ortalama-{average}us-en-yavas-{}us",
-            typing.typed, typing.slowest_us
-        );
-        drop(typing);
+        format!(
+            "yazi-{typed}-ortalama-{average}us-en-yavas-{}us",
+            typing.slowest_us
+        )
+    });
+    drop(typing);
+    // With the wall clock, so a test can add the time Windows took to hand
+    // the keys over (round 23).
+    if typed <= TYPING_SAMPLE {
+        mark(&format!("yazi-cizildi-{typed}"));
+    }
+    if let Some(step) = summary {
         mark(&step);
     }
 }
