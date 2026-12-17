@@ -2,10 +2,6 @@
 
 ## Yayımlanmadı
 
-- **Yazarken takılma yok:** Kodevi programını kendiliğinden kaydettikten
-  hemen sonra basılan tuş bazen biraz geç görünüyordu. Pencerenin
-  başlığındaki ● işareti artık sürekli gelip gitmiyor; programın
-  kaydedildiğini üstte adının yanındaki "Kaydedildi" yazısı gösterir.
 - **Alıştırma ipuçları:** İki ipucu daha basit sözcüklerle yazıldı.
 - **Daha kısa hata açıklamaları:** Hata kartındaki birkaç uzun cümle
   (fonksiyondaki değişken, bulunamayan modül, `None` dönen liste

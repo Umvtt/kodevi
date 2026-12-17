@@ -3,7 +3,8 @@
 //! (round 18), of the error help card it shows (round 19), of
 //! switching to the flowchart (round 20), how long a typed key takes to
 //! be drawn (rounds 22 and 23), and any step that keeps the window busy
-//! for long, each save and each change of the window title (round 24).
+//! for long, each save, each change of the window title, and each of
+//! these notes that took long to write (round 24).
 //!
 //! Only when the environment variable `KODEVI_ACILIS_SURELERI` names a
 //! file, Kodevi appends one line per step to it: the step, milliseconds
@@ -68,13 +69,29 @@ pub fn mark(step: &str) {
     };
     let since_main = BEGAN.get().map_or(0, |t| t.elapsed().as_millis());
     let wall = wall_ms();
+    let began = Instant::now();
+    append(&path, &format!("{step} {since_main} {wall}\n"));
+    // Writing a note can itself keep the window waiting, for example while
+    // another file is being saved (round 24): note that too.
+    let took = began.elapsed();
+    if took > BUSY {
+        let since_main = BEGAN.get().map_or(0, |t| t.elapsed().as_millis());
+        let line = format!(
+            "mesgul-NotYazma-{}ms {since_main} {}\n",
+            took.as_millis(),
+            wall_ms()
+        );
+        append(&path, &line);
+    }
+}
+
+fn append(path: &std::ffi::OsStr, line: &str) {
     if let Ok(mut file) = std::fs::OpenOptions::new()
         .create(true)
         .append(true)
         .open(path)
     {
         // One write per line, so two threads cannot mix their lines.
-        let line = format!("{step} {since_main} {wall}\n");
         let _ = file.write_all(line.as_bytes());
     }
 }
