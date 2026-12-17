@@ -2,6 +2,8 @@
 
 ## Yayımlanmadı
 
+## 0.1.7 (2026-12-17)
+
 - **Kodevi programları (.kdv):** Yeni programlar artık `.kdv` dosyası
   olarak kaydedilir. İçinde yalnızca senin Python kodun vardır; Çalıştır,
   Adım adım, hata kartları ve Son çalışan sürüme dön eskisi gibi çalışır.
