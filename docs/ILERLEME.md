@@ -1749,10 +1749,48 @@ Started on the owner's standing word (2026-12-17). Built from the round
 15 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
 same hard rules and conventions.
 
-- [ ] Real-window typing: type Turkish letters into the real Windows
+- [x] Real-window typing: type Turkish letters into the real Windows
       window in the installer job and check the saved program has them.
-- [ ] Pictures, TEST-LISTESI, CHANGELOG and the round 16 summary.
+      The installer job now opens a program, switches to Kod, types
+      "# ğüşıöç İĞÜŞÖÇ @~₺", presses Enter and Ctrl+S, and checks that
+      this line is the saved program's first line. It passed on both
+      runs. A picture of the window after typing is kept with the job's
+      files (pencere-yazma.png).
+- [x] Pictures, TEST-LISTESI, CHANGELOG and the round 16 summary. No
+      app code or picture changed, so CHANGELOG has nothing new.
+      TEST-LISTESI asks for the same letters typed on a real Turkish Q
+      keyboard, which the check does not cover.
 
 ### Not tested (round 16)
 
-(filled in per item)
+- The letters go into the window as finished characters, the way
+  Windows passes on text from any keyboard layout. The Turkish Q
+  keyboard itself (AltGr for @, ~ and ₺) was not used; that stays a hand
+  test.
+- On the first run the later step "the window applies 0.1.8 when closed"
+  failed once: the window closed but no update was started. A re-run of
+  the same commit passed. The cause was not found. The test closes the
+  window within a split second of the download finishing, which a
+  student would not do; this may be a timing edge in the test or in
+  Kodevi. Not seen in any earlier run.
+
+### Round 16 summary
+
+**What changed:** the installer job types Turkish letters into the real
+window and checks the saved file. Nothing in the app changed.
+
+**Simplicity check:** no change on screen.
+
+**What was removed:** nothing.
+
+**Not tested (round 16):** see "Not tested (round 16)" above.
+
+**Questions:** none.
+
+**Next steps I'd suggest:**
+1. Hand-test 0.1.7 on a school PC with docs/TEST-LISTESI.md (owner).
+2. Update on close: find out why the update was not started once when
+   the window closed right after the download finished. Make the test
+   wait for Kodevi's own "update ready" state before closing, and make
+   sure closing at any moment either applies the update or leaves it for
+   the next close.
