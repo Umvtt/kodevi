@@ -409,6 +409,14 @@ try {
     [IO.File]::WriteAllText($kdv, $code, (New-Object System.Text.UTF8Encoding $false))
     Test-Window 'kdv' $kdv $false $true
     Assert (-not (Test-Path $marker)) 'opening a .kdv file does not run it'
+    # Round 14: the same window drawn two other ways, only to see where
+    # the memory at start goes (D-089). Nothing about the numbers is
+    # checked; the window must still open and draw.
+    foreach ($way in @(@('tiny-skia', 'ICED_BACKEND', 'tiny-skia'), @('dx12', 'WGPU_BACKEND', 'dx12'))) {
+        Set-Item -Path "Env:$($way[1])" -Value $way[2]
+        try { Test-Window "cizim-$($way[0])" $program $false }
+        finally { Remove-Item -Path "Env:$($way[1])" -ErrorAction SilentlyContinue }
+    }
     Get-Content (Join-Path $artifacts 'pencere-olcumleri.txt')
 
     # 2 ------------------------------------------------------------------
