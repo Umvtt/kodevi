@@ -1699,10 +1699,60 @@ Started on the owner's standing word (2026-12-17). Built from the round
 14 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
 same hard rules and conventions.
 
-- [ ] First start: find out why the first start after installing takes
-      2–3 s and shorten it if Kodevi is the cause.
-- [ ] Pictures, TEST-LISTESI, CHANGELOG and the round 15 summary.
+- [x] First start: find out why the first start after installing takes
+      2–3 s and shorten it if Kodevi is the cause. Kodevi now notes when
+      each start-up step begins (only when the installer job asks).
+      Kodevi's own work takes 30–70 ms. The wait is the window library
+      reading every font installed on the computer before the first
+      picture: 2.9–3.9 s on a cold start, about 10 ms later. Kodevi now
+      starts that reading at once, beside the window and graphics card
+      set-up (D-090). The reading itself cannot be skipped without
+      changing the window library. Later starts take 0.3 s.
+- [x] Pictures, TEST-LISTESI, CHANGELOG and the round 15 summary. No
+      picture or app text changed and the gain could not be measured
+      cleanly, so CHANGELOG has nothing new; TEST-LISTESI asks for the
+      first and second start times.
 
 ### Not tested (round 15)
+
+- All times come from a GitHub Windows runner, whose cold font reading
+  varied from 2.9 to 3.9 s between runs; a school PC with a hard disk
+  may take longer. Nothing was tried by hand.
+- How much the font change saves on a cold start with the graphics card
+  renderer could not be shown: the runner's numbers vary more than the
+  saving.
+
+### Round 15 summary
+
+**What changed:** fonts are read beside the window set-up on start; the
+installer job notes each start-up step. One failed online check (two
+timing lines written at once) was fixed on the first try.
+
+**Simplicity check:** no change on screen.
+
+**What was removed:** nothing.
+
+**Not tested (round 15):** see "Not tested (round 15)" above.
+
+**Questions:** none.
+
+**Next steps I'd suggest:**
+1. Hand-test 0.1.7 on a school PC with docs/TEST-LISTESI.md, including
+   the start times and the memory line (owner).
+2. Real-window typing check: in the installer job, type Turkish letters
+   (ğ ü ş ı ö ç İ) into the real Windows window and check that the saved
+   program has them, so part of the hand test runs on every change.
+
+## Round 16
+
+Started on the owner's standing word (2026-12-17). Built from the round
+15 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [ ] Real-window typing: type Turkish letters into the real Windows
+      window in the installer job and check the saved program has them.
+- [ ] Pictures, TEST-LISTESI, CHANGELOG and the round 16 summary.
+
+### Not tested (round 16)
 
 (filled in per item)

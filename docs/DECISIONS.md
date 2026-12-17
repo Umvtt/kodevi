@@ -1745,3 +1745,31 @@ stand-in; a real school PC may differ, which only a hand test shows. The
 installer job keeps measuring the software renderer on every run, which
 also checks that the fallback renderer opens and draws on Windows.
 
+## D-090 First start: the computer's fonts are read beside the window set-up (2026-12-17)
+
+Round 15 looked at why the first start after installing takes 2–4 s on
+the GitHub Windows runner (budget 2 s; later starts 0.25–0.65 s). Kodevi
+now writes when each start-up step begins, only when
+`KODEVI_ACILIS_SURELERI` names a file (the installer job sets it; nothing
+is written otherwise and nothing leaves the computer).
+
+- Kodevi's own work, from `main` to the end of `boot`, takes 30–70 ms.
+- The rest is before the first picture, inside the window library. A
+  cold start with the software renderer took 2.9–4.6 s too, so it is not
+  the graphics card. cosmic-text, which iced uses for text, reads every
+  font installed on the computer before the first picture (fontdb's
+  `load_system_fonts`); on a cold start that alone took 2.9–3.9 s.
+
+**Chosen:** start that font reading on a background thread as soon as the
+editor starts, so the window and graphics card set-up happen at the same
+time instead of after it. The window waits for the thread if it gets
+there first. On the runner the first picture now comes about 10 ms after
+the fonts are ready (first start 4.0 s in that run; the runner's cold
+font reading varies between runs, so the gain could not be measured
+cleanly).
+**Rejected:** skipping the computer's fonts. iced and cosmic-text have no
+setting for it, so it would mean changing those libraries; the fonts are
+also needed for letters our own two fonts lack, such as emoji.
+
+A cold start like this comes after installing or after Windows starts;
+later starts read the fonts from Windows' memory in about 10 ms.
