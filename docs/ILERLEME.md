@@ -1461,12 +1461,57 @@ Started on the owner's standing word (2026-12-17). Built from the round 9
 next steps 2–3; step 1 is the owner's. No release after 0.1.7, same hard
 rules and conventions.
 
-- [ ] At 125 %, give the bottom panel more room while Hızlı dene or
-      İz tablosu is open, so more rows show.
-- [ ] Gece and Gündüz: measure a stronger button edge and show both in
+- [x] At 125 %, give the bottom panel more room while Hızlı dene or
+      İz tablosu is open, so more rows show. Four tenths instead of three:
+      about 5 lines of history and 4 table rows at 125 %, up from 2 (D-087).
+- [x] Gece and Gündüz: measure a stronger button edge and show both in
       pictures; keep the soft one unless the new one is clearly better.
-- [ ] Pictures, TEST-LISTESI, CHANGELOG and the round 10 summary.
+      A 3 : 1 edge outlines every card and field too and looks busier, so
+      the soft one stays (D-087).
+- [x] Pictures, TEST-LISTESI, CHANGELOG and the round 10 summary.
 
 ### Not tested (round 10)
+
+- Nothing was tried by hand on Windows; the taller bottom card was
+  checked only in pictures Kodevi draws itself (all three themes,
+  1366×768 at 100 % and 125 %).
+- The stronger edge was judged only from pictures, by me; the owner may
+  see it differently on a real screen.
+
+### Round 10 summary
+
+**What changed:** Hızlı dene and İz tablosu get more room, so a small or
+125 % screen shows more rows. Button edges in Gece and Gündüz were
+compared with a stronger version and kept as they are.
+
+**Simplicity check:** no change in buttons or words; all screens still
+pass as in round 9. hizli-dene and iz-tablosu now show more rows at
+125 %.
+
+**What was removed:** nothing.
+
+**Not tested (round 10):** see "Not tested (round 10)" above.
+
+**Questions:** none new.
+
+**Next steps I'd suggest:**
+1. Hand-test 0.1.7 on a school PC with docs/TEST-LISTESI.md (owner).
+2. Keyboard only: walk every screen with Tab and Enter, and make sure the
+   focus ring is always visible and the order makes sense.
+3. Screen reader names: check that every icon-only button (×, arrows,
+   Aa, ab, .*, the menu) has a Turkish name a screen reader can read.
+
+## Round 11
+
+Started on the owner's standing word (2026-12-17). Built from the round
+10 next steps 2–3; step 1 is the owner's. No release, version stays
+0.1.7, same hard rules and conventions.
+
+- [ ] Keyboard only: every screen with Tab and Enter; focus ring always
+      visible, order makes sense.
+- [ ] Every icon-only button has a Turkish name for screen readers.
+- [ ] Pictures, TEST-LISTESI, CHANGELOG and the round 11 summary.
+
+### Not tested (round 11)
 
 (filled in per item)

@@ -400,11 +400,19 @@ pub fn menu(app: &Kodevi) -> Option<Element<'_, Message>> {
     Some(mouse_area(placed).on_press(Message::Menu(false)).into())
 }
 
-/// The output card's share of the height under the top bar; the program's
-/// card takes [`PROGRAM_PORTION`].
-pub const OUTPUT_PORTION: u16 = 3;
-/// The program's share of the height while the output card shows.
-pub const PROGRAM_PORTION: u16 = 7;
+/// The program's and the output card's shares of the height under the top
+/// bar. Program output takes three tenths (D-083); Hızlı dene and İz
+/// tablosu are read row by row, so they take four tenths and show more
+/// rows on a small or 125 % screen (D-087).
+pub fn portions(app: &Kodevi) -> (u16, u16) {
+    if !app.bottom_open || app.active_document().is_none() {
+        return (1, 0);
+    }
+    match app.bottom_tab {
+        BottomTab::Cikti => (7, 3),
+        BottomTab::IzTablosu | BottomTab::HizliDene => (6, 4),
+    }
+}
 
 /// What the program printed, the variables or Hızlı dene: a card under the
 /// program, shown only when it has something in it. Its × hides it until
@@ -449,9 +457,9 @@ pub fn output_card(app: &Kodevi) -> Option<Element<'_, Message>> {
             container(body).height(Fill),
         ])
         .width(Fill)
-        // About three tenths of the height beside the program (D-083), so
-        // the program keeps most of a small or 125 % screen.
-        .height(Length::FillPortion(OUTPUT_PORTION))
+        // Three or four tenths of the height beside the program (D-083,
+        // D-087), so the program keeps most of a small or 125 % screen.
+        .height(Length::FillPortion(portions(app).1))
         .style(style::surface(
             color(p.editor),
             Some(color(p.border)),

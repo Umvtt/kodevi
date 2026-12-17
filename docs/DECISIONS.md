@@ -1675,3 +1675,22 @@ Round 9. Builds on D-085.
   card and the screen's scroll. In round 8 the pass had cleared the Rehber
   card and moved the flowchart and menu pictures (akis-*, alistirma-akis,
   menu, rehber-kart); they now match round 7's again.
+
+## D-087 More room for Hızlı dene and İz tablosu; button edges stay soft (2026-12-17)
+
+Round 10.
+
+- **Bottom card height**: program output keeps three tenths of the height
+  beside the program (D-083). Hızlı dene and İz tablosu are read row by
+  row, so while one of them is open the card takes four tenths
+  (`chrome::portions`). At 1366×768 and 125 % Hızlı dene now shows about
+  five lines of history and İz tablosu four rows, up from two. The
+  program card is a little shorter while they are open; the Adım adım
+  card's variable list scrolls a little sooner.
+- **Button edges in Gece and Gündüz stay soft**: a 3 : 1 edge (Gece
+  `#646B7A`, Gündüz `#8E897F`) was rendered and compared. `strong_border`
+  also outlines cards, fields and the program list, so every box on the
+  screen got a hard line and the start screen looked busier, against the
+  one-strong-colour rule. Words and icons already show what a button is
+  (D-086), so the soft edges stay. Yüksek kontrast keeps its white edges.
+

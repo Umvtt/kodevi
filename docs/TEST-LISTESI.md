@@ -157,6 +157,7 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 
 - [ ] Ctrl+F ve Ctrl+H ile Bul çubuğunu aç: kutular ve düğmeler (Aa, ab, oklar, ×, Değiştir, Tümünü değiştir) rahat basılır büyüklükte olmalı; çubuk açıkken kodun ilk satırları görünmeli.
 - [ ] Hızlı dene'de bir şey yaz ve Dene'ye bas; Adım adım'da İz tablosu'nu açıp Kopyala'ya bas; Rehber'de "Örneği kopyala"ya ve İlgili kelimelerden birine bas: hepsi rahat basılmalı ve çalışmalı.
+- [ ] %125 ölçekte Hızlı dene'yi ve Adım adım'da İz tablosu'nu aç: birkaç satır geçmiş ya da tablo satırı görünmeli; programın ilk satırları da görünmeli.
 
 ## Pencere açan örnekler
 

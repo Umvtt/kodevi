@@ -2,6 +2,9 @@
 
 ## Yayımlanmadı
 
+- **Hızlı dene ve İz tablosu için daha çok yer:** Bu ikisi açıkken alttaki
+  kart biraz daha uzun; küçük ekranlarda daha çok satır görünür.
+
 ## 0.1.7 (2026-12-17)
 
 - **Kodevi programları (.kdv):** Yeni programlar artık `.kdv` dosyası
