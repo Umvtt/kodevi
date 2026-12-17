@@ -417,8 +417,9 @@ function Test-KeyTiming([string]$name, [string]$file) {
             # Which keys took longer than one frame at 60 per second, and
             # when Kodevi got the key, if it was the first of its draw.
             $slow = @(0..($delays.Count - 1) | Where-Object { $delays[$_] -gt 16 } | ForEach-Object {
-                    if ($got.ContainsKey($_)) { "key $($_ + 1): $($delays[$_]) ms, Kodevi got it after $($got[$_]) ms" }
-                    else { "key $($_ + 1): $($delays[$_]) ms" }
+                    $at = $sent[$_] - $sent[0]
+                    if ($got.ContainsKey($_)) { "key $($_ + 1) (sent at $at ms): $($delays[$_]) ms, Kodevi got it after $($got[$_]) ms" }
+                    else { "key $($_ + 1) (sent at $at ms): $($delays[$_]) ms" }
                 })
             $line = "$name typing: $($delays.Count) keys, $([math]::Round($stats.Average, 1)) ms on average from sending the key to the drawn code, the slowest $($stats.Maximum) ms; over 16 ms: $($slow.Count) ($($slow -join '; '))"
             Write-Host $line
@@ -437,6 +438,13 @@ function Test-KeyTiming([string]$name, [string]$file) {
         if ($busy.Count -gt 0) { $line += " ($($busy -join '; '))" }
         Write-Host $line
         Add-Content (Join-Path $artifacts 'pencere-olcumleri.txt') $line
+        # Saves and title changes while typing, counted from the first key,
+        # to set beside the slow keys above.
+        $events = @([regex]::Matches((& $text), '(?m)^(kaydedildi|baslik-degisti) \d+ (\d+)$') |
+                Where-Object { [int64]$_.Groups[2].Value -ge $sent[0] } | ForEach-Object {
+                    "$($_.Groups[1].Value) $([int64]$_.Groups[2].Value - $sent[0])"
+                })
+        Write-Host "$name typing: saves and title changes (ms after the first key): $($events -join ', ')"
         [KodeviKeys]::Chord(@(0x11), 0x53) # Ctrl+S
         $saved = @{ Text = '' }
         Wait-Until {

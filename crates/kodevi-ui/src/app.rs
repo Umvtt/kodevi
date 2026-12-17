@@ -2093,7 +2093,10 @@ impl Kodevi {
                     self.close_after_save = None;
                 }
             }
-            Message::Saved(id, mark, result) => return self.saved(id, mark, result),
+            Message::Saved(id, mark, result) => {
+                crate::acilis::mark("kaydedildi");
+                return self.saved(id, mark, result);
+            }
             Message::Menu(open) => self.menu = open,
             Message::MenuPick(message) => {
                 self.menu = false;
@@ -4324,6 +4327,12 @@ impl Kodevi {
     }
 
     pub fn title(&self) -> String {
+        let title = self.title_text();
+        crate::acilis::title(&title);
+        title
+    }
+
+    fn title_text(&self) -> String {
         match self.active() {
             Tab::Welcome => t!("uygulama.ad").to_string(),
             Tab::Document(_) => match self.active_document() {

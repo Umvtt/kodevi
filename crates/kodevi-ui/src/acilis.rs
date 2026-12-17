@@ -3,7 +3,7 @@
 //! (round 18), of the error help card it shows (round 19), of
 //! switching to the flowchart (round 20), how long a typed key takes to
 //! be drawn (rounds 22 and 23), and any step that keeps the window busy
-//! for long (round 24).
+//! for long, each save and each change of the window title (round 24).
 //!
 //! Only when the environment variable `KODEVI_ACILIS_SURELERI` names a
 //! file, Kodevi appends one line per step to it: the step, milliseconds
@@ -23,6 +23,7 @@ static BEGAN: OnceLock<Instant> = OnceLock::new();
 static FIRST_VIEW: AtomicBool = AtomicBool::new(false);
 static FIRST_FLOWCHART: AtomicBool = AtomicBool::new(false);
 static ENABLED: OnceLock<bool> = OnceLock::new();
+static TITLE: Mutex<String> = Mutex::new(String::new());
 static TYPING: Mutex<Typing> = Mutex::new(Typing {
     waiting: None,
     arrived: 0,
@@ -138,6 +139,24 @@ impl fmt::Write for Name {
     }
 }
 
+/// Called with the window title each time Kodevi works it out. Marks
+/// when it changes, since Windows redraws the title bar then.
+pub fn title(title: &str) {
+    if !enabled() {
+        return;
+    }
+    let changed = TITLE.lock().is_ok_and(|mut last| {
+        let changed = !last.is_empty() && *last != title;
+        if *last != title {
+            *last = title.to_string();
+        }
+        changed
+    });
+    if changed {
+        mark("baslik-degisti");
+    }
+}
+
 /// Marks the first time the window's content is built.
 pub fn first_view() {
     if !FIRST_VIEW.swap(true, Ordering::Relaxed) {
@@ -221,6 +240,7 @@ mod tests {
         assert_eq!(super::TYPING.lock().map(|t| t.typed).unwrap_or(1), 0);
         super::Busy::start(&"deneme").finish();
         super::Busy::named("deneme").finish();
+        super::title("deneme");
     }
 
     #[test]
