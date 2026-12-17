@@ -1990,12 +1990,41 @@ Started on the owner's standing word (2026-12-17). Built from the round
 20 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
 same hard rules and conventions.
 
-- [ ] Real-window long program: in the installer job, open a 5,000-line
+- [x] Real-window long program: in the installer job, open a 5,000-line
       program in the real window, switch to the flowchart, and write
       down how long the first chart takes to paint on Windows. Only
-      written down, not checked against a limit.
-- [ ] Pictures, TEST-LISTESI, CHANGELOG and the round 21 summary.
+      written down, not checked against a limit. On the runner: 68 ms
+      from the switch to the first chart painted (4,377 shapes on the
+      page); the example program: 2 ms. Switching back left the file
+      unchanged. Written in PERFORMANS.md. The flowchart check now also
+      waits for Kodevi to say which view it shows before it switches
+      again, so a slow chart cannot make it switch twice.
+- [x] Pictures, TEST-LISTESI, CHANGELOG and the round 21 summary. No
+      picture or app text changed, so CHANGELOG and TEST-LISTESI have
+      nothing new.
 
 ### Not tested (round 21)
 
-(filled in per item)
+- "Painted" means drawn into the window's picture; the time until the
+  picture reaches the screen is not measured. One run on a fast
+  computer; a school PC will be slower.
+
+### Round 21 summary
+
+**What changed:** the installer job times the first flowchart of a
+5,000-line program in the real window (68 ms). Kodevi notes the first
+chart after it is painted. Nothing a student sees changed.
+
+**Simplicity check:** no change on screen.
+
+**What was removed:** nothing.
+
+**Not tested (round 21):** see "Not tested (round 21)" above.
+
+**Questions:** none.
+
+**Next steps I'd suggest:**
+1. Hand-test 0.1.7 on a school PC with docs/TEST-LISTESI.md (owner).
+2. Real-window typing speed: in the installer job, type 200 keys into
+   the 5,000-line program in the real window and write down how long
+   Kodevi takes per key, to check the 16 ms budget on Windows.
