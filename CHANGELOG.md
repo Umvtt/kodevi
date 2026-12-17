@@ -2,6 +2,9 @@
 
 ## Yayımlanmadı
 
+- **Daha kısa hata açıklamaları:** Hata kartındaki birkaç uzun cümle
+  (fonksiyondaki değişken, bulunamayan modül, `None` dönen liste
+  komutları) daha kısa cümlelere bölündü.
 - **F1 listesinde daha çok komut:** Hızlı dene, alttaki kartı gizleme ve
   gösterme, Adım adım sırasında İz tablosu artık F1 ile klavyeden de
   açılır.

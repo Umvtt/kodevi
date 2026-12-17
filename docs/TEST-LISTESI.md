@@ -162,6 +162,8 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 - [ ] F1'e bas, "hızlı" yaz, Enter: Hızlı dene açılmalı. F1, "alttaki", Enter: alttaki kart gizlenmeli; bir daha: geri gelmeli. Adım adım çalışırken F1, "iz", Enter: İz tablosu açılmalı.
 - [ ] Yan panelin (Ayarlar, Rehber) ve hata kartının × düğmesinin üstüne gel: "Paneli kapat" ve "Kartı kapat" yazmalı.
 
+- [ ] %125 ölçekte F1 → "Kısa tanıtım": üç adımın hepsinde yazı ve Geç, Geri, İleri / Başla düğmeleri görünmeli.
+
 ## Pencere açan örnekler
 
 - [ ] "Renkli yıldız" (turtle) örneğini çalıştır: bir pencerede yıldız çizilmeli; pencereyi kapatınca program bitmeli.

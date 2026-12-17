@@ -5,7 +5,7 @@ exception = "ModuleNotFoundError"
 message_regex = "No module named '(?P<modul>[^']+)'"
 title = "'{modul}' modülü bulunamadı"
 ne_oldu = "{satir}. satırda `{modul}` modülünü içe aktarmaya (`import`) çalıştın ama Python onu bulamadı."
-neden = "Ya adı yanlış yazıldı, ya bu modül Python ile birlikte gelmiyor ve ayrıca kurulması gerekiyor, ya da kendi dosyansa programınla aynı klasörde değil."
+neden = "Adı yanlış yazılmış olabilir. Ya da bu modül Python ile gelmiyor ve ayrıca kurulması gerekiyor. Kendi dosyansa, programınla aynı klasörde olmayabilir."
 ne_yapmali = [
     "Modülün adını kontrol et; büyük-küçük harf önemlidir.",
     "Kendi dosyansa (`{modul}.py`) programınla aynı klasörde olduğundan emin ol.",

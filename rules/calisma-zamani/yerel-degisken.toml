@@ -5,7 +5,7 @@ exception = "UnboundLocalError"
 message_regex = "(?:cannot access local variable '(?P<ad>[^']+)' where it is not associated with a value|local variable '(?P<ad2>[^']+)' referenced before assignment).*"
 title = "'{fonksiyon}' içinde değer almadan kullanıldı"
 ne_oldu = "{satir}. satırda, `{fonksiyon}` fonksiyonunun içinde bir değişkeni ona değer vermeden kullandın."
-neden = "Fonksiyonun içinde bir değişkene değer verirsen (`x = ...` ya da `x += ...`), Python onu o fonksiyonun kendi değişkeni sayar ve dışarıdakini görmez."
+neden = "Fonksiyonun içinde bir değişkene değer verdin (`x = ...` ya da `x += ...`). O zaman Python onu fonksiyonun kendi değişkeni sayar ve dışarıdakini görmez."
 ne_yapmali = [
     "Değeri fonksiyona parametre olarak ver ve yeni değeri `return` ile döndür.",
     "Dışarıdaki değişkeni değiştirmek gerçekten gerekiyorsa fonksiyonun ilk satırına `global` ve değişkenin adını yaz.",
