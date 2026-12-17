@@ -1945,13 +1945,41 @@ Started on the owner's standing word (2026-12-17). Built from the round
 19 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
 same hard rules and conventions.
 
-- [ ] Real-window flowchart: in the installer job, switch the real
+- [x] Real-window flowchart: in the installer job, switch the real
       window to Akış diyagramı and back, check that Kodevi notes the
       flowchart was drawn with the program's shapes, and that the
       program file is unchanged afterwards. Kodevi writes these notes
-      only when the installer job asks.
-- [ ] Pictures, TEST-LISTESI, CHANGELOG and the round 20 summary.
+      only when the installer job asks. It passed on Windows on the
+      first try: 5 shapes, back to Kod, file unchanged. A picture of the
+      flowchart is kept with the job's files (pencere-akis.png).
+- [x] Pictures, TEST-LISTESI, CHANGELOG and the round 20 summary. No
+      picture or app text changed, so CHANGELOG and TEST-LISTESI have
+      nothing new.
 
 ### Not tested (round 20)
 
-(filled in per item)
+- The check knows the flowchart was drawn and how many shapes it has,
+  not how it looks; that is only in the picture. Adding a shape with
+  the mouse in the real window is not checked.
+
+### Round 20 summary
+
+**What changed:** the installer job switches the real window to the
+flowchart and back and checks the program file is unchanged. Kodevi
+notes the view switches and the first flowchart drawing, only when the
+job asks. Nothing a student sees changed.
+
+**Simplicity check:** no change on screen.
+
+**What was removed:** nothing.
+
+**Not tested (round 20):** see "Not tested (round 20)" above.
+
+**Questions:** none.
+
+**Next steps I'd suggest:**
+1. Hand-test 0.1.7 on a school PC with docs/TEST-LISTESI.md (owner).
+2. Real-window long program: in the installer job, open a 5,000-line
+   program in the real window, switch to the flowchart, and write down
+   how long the first drawing takes on Windows (only written down, not
+   checked against a limit at first).
