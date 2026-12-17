@@ -2028,3 +2028,18 @@ chart after it is painted. Nothing a student sees changed.
 2. Real-window typing speed: in the installer job, type 200 keys into
    the 5,000-line program in the real window and write down how long
    Kodevi takes per key, to check the 16 ms budget on Windows.
+
+## Round 22
+
+Started on the owner's standing word (2026-12-17). Built from the round
+21 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [ ] Real-window typing speed: in the installer job, type 200 keys, one
+      about every 60 ms, into a short program and into the 5,000-line
+      program in the real window, and write down how long Kodevi takes
+      from getting each key to drawing the code again (average and
+      slowest), to check the 16 ms budget on Windows. Kodevi notes this
+      only when the test asks for it. Only written down, not checked
+      against a limit; a lost key or a hang fails.
+- [ ] Pictures, TEST-LISTESI, CHANGELOG and the round 22 summary.

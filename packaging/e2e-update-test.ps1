@@ -338,6 +338,77 @@ function Test-Flowchart([string]$name, [string]$file, [int]$minShapes, [int]$sec
     Assert ($after -eq $before) 'switching to the flowchart and back leaves the program file unchanged'
 }
 
+# --- Real-window typing speed (round 22) ------------------------------------
+# Types 200 keys into the code, one about every 60 ms like a quick typist.
+# Kodevi itself notes, for each key, the time from getting the key to
+# drawing the code again, and writes the average and the slowest key once
+# 200 keys are drawn; it writes this only because the test asks for it.
+# Only a hang or a lost key fails; the times are only written down.
+function Test-KeyTiming([string]$name, [string]$file) {
+    Write-Step "Real-window typing speed: $name"
+    Stop-Kodevi
+    $steps = Join-Path $artifacts "yazma-hizi-$name.txt"
+    Remove-Item $steps -ErrorAction SilentlyContinue
+    $env:KODEVI_GUNCELLEME_ADRESI = 'http://127.0.0.1:9'
+    $env:KODEVI_ACILIS_SURELERI = $steps
+    try {
+        $process = Start-Process -FilePath $exe -ArgumentList "`"$file`"" -PassThru
+        $null = $process.Handle
+    }
+    finally {
+        Remove-Item Env:KODEVI_GUNCELLEME_ADRESI -ErrorAction SilentlyContinue
+        Remove-Item Env:KODEVI_ACILIS_SURELERI -ErrorAction SilentlyContinue
+    }
+    $text = { if (Test-Path $steps) { Get-Content $steps -Raw } else { '' } }
+    # "# kodevi " and then letters, 200 keys in all, so the line becomes a
+    # comment and the program around it stays the same kind of program.
+    $typed = ('# kodevi ' + ('abcdefghij' * 20)).Substring(0, 200)
+    try {
+        Wait-Until {
+            $process.Refresh()
+            $process.MainWindowHandle -ne [IntPtr]::Zero -and $process.MainWindowTitle -ne ''
+        } 60 "the $name typing window opens"
+        Start-Sleep -Seconds 3
+        $handle = $process.MainWindowHandle
+        [KodeviWindow]::ShowWindow($handle, 9) | Out-Null # SW_RESTORE
+        [KodeviWindow]::SetForegroundWindow($handle) | Out-Null
+        Start-Sleep -Milliseconds 500
+        $settings = Join-Path $install 'ayarlar.toml'
+        $inCode = (Test-Path $settings) -and ((Get-Content $settings -Raw) -match 'gorunum\s*=\s*"kod"')
+        [KodeviKeys]::Chord(@(), 0x1B) # Esc, in case the tour is open
+        Start-Sleep -Milliseconds 500
+        if (-not $inCode) {
+            [KodeviKeys]::Chord(@(0x11, 0x10), 0x41) # Ctrl+Shift+A
+            Start-Sleep -Milliseconds 800
+        }
+        foreach ($key in $typed.ToCharArray()) {
+            [KodeviKeys]::Text([string]$key)
+            Start-Sleep -Milliseconds 60
+        }
+        Wait-Until { (& $text) -match '(?m)^yazi-\d+-ortalama-' } 30 "the window draws the $name keys"
+        $found = [regex]::Match((& $text), '(?m)^yazi-(\d+)-ortalama-(\d+)us-en-yavas-(\d+)us ')
+        $average = [math]::Round([double]$found.Groups[2].Value / 1000, 1)
+        $slowest = [math]::Round([double]$found.Groups[3].Value / 1000, 1)
+        $line = "$name typing: $($found.Groups[1].Value) keys, $average ms on average from the key to the drawn code, the slowest $slowest ms"
+        Write-Host $line
+        Add-Content (Join-Path $artifacts 'pencere-olcumleri.txt') $line
+        [KodeviKeys]::Chord(@(0x11), 0x53) # Ctrl+S
+        $saved = @{ Text = '' }
+        Wait-Until {
+            try { $saved.Text = [IO.File]::ReadAllText($file, [Text.Encoding]::UTF8) }
+            catch { return $false }
+            $saved.Text.Contains($typed)
+        } 20 "the saved $name program has all 200 typed keys"
+        Save-Window $process (Join-Path $artifacts "pencere-yazma-$name.png") | Out-Null
+    }
+    catch {
+        Save-Screen (Join-Path $artifacts "yazma-hizi-$name-basarisiz.png")
+        Write-Host (& $text)
+        throw
+    }
+    Close-Window $process "yazma-hizi-$name"
+}
+
 # --- Real window smoke test -------------------------------------------------
 # Starts the installed Kodevi with a file, waits for its window, takes a
 # picture of it, checks the picture is not blank, measures start time,
@@ -702,6 +773,14 @@ try {
     [IO.File]::WriteAllText($longFile, (-join $block), (New-Object System.Text.UTF8Encoding $false))
     Assert (@(Get-Content $longFile).Count -eq 5000) 'the long program has 5,000 lines'
     Test-Flowchart 'uzun' $longFile 3 60
+    # How long a typed key takes to reach the screen, in a short program
+    # and in the 5,000-line one (round 22). Each types into its own copy.
+    $shortTyping = Join-Path $smoke 'yazma-kisa.py'
+    Copy-Item (Join-Path $root 'alistirmalar/ornek-cozumler/carpim-satiri.py') $shortTyping
+    Test-KeyTiming 'kisa' $shortTyping
+    $longTyping = Join-Path $smoke 'yazma-uzun.py'
+    Copy-Item $longFile $longTyping
+    Test-KeyTiming 'uzun' $longTyping
 
     # 2 ------------------------------------------------------------------
     Write-Step 'Failure paths'

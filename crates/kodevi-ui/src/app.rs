@@ -2033,6 +2033,9 @@ impl Kodevi {
             }
             Message::Editor(id, action) => {
                 self.hover = None;
+                if matches!(action, Action::Type(_)) {
+                    crate::acilis::key_typed();
+                }
                 let size = self.code_size;
                 if let Some(doc) = self.document_mut(id) {
                     apply_action(doc, action, CodeMetrics::new(size));

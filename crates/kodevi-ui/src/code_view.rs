@@ -775,6 +775,8 @@ where
                 },
             );
         }
+        // After the lines are drawn, so a test can time typed keys.
+        crate::acilis::code_drawn();
     }
 }
 
