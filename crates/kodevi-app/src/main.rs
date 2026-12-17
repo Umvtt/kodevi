@@ -54,6 +54,11 @@ fn main() -> ExitCode {
 }
 
 fn run(start: Option<std::path::PathBuf>) -> ExitCode {
+    // The first start after Windows boots spends seconds reading the
+    // computer's own fonts (the window library does it before the first
+    // picture). Start that now, beside the window and graphics card set-up,
+    // instead of after them (round 15, D-090).
+    kodevi_ui::fonts::warm_up_in_background();
     let mut app = iced::application(
         move || kodevi_ui::Kodevi::boot_with(start.clone()),
         kodevi_ui::Kodevi::update,
