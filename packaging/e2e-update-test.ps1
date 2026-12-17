@@ -259,6 +259,71 @@ function Test-Running([string]$name, [string]$file, [string]$answer, [bool]$mist
     Close-Window $process "calistirma-$name"
 }
 
+# --- Real-window flowchart (round 20) ---------------------------------------
+# Opens a program, switches the window to Akış diyagramı with Ctrl+Shift+A,
+# waits until Kodevi notes the flowchart was drawn, switches back and closes.
+# The program file must be byte for byte what it was.
+function Test-Flowchart([string]$file) {
+    Write-Step 'Real-window flowchart'
+    Stop-Kodevi
+    $before = (Get-FileHash $file -Algorithm SHA256).Hash
+    $steps = Join-Path $artifacts 'akis-adimlari.txt'
+    Remove-Item $steps -ErrorAction SilentlyContinue
+    $env:KODEVI_GUNCELLEME_ADRESI = 'http://127.0.0.1:9'
+    $env:KODEVI_ACILIS_SURELERI = $steps
+    try {
+        $process = Start-Process -FilePath $exe -ArgumentList "`"$file`"" -PassThru
+        $null = $process.Handle
+    }
+    finally {
+        Remove-Item Env:KODEVI_GUNCELLEME_ADRESI -ErrorAction SilentlyContinue
+        Remove-Item Env:KODEVI_ACILIS_SURELERI -ErrorAction SilentlyContinue
+    }
+    $text = { if (Test-Path $steps) { Get-Content $steps -Raw } else { '' } }
+    $lastMode = {
+        $found = [regex]::Matches((& $text), '(?m)^gorunum-(akis|kod) ')
+        if ($found.Count -gt 0) { $found[$found.Count - 1].Groups[1].Value } else { '' }
+    }
+    try {
+        Wait-Until {
+            $process.Refresh()
+            $process.MainWindowHandle -ne [IntPtr]::Zero -and $process.MainWindowTitle -ne ''
+        } 60 'the flowchart window opens'
+        Start-Sleep -Seconds 3
+        $handle = $process.MainWindowHandle
+        [KodeviWindow]::ShowWindow($handle, 9) | Out-Null # SW_RESTORE
+        [KodeviWindow]::SetForegroundWindow($handle) | Out-Null
+        Start-Sleep -Milliseconds 500
+        [KodeviKeys]::Chord(@(), 0x1B) # Esc, in case the tour is open
+        Start-Sleep -Milliseconds 500
+        # The window may open in either view; switch until it shows the
+        # flowchart (at most twice).
+        foreach ($try in 1..2) {
+            if ((& $text) -match '(?m)^akis-cizildi-') { break }
+            [KodeviKeys]::Chord(@(0x11, 0x10), 0x41) # Ctrl+Shift+A
+            Start-Sleep -Seconds 2
+        }
+        Wait-Until { (& $text) -match '(?m)^akis-cizildi-\d+ ' } 20 'the window draws the flowchart'
+        $shapes = [int][regex]::Match((& $text), '(?m)^akis-cizildi-(\d+) ').Groups[1].Value
+        Write-Host "flowchart shapes: $shapes"
+        # At least the question, the loop and the line it prints.
+        Assert ($shapes -ge 3) "the flowchart has the program's shapes (got $shapes)"
+        Save-Window $process (Join-Path $artifacts 'pencere-akis.png') | Out-Null
+        if ((& $lastMode) -ne 'kod') {
+            [KodeviKeys]::Chord(@(0x11, 0x10), 0x41) # Ctrl+Shift+A
+            Wait-Until { (& $lastMode) -eq 'kod' } 20 'the window switches back to Kod'
+        }
+    }
+    catch {
+        Save-Screen (Join-Path $artifacts 'akis-basarisiz.png')
+        Write-Host (& $text)
+        throw
+    }
+    Close-Window $process 'akis'
+    $after = (Get-FileHash $file -Algorithm SHA256).Hash
+    Assert ($after -eq $before) 'switching to the flowchart and back leaves the program file unchanged'
+}
+
 # --- Real window smoke test -------------------------------------------------
 # Starts the installed Kodevi with a file, waits for its window, takes a
 # picture of it, checks the picture is not blank, measures start time,
@@ -609,6 +674,10 @@ try {
     $mistakeFile = Join-Path $smoke 'hatali.py'
     [IO.File]::WriteAllText($mistakeFile, "sayi = 5`nprint(toplam)`n", (New-Object System.Text.UTF8Encoding $false))
     Test-Running 'hata' $mistakeFile '' $true
+    # The flowchart in the real window (round 20).
+    $flowFile = Join-Path $smoke 'akis.py'
+    Copy-Item (Join-Path $root 'alistirmalar/ornek-cozumler/carpim-satiri.py') $flowFile
+    Test-Flowchart $flowFile
 
     # 2 ------------------------------------------------------------------
     Write-Step 'Failure paths'

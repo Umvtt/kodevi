@@ -1,6 +1,7 @@
 //! Start-up timings for the developer tests (round 15), and the steps of
 //! closing with a downloaded update (round 17), of running a program
-//! (round 18) and of the error help card it shows (round 19).
+//! (round 18), of the error help card it shows (round 19) and of
+//! switching to the flowchart (round 20).
 //!
 //! Only when the environment variable `KODEVI_ACILIS_SURELERI` names a
 //! file, Kodevi appends one line per step to it: the step, milliseconds
@@ -17,6 +18,7 @@ const VARIABLE: &str = "KODEVI_ACILIS_SURELERI";
 
 static BEGAN: OnceLock<Instant> = OnceLock::new();
 static FIRST_VIEW: AtomicBool = AtomicBool::new(false);
+static FIRST_FLOWCHART: AtomicBool = AtomicBool::new(false);
 
 /// Called first thing in `main`.
 pub fn begin() {
@@ -51,6 +53,13 @@ pub fn first_view() {
     }
 }
 
+/// Marks the first time a flowchart is drawn, with its number of shapes.
+pub fn first_flowchart(shapes: usize) {
+    if !FIRST_FLOWCHART.swap(true, Ordering::Relaxed) {
+        mark(&format!("akis-cizildi-{shapes}"));
+    }
+}
+
 #[cfg(test)]
 mod tests {
     #[test]
@@ -60,5 +69,6 @@ mod tests {
         super::begin();
         super::mark("deneme");
         super::first_view();
+        super::first_flowchart(3);
     }
 }

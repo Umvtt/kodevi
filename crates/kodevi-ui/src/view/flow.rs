@@ -2146,6 +2146,7 @@ impl canvas::Program<Message> for ChartView<'_> {
             state.cache.clear();
             state.key.set(self.key);
         }
+        crate::acilis::first_flowchart(self.layout.boxes.len());
         let base = state.cache.draw(renderer, bounds.size(), |frame| {
             self.paint(frame, bounds.size())
         });

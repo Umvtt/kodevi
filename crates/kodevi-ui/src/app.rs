@@ -4980,6 +4980,10 @@ impl Kodevi {
             return Task::none();
         }
         self.mode = mode;
+        crate::acilis::mark(match mode {
+            Mode::Akis => "gorunum-akis",
+            Mode::Kod => "gorunum-kod",
+        });
         let size = self.code_size;
         match mode {
             Mode::Kod => {

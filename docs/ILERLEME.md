@@ -1938,3 +1938,20 @@ sees changed.
 2. Real-window flowchart: in the installer job, switch the real window
    to Akış diyagramı and back, and check that Kodevi notes the
    flowchart was drawn and the code is unchanged.
+
+## Round 20
+
+Started on the owner's standing word (2026-12-17). Built from the round
+19 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [ ] Real-window flowchart: in the installer job, switch the real
+      window to Akış diyagramı and back, check that Kodevi notes the
+      flowchart was drawn with the program's shapes, and that the
+      program file is unchanged afterwards. Kodevi writes these notes
+      only when the installer job asks.
+- [ ] Pictures, TEST-LISTESI, CHANGELOG and the round 20 summary.
+
+### Not tested (round 20)
+
+(filled in per item)
