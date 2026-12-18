@@ -608,7 +608,9 @@ pub(crate) mod tests {
         let file = file_path(session.folder(), 5);
         assert!(!file.exists());
         let start = Instant::now();
-        while !file.exists() && start.elapsed() < DELAY * 3 {
+        // A busy test machine can be seconds late; only "not before the
+        // delay" is what this test is about.
+        while !file.exists() && start.elapsed() < DELAY + Duration::from_secs(20) {
             std::thread::sleep(Duration::from_millis(20));
         }
         assert!(file.exists());

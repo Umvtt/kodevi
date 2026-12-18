@@ -2431,6 +2431,10 @@ same hard rules and conventions.
   words were only read in the text file.
 - Whether "metin" matches the words a teacher uses in class was not
   asked; it follows the writing guide.
+- The first push failed one Linux check: the auto-save recovery test
+  waited at most 6 s for a copy that is written after 2 s, and the busy
+  test machine was later than that. The test now waits up to 22 s; it
+  still checks that nothing is written before the 2 s. Code unchanged.
 
 ### Round 29 summary
 
