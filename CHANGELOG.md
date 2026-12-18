@@ -2,6 +2,11 @@
 
 ## Yayımlanmadı
 
+- **Hata Yardımcısı:** Eksik değer kartı artık eksik parametreleri Türkçe
+  yazıyor ("'a' ve 'b'"); metin ile sayı, eksik ve fazla değer kartları
+  hangi satırda neyin değişeceğini söylüyor. Metin ile sayı kartı,
+  `input()`'tan gelen bir sayıyla hesap yapmak isteyenlere de yol
+  gösteriyor.
 - **Hata Yardımcısı:** Yalnızca büyük/küçük harfi farklı bir ad (`Print`,
   `Toplam`) artık kendi kartını alıyor: "'Print' değil, 'print'". Yanlış
   yazılmış adın kartı da hangi satırın düzeltileceğini söylüyor ve

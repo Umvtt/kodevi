@@ -9,7 +9,7 @@ ne_oldu = "{satir}. satırda `{f}()` fonksiyonuna {verilen} değer verdin ama o 
 neden = "Fonksiyonu çağırırken verdiğin değerlerin sayısı, `def` satırındaki parametrelerin sayısıyla aynı olmalı."
 ne_yapmali = [
     "`def {f}(...)` satırına bak ve kaç parametre aldığını say.",
-    "Ya çağırırken fazla değeri sil ya da fonksiyona yeni bir parametre ekle.",
+    "{satir}. satırda fazla değeri sil ya da `def {f}(...)` satırına yeni bir parametre ekle.",
 ]
 yanlis = "def selamla(ad):\n    print(\"Merhaba\", ad)\n\nselamla(\"Ali\", \"Ayşe\")"
 dogru = "def selamla(ad):\n    print(\"Merhaba\", ad)\n\nselamla(\"Ali\")\nselamla(\"Ayşe\")"

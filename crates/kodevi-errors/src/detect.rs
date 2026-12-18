@@ -16,6 +16,7 @@ type Found = Option<Vec<(&'static str, String)>>;
 pub const DETECTORS: &[(&str, &[&str])] = &[
     ("benzer_isim", &["oneri"]),
     ("buyuk_harf", &["oneri"]),
+    ("ad_listesi", &["eksikler"]),
     ("turkce_kelime", &["dogru"]),
     ("diger_dil", &["dogru"]),
     ("liste_sinir", &["liste", "uzunluk", "son", "istenen"]),
@@ -40,6 +41,7 @@ pub fn run(name: &str, s: &Situation<'_>) -> Option<HashMap<String, String>> {
     let found = match name {
         "benzer_isim" => benzer_isim(s),
         "buyuk_harf" => buyuk_harf(s),
+        "ad_listesi" => ad_listesi(s),
         "turkce_kelime" => word(s, TURKISH),
         "diger_dil" => word(s, OTHER_LANGUAGES),
         "liste_sinir" => liste_sinir(s, false),
@@ -118,6 +120,23 @@ fn buyuk_harf(s: &Situation<'_>) -> Found {
     let found = benzer_isim(s)?;
     let suggestion = &found.first()?.1;
     (suggestion.to_lowercase() == wrong.to_lowercase()).then_some(found)
+}
+
+/// Python's English list of names (`'a' and 'b'`, `'a', 'b', and 'c'`) in
+/// Turkish: `'a' ve 'b'`, `'a', 'b' ve 'c'`.
+fn ad_listesi(s: &Situation<'_>) -> Found {
+    let names = captured(s, "adlar")?;
+    let parts: Vec<&str> = names
+        .split(", ")
+        .flat_map(|part| part.split(" and "))
+        .map(|part| part.strip_prefix("and ").unwrap_or(part).trim())
+        .filter(|part| !part.is_empty())
+        .collect();
+    let joined = match parts.split_last()? {
+        (last, []) => (*last).to_string(),
+        (last, rest) => format!("{} ve {last}", rest.join(", ")),
+    };
+    Some(vec![("eksikler", joined)])
 }
 
 /// Turkish words written where Python expects its own (English) word.

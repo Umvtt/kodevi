@@ -3,12 +3,13 @@ kind = "runtime"
 severity = "hata"
 exception = "TypeError"
 message_regex = "(?P<f>[^\\s(]+)\\(\\) missing (?P<sayi>\\d+) required positional arguments?: (?P<adlar>.+)"
+detector = "ad_listesi"
 title = "'{f}' fonksiyonuna eksik değer verdin"
 defter = "Bir fonksiyona eksik değer verildi"
-ne_oldu = "{satir}. satırda `{f}()` fonksiyonunu çağırdın ama şu parametrelere değer vermedin: {adlar}."
+ne_oldu = "{satir}. satırda `{f}()` fonksiyonunu çağırdın ama şu parametrelere değer vermedin: {eksikler}."
 neden = "`def` satırındaki her parametre için çağırırken bir değer vermen gerekir."
 ne_yapmali = [
-    "Çağırırken eksik değerleri de yaz, sırası `def` satırındakiyle aynı olsun.",
+    "{satir}. satırda `{f}(...)` içine {eksikler} için de bir değer yaz; sıra `def` satırındakiyle aynı olsun.",
     "Bir parametre isteğe bağlı olacaksa ona varsayılan değer ver: `def f(a, b=0):`.",
 ]
 yanlis = "def topla(a, b):\n    return a + b\n\nprint(topla(5))"

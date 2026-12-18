@@ -92,6 +92,35 @@ fn a_misspelled_name_gets_a_suggestion() {
 }
 
 #[test]
+fn missing_arguments_are_listed_in_turkish() {
+    let e = error(
+        "TypeError",
+        &["TypeError", "Exception", "BaseException"],
+        "f() missing 3 required positional arguments: 'a', 'b', and 'c'",
+        vec![frame("/k/ana.py", 4, "<module>", &[])],
+    );
+    let card = explain(&e, None, None);
+    assert_eq!(card.rule, "calisma-zamani/arguman-eksik");
+    assert!(
+        card.ne_oldu.ends_with("'a', 'b' ve 'c'."),
+        "{}",
+        card.ne_oldu
+    );
+    assert!(
+        card.ne_yapmali[0].starts_with("4. satırda"),
+        "{:?}",
+        card.ne_yapmali
+    );
+    let two = error(
+        "TypeError",
+        &["TypeError", "Exception", "BaseException"],
+        "f() missing 2 required positional arguments: 'a' and 'b'",
+        vec![frame("/k/ana.py", 4, "<module>", &[])],
+    );
+    assert!(explain(&two, None, None).ne_oldu.ends_with("'a' ve 'b'."));
+}
+
+#[test]
 fn a_name_that_differs_only_in_case_gets_its_own_card() {
     let e = error(
         "NameError",

@@ -2218,3 +2218,19 @@ later starts read the fonts from Windows' memory in about 10 ms.
 - **How kept:** the corpus program `isim-buyuk-harf.py` now expects the
   new rule; two unit tests check both cards; the rule's `ornek` is run
   by the example check.
+
+## D-114 Run-time cards name the line and speak Turkish (2026-12-18)
+
+- **What:** read as a student with real Python, the missing-argument card
+  showed Python's English list ("'a' and 'b'", "'a', 'b', and 'c'"), and
+  three cards (text plus number, missing and extra arguments) said what
+  to do but not on which line. The text-plus-number card only offered
+  `str(...)`, though a student adding 1 to an `input()` answer wanted a
+  sum.
+- **Now:** a detector `ad_listesi` turns the list into Turkish ("'a', 'b'
+  ve 'c'") for `arguman-eksik`; the three cards' first step names the
+  line; `metin-arti-sayi` has a third step for the `input()` case.
+- **Why a detector:** rules only fill placeholders; turning a list into
+  Turkish needs a little logic, and the detector keeps it in one place.
+- **How kept:** a unit test checks two and three missing names; the
+  rules' examples and the corpus still pass.

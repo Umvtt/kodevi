@@ -8,8 +8,9 @@ title = "Metin ile sayı birleştirilemez"
 ne_oldu = "{satir}. satırda bir metne `+` ile bir sayı (`{tur}`) eklemeye çalıştın."
 neden = "Python metin (`str`) ile sayıyı kendiliğinden birleştirmez; önce sayıyı metne çevirmen gerekir."
 ne_yapmali = [
-    "Sayıyı `str(...)` ile metne çevir.",
+    "Sayıyı bir yazının yanında göstermek istediysen {satir}. satırda onu `str(...)` ile metne çevir: `\"Yaş: \" + str(yas)`.",
     "Ya da `print` içinde virgülle ayır: `print(\"Yaş:\", yas)`.",
+    "Hesap yapmak istediysen metin `input()`'tan gelmiş olabilir: onu sayıya çevir, örneğin `sayi = int(input(\"Sayı: \"))`.",
 ]
 yanlis = "yas = 15\nprint(\"Yaş: \" + yas)"
 dogru = "yas = 15\nprint(\"Yaş: \" + str(yas))"

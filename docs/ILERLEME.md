@@ -3795,3 +3795,45 @@ same hard rules and conventions.
      student (a text plus a number, `int()` of a word, a list index too
      big, dividing by zero, a missing argument): does each say what to
      change, on which line?
+
+## Round 59
+
+Started on the owner's standing word (2026-12-18). Built from the round
+58 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [x] Ran 14 small programs with real Python (a text plus a number, a
+      number plus a text, an `input()` answer plus 1, `int()` of "beş"
+      and "2.5", `float()` of "2,5", a list index one too big, also in a
+      loop, dividing by 0 and by an answer of 0, missing and extra
+      arguments) and read each card as a student.
+- [x] The `int()`, `float()`, list and division cards were clear.
+- [x] A missing-argument card showed Python's English list: "'a' and
+      'b'", "'a', 'b', and 'c'". A new detector writes it in Turkish:
+      "'a' ve 'b'", "'a', 'b' ve 'c'". Its step now names the line and
+      the missing names (D-114).
+- [x] The text-plus-number card only said to turn the number into text,
+      also when the text came from `input()` and the student wanted a
+      sum. It now names the line and adds a step for that case.
+- [x] The extra-argument card's step names the line.
+
+### Not tested (round 59)
+
+- No kept screen shows these cards; I read the card texts from real
+  Python runs, not in the window.
+- Only Python on this machine was used; another version may word the
+  list of missing names differently, and then the card shows the names
+  as Python wrote them only if the detector can still read them.
+
+### Round 59 summary
+
+- **What changed:** three error cards say on which line to change what.
+- **Simplicity check:** one step added to one card; no new screen.
+- **What was removed:** English words on the missing-argument card.
+- **Not tested:** see above.
+- **Questions:** none.
+- **Next steps:**
+  1. Owner: hand-test on Windows from docs/TEST-LISTESI.md: call a
+     function with two values missing and read the card.
+  2. Next round: read the Kontroller notes in the flowchart (the quiet
+     badges on symbols) as a student: does each say what to change?
