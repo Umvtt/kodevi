@@ -2336,3 +2336,16 @@ each screen; fits 1366×768 at 100 % and 125 %, and 1024×640.
 2. Keyboard look-over: go through the main screens with only the Tab
    key and check that the focused thing is always clearly marked and
    that the order makes sense, fixing what is missing.
+
+## Round 28
+
+Started on the owner's standing word (2026-12-18). Built from the round
+27 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [ ] Keyboard look-over: go through the start screen, Kod, Akış
+      diyagramı, the side panels and the dialogs with only the Tab key,
+      and list where the focused thing is not clearly marked or the
+      order does not make sense.
+- [ ] Fix the listed problems, smallest change first.
+- [ ] Pictures, TEST-LISTESI, CHANGELOG and the round 28 summary.
