@@ -2992,3 +2992,60 @@ same hard rules and conventions.
   2. Next round: find where the keys wait while a program runs, by
      typing on the Windows runner while a program only computes (prints
      nothing) and while it prints slowly, and fix what is Kodevi's.
+
+## Round 40
+
+Started on the owner's standing word (2026-12-18). Built from the round
+39 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [x] Find where keys wait while a program runs. Two more real-window
+      typing checks on the Windows runner (commit c37eef6): a program
+      that only does sums, 1.4 ms per key (as with nothing running); a
+      program that prints ten lines a second, 13.4 ms; a program that
+      prints as fast as it can, 79 ms. So the wait comes from the
+      output, not from a busy program.
+- [x] Fix what is Kodevi's. The Çıktı panel was one paragraph of up to
+      60,000 letters, laid out again in full for every new group of
+      lines. Each line is now its own paragraph, kept by its number in
+      the run, so only new lines are laid out (D-095). Test
+      `a_line_keeps_its_number_when_older_lines_go`. Three Çıktı
+      snapshots changed: the calm last line sits a pixel or two higher;
+      looked at. Result: ten lines a second 6–9.5 ms per key; as fast as
+      it can still 63–82 ms over three runs (the runner's numbers move a
+      lot from run to run).
+- [x] Same fast-printing check with the software renderer (commit
+      028e44b; my first try copied a program the check before had typed
+      into, so it failed, and was fixed): 37 ms per key. The runner has
+      no graphics card, so the graphics card renderer draws in software
+      there; most of what is left is drawing, not Kodevi's work.
+- [x] PERFORMANS.md, DECISIONS.md and the round 40 summary.
+
+### Not tested (round 40)
+
+- Not measured on a computer with a real graphics card, where drawing
+  should be much faster; the 63–82 ms is from a runner without one.
+- The runner's numbers move a lot between runs (for example 255–635 ms
+  for the 20,000-line program), so small changes cannot be told apart.
+- Once, the PDF check failed because GitHub's own package server
+  refused a download; it passed on the next push with no change to it.
+
+### Round 40 summary
+
+- **What changed:** the Çıktı panel now lays out only the new lines, so
+  typing while a program prints slowly is quicker (13 ms to 6–9.5 ms per
+  key on the online Windows machine). With a program printing as fast as
+  it can, typing still waits, mostly for drawing on that machine.
+- **Simplicity check:** nothing on screen changed apart from the last
+  line's height.
+- **What was removed:** nothing.
+- **Not tested:** see above.
+- **Questions:** none.
+- **Next steps:**
+  1. Owner: hand-test on Windows from docs/TEST-LISTESI.md; the line
+     about typing while `while True: print("x")` runs tells whether it
+     is quick on a real PC.
+  2. Next round: when Windows offers only its software graphics driver
+     (no real graphics card, as on the runner and on some school PCs),
+     check whether Kodevi should draw with its own software renderer
+     instead, by timing both on the runner.

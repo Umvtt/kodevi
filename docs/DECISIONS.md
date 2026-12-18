@@ -1832,3 +1832,19 @@ later starts read the fonts from Windows' memory in about 10 ms.
   shows at once.
 - **How:** a std thread with `futures` from iced (`iced::futures`); no
   new dependency.
+
+## D-095 The Çıktı panel is one paragraph per line (2026-12-18)
+
+- **What:** each printed line is its own paragraph, kept by its number in
+  the run (`Output::numbered_lines`, an iced `keyed_column`), instead of
+  one paragraph for the whole output. "En eski satırlar silindi." and the
+  calm last line are paragraphs of their own.
+- **Why:** with one paragraph, every new line made the whole output (up
+  to 60,000 letters, D-092) be laid out again. On the Windows runner,
+  typing while a program printed ten lines a second went from 13.4 ms to
+  6–9.5 ms per key. While a program prints as fast as it can, keys still
+  take 63–82 ms there; the same check with the software renderer takes
+  37 ms, so most of what is left is drawing on a runner with no graphics
+  card (see round 40 in ILERLEME.md).
+- **Cost:** the calm last line now has the interface font's own line
+  height, so it sits a pixel or two higher in the Çıktı snapshots.
