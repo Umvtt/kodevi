@@ -3,7 +3,8 @@
 //! (docs/SADE-TASARIM.md).
 
 use iced::widget::{
-    Space, button, column, container, mouse_area, opaque, row, svg, text, text_input, tooltip,
+    Space, button, column, container, mouse_area, opaque, row, stack, svg, text, text_input,
+    tooltip,
 };
 use iced::{Alignment, Element, Fill, Length};
 use kodevi_i18n::t;
@@ -206,12 +207,22 @@ pub fn top_bar(app: &Kodevi) -> Element<'_, Message> {
     } else {
         ""
     };
-    bar = bar.push(
-        text(state)
+    // The word always takes the room of the longest one, so the Kod/Akış
+    // switch next to it stays still when "Kaydedildi" comes and goes.
+    let longest = [t!("ust.ornek"), t!("ust.kaydedildi")]
+        .into_iter()
+        .max_by_key(|w| w.chars().count())
+        .unwrap_or_default();
+    let word = |w: &'static str, c: iced::Color| {
+        text(w)
             .size(m.ui_font_size)
-            .style(style::text_color(color(p.muted_text)))
-            .wrapping(text::Wrapping::None),
-    );
+            .style(style::text_color(c))
+            .wrapping(text::Wrapping::None)
+    };
+    bar = bar.push(stack![
+        word(longest, iced::Color::TRANSPARENT),
+        word(state, color(p.muted_text)),
+    ]);
     bar = bar.push(Space::new().width(Fill));
     bar = bar.push(super::flow::mode_switch(app));
     bar = bar.push(Space::new().width(Fill));
