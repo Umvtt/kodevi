@@ -2937,3 +2937,58 @@ same hard rules and conventions.
   2. Next round: time typing in the code while a program is still
      printing (does the window stay quick to answer keys), on the
      Windows runner, and fix it if keys wait.
+
+## Round 39
+
+Started on the owner's standing word (2026-12-18). Built from the round
+38 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [x] Time typing in the code while a program is still printing, on the
+      Windows runner. `Test-KeyTiming` can now start the program with F5
+      first and stop it with Shift+F5 after the keys; the new run types
+      200 keys while a program prints as fast as it can. Nothing locks
+      the code during a run, and all 200 keys were saved. First result
+      (commit 0557dc7): 67.1 ms on average from sending a key to the
+      drawn code (1–2 ms with nothing running), the slowest 108 ms; 395
+      window steps over 8 ms, nearly all laying out the window.
+- [x] Fix it if keys wait. A helper thread (`run::gathered`) now hands
+      the run's output to the window at once after a quiet moment and
+      otherwise at most every 50 ms (D-094, in place of the
+      `ready_chunks` of D-093). Tests
+      `events_are_gathered_in_order_and_end_with_the_run` and
+      `a_line_after_a_quiet_moment_comes_at_once`. Result (commit
+      03784d3): the window's own long steps fell from 395 to 43, and the
+      20,000-line program took 0.26 s. **The keys did not get faster:
+      64.9 ms on average, the slowest 124 ms.** Kodevi gets each key
+      45–62 ms after it is sent, so the wait is before Kodevi's own work.
+      Not fixed this round.
+- [x] PERFORMANS.md, TEST-LISTESI and the round 39 summary.
+
+### Not tested (round 39)
+
+- Why the keys reach Kodevi late while a program prints: the busy
+  Python program (already at below-normal priority), the pipe readers,
+  or Windows handing the keys over late on a loaded runner. Not measured
+  apart yet.
+- Measured only on the GitHub Windows runner, not on a school computer.
+- On the Windows build job, two older timing tests of the runner
+  (`a_quiet_busy_program_is_reported_as_long_running` and
+  `a_sleeping_or_waiting_program_is_not_long_running`) failed once
+  because Python took more than their 1 s to print its first line; that
+  code did not change this round, and the job was run again.
+
+### Round 39 summary
+
+- **What changed:** while a program prints without stopping, the window
+  does about a tenth of the work it did. Typing during that is still
+  about 65 ms per key on the online Windows machine.
+- **Simplicity check:** nothing on screen changed.
+- **What was removed:** nothing.
+- **Not tested:** see above.
+- **Questions:** none.
+- **Next steps:**
+  1. Owner: hand-test on Windows from docs/TEST-LISTESI.md.
+  2. Next round: find where the keys wait while a program runs, by
+     typing on the Windows runner while a program only computes (prints
+     nothing) and while it prints slowly, and fix what is Kodevi's.
