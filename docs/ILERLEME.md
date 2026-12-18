@@ -2286,3 +2286,16 @@ each screen; fits 1366×768 at 100 % and 125 %.
 2. Look-over part two: the same check for the day and high-contrast
    themes at 125 %, and for the smallest window (1024×640), fixing what
    is out of line there.
+
+## Round 27
+
+Started on the owner's standing word (2026-12-18). Built from the round
+26 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [ ] Look over every screen in the day and high-contrast themes at
+      125 %, and in the smallest window (1024×640) at 100 %, against the
+      simplicity checklist, and list what is out of line or cut off.
+- [ ] Fix the listed problems, smallest change first, and render the
+      pictures again to check each fix.
+- [ ] Pictures, TEST-LISTESI, CHANGELOG and the round 27 summary.
