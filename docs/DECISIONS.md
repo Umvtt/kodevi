@@ -2325,3 +2325,17 @@ later starts read the fonts from Windows' memory in about 10 ms.
 - **Not added:** a line saying Kodevi checks for updates by itself once a
   day. It is true (docs/AG-ISTEKLERI.md), but with it the update button
   was cut off at 125 %, and the button works the same either way.
+
+## D-121 ☰ menu: Alıştırmalar, a clearer Hızlı dene, an "i" for hakkında (2026-12-18)
+
+- **Alıştırmalar in ☰.** D-077 says the side cards open from ☰, but only
+  Rehber and Ayarlar were there. With a program open, the only way to the
+  exercises was back to Başlangıç. It now sits under Python Rehberi.
+- **"Hızlı dene (tek satır Python)".** The name alone did not say what it
+  opens; the bottom tab keeps its short name.
+- **Kodevi hakkında** had the same warning icon as errors and Hatalarım.
+  It now has Lucide's "info" icon (`assets/icons/info.svg`, the circle
+  with "i", under the Lucide ISC licence already listed).
+- **Not added:** a plain "Kaydet". Programs save themselves ("Kaydedildi"
+  in the top bar), and Ctrl+S still works for those who press it.
+- **Size:** the menu with a program open still fits at 125 % on 1366×768.

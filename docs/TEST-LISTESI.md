@@ -214,3 +214,4 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 - [ ] Alıştırmalar'dan "Selam ver"i aç: Örnekler'in altında "Girdi isterken yazdığın soru (örneğin “Adın ne?”) kontrolde sayılmaz." yazmalı. `ad = input("Adın ne? ")` ve `print("Merhaba, " + ad + "!")` yazıp Kontrol et'e bas: bütün kontroller geçmeli.
 - [ ] Kodevi'yi hiç kullanılmamış bir Windows hesabında aç: Başlangıç'ta Alıştırmalar kartı "10 kısa alıştırma, kolaydan zora." ve Hatalarım kartı "Henüz bir hatan yok." demeli. Bir alıştırma çözünce kart "10 alıştırmadan 1 tanesini çözdün." olmalı.
 - [ ] Ayarlar'ı aç: "Kodun yanında akış resmi" kutusunun altında "Kodun sağında programın şekli görünür." yazmalı. Windows ölçeği %125 iken Kodevi'yi kaldır'a kadar her şey kaydırmadan görünmeli.
+- [ ] Bir program açıkken ☰ menüsünü aç: Python Rehberi'nin altında Alıştırmalar olmalı ve basınca alıştırma kartı açılmalı. Kodevi hakkında'nın yanında "i" simgesi olmalı.

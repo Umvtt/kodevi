@@ -47,6 +47,8 @@ pub enum Icon {
     Menu,
     Pencil,
     Send,
+    /// "i" in a circle: Kodevi hakkında.
+    Info,
 }
 
 impl Icon {
@@ -56,6 +58,7 @@ impl Icon {
             Icon::Search => include_bytes!("../../../assets/icons/search.svg"),
             Icon::Workflow => include_bytes!("../../../assets/icons/workflow.svg"),
             Icon::CircleAlert => include_bytes!("../../../assets/icons/circle-alert.svg"),
+            Icon::Info => include_bytes!("../../../assets/icons/info.svg"),
             Icon::CircleCheck => include_bytes!("../../../assets/icons/circle-check.svg"),
             Icon::Settings => include_bytes!("../../../assets/icons/settings.svg"),
             Icon::FilePlus => include_bytes!("../../../assets/icons/file-plus.svg"),

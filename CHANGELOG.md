@@ -2,6 +2,8 @@
 
 ## Yayımlanmadı
 
+- **☰ menü:** Alıştırmalar artık menüde; Hızlı dene "tek satır Python"
+  olduğunu söylüyor; Kodevi hakkında uyarı işareti yerine "i" simgesiyle.
 - **Ayarlar:** "Kodun yanında akış resmi" kutusunun altında ne gösterdiği
   yazıyor; sayfa biraz kısaldı ve %125 ölçekte de kaydırmadan sığıyor.
 - **Başlangıç:** İlk gün Alıştırmalar kartı "0 tanesini çözdün" yerine

@@ -375,6 +375,14 @@ pub fn menu(app: &Kodevi) -> Option<Element<'_, Message>> {
         "Ctrl+Shift+R",
         Message::TogglePanel(Panel::Rehber),
     ));
+    // With a program open, Başlangıç's card was the only way to the
+    // exercises (D-121).
+    items.push(item(
+        Icon::GraduationCap,
+        t!("menu.alistirmalar"),
+        "",
+        Message::TogglePanel(Panel::Alistirmalar),
+    ));
     items.push(line());
     items.push(item(
         Icon::Settings,
@@ -389,7 +397,7 @@ pub fn menu(app: &Kodevi) -> Option<Element<'_, Message>> {
         Message::PaletteOpen,
     ));
     items.push(item(
-        Icon::CircleAlert,
+        Icon::Info,
         t!("menu.hakkinda"),
         "",
         Message::AboutOpen,

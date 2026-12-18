@@ -4043,3 +4043,37 @@ same hard rules and conventions.
      at 125 % scale.
   2. Next round: read the ☰ menu as a student: is each item's name clear,
      and is any item not needed?
+
+## Round 66
+
+Started on the owner's standing word (2026-12-18). Built from the round
+65 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [x] Read the ☰ menu as a student, with a program open and on
+      Başlangıç.
+- [x] With a program open there was no way to the exercises but going
+      back to Başlangıç. Alıştırmalar is now in ☰ (D-121).
+- [x] "Hızlı dene" now says "(tek satır Python)".
+- [x] Kodevi hakkında had the warning icon; it now has an "i".
+- [x] A plain "Kaydet" was weighed and not added: programs save
+      themselves and Ctrl+S still works.
+
+### Not tested (round 66)
+
+- Checked in pictures at 100 % and 125 % (the menu fits), not on a real
+  Windows screen.
+
+### Round 66 summary
+
+- **What changed:** one more menu item, a clearer name, a better icon.
+- **Simplicity check:** one item added; it opens a card that was already
+  there.
+- **What was removed:** nothing.
+- **Not tested:** see above.
+- **Questions:** none.
+- **Next steps:**
+  1. Owner: hand-test on Windows from docs/TEST-LISTESI.md: open
+     Alıştırmalar from ☰ with a program open.
+  2. Next round: read the Hızlı dene tab as a student: is it clear what
+     to type and what comes back?
