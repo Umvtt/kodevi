@@ -60,8 +60,13 @@ pub fn commands(app: &Kodevi) -> Vec<Entry> {
         message,
     };
     let mut list = vec![
-        entry(t!("komut.yeni-dosya"), "Ctrl N", "", Message::NewFile),
-        entry(t!("komut.dosya-ac"), "Ctrl O", "", Message::OpenFile),
+        entry(t!("komut.yeni-dosya"), "Ctrl N", "dosya", Message::NewFile),
+        entry(
+            t!("komut.dosya-ac"),
+            "Ctrl O",
+            "dosya program",
+            Message::OpenFile,
+        ),
     ];
     if let Some(doc) = app.active_document() {
         let id = doc.id;
@@ -254,7 +259,7 @@ pub fn commands(app: &Kodevi) -> Vec<Entry> {
         entry(
             t!("komut.hatalar"),
             "Ctrl Shift M",
-            "panel hata",
+            "panel hata hatalar defter",
             Message::TogglePanel(Panel::Hatalar),
         ),
         entry(

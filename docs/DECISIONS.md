@@ -1773,3 +1773,16 @@ also needed for letters our own two fonts lack, such as emoji.
 
 A cold start like this comes after installing or after Windows starts;
 later starts read the fonts from Windows' memory in about 10 ms.
+
+## D-091 One word for each thing on screen (2026-12-18)
+
+- The error side panel is "Hatalarım" everywhere: the panel title, the
+  start screen card and the command list. Before, it was "Hatalar" on the
+  panel and "Hatalarım" elsewhere.
+- The command list uses the menu's words: "Yeni program" and "Aç". The
+  word "dosya" still finds them.
+- A Python string is "metin" everywhere, as the writing guide, the
+  Rehber, the error rules and the exercises already said. The variable
+  type label and the flowchart's Girdi form said "yazı" before.
+- The writing guide now says "ondalık sayı", the word the app already
+  used everywhere.

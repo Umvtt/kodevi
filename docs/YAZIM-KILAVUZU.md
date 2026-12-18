@@ -33,7 +33,7 @@ güncellenir.
 | --- | --- |
 | variable | değişken |
 | string | metin (karakter dizisi) |
-| integer / float | tam sayı / ondalıklı sayı |
+| integer / float | tam sayı / ondalık sayı |
 | list / dictionary | liste / sözlük |
 | loop | döngü |
 | condition | koşul (şart) |

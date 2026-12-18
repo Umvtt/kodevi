@@ -2395,3 +2395,61 @@ each screen; fits 1366×768 at 100 % and 125 %.
 2. Wording look-over: read every button, title and message on the start
    screen, Kod, Akış diyagramı, the side panels and the dialogs, and
    shorten anything long or technical so a 12-year-old understands it.
+
+## Round 29
+
+Started on the owner's standing word (2026-12-18). Built from the round
+28 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [x] Wording look-over: read every button, title and message in
+      `crates/kodevi-i18n/locales/tr.toml` and list what is long,
+      technical or named two ways. Found:
+      - The error side panel had two names: "Hatalar" on the panel,
+        "Hatalarım" on the start screen and in the command list
+        ("Hatalarım'ı aç ya da kapat").
+      - The command list said "Yeni dosya" and "Dosya aç" where the menu
+        and the start screen say "Yeni program" and "Aç".
+      - A Python string was "yazı" in the variable type label and the
+        flowchart's Girdi form, but "metin" in the writing guide, the
+        Rehber, the error rules and the exercises.
+      - The writing guide said "ondalıklı sayı"; the app says "ondalık
+        sayı" everywhere.
+      - Three messages used words a 12-year-old would not know: "karışık
+        satır sonları … CRLF olacak", "Geçersiz ifade" and "Ham Python
+        çıktısı".
+      - Left as is: "Hata Defteri" stays as the heading of the list
+        inside Hatalarım, since it names the list, not the panel.
+- [x] Fix the listed problems, smallest change first: one word each
+      (D-091), and plainer words for the three messages. "dosya" still
+      finds Yeni program and Aç in the command list.
+- [x] Pictures, TEST-LISTESI, CHANGELOG and the round 29 summary.
+
+### Not tested (round 29)
+
+- No picture shows the line-ending note or the regex error; their new
+  words were only read in the text file.
+- Whether "metin" matches the words a teacher uses in class was not
+  asked; it follows the writing guide.
+
+### Round 29 summary
+
+**What changed:** each thing has one name on every screen (Hatalarım,
+Yeni program, Aç, metin), and three messages use plain words.
+
+**Simplicity check:** nothing new to press; same number of things on
+each screen; fits 1366×768 at 100 % and 125 %.
+
+**What was removed:** the second names; the line-ending type (CRLF/LF)
+from the note.
+
+**Not tested (round 29):** see "Not tested (round 29)" above.
+
+**Questions:** none.
+
+**Next steps I'd suggest:**
+1. Hand-test 0.1.7 on a school PC with docs/TEST-LISTESI.md (owner).
+2. Empty and first-time look-over: open each side panel, tab and dialog
+   with nothing in it yet (no programs, no errors, no exercises solved,
+   empty flowchart) and make sure each says in one line what to do
+   first.

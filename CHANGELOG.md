@@ -2,6 +2,12 @@
 
 ## Yayımlanmadı
 
+- **Her şeyin tek bir adı:** Hata paneli her yerde "Hatalarım" diye
+  geçiyor; komut listesindeki "Yeni program" ve "Aç" menüdekiyle aynı.
+  Değişkenlerin türü ve akış diyagramındaki Girdi kartı, Rehber ve hata
+  kartları gibi "metin" diyor.
+- **Daha sade mesajlar:** Satır sonları, düzenli ifade hatası ve Python'un
+  kendi mesajı daha anlaşılır sözlerle anlatılıyor.
 - **Klavyeyle Python Rehberi:** Ctrl+Shift+R ile açılan Python Rehberi
   artık hemen aramaya hazır; Enter ilk sonucu açıyor.
 - **Ad değiştirirken belli olan alan:** Başlangıç ekranında bir programın

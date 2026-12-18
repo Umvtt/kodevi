@@ -553,7 +553,7 @@ pub(crate) struct Crash {
     pub doc: Option<(u64, u64)>,
     /// The floating card is on screen.
     pub open: bool,
-    /// "Ham Python çıktısı" is unfolded.
+    /// "Python'un kendi mesajı" is unfolded.
     pub raw: bool,
     /// "Düzelt": a one-line fix, when the error has a certain one.
     pub fix: Option<kodevi_errors::Fix>,
@@ -3064,12 +3064,7 @@ impl Kodevi {
                 .unwrap_or(kodevi_editor::encoding::LineEnding::native());
             doc.stamp = Some(loaded.stamp);
             if decoded.mixed_line_endings {
-                let kind = doc.line_ending.label();
-                self.notice = Some(Notice::info(t!(
-                    "dosya.karisik-satir-sonu",
-                    ad = name,
-                    tur = kind
-                )));
+                self.notice = Some(Notice::info(t!("dosya.karisik-satir-sonu", ad = name)));
             }
         }
     }
