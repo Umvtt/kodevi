@@ -410,8 +410,10 @@ function Test-Flowchart([string]$name, [string]$file, [int]$minShapes, [int]$sec
 # drawing the code again, and writes the average and the slowest key once
 # 200 keys are drawn; it writes this only because the test asks for it.
 # The test also counts from sending each key (round 23).
+# With $printing, the program is started with F5 first and keeps printing
+# while the keys are typed; it is stopped with Shift+F5 after (round 39).
 # Only a hang or a lost key fails; the times are only written down.
-function Test-KeyTiming([string]$name, [string]$file) {
+function Test-KeyTiming([string]$name, [string]$file, [bool]$printing = $false) {
     Write-Step "Real-window typing speed: $name"
     Stop-Kodevi
     $steps = Join-Path $artifacts "yazma-hizi-$name.txt"
@@ -447,6 +449,12 @@ function Test-KeyTiming([string]$name, [string]$file) {
         if (-not $inCode) {
             [KodeviKeys]::Chord(@(0x11, 0x10), 0x41) # Ctrl+Shift+A
             Start-Sleep -Milliseconds 800
+        }
+        if ($printing) {
+            [KodeviKeys]::Chord(@(), 0x74) # F5
+            Wait-Until { (& $text) -match '(?m)^program-basladi ' } 30 "the $name program starts"
+            Start-Sleep -Seconds 1
+            Assert (-not ((& $text) -match '(?m)^program-bitti-')) "the $name program still prints when typing starts"
         }
         # When each key was sent, by the same clock Kodevi writes (round 23).
         $sent = New-Object 'System.Collections.Generic.List[long]'
@@ -511,6 +519,11 @@ function Test-KeyTiming([string]$name, [string]$file) {
                     "$($_.Groups[1].Value) $([int64]$_.Groups[2].Value - $sent[0])"
                 })
         Write-Host "$name typing: saves and title changes (ms after the first key): $($events -join ', ')"
+        if ($printing) {
+            Assert (-not ((& $text) -match '(?m)^program-bitti-')) "the $name program printed the whole time the keys were typed"
+            [KodeviKeys]::Chord(@(0x10), 0x74) # Shift+F5
+            Wait-Until { (& $text) -match '(?m)^program-bitti-[a-z]+ ' } 30 "the $name program stops"
+        }
         [KodeviKeys]::Chord(@(0x11), 0x53) # Ctrl+S
         $saved = @{ Text = '' }
         Wait-Until {
@@ -914,6 +927,11 @@ try {
     $env:ICED_BACKEND = 'tiny-skia'
     try { Test-KeyTiming 'uzun-yazilim' $softTyping }
     finally { Remove-Item Env:ICED_BACKEND -ErrorAction SilentlyContinue }
+    # Typing while a program keeps printing (round 39): the program prints
+    # as fast as it can for 60 seconds, and is stopped after the keys.
+    $printTyping = Join-Path $smoke 'yazma-cikti.py'
+    [IO.File]::WriteAllText($printTyping, "import time`nbitis = time.time() + 60`ni = 0`nwhile time.time() < bitis:`n    print(`"satir`", i)`n    i += 1`n", (New-Object System.Text.UTF8Encoding $false))
+    Test-KeyTiming 'cikti-akarken' $printTyping $true
 
     # 2 ------------------------------------------------------------------
     Write-Step 'Failure paths'
