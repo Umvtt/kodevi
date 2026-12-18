@@ -930,12 +930,14 @@ try {
     # Typing while a program keeps printing (round 39): the program prints
     # as fast as it can for 60 seconds, and is stopped after the keys.
     $printTyping = Join-Path $smoke 'yazma-cikti.py'
-    [IO.File]::WriteAllText($printTyping, "import time`nbitis = time.time() + 60`ni = 0`nwhile time.time() < bitis:`n    print(`"satir`", i)`n    i += 1`n", (New-Object System.Text.UTF8Encoding $false))
+    $printProgram = "import time`nbitis = time.time() + 60`ni = 0`nwhile time.time() < bitis:`n    print(`"satir`", i)`n    i += 1`n"
+    [IO.File]::WriteAllText($printTyping, $printProgram, (New-Object System.Text.UTF8Encoding $false))
     Test-KeyTiming 'cikti-akarken' $printTyping $true
     # The same with the software renderer (round 40): the runner has no
     # graphics card, so this tells the drawing apart from Kodevi's work.
+    # A fresh copy: the check above typed a comment into the first line.
     $printSoft = Join-Path $smoke 'yazma-cikti-yazilim.py'
-    Copy-Item $printTyping $printSoft
+    [IO.File]::WriteAllText($printSoft, $printProgram, (New-Object System.Text.UTF8Encoding $false))
     $env:ICED_BACKEND = 'tiny-skia'
     try { Test-KeyTiming 'cikti-akarken-yazilim' $printSoft $true }
     finally { Remove-Item Env:ICED_BACKEND -ErrorAction SilentlyContinue }
