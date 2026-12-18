@@ -2,6 +2,10 @@
 
 ## Yayımlanmadı
 
+- **Ayarlar:** Yazı boyutu artık "Kodun yazı boyutu" ve − ile + arasında
+  seçilen boyutta küçük bir kod örneği var; basınca hemen büyüyüp
+  küçülüyor. Türkçe / Python seçiminin altında bir adımın diyagramda
+  nasıl yazılacağı gösteriliyor.
 - **Başlangıç:** Henüz programı olmayan öğrenciye "kaldığın yerden devam
   et" yerine örneklerle başlaması söyleniyor ve ilk açılacak örnek
   gösteriliyor. Örnek kartlarının altındaki satır artık her örneğin ne

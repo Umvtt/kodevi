@@ -96,14 +96,19 @@ fn settings(app: &Kodevi) -> Element<'_, Message> {
             .style(style::button(app.theme, ButtonKind::Secondary))
             .on_press(Message::CodeSize(change))
     };
+    // Between − and + sits a short line of code at the chosen size, so the
+    // buttons show their effect here even when no program is open (D-108).
+    let size_sample = container(text("x = 5").size(app.code_size).font(fonts::CODE))
+        .center_x(Fill)
+        .padding([m.space(2), m.space(2)])
+        .style(style::surface(
+            color(p.background),
+            Some(color(p.border)),
+            m.radius_small,
+        ));
     let size_row = row![
         size_button("−", SizeChange::Smaller),
-        container(
-            text(t!("ayarlar.piksel", boyut = app.code_size as u32))
-                .size(m.ui_font_size)
-                .font(fonts::UI_MEDIUM)
-        )
-        .center_x(Fill),
+        size_sample,
         size_button("+", SizeChange::Larger),
     ]
     .spacing(m.space(2))
@@ -124,6 +129,11 @@ fn settings(app: &Kodevi) -> Element<'_, Message> {
         words_button(t!("akis.python"), Words::Python),
     ]
     .spacing(m.space(2));
+    // How one step reads with the chosen words, taken from a real chart so
+    // it always matches the diagram (D-108).
+    let words_sample = text(t!("ayarlar.akis-ornek", kutu = words_example(app.words)))
+        .size(m.ui_font_size - 1.0)
+        .style(style::text_color(color(p.muted_text)));
 
     let small_chart = checkbox(app.preview)
         .label(t!("ayarlar.kucuk-akis"))
@@ -137,7 +147,7 @@ fn settings(app: &Kodevi) -> Element<'_, Message> {
         column![
             column![group_title(t!("ayarlar.tema")), themes].spacing(m.space(2)),
             column![group_title(t!("ayarlar.yazi-boyutu")), size_row].spacing(m.space(2)),
-            column![group_title(t!("ayarlar.akis")), words_row].spacing(m.space(2)),
+            column![group_title(t!("ayarlar.akis")), words_row, words_sample].spacing(m.space(2)),
             column![group_title(t!("ayarlar.kod")), small_chart].spacing(m.space(2)),
             // On an installed Kodevi, "Kodevi'yi kaldır…" is a quiet button
             // under the update button; its question says the programs stay
@@ -178,6 +188,20 @@ fn settings(app: &Kodevi) -> Element<'_, Message> {
     // Same background as the other side panels and the panel title above.
     .height(Fill)
     .into()
+}
+
+/// The words one `print` step shows in the diagram with `words`.
+pub(crate) fn words_example(words: Words) -> String {
+    let chart = kodevi_akis::chart::chart("print(x)\n");
+    chart.diagrams[0]
+        .nodes
+        .iter()
+        .find(|node| node.target.is_some())
+        .map(|node| match words {
+            Words::Turkish => node.turkish.clone(),
+            Words::Python => node.python.clone(),
+        })
+        .unwrap_or_default()
 }
 
 /// One theme as a small picture with its name under it.
@@ -308,4 +332,15 @@ fn theme_picture<'a>(
         ))
         .clip(true)
         .into()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_words_example_follows_the_chosen_words() {
+        assert_eq!(words_example(Words::Turkish), "Yaz: x");
+        assert_eq!(words_example(Words::Python), "print(x)");
+    }
 }

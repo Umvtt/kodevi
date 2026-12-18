@@ -3559,3 +3559,45 @@ same hard rules and conventions.
   2. Next round: read the Ayarlar (settings) panel as a student: is
      every setting clear, and does each one show its effect right away?
 
+
+## Round 53
+
+Started on the owner's standing word (2026-12-18). Built from the round
+52 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [x] Read every Ayarlar setting as a student. Tema shows its effect at
+      once; the size buttons change only the code and showed nothing on
+      the start page; Türkçe / Python did not say what it changes
+      (D-108).
+- [x] The size title says "Kodun yazı boyutu", and a code sample at the
+      chosen size sits between − and + instead of "15 px".
+- [x] Under Türkçe / Python, one line shows how a step reads ("Yaz: x"
+      or "print(x)"), taken from a real chart.
+- [x] Shortened the small-chart checkbox to one line, so the panel still
+      fits at 1366×768 at 125 % with "Kodevi'yi kaldır…" shown.
+- [x] Looked at the panel at 100 % and 125 %, and at the largest code
+      size with Python words.
+
+### Not tested (round 53)
+
+- Only on self-rendered pictures; not shown to a student.
+- At 125 % the panel's scroll bar shows although everything fits; I did
+  not check whether it showed before this round.
+
+### Round 53 summary
+
+- **What changed:** the size and diagram-words settings show what they
+  change, right inside the panel.
+- **Simplicity check:** no new setting or button; the number was
+  replaced by the sample.
+- **What was removed:** "15 px" and the second line of the small-chart
+  checkbox.
+- **Not tested:** see above.
+- **Questions:** none.
+- **Next steps:**
+  1. Owner: hand-test on Windows from docs/TEST-LISTESI.md: press + and −
+     in Ayarlar and switch Türkçe / Python.
+  2. Next round: read the Hatalarım panel as a student: does each saved
+     error say what went wrong and how to fix it, and can they find the
+     line again?

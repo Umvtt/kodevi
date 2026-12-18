@@ -201,3 +201,4 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 - [ ] "Yeni sürüm hazır" notunda "Sonra"ya bas: not kapanmalı, Ayarlar'da "Yeniden başlat ve güncelle" kalmalı.
 - [ ] Başlat menüsündeki "Kodevi'yi kaldır" ile kaldır: Kodevi silinmeli, Belgeler\Kodevi içindeki programların yerinde kalmalı.
 - [ ] Taşınabilir (Portable.zip) sürümü bir klasöre aç ve çalıştır: kurulum istemeden açılmalı.
+- [ ] Ayarlar'da + ve −'ye bas: aradaki `x = 5` hemen büyüyüp küçülmeli. Türkçe / Python'a bas: altındaki satır "Yaz: x" ile "print(x)" arasında değişmeli.

@@ -2113,3 +2113,25 @@ later starts read the fonts from Windows' memory in about 10 ms.
 - **How kept:** text only; the kept `baslangic` screen (with programs)
   shows the new card lines.
 
+
+## D-108 Ayarlar shows what each choice changes (2026-12-18)
+
+- **What:** read as a student, two settings did not say what they change.
+  - The size buttons change only the code, but the title said "Yazı
+    boyutu" and the middle said "15 px". On the start page nothing on
+    screen moved when they pressed + or −.
+  - "Akış diyagramındaki sözler: Türkçe / Python" gave no hint of what
+    the diagram would say.
+- **Now:**
+  - The title says "Kodun yazı boyutu", and between − and + sits
+    `x = 5` in the code font at the chosen size, so each press shows its
+    effect at once. "px" is gone.
+  - Under Türkçe / Python one muted line says how one step reads, taken
+    from a real chart of `print(x)` ("Yaz: x" or "print(x)"), so it
+    always matches the diagram.
+  - The small-chart checkbox reads "Kodun yanında akış resmi" and fits
+    on one line; the title "Kod görünümü" says where it shows.
+- **Why this shape:** the panel must still fit at 1366×768 at 125 %
+  (D-083), so the sample replaces the number instead of adding a box,
+  and the shorter checkbox line pays for the new hint line.
+- **How kept:** the `ayarlar` screen; a test checks both sample lines.

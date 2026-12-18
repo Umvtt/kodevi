@@ -80,12 +80,12 @@ bos-aciklama = "Yazarken ya da çalıştırırken bir sorun çıkarsa, Kodevi on
 
 [ayarlar]
 tema = "Tema"
-yazi-boyutu = "Yazı boyutu"
+yazi-boyutu = "Kodun yazı boyutu"
 akis = "Akış diyagramındaki sözler"
+akis-ornek = "Bir adım şöyle yazılır: {kutu}"
 kod = "Kod görünümü"
-kucuk-akis = "Kodun yanında küçük akış resmini göster"
+kucuk-akis = "Kodun yanında akış resmi"
 guncelleme = "Güncellemeler"
-piksel = "{boyut} px"
 
 [ornek]
 toplam = "1'den n'ye toplam"
