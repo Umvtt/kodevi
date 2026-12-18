@@ -22,10 +22,12 @@ pub enum Command {
     Uninstall,
     /// Check every Hata Yardımcısı rule and run its example.
     RulesTest,
+    /// List the graphics adapters and time the check (round 41).
+    GraphicsCheck,
 }
 
 const USAGE: &str = "usage: kodevi [--yazilim-cizimi] [file.kdv | file.py] | kodevi --guncelle | kodevi --surum \
-| kodevi --kaldir | kodevi rules test \
+| kodevi --kaldir | kodevi --cizim-denetimi | kodevi rules test \
 | kodevi --snapshot <screen> [--tema gece|gunduz|yuksek-kontrast] [--boyut 1366x768] \
 [--olcek 1.5] [--cikti file.png]";
 
@@ -44,6 +46,9 @@ pub fn parse(args: &[String]) -> Result<Command, String> {
     }
     if args.iter().any(|a| a == "--surum") {
         return Ok(Command::Version);
+    }
+    if args.iter().any(|a| a == "--cizim-denetimi") {
+        return Ok(Command::GraphicsCheck);
     }
     if args.first().map(String::as_str) == Some("rules") {
         return match args.get(1).map(String::as_str) {
@@ -240,6 +245,14 @@ mod tests {
 
     fn args(list: &[&str]) -> Vec<String> {
         list.iter().map(|a| a.to_string()).collect()
+    }
+
+    #[test]
+    fn the_graphics_check_opens_no_window() {
+        assert!(matches!(
+            parse(&args(&["--cizim-denetimi"])),
+            Ok(Command::GraphicsCheck)
+        ));
     }
 
     #[test]

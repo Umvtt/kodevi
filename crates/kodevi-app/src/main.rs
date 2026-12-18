@@ -14,12 +14,15 @@
 //! - `kodevi --surum`: prints the built and the installed version.
 //! - `kodevi --kaldir`: asks, then uninstalls Kodevi (the Start menu's
 //!   "Kodevi'yi kaldır" entry starts this).
+//! - `kodevi --cizim-denetimi`: lists the graphics adapters and whether they
+//!   are all software stand-ins, with the time the check took.
 //! - `kodevi rules test`: checks every Hata Yardımcısı rule and runs its
 //!   example program (CI runs it).
 
 // No console window behind the editor on Windows.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod cizim;
 mod cli;
 
 use std::process::ExitCode;
@@ -39,6 +42,7 @@ fn main() -> ExitCode {
         Ok(cli::Command::Update) => cli::update(),
         Ok(cli::Command::Version) => cli::version(),
         Ok(cli::Command::RulesTest) => cli::rules_test(),
+        Ok(cli::Command::GraphicsCheck) => cizim::report(),
         Ok(cli::Command::Uninstall) => {
             if kodevi_ui::uninstall::ask_and_uninstall() {
                 ExitCode::SUCCESS

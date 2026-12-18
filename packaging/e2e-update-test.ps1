@@ -870,6 +870,18 @@ try {
     [IO.File]::WriteAllText($kdv, $code, (New-Object System.Text.UTF8Encoding $false))
     Test-Window 'kdv' $kdv $false $true
     Assert (-not (Test-Path $marker)) 'opening a .kdv file does not run it'
+    # What graphics adapters Kodevi's renderer sees, and how long it takes
+    # to ask (round 41). Only written down: the runner has no graphics card.
+    Write-Step 'Graphics adapters'
+    $cards = (Get-CimInstance Win32_VideoController | ForEach-Object { $_.Name }) -join '; '
+    Write-Host "Windows lists these display adapters: $cards"
+    foreach ($try in 1..3) {
+        $clock = [Diagnostics.Stopwatch]::StartNew()
+        $result = Invoke-Kodevi @('--cizim-denetimi')
+        Write-Host "graphics check $try took $($clock.ElapsedMilliseconds) ms as a whole process"
+        Assert ($result.Code -eq 0) 'the graphics check exits with 0'
+        Assert ($result.Output -match 'hepsi: (yok|yalniz-yazilim|kart) in \d+ ms') 'the graphics check gives a verdict'
+    }
     # The same window drawn by the software renderer, the one iced falls
     # back to on a PC whose graphics card cannot be used (D-089). It must
     # open and draw; its memory shows what Kodevi itself uses, without the
