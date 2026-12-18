@@ -108,7 +108,7 @@ pub fn view<'a>(app: &'a Kodevi, doc: &'a Document) -> Element<'a, Message> {
         }
         None => Space::new().width(Fill).height(Fill).into(),
     };
-    let canvas = container(stack![canvas, first_step(app, doc)])
+    let canvas = container(crate::clip::clipped(stack![canvas, first_step(app, doc)]))
         .width(Fill)
         .height(Fill)
         .clip(true)
@@ -1087,6 +1087,7 @@ fn export_view<'a>(app: &'a Kodevi, form: &'a ExportForm) -> Element<'a, Message
                 .label(t!("disa-aktar.saydam"))
                 .size(m.ui_font_size + 2.0)
                 .text_size(m.ui_font_size)
+                .style(style::checkbox(app.theme))
                 .on_toggle(|on| msg(FlowMessage::ExportTransparent(on))),
         );
     }
@@ -1095,6 +1096,7 @@ fn export_view<'a>(app: &'a Kodevi, form: &'a ExportForm) -> Element<'a, Message
             .label(t!("disa-aktar.ust-bilgi"))
             .size(m.ui_font_size + 2.0)
             .text_size(m.ui_font_size)
+            .style(style::checkbox(app.theme))
             .on_toggle(|on| msg(FlowMessage::ExportHeader(on))),
     );
     if form.with_header {

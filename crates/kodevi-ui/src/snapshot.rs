@@ -85,7 +85,7 @@ fn settle(app: &mut Kodevi, size: Size) -> Result<(), String> {
             &mut messages,
         );
     }
-    // Only the editor's size: a hover or a click in this pass would undo
+    // Only the editor's and the flowchart's size: a hover or a click in this pass would undo
     // what the screen set up. Learning the size also clears the Rehber card
     // under the mouse and moves the code to the cursor, so the card and
     // the screen's own scroll are put back.
@@ -95,6 +95,7 @@ fn settle(app: &mut Kodevi, size: Size) -> Result<(), String> {
         if matches!(
             message,
             crate::app::Message::Editor(_, crate::code_view::Action::Resize(_))
+                | crate::app::Message::Flow(crate::flow::FlowMessage::Resized(_))
         ) {
             let _ = app.update(message);
         }

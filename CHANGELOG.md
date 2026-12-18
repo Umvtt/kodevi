@@ -2,6 +2,11 @@
 
 ## Yayımlanmadı
 
+- **Görünür işaret kutuları:** Boş işaret kutularının kenarı artık her
+  temada, özellikle Yüksek Kontrast'ta, açıkça görünüyor.
+- **Yakınlaştırma düğmelerinin üstüne taşmayan diyagram:** Akış
+  diyagramındaki uzun bir açıklama artık yanındaki yakınlaştırma
+  düğmelerinin üstüne yazılmıyor.
 - **Daha düzgün yan paneller:** Ayarlar, Rehber, Hatalar ve Alıştırmalar
   panellerinin başlığı artık altındaki yazılarla aynı hizada başlıyor.
 - **Rehber'de bölünmeyen kod:** Örnek koddaki uzun bir satır artık ikiye

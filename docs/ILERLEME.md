@@ -2293,9 +2293,46 @@ Started on the owner's standing word (2026-12-18). Built from the round
 26 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
 same hard rules and conventions.
 
-- [ ] Look over every screen in the day and high-contrast themes at
-      125 %, and in the smallest window (1024×640) at 100 %, against the
-      simplicity checklist, and list what is out of line or cut off.
-- [ ] Fix the listed problems, smallest change first, and render the
-      pictures again to check each fix.
-- [ ] Pictures, TEST-LISTESI, CHANGELOG and the round 27 summary.
+- [x] Look over every screen in the day and high-contrast themes at
+      125 %, and in the smallest window (1024×640) at 100 %. Found:
+      (1) an empty tick box (Ayarlar, Diyagramı kaydet) had an edge that
+      could hardly be seen, worst in Yüksek Kontrast; (2) the flowchart
+      does not cut off its text at its edge, so a long Açıklama note
+      could draw over the zoom buttons beside it; (3) the test pictures
+      never told the flowchart how big its area is, so the 1024×640
+      pictures placed the diagram as if the area were wider.
+- [x] Fixed: tick boxes have one style with a clear edge in every theme
+      (the quiet text color, accent when ticked or under the mouse); the
+      flowchart area keeps everything it draws inside itself (a new
+      see-through wrapper, `clip.rs`); the test pictures now give the
+      flowchart its size, as the real window does on its first frame.
+      The 1366×768 pictures stayed the same apart from the tick boxes.
+- [x] Pictures, TEST-LISTESI, CHANGELOG and the round 27 summary. All
+      pictures rendered again; CHANGELOG has two bullets; TEST-LISTESI:
+      nothing new.
+
+### Not tested (round 27)
+
+- Only self-rendered pictures with the software renderer. Whether the
+  graphics card renderer also cuts off a long note at the diagram's edge
+  was not seen by eye.
+
+### Round 27 summary
+
+**What changed:** empty tick boxes are easy to see in every theme, and a
+long note in the flowchart no longer runs over the zoom buttons.
+
+**Simplicity check:** nothing new to press; same number of things on
+each screen; fits 1366×768 at 100 % and 125 %, and 1024×640.
+
+**What was removed:** nothing.
+
+**Not tested (round 27):** see "Not tested (round 27)" above.
+
+**Questions:** none.
+
+**Next steps I'd suggest:**
+1. Hand-test 0.1.7 on a school PC with docs/TEST-LISTESI.md (owner).
+2. Keyboard look-over: go through the main screens with only the Tab
+   key and check that the focused thing is always clearly marked and
+   that the order makes sense, fixing what is missing.

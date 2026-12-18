@@ -121,6 +121,7 @@ fn settings(app: &Kodevi) -> Element<'_, Message> {
         .label(t!("ayarlar.kucuk-akis"))
         .size(m.ui_font_size + 4.0)
         .text_size(m.ui_font_size)
+        .style(style::checkbox(app.theme))
         .on_toggle(|_| Message::PreviewToggle);
 
     // Short gaps, so the whole page fits at 1366×768 even at 125 % (D-083).

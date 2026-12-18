@@ -3,7 +3,7 @@
 //! Widgets take their colors and sizes from here and from the palette, never
 //! from raw values.
 
-use iced::widget::{button as iced_button, container, text, text_input};
+use iced::widget::{button as iced_button, checkbox as iced_checkbox, container, text, text_input};
 use iced::{Background, Border, Color, Shadow, Theme, Vector};
 use kodevi_theme::{Metrics, Palette, ThemeKind, tokens};
 
@@ -80,6 +80,39 @@ pub fn floating(kind: ThemeKind) -> impl Fn(&Theme) -> container::Style {
             blur_radius: 10.0,
         },
         ..container::Style::default()
+    }
+}
+
+/// A tick box whose edge is easy to see in every theme, ticked or not.
+pub fn checkbox(kind: ThemeKind) -> impl Fn(&Theme, iced_checkbox::Status) -> iced_checkbox::Style {
+    move |_, status| {
+        let p = palette(kind);
+        let m = metrics();
+        let (checked, hovered, disabled) = match status {
+            iced_checkbox::Status::Active { is_checked } => (is_checked, false, false),
+            iced_checkbox::Status::Hovered { is_checked } => (is_checked, true, false),
+            iced_checkbox::Status::Disabled { is_checked } => (is_checked, false, true),
+        };
+        let edge = if checked || hovered {
+            p.accent
+        } else {
+            // The quiet text color: a plain border color is too faint here.
+            p.muted_text
+        };
+        iced_checkbox::Style {
+            background: Background::Color(if checked {
+                color(p.accent)
+            } else {
+                color(p.editor)
+            }),
+            icon_color: color(p.on_accent),
+            border: Border {
+                color: color(edge),
+                width: (m.border * 1.5).max(1.5),
+                radius: m.radius_small.min(4.0).into(),
+            },
+            text_color: Some(color(if disabled { p.muted_text } else { p.text })),
+        }
     }
 }
 
