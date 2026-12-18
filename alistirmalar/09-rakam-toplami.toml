@@ -5,7 +5,7 @@ seviye = 3
 # Sahibinin gözden geçirmesini bekliyor.
 taslak = true
 gorev = """
-Pozitif bir tam sayı al ve rakamlarının toplamını yaz.
+0'dan büyük bir tam sayı al ve rakamlarının toplamını yaz.
 2025 girilirse 2 + 0 + 2 + 5 = 9 olduğu için 9 yazmalı.
 """
 ipuclari = [

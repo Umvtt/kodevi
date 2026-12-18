@@ -2,6 +2,11 @@
 
 ## Yayımlanmadı
 
+- **Alıştırmalar:** Kontrol sırasında program hata verirse artık
+  Python'un İngilizce hata adı yerine hata kartındaki Türkçe başlık
+  görünüyor (örneğin "'dört' tam sayıya çevrilemez"). Gizli bir kontrol
+  geçmeyince verilen öneri her alıştırmaya uyuyor. Dikdörtgen ve
+  rakamların toplamı görevleri daha açık yazıldı.
 - **Adım adım:** Program adım adım çalışırken hata çıkarsa kart artık
   kaybolmuyor. Kırmızı "Program hata ile durdu" kartı, değişkenlerin
   hata çıktığı andaki değerlerini gösteriyor. Sonuna kadar'a basıldıktan

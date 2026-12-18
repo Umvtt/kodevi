@@ -1990,3 +1990,23 @@ later starts read the fonts from Windows' memory in about 10 ms.
   the card.
 - **How kept:** the stepping simulator test covers Sonuna kadar then a
   crash, and a crash after Çalıştır.
+
+## D-102 Alıştırma messages in the student's words (2026-12-18)
+
+- **What:** the 10 exercises and Kontrol et's messages were read as a
+  student would.
+  - When the program stopped with an error during a check, the message
+    named Python's class ("ValueError hatasıyla durdu"). It now says on
+    which line it stopped and gives the error card's Turkish title on its
+    own line ("'dört' tam sayıya çevrilemez"), then says to run it with
+    Çalıştır for the full explanation. The title is made the same way as
+    the error card's, without the program's text.
+  - The hint under a failed hidden check talked about 0 and negative
+    numbers, which does not fit the name and word exercises. It now says
+    to run the program with the input shown and think what the task's
+    rule asks for.
+  - "{toplam} durumdan" became "{toplam} kontrolden", the word the
+    success message already uses.
+  - Dikdörtgen: the task now says which sides give "Alan: 12 / Çevre:
+    14". Rakamların toplamı: "Pozitif" became "0'dan büyük".
+- **How kept:** the check test now expects the Turkish title.

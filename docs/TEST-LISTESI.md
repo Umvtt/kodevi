@@ -78,6 +78,7 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 - [ ] Kod görünümünde Adım adım'a bas: kart kodun yanında açılmalı, imleç çalışan satıra gitmeli, alttaki kart açılmamalı.
 - [ ] not-hesaplama.py örneğini Adım adım çalıştır, ikinci nota "doksan" yaz: kart kırmızı "Program hata ile durdu" olarak kalmalı ve sinav1 = 85.0 görünmeli; "Hatayı açıkla" hata kartını açmalı, Kapat kartı kapatmalı.
 - [ ] Aynısını yap ama ilk adımda Sonuna kadar'a bas, sonra "doksan" yaz: kırmızı kart yine açılmalı, 4. satırı ve sinav1 = 85.0'ı göstermeli.
+- [ ] Tek mi, çift mi? alıştırmasında `int(input())` yerine `int("dört")` yaz ve Kontrol et'e bas: mesaj Türkçe olmalı ("tam sayıya çevrilemez"), İngilizce hata adı görünmemeli.
 - [ ] Karttaki "Tabloyu göster"e bas: İz tablosu açılmalı.
 - [ ] Pencereyi küçült (1024×640 gibi) ve İz tablosu'nda satırları yukarı kaydır: sütun başlıklarının altında ince bir çizgi olmalı; yarım kalan satır başlıkların üstüne binmiş gibi görünmemeli.
 - [ ] Kodevi'yi 1024×640'lık küçük bir pencerede aç ve her ekranı gez: hiçbir düğme ya da yazı kesik kalmamalı; sığmayan listeler kaydırılabilmeli.

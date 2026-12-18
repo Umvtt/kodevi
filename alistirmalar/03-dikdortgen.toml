@@ -6,7 +6,7 @@ seviye = 1
 taslak = true
 gorev = """
 Bir dikdörtgenin kısa ve uzun kenarını tam sayı olarak al.
-Önce alanı, sonra çevreyi şu biçimde yaz:
+Önce alanı, sonra çevreyi şu biçimde yaz. Kenarlar 3 ve 4 ise:
 Alan: 12
 Çevre: 14
 """

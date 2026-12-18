@@ -3328,3 +3328,43 @@ same hard rules and conventions.
   2. Next round: look at the Alıştırmalar (exercises) with a student's
      eyes: does each one say clearly what to write, and do the checks'
      messages say what was wrong in plain words?
+
+## Round 47
+
+Started on the owner's standing word (2026-12-18). Built from the round
+46 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [x] Read all 10 exercises and every Kontrol et message as a student
+      would. Prompts in input() are fine: they are not printed while
+      checking.
+- [x] An error during a check now shows the error card's Turkish title
+      instead of Python's class name (D-102).
+- [x] The hint under a failed hidden check fits every exercise; "kontrol"
+      used everywhere instead of "durum".
+- [x] Two task texts made clearer (dikdörtgen, rakamların toplamı).
+- [x] Looked at the exercise card with an error result in a picture made
+      for this check (not kept as a snapshot screen).
+
+### Not tested (round 47)
+
+- Only on self-rendered pictures and the existing check test (which runs
+  real Python); not shown to a student.
+- Titles of rules that need the program's text fall back to a general
+  title in this message; the full card after Çalıştır has the exact one.
+
+### Round 47 summary
+
+- **What changed:** Kontrol et's messages speak Turkish when the program
+  crashes, and the hidden-check hint fits every exercise.
+- **Simplicity check:** wording and one line more in the error message;
+  no new button.
+- **What was removed:** Python's English class name from the message.
+- **Not tested:** see above.
+- **Questions:** none.
+- **Next steps:**
+  1. Owner: hand-test on Windows from docs/TEST-LISTESI.md; in an
+     exercise, type a word where a number is asked and press Kontrol et.
+  2. Next round: when a sample check fails with a wrong output, point
+     to the first line that differs, since a missing space or comma is
+     hard to see by eye.

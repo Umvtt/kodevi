@@ -253,8 +253,13 @@ pub enum ProblemKind {
         expected: Option<String>,
         got: String,
     },
-    /// It stopped with an error.
-    Error { kind: String, line: u32 },
+    /// It stopped with an error. `title` is the error card's title, in
+    /// Turkish, for the student.
+    Error {
+        kind: String,
+        line: u32,
+        title: String,
+    },
     /// It ran longer than [`TIME_LIMIT`].
     TimedOut,
     /// It printed more than [`MAX_OUTPUT`].
@@ -323,6 +328,7 @@ pub fn judge(case_ref: CaseRef, case: &Case, finished: &Finished) -> Option<Prob
             kind: error.kind.clone(),
             // A syntax error has its line; a crash, its last frame's.
             line: error.frames.last().map_or(error.line, |frame| frame.line),
+            title: kodevi_errors::explain(error, None, None).title,
         });
     }
     let got = normalize(&finished.output);
@@ -538,7 +544,8 @@ mod tests {
             report.problem.unwrap().kind,
             ProblemKind::Error {
                 kind: "ValueError".into(),
-                line: 1
+                line: 1,
+                title: "'x' tam sayıya çevrilemez".into(),
             }
         );
         let _ = std::fs::remove_dir_all(dir);

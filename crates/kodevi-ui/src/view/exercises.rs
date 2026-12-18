@@ -483,11 +483,23 @@ fn result(app: &Kodevi, report: &Report) -> Element<'static, Message> {
                 c = c.push(muted(app, t!("alistirma.gizli-ipucu").to_string()));
             }
         }
-        ProblemKind::Error { kind, line } if *line > 0 => {
-            c = c.push(say(t!("alistirma.hata", tur = kind, satir = line)));
-        }
-        ProblemKind::Error { kind, .. } => {
-            c = c.push(say(t!("alistirma.hata-satirsiz", tur = kind)));
+        ProblemKind::Error { kind, line, title } => {
+            // The error card's Turkish title; Python's name only if the
+            // card has none.
+            let what = if title.is_empty() { kind } else { title };
+            c = c.push(say(if *line > 0 {
+                t!("alistirma.hata", satir = line)
+            } else {
+                t!("alistirma.hata-satirsiz").to_string()
+            }));
+            c = c.push(
+                text(what.clone())
+                    .size(m.ui_font_size)
+                    .line_height(m.ui_line_height)
+                    .font(fonts::UI_MEDIUM)
+                    .width(Fill),
+            );
+            c = c.push(muted(app, t!("alistirma.hata-ac").to_string()));
         }
         ProblemKind::TimedOut => c = c.push(say(t!("alistirma.bitmedi").to_string())),
         ProblemKind::TooMuchOutput => c = c.push(say(t!("alistirma.cok-yazdi").to_string())),
