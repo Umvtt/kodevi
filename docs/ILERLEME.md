@@ -3112,3 +3112,50 @@ same hard rules and conventions.
   2. Next round: the first start after installing still takes 2–4 s on
      the runner (round 15, D-090). Find what is left of that time and
      cut what is Kodevi's.
+
+## Round 42
+
+Started on the owner's standing word (2026-12-18). Built from the round
+41 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [x] Find what still takes 2–4 s on a cold first start. Kodevi's own
+      work is done by 50–80 ms; the rest is the window library reading
+      Windows' font files one after another (2.4–2.5 s), and, with the
+      graphics card renderer, that renderer's own cold set-up.
+- [x] Read the fonts ahead (D-097, commit 6537a9c): the small parts the
+      font list needs, on eight threads, before the font list is built.
+      Five unit tests (a bundled font's tables are found, a collection's
+      faces, damaged files, file types, reading the bundled fonts).
+- [x] The installer job's first, cold window is now a software-drawing
+      one (`soguk-yazilim`, commit 3b1e4b2): that is the cold start a PC
+      with no graphics card sees after Windows starts (D-096).
+- [x] Measured both ways in the same order: 1.73 s with, 2.46 s without
+      (commit b84f5d5 turned it off for that one run; turned back on).
+- [x] DECISIONS.md (D-097), PERFORMANS.md, CHANGELOG.md and the round
+      42 summary.
+
+### Not tested (round 42)
+
+- One run each way; the runner's cold numbers move between runs, so the
+  0.7 s gain is rough.
+- Not measured on a real school PC or a PC with a hard disk (not an
+  SSD), where reading several files at once may help more or less.
+- With the graphics card renderer, the cold window still waits for that
+  renderer's own set-up, which Kodevi cannot shorten.
+
+### Round 42 summary
+
+- **What changed:** right after a PC starts, Kodevi's first window opens
+  sooner: 1.7 s instead of 2.5 s on the online Windows machine.
+- **Simplicity check:** nothing on screen changed.
+- **What was removed:** nothing.
+- **Not tested:** see above.
+- **Questions:** none.
+- **Next steps:**
+  1. Owner: hand-test on Windows from docs/TEST-LISTESI.md; start
+     Kodevi right after turning the PC on and note how long the window
+     takes.
+  2. Next round: look over the Rehber (help) pages and the start screen
+     with a student's eyes for words or steps that are unclear, and fix
+     what is found (the speed work of rounds 37–42 is done for now).

@@ -1888,3 +1888,26 @@ later starts read the fonts from Windows' memory in about 10 ms.
   start goes through two processes (one leaves at once). Not measured on
   a PC with a real graphics card, where the check should say "kart" and
   change nothing.
+
+## D-097 The computer's fonts are read ahead on eight threads (2026-12-18)
+
+- **What:** on Windows, the start-up font thread of D-090 first reads the
+  small parts of each font file that the font list looks at (the table
+  list and the `name`, `OS/2` and `post` tables) on eight threads, then
+  builds the font list as before. Only `.ttf`, `.ttc`, `.otf` and `.otc`
+  files in the folders the font list reads; at most 64 faces, 128 tables
+  and 1 MB a table per file, so a damaged file cannot make it read much.
+  Nothing is kept or changed; a file that cannot be read is skipped.
+- **Why:** after Windows starts, the font list reads every font file one
+  after another, and each small read waits for the disk. A cold start
+  with the software renderer, measured first in the installer job in
+  the same order both ways: window after **1.73 s with** the read-ahead
+  (fonts ready at 1.69 s) and **2.46 s without** (fonts ready at
+  2.41 s). This is the cold start a PC with no graphics card sees after
+  Windows starts, since it draws in software from its second start
+  (D-096). With the graphics card renderer, the window waits for that
+  renderer's own cold set-up too (about 0.6 s after the fonts on its
+  own; 2.6–2.7 s in all when both are cold).
+- **How:** std threads and std file reads; no new dependency. One run
+  each way, and the runner's cold numbers move between runs (round 15
+  saw 2.9–4.6 s), so the gain is about 0.7 s, not exact.

@@ -2,6 +2,10 @@
 
 ## Yayımlanmadı
 
+- **İlk açılış:** Bilgisayar yeni açıldığında Kodevi'nin ilk açılışı daha
+  kısa sürüyor. Windows'un yazı tipleri artık birkaç dosya birden
+  okunuyor; deneme bilgisayarında pencere 2,5 saniye yerine 1,7 saniyede
+  açıldı.
 - **Ekran kartı olmayan bilgisayarlar:** Kodevi, gerçek bir ekran kartı
   olmayan (ya da sürücüsü kurulmamış) bir Windows bilgisayarda bunu ilk
   açılışta fark ediyor ve sonraki açılışlardan itibaren kendi yazılımla
