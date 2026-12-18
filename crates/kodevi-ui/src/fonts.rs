@@ -47,7 +47,8 @@ pub fn warm_up_in_background() {
         .name("kodevi-yazitipleri".into())
         .spawn(|| {
             crate::acilis::mark("yazitipleri-basladi");
-            if cfg!(windows) {
+            // Off for one installer-job run, to time a cold start without it.
+            if cfg!(windows) && false {
                 prefetch::system_fonts();
                 crate::acilis::mark("yazitipleri-onceden-okundu");
             }
