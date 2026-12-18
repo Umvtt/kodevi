@@ -1848,3 +1848,42 @@ later starts read the fonts from Windows' memory in about 10 ms.
   card (see round 40 in ILERLEME.md).
 - **Cost:** the calm last line now has the interface font's own line
   height, so it sits a pixel or two higher in the Çıktı snapshots.
+
+## D-096 No real graphics card: Kodevi draws in software from the second start (2026-12-18)
+
+- **What:** on Windows, when nobody chose a renderer, Kodevi runs
+  `kodevi --cizim-denetimi` in the background five seconds after start.
+  It lists the graphics adapters wgpu would use and keeps the answer in
+  `cizim.txt` in Kodevi's data folder. When every adapter is a software
+  stand-in (Windows' "Microsoft Basic Render Driver", as on a PC with no
+  graphics card or no driver for it, and on the GitHub runner), the next
+  start of Kodevi starts itself again with `ICED_BACKEND=tiny-skia` and
+  leaves, so only the software-drawing copy stays open. That copy keeps
+  checking, so a driver installed later brings the graphics card back on
+  the start after. `ICED_BACKEND` set by hand, and `--yazilim-cizimi`,
+  are left alone; `--yazilim-cizimi` now also leaves at once instead of
+  waiting for the new copy.
+- **Why:** on the runner (Windows' software stand-in only), the same
+  window measured both ways:
+
+  | | Graphics card renderer on the stand-in | Kodevi's software renderer |
+  | --- | --- | --- |
+  | Memory in use | 96–102 MB | 30–31 MB |
+  | Window after (later starts) | 0.34–0.37 s | 0.07–0.13 s |
+  | Typing with nothing running | 1.2 ms | 1.2 ms |
+  | Typing while a program prints as fast as it can | 63–85 ms | 35–37 ms |
+
+  D-089 kept the graphics card renderer because software frames cost
+  22–31 ms; on the stand-in, the graphics card renderer draws in
+  software too, only with more on top.
+- **How:** the check is a separate short-lived Kodevi (0.14–0.18 s as a
+  whole process on the runner, 27–31 ms of it asking wgpu), so its
+  graphics libraries never load into a window that draws in software, and
+  a check that hangs is stopped after 15 s. wgpu comes through iced
+  (`iced::wgpu`); no new dependency and no change to Cargo.lock. Nothing
+  is sent anywhere.
+- **Cost:** the first start on such a PC still uses the graphics card
+  renderer; a second short process runs once per start; on those PCs the
+  start goes through two processes (one leaves at once). Not measured on
+  a PC with a real graphics card, where the check should say "kart" and
+  change nothing.

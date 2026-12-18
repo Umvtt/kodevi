@@ -132,9 +132,12 @@ pub fn parse(args: &[String]) -> Result<Command, String> {
     ))
 }
 
-/// Starts Kodevi again with the software renderer forced. Setting the
-/// variable for a child process avoids changing this process's environment.
-pub fn rerun_with_software_rendering(rest: &[String]) -> ExitCode {
+/// Starts Kodevi again with the software renderer forced, and returns
+/// without waiting, so only the new copy stays open (and an update applied
+/// when it closes finds no other Kodevi holding the program file). Setting
+/// the variable for a child process avoids changing this process's
+/// environment. `automatic` marks a move Kodevi made on its own (D-096).
+pub fn start_with_software_rendering(rest: &[String], automatic: bool) -> ExitCode {
     let exe = match std::env::current_exe() {
         Ok(exe) => exe,
         Err(error) => {
@@ -142,13 +145,13 @@ pub fn rerun_with_software_rendering(rest: &[String]) -> ExitCode {
             return ExitCode::FAILURE;
         }
     };
-    match std::process::Command::new(exe)
-        .args(rest)
-        .env("ICED_BACKEND", "tiny-skia")
-        .status()
-    {
-        Ok(status) if status.success() => ExitCode::SUCCESS,
-        Ok(_) => ExitCode::FAILURE,
+    let mut command = std::process::Command::new(exe);
+    command.args(rest).env("ICED_BACKEND", "tiny-skia");
+    if automatic {
+        command.env(crate::cizim::AUTOMATIC, "1");
+    }
+    match command.spawn() {
+        Ok(_) => ExitCode::SUCCESS,
         Err(error) => {
             eprintln!("cannot start kodevi: {error}");
             ExitCode::FAILURE

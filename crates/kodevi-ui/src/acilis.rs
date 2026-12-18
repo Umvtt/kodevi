@@ -20,7 +20,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
-const VARIABLE: &str = "KODEVI_ACILIS_SURELERI";
+/// The environment variable that names the timings file.
+pub const VARIABLE: &str = "KODEVI_ACILIS_SURELERI";
 
 static BEGAN: OnceLock<Instant> = OnceLock::new();
 static FIRST_VIEW: AtomicBool = AtomicBool::new(false);

@@ -82,4 +82,8 @@ adımlarla (`.github/workflows/release.yml`) üretilir.
 ## Eski ya da zayıf bilgisayarlar
 
 Ekran kartı sürücüsü eski olan bilgisayarlarda Kodevi kendiliğinden yazılımla
-çizime geçer. Görüntü yine bozuksa Kodevi'yi `--yazilim-cizimi` ile başlat.
+çizime geçer. Gerçek bir ekran kartı yoksa (Windows yalnızca kendi yazılım
+sürücüsünü sunuyorsa) Kodevi bunu ilk açılışta fark eder ve ikinci açılıştan
+itibaren yazılımla çizer; bu daha az bellek kullanır. Bu sonuç Kodevi'nin
+veri klasöründeki `cizim.txt` dosyasında tutulur. Görüntü yine bozuksa
+Kodevi'yi `--yazilim-cizimi` ile başlat.

@@ -665,7 +665,9 @@ function Close-Window([System.Diagnostics.Process]$process, [string]$name) {
     Assert ($process.ExitCode -eq 0) "the $name window exits with 0 (got $($process.ExitCode))"
 }
 
-function Test-Window([string]$name, [string]$file, [bool]$oneCore, [bool]$viaShell = $false) {
+# With $switched, the started Kodevi is expected to start itself again with
+# the software renderer and leave (D-096); the window is the new copy's.
+function Test-Window([string]$name, [string]$file, [bool]$oneCore, [bool]$viaShell = $false, [bool]$switched = $false) {
     Write-Step "Real window: $name"
     Stop-Kodevi
     # No update check from these windows: they talk to nothing.
@@ -696,6 +698,18 @@ function Test-Window([string]$name, [string]$file, [bool]$oneCore, [bool]$viaShe
     finally {
         Remove-Item Env:KODEVI_GUNCELLEME_ADRESI -ErrorAction SilentlyContinue
         Remove-Item Env:KODEVI_ACILIS_SURELERI -ErrorAction SilentlyContinue
+    }
+    if ($switched) {
+        $first = $process
+        Wait-Until { $first.HasExited } 30 "the first $name copy leaves after starting the software-drawing one"
+        Assert ($first.ExitCode -eq 0) "the first $name copy exits with 0 (got $($first.ExitCode))"
+        $found = @{ Process = $null }
+        Wait-Until {
+            $found.Process = Get-Process -Name kodevi -ErrorAction SilentlyContinue | Where-Object { $_.Id -ne $first.Id } | Select-Object -First 1
+            $null -ne $found.Process
+        } 30 "the software-drawing $name copy is running"
+        $process = $found.Process
+        $null = $process.Handle
     }
     if ($oneCore) {
         # Set right after the start, so the first few milliseconds may
@@ -805,6 +819,11 @@ try {
     Copy-Item (Join-Path $releases 'Kodevi-win-Setup.exe') $artifacts
     Copy-Item (Join-Path $releases 'Kodevi-win-Portable.zip') $artifacts
 
+    # Every Kodevi this test starts uses the graphics card renderer unless
+    # a check says otherwise, so the runner's software stand-in does not
+    # make Kodevi move to software drawing by itself (D-096); only the
+    # 'kartsiz' windows test that move.
+    $env:ICED_BACKEND = 'wgpu'
     Write-Step "Install Kodevi $versionA silently"
     $setup = Start-Process (Join-Path $releases 'Kodevi-win-Setup.exe') -ArgumentList '--silent' -Wait -PassThru
     Assert ($setup.ExitCode -eq 0) "Setup.exe exits with 0 (got $($setup.ExitCode))"
@@ -880,7 +899,7 @@ try {
         $result = Invoke-Kodevi @('--cizim-denetimi')
         Write-Host "graphics check $try took $($clock.ElapsedMilliseconds) ms as a whole process"
         Assert ($result.Code -eq 0) 'the graphics check exits with 0'
-        Assert ($result.Output -match 'hepsi: (yok|yalniz-yazilim|kart) in \d+ ms') 'the graphics check gives a verdict'
+        Assert ($result.Output -match '(yok|yalniz-yazilim|kart) in \d+ ms') 'the graphics check gives a verdict'
     }
     # The same window drawn by the software renderer, the one iced falls
     # back to on a PC whose graphics card cannot be used (D-089). It must
@@ -890,7 +909,31 @@ try {
     # graphics card; see D-090.)
     $env:ICED_BACKEND = 'tiny-skia'
     try { Test-Window 'yazilim-cizimi' $program $false }
-    finally { Remove-Item Env:ICED_BACKEND -ErrorAction SilentlyContinue }
+    finally { $env:ICED_BACKEND = 'wgpu' }
+    # Kodevi deciding on its own (round 41, D-096). With nobody choosing a
+    # renderer, a start checks the graphics adapters a few seconds in and
+    # keeps the answer in cizim.txt in its data folder. The runner has only
+    # Windows' software stand-in, so the next start moves to the software
+    # renderer by itself. Every other window in this test sets
+    # ICED_BACKEND=wgpu, so they keep measuring the graphics card renderer.
+    $drawFile = Join-Path (Split-Path (Split-Path $exe)) 'cizim.txt'
+    Remove-Item $drawFile -ErrorAction SilentlyContinue
+    Remove-Item Env:ICED_BACKEND -ErrorAction SilentlyContinue
+    try {
+        Test-Window 'kartsiz-ilk' $program $false
+        Assert (Test-Path $drawFile) 'the first start keeps the graphics check in cizim.txt'
+        $kept = (Get-Content $drawFile -Raw).Trim()
+        Write-Host "cizim.txt after the first start: $kept"
+        Assert ($kept -eq 'yalniz-yazilim') "the check found only a software adapter (got '$kept')"
+        Test-Window 'kartsiz' $program $false $false $true
+        $notes = Get-Content (Join-Path $artifacts 'acilis-kartsiz.txt') -Raw
+        Assert ($notes -match '(?m)^cizim-yazilima-geciliyor ') 'the second start moved to the software renderer by itself'
+        Assert ($notes -match '(?m)^cizim-denetimi-yalniz-yazilim ') 'the software-drawing copy checks the adapters again'
+    }
+    finally {
+        $env:ICED_BACKEND = 'wgpu'
+        Remove-Item $drawFile -ErrorAction SilentlyContinue
+    }
     Get-Content (Join-Path $artifacts 'pencere-olcumleri.txt')
     # Typing Turkish letters into the real window (round 16).
     Test-Typing $program
@@ -924,6 +967,11 @@ try {
     [IO.File]::WriteAllText($longFile, (-join $block), (New-Object System.Text.UTF8Encoding $false))
     Assert (@(Get-Content $longFile).Count -eq 5000) 'the long program has 5,000 lines'
     Test-Flowchart 'uzun' $longFile 3 60
+    # The same with the software renderer (round 41), to compare how long
+    # the first chart takes to paint on a PC with no graphics card.
+    $env:ICED_BACKEND = 'tiny-skia'
+    try { Test-Flowchart 'uzun-yazilim' $longFile 3 60 }
+    finally { $env:ICED_BACKEND = 'wgpu' }
     # How long a typed key takes to reach the screen, in a short program
     # and in the 5,000-line one (round 22). Each types into its own copy.
     $shortTyping = Join-Path $smoke 'yazma-kisa.py'
@@ -938,7 +986,7 @@ try {
     Copy-Item $longFile $softTyping
     $env:ICED_BACKEND = 'tiny-skia'
     try { Test-KeyTiming 'uzun-yazilim' $softTyping }
-    finally { Remove-Item Env:ICED_BACKEND -ErrorAction SilentlyContinue }
+    finally { $env:ICED_BACKEND = 'wgpu' }
     # Typing while a program keeps printing (round 39): the program prints
     # as fast as it can for 60 seconds, and is stopped after the keys.
     $printTyping = Join-Path $smoke 'yazma-cikti.py'
@@ -952,7 +1000,7 @@ try {
     [IO.File]::WriteAllText($printSoft, $printProgram, (New-Object System.Text.UTF8Encoding $false))
     $env:ICED_BACKEND = 'tiny-skia'
     try { Test-KeyTiming 'cikti-akarken-yazilim' $printSoft $true }
-    finally { Remove-Item Env:ICED_BACKEND -ErrorAction SilentlyContinue }
+    finally { $env:ICED_BACKEND = 'wgpu' }
     # The same with a program that only does sums and prints nothing, and
     # with one that prints a line every tenth of a second (round 40), to
     # tell a busy program apart from a lot of output.

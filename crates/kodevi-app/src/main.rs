@@ -5,7 +5,9 @@
 //!   that file (nothing runs until the student presses a button).
 //! - `kodevi --yazilim-cizimi`: forces the software renderer (for PCs whose
 //!   graphics driver is too old or broken). Without it, Kodevi tries the GPU
-//!   first and falls back to software drawing on its own.
+//!   first and falls back to software drawing on its own, and on a Windows
+//!   PC with no real graphics card it draws in software from the second
+//!   start on (D-096).
 //! - `kodevi --snapshot <ekran> [--tema gece|gunduz|yuksek-kontrast]
 //!   [--boyut 1366x768] [--olcek 1.5] [--cikti dosya.png]`: renders a screen
 //!   to a PNG without opening a window (used for design checks).
@@ -15,7 +17,10 @@
 //! - `kodevi --kaldir`: asks, then uninstalls Kodevi (the Start menu's
 //!   "Kodevi'yi kaldır" entry starts this).
 //! - `kodevi --cizim-denetimi`: lists the graphics adapters and whether they
-//!   are all software stand-ins, with the time the check took.
+//!   are all software stand-ins, with the time the check took. Kodevi runs
+//!   it itself a few seconds after start, on Windows, and moves to its
+//!   software renderer on the next start when there is no real graphics
+//!   card (D-096).
 //! - `kodevi rules test`: checks every Hata Yardımcısı rule and runs its
 //!   example program (CI runs it).
 
@@ -36,8 +41,10 @@ fn main() -> ExitCode {
 
     let args: Vec<String> = std::env::args().skip(1).collect();
     match cli::parse(&args) {
-        Ok(cli::Command::Run(start)) => run(start),
-        Ok(cli::Command::SoftwareRendering(rest)) => cli::rerun_with_software_rendering(&rest),
+        Ok(cli::Command::Run(start)) => run(start, &args),
+        Ok(cli::Command::SoftwareRendering(rest)) => {
+            cli::start_with_software_rendering(&rest, false)
+        }
         Ok(cli::Command::Snapshot(request, path)) => cli::snapshot(request, &path),
         Ok(cli::Command::Update) => cli::update(),
         Ok(cli::Command::Version) => cli::version(),
@@ -57,7 +64,14 @@ fn main() -> ExitCode {
     }
 }
 
-fn run(start: Option<std::path::PathBuf>) -> ExitCode {
+fn run(start: Option<std::path::PathBuf>, args: &[String]) -> ExitCode {
+    // On a PC whose last check found no real graphics card, Kodevi's own
+    // software renderer draws better than wgpu on Windows' stand-in (D-096).
+    if cizim::switch_now() {
+        kodevi_ui::acilis::mark("cizim-yazilima-geciliyor");
+        return cli::start_with_software_rendering(args, true);
+    }
+    cizim::check_in_background();
     // The first start after Windows boots spends seconds reading the
     // computer's own fonts (the window library does it before the first
     // picture). Start that now, beside the window and graphics card set-up,

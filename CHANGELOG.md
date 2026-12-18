@@ -2,6 +2,11 @@
 
 ## Yayımlanmadı
 
+- **Ekran kartı olmayan bilgisayarlar:** Kodevi, gerçek bir ekran kartı
+  olmayan (ya da sürücüsü kurulmamış) bir Windows bilgisayarda bunu ilk
+  açılışta fark ediyor ve sonraki açılışlardan itibaren kendi yazılımla
+  çizimini kullanıyor. Böyle bir deneme bilgisayarında bellek 99 MB'tan
+  31 MB'a indi; program çok yazı yazarken tuşlar iki kat hızlı göründü.
 - **Çok yazan programlar:** Binlerce satır yazan bir program artık
   pencerede de hızlı bitiyor. 20.000 satır yazan bir deneme programı
   pencerede 21 saniye yerine yarım saniyeden kısa sürdü.

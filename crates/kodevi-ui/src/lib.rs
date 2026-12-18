@@ -41,6 +41,7 @@ use kodevi_i18n::t;
 use kodevi_theme::ThemeKind;
 
 pub use app::{Kodevi, Message, Screen};
+pub use recovery::data_folder;
 
 /// The Turkish name of a theme, as shown to the student.
 pub fn theme_name(kind: ThemeKind) -> &'static str {
