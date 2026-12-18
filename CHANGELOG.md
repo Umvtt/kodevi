@@ -2,6 +2,11 @@
 
 ## Yayımlanmadı
 
+- **Rehber:** Arama artık Türkçe sözleri de anlıyor: "eğer" `if`'i,
+  "yazdır" `print`'i, "uzunluk" `len`'i, "liste ekle" `append`'i
+  buluyor. Bir kelimenin içinde geçen eşleşmeler ("değer" içindeki
+  "eğer") artık listeyi doldurmuyor. `range` ve `int` maddelerine birer
+  cümle eklendi.
 - **Hızlı dene:** Önceki satırda yapılan bir değişken bulunamayınca,
   sonuna `()` unutulmuş bir fonksiyon yazılınca ya da `range(5)`
   yazılınca altında kısa bir not ve denenecek bir satır çıkıyor; satıra

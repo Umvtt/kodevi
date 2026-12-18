@@ -2052,3 +2052,26 @@ later starts read the fonts from Windows' memory in about 10 ms.
 - **How kept:** `quick::tip` is a pure function of the history with its
   own test; the app test runs the suggested line for real.
 
+## D-105 Rehber search finds the Turkish words a student types (2026-12-18)
+
+- **What:** every Rehber example was already run by the tests, and the
+  pages read well. Search was the weak part when a student types a
+  Turkish word:
+  - "eğer" (if) listed return, True, False and None first, because
+    "değer" holds "eğer"; 28 entries matched.
+  - "yazdır", "klavye", "uzunluk", "aralık", "kaç tane" and "liste ekle"
+    found nothing; "liste" did not put `list` first.
+- 40 entries got `aranan`: a few Turkish words a student may search
+  with ("eğer", "yazdır", "uzunluk"). They are only for search and are
+  not shown.
+- A match at the start of a word now comes before one inside a word.
+  Matches only inside other words are dropped when anything better was
+  found, and kept otherwise ("kök" still finds `math`).
+- A query of several words that is not found as a whole finds entries
+  holding every word ("liste ekle" finds `append`).
+- `range` now says how to see its numbers (`list`), and `int` says that
+  "3.5" cannot be turned into a whole number, matching round 49's tip and
+  round 47's error title.
+- **How kept:** `guide::search` keeps its test, now with the Turkish
+  words; a test checks the search words have no stray spaces.
+

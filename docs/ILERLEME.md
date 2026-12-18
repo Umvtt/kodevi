@@ -3445,3 +3445,43 @@ same hard rules and conventions.
   2. Next round: read the Rehber (guide) pages as a student: does each
      example run as shown, and do the words match what the app does now?
 
+## Round 50
+
+Started on the owner's standing word (2026-12-18). Built from the round
+49 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [x] Read all 112 Rehber entries as a student. Every example is
+      already run by the tests, so the check was the words and the
+      search. The words read well; two entries got one more sentence
+      (`range`, `int`).
+- [x] Tried 50 searches a student might type, in Turkish. Search was
+      the weak part: "eğer" put `return` first, and "yazdır", "klavye",
+      "uzunluk", "aralık", "liste ekle" found nothing (D-105).
+- [x] 40 entries got Turkish search words; word-start matches come
+      first; matches only inside other words drop out when something
+      better is found; several words match together.
+- [x] Looked at the `range` page and an "eğer" search in pictures made
+      for this check; the kept Rehber screens do not change.
+
+### Not tested (round 50)
+
+- Only on tests and self-rendered pictures; not shown to a student.
+- The search words are my guess at what a student types; some will be
+  missing.
+
+### Round 50 summary
+
+- **What changed:** Rehber search understands the Turkish words a
+  student types, and two entries say one more useful thing.
+- **Simplicity check:** no new screen or button; the search words are
+  not shown.
+- **What was removed:** the noise of matches inside other words.
+- **Not tested:** see above.
+- **Questions:** none.
+- **Next steps:**
+  1. Owner: hand-test on Windows from docs/TEST-LISTESI.md; in Rehber,
+     search `eğer` and `liste ekle`.
+  2. Next round: read the F1 command list (palette) as a student: do
+     Turkish words find the commands, and are the command names clear?
+

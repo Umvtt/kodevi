@@ -1,10 +1,12 @@
 # Python Rehberi: Kodevi'nin çevrimdışı Türkçe mini başvuru kaynağı.
 # Her madde: ad, tur, kullanim, ozet, aciklama, ornek; isteğe bağlı
-# girdi (örneğe verilen klavye girdisi), cikti (örneğin yazdığı) ve ilgili.
+# girdi (örneğe verilen klavye girdisi), cikti (örneğin yazdığı), ilgili ve
+# aranan (öğrencinin aramada yazabileceği Türkçe sözler).
 # Testler her örneği çalıştırıp çıktısını karşılaştırır.
 
 [[madde]]
 ad = "if"
+aranan = ["eğer", "şart"]
 tur = "anahtar kelime"
 kullanim = "if koşul:"
 ozet = "Koşul doğruysa altındaki satırları çalıştırır."
@@ -21,6 +23,7 @@ Geçtin
 
 [[madde]]
 ad = "elif"
+aranan = ["değilse eğer"]
 tur = "anahtar kelime"
 kullanim = "elif koşul:"
 ozet = "Önceki koşullar yanlışsa yeni bir koşula bakar."
@@ -41,6 +44,7 @@ Ilık
 
 [[madde]]
 ad = "else"
+aranan = ["değilse", "yoksa"]
 tur = "anahtar kelime"
 kullanim = "else:"
 ozet = "Hiçbir koşul doğru değilse çalışır."
@@ -59,6 +63,7 @@ Tek
 
 [[madde]]
 ad = "for"
+aranan = ["döngü", "tekrarla", "her biri"]
 tur = "anahtar kelime"
 kullanim = "for eleman in dizi:"
 ozet = "Bir dizinin her elemanı için aynı satırları tekrarlar."
@@ -75,6 +80,7 @@ armut
 
 [[madde]]
 ad = "while"
+aranan = ["döngü", "tekrarla", "sürece"]
 tur = "anahtar kelime"
 kullanim = "while koşul:"
 ozet = "Koşul doğru olduğu sürece tekrarlar."
@@ -147,6 +153,7 @@ Program çalıştı
 
 [[madde]]
 ad = "def"
+aranan = ["fonksiyon tanımla", "fonksiyon yaz"]
 tur = "anahtar kelime"
 kullanim = "def ad(parametreler):"
 ozet = "Yeni bir fonksiyon tanımlar."
@@ -226,6 +233,7 @@ cikti = '''
 
 [[madde]]
 ad = "in"
+aranan = ["içinde mi", "var mı"]
 tur = "anahtar kelime"
 kullanim = "eleman in dizi"
 ozet = "Bir elemanın dizide olup olmadığına bakar."
@@ -349,6 +357,7 @@ None
 
 [[madde]]
 ad = "try"
+aranan = ["hata yakala"]
 tur = "anahtar kelime"
 kullanim = "try:"
 ozet = "Hata çıkabilecek satırları dener."
@@ -552,6 +561,7 @@ cikti = '''
 
 [[madde]]
 ad = "print"
+aranan = ["yazdır", "ekrana yaz", "göster", "çıktı"]
 tur = "fonksiyon"
 kullanim = "print(değer, ...)"
 ozet = "Ekrana yazı ya da değer yazar."
@@ -568,6 +578,7 @@ Merhaba dünya
 
 [[madde]]
 ad = "input"
+aranan = ["klavye", "girdi", "kullanıcıdan al", "soru sor"]
 tur = "fonksiyon"
 kullanim = "input(\"soru\")"
 ozet = "Kullanıcının yazdığını metin olarak alır."
@@ -584,10 +595,11 @@ Adın ne? Merhaba Deniz
 
 [[madde]]
 ad = "int"
+aranan = ["sayıya çevir", "tam sayı"]
 tur = "tür"
 kullanim = "int(değer)"
 ozet = "Tam sayı türü; bir değeri tam sayıya çevirir."
-aciklama = "\"12\" gibi bir metni sayıya çevirir. Ondalık sayının noktadan sonrasını atar: int(3.9) 3 olur."
+aciklama = "\"12\" gibi bir metni sayıya çevirir. Ondalık sayının noktadan sonrasını atar: int(3.9) 3 olur. Ama \"3.5\" gibi bir metni çeviremez; önce float kullan."
 ornek = '''
 yas = int("14")
 print(yas + 1)
@@ -601,6 +613,7 @@ cikti = '''
 
 [[madde]]
 ad = "float"
+aranan = ["ondalık", "küsurat", "virgüllü sayı"]
 tur = "tür"
 kullanim = "float(değer)"
 ozet = "Ondalık sayı türü; bir değeri ondalık sayıya çevirir."
@@ -616,6 +629,7 @@ cikti = '''
 
 [[madde]]
 ad = "str"
+aranan = ["metne çevir", "yazıya çevir"]
 tur = "tür"
 kullanim = "str(değer)"
 ozet = "Metin türü; bir değeri metne çevirir."
@@ -647,6 +661,7 @@ True
 
 [[madde]]
 ad = "list"
+aranan = ["liste", "dizi"]
 tur = "tür"
 kullanim = "[eleman, ...]"
 ozet = "Sıralı ve değiştirilebilir eleman dizisi."
@@ -664,6 +679,7 @@ cikti = '''
 
 [[madde]]
 ad = "dict"
+aranan = ["sözlük"]
 tur = "tür"
 kullanim = "{anahtar: değer, ...}"
 ozet = "Anahtar ve değer çiftlerini tutan sözlük."
@@ -711,6 +727,7 @@ cikti = '''
 
 [[madde]]
 ad = "len"
+aranan = ["uzunluk", "kaç tane", "eleman sayısı", "harf sayısı"]
 tur = "fonksiyon"
 kullanim = "len(dizi)"
 ozet = "Bir dizinin kaç elemanı olduğunu verir."
@@ -727,10 +744,11 @@ cikti = '''
 
 [[madde]]
 ad = "range"
+aranan = ["aralık", "sayı dizisi"]
 tur = "fonksiyon"
 kullanim = "range(başlangıç, bitiş, adım)"
 ozet = "Sayı dizisi üretir; çoğunlukla for ile kullanılır."
-aciklama = "Bitiş sayısı diziye dahil değildir: range(5) 0'dan 4'e kadardır."
+aciklama = "Bitiş sayısı diziye dahil değildir: range(5) 0'dan 4'e kadardır. Sayıları görmek için list ile listeye çevirebilirsin."
 ornek = '''
 for i in range(1, 6, 2):
     print(i)
@@ -776,6 +794,7 @@ False
 
 [[madde]]
 ad = "abs"
+aranan = ["mutlak değer"]
 tur = "fonksiyon"
 kullanim = "abs(sayı)"
 ozet = "Bir sayının mutlak değerini verir."
@@ -791,6 +810,7 @@ cikti = '''
 
 [[madde]]
 ad = "round"
+aranan = ["yuvarla"]
 tur = "fonksiyon"
 kullanim = "round(sayı, basamak)"
 ozet = "Bir sayıyı yuvarlar."
@@ -807,6 +827,7 @@ cikti = '''
 
 [[madde]]
 ad = "min"
+aranan = ["en küçük"]
 tur = "fonksiyon"
 kullanim = "min(dizi)"
 ozet = "En küçük değeri verir."
@@ -823,6 +844,7 @@ cikti = '''
 
 [[madde]]
 ad = "max"
+aranan = ["en büyük"]
 tur = "fonksiyon"
 kullanim = "max(dizi)"
 ozet = "En büyük değeri verir."
@@ -838,6 +860,7 @@ cikti = '''
 
 [[madde]]
 ad = "sum"
+aranan = ["toplam", "topla"]
 tur = "fonksiyon"
 kullanim = "sum(dizi)"
 ozet = "Bir sayı dizisinin toplamını verir."
@@ -855,6 +878,7 @@ cikti = '''
 
 [[madde]]
 ad = "sorted"
+aranan = ["sırala"]
 tur = "fonksiyon"
 kullanim = "sorted(dizi)"
 ozet = "Diziyi sıralanmış yeni bir liste olarak verir."
@@ -874,6 +898,7 @@ cikti = '''
 
 [[madde]]
 ad = "reversed"
+aranan = ["ters çevir"]
 tur = "fonksiyon"
 kullanim = "reversed(dizi)"
 ozet = "Diziyi sondan başa doğru gezer."
@@ -986,6 +1011,7 @@ True
 
 [[madde]]
 ad = "open"
+aranan = ["dosya aç", "dosyaya yaz", "dosyadan oku"]
 tur = "fonksiyon"
 kullanim = "open(\"dosya\", \"kip\", encoding=\"utf-8\")"
 ozet = "Bir dosyayı okumak ya da yazmak için açar."
@@ -1156,6 +1182,7 @@ cikti = '''
 
 [[madde]]
 ad = "upper"
+aranan = ["büyük harf"]
 tur = "metin metodu"
 kullanim = "metin.upper()"
 ozet = "Metni büyük harfe çevirir."
@@ -1170,6 +1197,7 @@ MERHABA
 
 [[madde]]
 ad = "lower"
+aranan = ["küçük harf"]
 tur = "metin metodu"
 kullanim = "metin.lower()"
 ozet = "Metni küçük harfe çevirir."
@@ -1228,6 +1256,7 @@ cikti = '''
 
 [[madde]]
 ad = "split"
+aranan = ["parçala", "böl"]
 tur = "metin metodu"
 kullanim = "metin.split(ayraç)"
 ozet = "Metni parçalara bölüp liste yapar."
@@ -1259,6 +1288,7 @@ elma, armut, muz
 
 [[madde]]
 ad = "replace"
+aranan = ["değiştir"]
 tur = "metin metodu"
 kullanim = "metin.replace(eski, yeni)"
 ozet = "Metindeki bir parçayı başka bir parçayla değiştirir."
@@ -1370,6 +1400,7 @@ Ece 14 yaşında
 
 [[madde]]
 ad = "append"
+aranan = ["listeye ekle", "ekle"]
 tur = "liste metodu"
 kullanim = "liste.append(eleman)"
 ozet = "Listenin sonuna bir eleman ekler."
@@ -1435,6 +1466,7 @@ cikti = '''
 
 [[madde]]
 ad = "remove"
+aranan = ["listeden sil", "sil"]
 tur = "liste metodu"
 kullanim = "liste.remove(eleman)"
 ozet = "Verilen elemanı listeden siler."
@@ -1467,6 +1499,7 @@ cikti = '''
 
 [[madde]]
 ad = "reverse"
+aranan = ["ters çevir"]
 tur = "liste metodu"
 kullanim = "liste.reverse()"
 ozet = "Listeyi yerinde ters çevirir."
@@ -1630,6 +1663,7 @@ cikti = '''
 
 [[madde]]
 ad = "//"
+aranan = ["tam bölme"]
 tur = "işleç"
 kullanim = "a // b"
 ozet = "Tam bölme: bölümün tam kısmını verir."
@@ -1644,6 +1678,7 @@ cikti = '''
 
 [[madde]]
 ad = "%"
+aranan = ["kalan", "mod", "çift mi"]
 tur = "işleç"
 kullanim = "a % b"
 ozet = "Bölümden kalanı verir."
@@ -1660,6 +1695,7 @@ True
 
 [[madde]]
 ad = "**"
+aranan = ["üs", "kare"]
 tur = "işleç"
 kullanim = "a ** b"
 ozet = "Üs alır."
@@ -1676,6 +1712,7 @@ cikti = '''
 
 [[madde]]
 ad = "=="
+aranan = ["eşit mi", "karşılaştır"]
 tur = "işleç"
 kullanim = "a == b"
 ozet = "İki değer eşit mi diye bakar."
@@ -1722,6 +1759,7 @@ cikti = '''
 
 [[madde]]
 ad = "math"
+aranan = ["karekök", "kare kök", "pi"]
 tur = "modül"
 kullanim = "import math"
 ozet = "Matematik fonksiyonları: karekök, pi, yuvarlama."
@@ -1741,6 +1779,7 @@ cikti = '''
 
 [[madde]]
 ad = "random"
+aranan = ["rastgele", "zar"]
 tur = "modül"
 kullanim = "import random"
 ozet = "Rastgele sayılar ve seçimler."
@@ -1790,6 +1829,7 @@ True
 
 [[madde]]
 ad = "time"
+aranan = ["bekle", "zaman"]
 tur = "modül"
 kullanim = "import time"
 ozet = "Zamanla ilgili işler; beklemek için sleep."
@@ -1807,6 +1847,7 @@ True
 
 [[madde]]
 ad = "turtle"
+aranan = ["kaplumbağa", "çizim"]
 tur = "modül"
 kullanim = "import turtle"
 ozet = "Ekranda bir kaplumbağayla çizim yapar."

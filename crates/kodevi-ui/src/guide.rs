@@ -35,6 +35,8 @@ pub struct Entry {
     pub pencere: bool,
     /// Other entries worth reading, by `ad`.
     pub ilgili: Vec<String>,
+    /// Turkish words a student may search with: "eğer", "yazdır".
+    pub aranan: Vec<String>,
 }
 
 #[derive(Deserialize)]
@@ -58,31 +60,48 @@ pub fn find(word: &str) -> Option<usize> {
 }
 
 /// Entries matching what the student typed, best first: the name itself,
-/// names starting with it, names containing it, then the other fields.
-/// An empty query lists them all.
+/// a Turkish search word, names starting with it, then words of the other
+/// fields that start with it, then any place it appears (only when nothing
+/// starts with it). A query of several words that is not found as a whole
+/// matches entries holding every word (see D-105). An empty query lists
+/// them all.
 pub fn search(query: &str) -> Vec<usize> {
     let query = fold_case(query.trim());
     if query.is_empty() {
         return (0..entries().len()).collect();
     }
+    let words: Vec<&str> = query.split_whitespace().collect();
     let mut scored: Vec<(u8, usize)> = entries()
         .iter()
         .enumerate()
         .filter_map(|(index, e)| {
             let name = fold_case(&e.ad);
+            let wanted: Vec<String> = e.aranan.iter().map(|w| fold_case(w)).collect();
+            let summary = fold_case(&format!("{} {} {}", e.ozet, e.tur, e.kullanim));
+            let more = fold_case(&e.aciklama);
             let score = if name == query {
                 0
-            } else if name.starts_with(&query) {
+            } else if wanted.contains(&query) {
                 1
-            } else if name.contains(&query) {
+            } else if name.starts_with(&query) {
                 2
-            } else if fold_case(&e.ozet).contains(&query)
-                || fold_case(&e.tur).contains(&query)
-                || fold_case(&e.kullanim).contains(&query)
-            {
+            } else if wanted.iter().any(|w| starts_a_word(w, &query)) {
                 3
-            } else if fold_case(&e.aciklama).contains(&query) {
+            } else if name.contains(&query) {
                 4
+            } else if starts_a_word(&summary, &query) {
+                5
+            } else if starts_a_word(&more, &query) {
+                6
+            } else if summary.contains(&query) || wanted.iter().any(|w| w.contains(&query)) {
+                7
+            } else if more.contains(&query) {
+                8
+            } else if words.len() > 1 && {
+                let all = format!("{name} {} {summary} {more}", wanted.join(" "));
+                words.iter().all(|word| starts_a_word(&all, word))
+            } {
+                9
             } else {
                 return None;
             };
@@ -90,7 +109,22 @@ pub fn search(query: &str) -> Vec<usize> {
         })
         .collect();
     scored.sort();
+    // Found inside other words only ("eğer" in "değer"): kept only when
+    // nothing better was found.
+    if scored.first().is_some_and(|&(score, _)| score <= 6) {
+        scored.retain(|&(score, _)| !(7..=8).contains(&score));
+    }
     scored.into_iter().map(|(_, index)| index).collect()
+}
+
+/// Whether `part` appears in `text` at the start of a word.
+fn starts_a_word(text: &str, part: &str) -> bool {
+    text.match_indices(part).any(|(at, _)| {
+        text[..at]
+            .chars()
+            .next_back()
+            .is_none_or(|c| !c.is_alphanumeric())
+    })
 }
 
 #[cfg(test)]
@@ -120,6 +154,10 @@ mod tests {
             );
         }
         for e in all {
+            for word in &e.aranan {
+                assert_eq!(word.trim(), word, "{}: spaces around {word}", e.ad);
+                assert!(!word.is_empty(), "{}: empty search word", e.ad);
+            }
             for other in &e.ilgili {
                 assert!(find(other).is_some(), "{}: no entry {other}", e.ad);
             }
@@ -147,6 +185,28 @@ mod tests {
         // Words of the summary find entries too.
         assert!(search("karekök").iter().any(|&i| entries()[i].ad == "math"));
         assert!(search("zzzz").is_empty());
+        // Turkish words a student types: a search word comes first, and a
+        // word inside another ("eğer" in "değer") comes after.
+        for (query, entry) in [
+            ("eğer", "if"),
+            ("yazdır", "print"),
+            ("klavye", "input"),
+            ("uzunluk", "len"),
+            ("liste", "list"),
+            ("kare kök", "math"),
+            ("aralık", "range"),
+            ("rastgele", "random"),
+        ] {
+            assert_eq!(first(query), Some(entry), "{query}");
+        }
+        assert!(search("eğer").iter().all(|&i| entries()[i].ad != "return"));
+        assert!(search("kök").iter().any(|&i| entries()[i].ad == "math"));
+        // Several words are found together.
+        assert!(
+            search("liste ekle")
+                .iter()
+                .any(|&i| entries()[i].ad == "append")
+        );
         assert_eq!(search("").len(), entries().len());
     }
 

@@ -107,6 +107,7 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 - [ ] Kodda `print` ya da `range` üzerinde fareyi bekle: Python Rehberi kartı çıkmalı.
 - [ ] Ctrl+Shift+R ile Python Rehberi'ni aç, "liste" ara: sonuçlar Türkçe olmalı.
 - [ ] Ctrl+Shift+R ile Python Rehberi'ni aç ve fareye dokunmadan "range" yaz, Enter'a bas: ilk sonuç açılmalı.
+- [ ] Rehber'de `eğer`, `yazdır`, `uzunluk` ve `liste ekle` ara: ilk sırada sırasıyla `if`, `print`, `len` ve `append` olmalı; `eğer` aramasında `return` çıkmamalı.
 - [ ] Başlangıç ekranında bir programın adını değiştirirken yazı alanının çevresi diğer alanlar gibi renkli görünmeli.
 - [ ] Ctrl+Shift+M ile açılan panelin başlığı, başlangıç ekranındaki kart gibi "Hatalarım" olmalı.
 - [ ] Yeni program aç, Kod'a geç: ilk satırda soluk bir "Python kodunu buraya yaz…" yazısı olmalı ve ilk harfi yazınca kaybolmalı.
