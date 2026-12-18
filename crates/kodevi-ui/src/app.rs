@@ -3531,6 +3531,7 @@ impl Kodevi {
         };
         match kodevi_runner::Run::start(&spec) {
             Ok((run, events)) => {
+                crate::acilis::mark("program-basladi");
                 self.output.start();
                 self.bottom_open = true;
                 self.bottom_tab = BottomTab::Cikti;

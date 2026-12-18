@@ -259,6 +259,72 @@ function Test-Running([string]$name, [string]$file, [string]$answer, [bool]$mist
     Close-Window $process "calistirma-$name"
 }
 
+# --- Real-window output speed (round 38) ------------------------------------
+# Runs a program that prints without stopping and writes down, from Kodevi's
+# own notes, how long it ran in the window and which steps kept the window
+# busy for more than 8 ms while it printed. Only a hang or a program that
+# does not end well fails; the times are only written down.
+function Test-OutputTiming([string]$name, [string]$file) {
+    Write-Step "Real-window output speed: $name"
+    Stop-Kodevi
+    $steps = Join-Path $artifacts "cikti-hizi-$name.txt"
+    Remove-Item $steps -ErrorAction SilentlyContinue
+    $env:KODEVI_GUNCELLEME_ADRESI = 'http://127.0.0.1:9'
+    $env:KODEVI_ACILIS_SURELERI = $steps
+    try {
+        $process = Start-Process -FilePath $exe -ArgumentList "`"$file`"" -PassThru
+        $null = $process.Handle
+    }
+    finally {
+        Remove-Item Env:KODEVI_GUNCELLEME_ADRESI -ErrorAction SilentlyContinue
+        Remove-Item Env:KODEVI_ACILIS_SURELERI -ErrorAction SilentlyContinue
+    }
+    $text = { if (Test-Path $steps) { Get-Content $steps -Raw } else { '' } }
+    try {
+        Wait-Until {
+            $process.Refresh()
+            $process.MainWindowHandle -ne [IntPtr]::Zero -and $process.MainWindowTitle -ne ''
+        } 60 "the $name output window opens"
+        Start-Sleep -Seconds 3
+        $handle = $process.MainWindowHandle
+        [KodeviWindow]::ShowWindow($handle, 9) | Out-Null # SW_RESTORE
+        [KodeviWindow]::SetForegroundWindow($handle) | Out-Null
+        Start-Sleep -Milliseconds 500
+        [KodeviKeys]::Chord(@(), 0x1B) # Esc, in case the tour is open
+        Start-Sleep -Milliseconds 500
+        [KodeviKeys]::Chord(@(), 0x74) # F5
+        Wait-Until { (& $text) -match '(?m)^program-bitti-[a-z]+ ' } 120 "the $name program ends"
+        Assert ((& $text) -match '(?m)^program-bitti-tamam ') "the $name program ends well"
+        $began = [regex]::Match((& $text), '(?m)^program-basladi \d+ (\d+)$')
+        $ended = [regex]::Match((& $text), '(?m)^program-bitti-tamam \d+ (\d+)$')
+        Assert ($began.Success -and $ended.Success) "Kodevi noted when the $name program began and ended"
+        $start = [int64]$began.Groups[1].Value
+        $end = [int64]$ended.Groups[1].Value
+        # Steps that kept the window busy over 8 ms while the program ran,
+        # the slowest first.
+        $busy = @([regex]::Matches((& $text), '(?m)^mesgul-(\S+)-(\d+)ms \d+ (\d+)$') |
+                Where-Object { [int64]$_.Groups[3].Value -ge $start -and [int64]$_.Groups[3].Value -le $end + 1000 } |
+                Sort-Object { [int]$_.Groups[2].Value } -Descending)
+        $line = "$name output: the program ran $($end - $start) ms in the window; steps that kept the window busy over 8 ms: $($busy.Count)"
+        if ($busy.Count -gt 0) {
+            $top = @($busy | Select-Object -First 5 | ForEach-Object {
+                    "$($_.Groups[1].Value) $($_.Groups[2].Value) ms at $([int64]$_.Groups[3].Value - $start) ms"
+                })
+            $line += ", the slowest: $($top -join '; ')"
+        }
+        Write-Host $line
+        Add-Content (Join-Path $artifacts 'pencere-olcumleri.txt') $line
+        Start-Sleep -Seconds 1
+        Save-Window $process (Join-Path $artifacts "pencere-cikti-$name.png") | Out-Null
+    }
+    catch {
+        Save-Screen (Join-Path $artifacts "cikti-hizi-$name-basarisiz.png")
+        if (Test-Path $steps) { Get-Content $steps | ForEach-Object { Write-Host "  $_" } }
+        throw
+    }
+    Close-Window $process "cikti-hizi-$name"
+}
+
 # --- Real-window flowchart (rounds 20 and 21) -------------------------------
 # Opens a program, switches the window to Akış diyagramı with Ctrl+Shift+A,
 # waits until Kodevi notes the flowchart was drawn, switches back and closes.
@@ -812,6 +878,13 @@ try {
     $mistakeFile = Join-Path $smoke 'hatali.py'
     [IO.File]::WriteAllText($mistakeFile, "sayi = 5`nprint(toplam)`n", (New-Object System.Text.UTF8Encoding $false))
     Test-Running 'hata' $mistakeFile '' $true
+    # A program that prints without stopping (round 38): many short lines,
+    # then one very long line. Only the times are written down.
+    $printFile = Join-Path $smoke 'cikti-cok.py'
+    # The letter ş is built from its code point, as in the typing check.
+    $letter = [string][char]0x015F
+    [IO.File]::WriteAllText($printFile, "for i in range(20000):`n    print(`"satir`", i, `"$letter`" * 30)`nprint(`"a`" * 1000000)`n", (New-Object System.Text.UTF8Encoding $false))
+    Test-OutputTiming 'cok-satir' $printFile
     # The flowchart in the real window (round 20).
     $flowFile = Join-Path $smoke 'akis.py'
     Copy-Item (Join-Path $root 'alistirmalar/ornek-cozumler/carpim-satiri.py') $flowFile
