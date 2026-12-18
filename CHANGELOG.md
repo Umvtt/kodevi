@@ -2,6 +2,9 @@
 
 ## Yayımlanmadı
 
+- **Akış diyagramı:** Hazır kalıplar artık ne yaptıklarını tek cümleyle
+  söylüyor ve ekledikten sonra neyin değiştirileceğini gösteriyor. "1'den
+  n'ye kadar topla" ve "Koşul doğru oldukça tekrarla" yeni adlar.
 - **Akış diyagramı:** Şekillerde Python sözcükleri seçiliyken Kontroller
   notları da aynı sözcükleri kullanıyor: örnek "i = i + 1", "while True",
   "break" oluyor.

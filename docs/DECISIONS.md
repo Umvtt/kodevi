@@ -2249,3 +2249,21 @@ later starts read the fonts from Windows' memory in about 10 ms.
   words.
 - **How kept:** two tests in `kodevi-akis` check both words for all
   three notes.
+
+## D-116 Hazır kalıplar say what they do and what to change (2026-12-18)
+
+- **What:** the six ready patterns' lines mixed a type label with the
+  how ("Karar: … kalan 0 mı diye bakar"), one opened with "Hep
+  tekrarla", which is not what the symbol says with Python words, the
+  name "1'den n'e" was spelled unlike the example file ("n'ye"), and
+  "Sayaçla tekrarla" did not say how it differs from "1'den 10'a kadar
+  yaz". Nothing said where to change the code once it was added.
+- **Now:** each line says in one sentence what the program does. "1'den
+  n'ye kadar topla" and "Koşul doğru oldukça tekrarla" are the new
+  names. The preview has one more line, "Ekledikten sonra değiştirmek
+  istersen", with the one place to change, in words that fit both the
+  Türkçe and the Python symbols (for the count, the Döngü's Bitiş box,
+  which shows 10, not the 11 in the code).
+- **How kept:** a test checks that each change line points at something
+  the code really has; the multiply and smallest-number changes were run
+  in real Python.

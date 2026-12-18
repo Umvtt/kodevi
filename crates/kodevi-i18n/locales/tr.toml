@@ -598,8 +598,10 @@ baslik = "Hazır kalıplar"
 aciklama = "Sık kullanılan küçük programlar. Seç, bak, ekle; sonra istediğin gibi değiştir."
 ekle = "Ekle"
 adimlar = "Eklenecek adımlar"
+degistir = "Ekledikten sonra değiştirmek istersen"
 tek-cift = "Tek mi, çift mi?"
-tek-cift-aciklama = "Karar: bir sayıyı okur, 2'ye bölününce kalan 0 mı diye bakar."
+tek-cift-aciklama = "Bir sayı okur ve tek mi çift mi olduğunu yazar."
+tek-cift-degistir = "“Çift” ve “Tek” yazılarını kendi cümlelerinle değiştir."
 tek-cift-kod = '''
 sayi = int(input("Bir sayı yaz: "))
 if sayi % 2 == 0:
@@ -607,19 +609,22 @@ if sayi % 2 == 0:
 else:
     print("Tek")'''
 say = "1'den 10'a kadar yaz"
-say-aciklama = "Döngü: aynı adımı sayaç her artınca tekrarlar."
+say-aciklama = "Sayaç her turda bir artar ve her sayı yeni bir satıra yazılır."
+say-degistir = "Daha uzağa saymak için Döngü sembolüne tıkla ve Bitiş'e 10 yerine başka bir sayı yaz."
 say-kod = '''
 for i in range(1, 11):
     print(i)'''
-sayac = "Sayaçla tekrarla"
-sayac-aciklama = "Koşullu döngü: koşul doğru oldukça döner, sayacı her turda bir artırır."
+sayac = "Koşul doğru oldukça tekrarla"
+sayac-aciklama = "Sayacı 1'den başlatır, her turda yazar ve bir artırır; 5'i geçince durur."
+sayac-degistir = "Kaç kez döneceğini değiştirmek için koşuldaki 5'i başka bir sayı yap."
 sayac-kod = '''
 i = 1
 while i <= 5:
     print(i)
     i = i + 1'''
-toplam = "1'den n'e kadar topla"
+toplam = "1'den n'ye kadar topla"
 toplam-aciklama = "Bir sayı okur, 1'den o sayıya kadar olanları toplayıp yazar."
+toplam-degistir = "Çarpmak için toplamın ilk değerini 1 yap ve + işaretini * ile değiştir."
 toplam-kod = '''
 n = int(input("Kaça kadar toplansın? "))
 toplam = 0
@@ -627,7 +632,8 @@ for i in range(1, n + 1):
     toplam = toplam + i
 print("Toplam:", toplam)'''
 en-buyuk = "En büyüğünü bul"
-en-buyuk-aciklama = "Üç sayı okur, en büyüğünü bir Karar zinciriyle bulur."
+en-buyuk-aciklama = "Üç sayı okur ve en büyüğünü yazar."
+en-buyuk-degistir = "En küçüğü bulmak için iki koşuldaki > işaretini < yap ve yazıyı “En küçük:” olarak değiştir."
 en-buyuk-kod = '''
 a = int(input("1. sayı: "))
 b = int(input("2. sayı: "))
@@ -639,7 +645,8 @@ if c > en_buyuk:
     en_buyuk = c
 print("En büyük:", en_buyuk)'''
 sor = "Doğru cevap gelene kadar sor"
-sor-aciklama = "Hep tekrarla: doğru cevap gelince döngüden çıkar."
+sor-aciklama = "Bir soru sorar; cevap yanlışsa doğrusu gelene kadar yeniden sorar."
+sor-degistir = "Soruyu ve “12” cevabını kendi sorunla değiştir."
 sor-kod = '''
 while True:
     cevap = input("3 x 4 kaç eder? ")

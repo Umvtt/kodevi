@@ -3874,3 +3874,42 @@ same hard rules and conventions.
   2. Next round: read the Hazır kalıplar list (ready patterns) as a
      student: does each name and line say what it does, and is the added
      code easy to change?
+
+## Round 61
+
+Started on the owner's standing word (2026-12-18). Built from the round
+60 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [x] Read the six Hazır kalıplar (name, line, steps) in the chooser and
+      the preview as a student.
+- [x] The lines mixed a type label with how the program works, and "Hep
+      tekrarla" did not match the symbol with Python words. Each line
+      now says what the program does.
+- [x] "1'den n'e" is now "1'den n'ye", as in the example file;
+      "Sayaçla tekrarla" is now "Koşul doğru oldukça tekrarla", so it
+      reads unlike "1'den 10'a kadar yaz".
+- [x] The preview names the one place to change after adding (D-116);
+      the multiply and smallest-number changes were run in real Python.
+
+### Not tested (round 61)
+
+- The chooser list was seen only in a temporary picture; the kept
+  `akis-kalip` screen shows the preview.
+- Following each change line by hand in the app was not tried; only two
+  of the six were run as edited Python.
+
+### Round 61 summary
+
+- **What changed:** clearer pattern names and lines, and a "change it"
+  line in the preview.
+- **Simplicity check:** one more short line in the preview; no new
+  button or setting.
+- **What was removed:** the type labels in front of the pattern lines.
+- **Not tested:** see above.
+- **Questions:** none.
+- **Next steps:**
+  1. Owner: hand-test on Windows from docs/TEST-LISTESI.md: add "1'den
+     n'ye kadar topla", follow its change line and run it.
+  2. Next round: read the Rehber cards (the help guide) as a student: is
+     each card short, in plain words, and does its example run?

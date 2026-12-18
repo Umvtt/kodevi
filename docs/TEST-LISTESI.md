@@ -209,3 +209,4 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 - [ ] `Print("merhaba")` yazıp Çalıştır'a bas: kartın başlığı "'Print' değil, 'print'" olmalı ve tek adımı "1. satırda 'Print' yerine 'print' yaz." demeli. `toplam = 1` ve `print(toplm)` yazınca kartta büyük harf notu olmamalı.
 - [ ] `def f(a, b):` altına `return a`, sonra `f()` yazıp Çalıştır'a bas: kart "'a' ve 'b'" demeli, içinde "and" olmamalı ve adımı "4. satırda" diye başlamalı.
 - [ ] Ayarlar'da şekil sözcüklerini Python yap, sonra `i = 1`, `while i <= 5:`, `    print(i)` yazıp Akış diyagramına geç: sağdaki not "örneğin “i = i + 1”" demeli, içinde "←" olmamalı.
+- [ ] Akış diyagramında bir + düğmesine bas, Hazır kalıplar'dan "1'den n'ye kadar topla"yı seç: adımların altında "Ekledikten sonra değiştirmek istersen" satırı olmalı. Ekle'ye bas, söylenen değişikliği yap (ilk değer 1, + yerine *) ve 5 ile çalıştır: 120 yazmalı.

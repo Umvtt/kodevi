@@ -922,6 +922,13 @@ fn template_view(app: &Kodevi, index: usize) -> Element<'_, Message> {
             .size(m.ui_font_size)
             .font(fonts::UI_MEDIUM),
         code_box(app, &template_steps(&template.code, app.words)),
+        column![
+            text(t!("kalip.degistir"))
+                .size(m.ui_font_size)
+                .font(fonts::UI_MEDIUM),
+            muted(app, template.change),
+        ]
+        .spacing(2),
         row![
             card_action(app, t!("kalip.ekle"), true).on_press(msg(FlowMessage::TemplateAdd)),
             card_action(app, t!("akis.vazgec"), false).on_press(msg(FlowMessage::Cancel)),
