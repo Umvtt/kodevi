@@ -5,8 +5,7 @@
 use iced::widget::{Id, column, container, mouse_area, opaque, row, scrollable, text, text_input};
 use iced::{Alignment, Color, Element, Fill, Length, Task};
 use kodevi_akis::layout::Words;
-use kodevi_editor::search::fold;
-use kodevi_i18n::t;
+use kodevi_i18n::{fold_loose, t};
 use kodevi_theme::ThemeKind;
 
 use crate::app::{BottomTab, Kodevi, Message, Panel, SizeChange};
@@ -72,7 +71,7 @@ pub fn commands(app: &Kodevi) -> Vec<Entry> {
         let id = doc.id;
         let edit = |c: Command| Message::Editor(id, Action::Command(c));
         list.extend([
-            entry(t!("komut.calistir"), "F5", "baslat", Message::Run),
+            entry(t!("komut.calistir"), "F5", "başlat", Message::Run),
             entry(t!("komut.durdur"), "Shift F5", "bitir kes", Message::Stop),
             entry(
                 t!("komut.gorunum"),
@@ -93,10 +92,10 @@ pub fn commands(app: &Kodevi) -> Vec<Entry> {
             entry(
                 t!("komut.adim-adim"),
                 "F10",
-                "adim satir satir hata ayikla izle",
+                "satır satır hata ayıkla izle değişken",
                 Message::Step,
             ),
-            entry(t!("komut.kaydet"), "Ctrl S", "", Message::Save),
+            entry(t!("komut.kaydet"), "Ctrl S", "kayıt", Message::Save),
             entry(
                 t!("komut.farkli-kaydet"),
                 "Ctrl Shift S",
@@ -118,7 +117,7 @@ pub fn commands(app: &Kodevi) -> Vec<Entry> {
             entry(
                 t!("komut.kod-resmi-kaydet"),
                 "",
-                "png fotoğraf görüntü paylaş ödev",
+                "png fotoğraf ekran görüntüsü paylaş ödev",
                 Message::CodeImageSave,
             ),
             entry(
@@ -140,7 +139,7 @@ pub fn commands(app: &Kodevi) -> Vec<Entry> {
                     t!("komut.alt-kart-goster")
                 },
                 "",
-                "çıktı sonuç alt panel",
+                "çıktı sonuç alt panel terminal konsol",
                 Message::ToggleBottomPanel,
             ),
             entry(t!("komut.geri-al"), "Ctrl Z", "", edit(Command::Undo)),
@@ -198,7 +197,7 @@ pub fn commands(app: &Kodevi) -> Vec<Entry> {
             entry(
                 t!("komut.girinti-azalt"),
                 "Shift Tab",
-                "",
+                "tab sekme",
                 edit(Command::Dedent),
             ),
         ]);
@@ -225,7 +224,7 @@ pub fn commands(app: &Kodevi) -> Vec<Entry> {
                 entry(
                     label,
                     "",
-                    "akış yazı dil",
+                    "akış yazı dil türkçe python",
                     Message::Flow(FlowMessage::SetWords(words)),
                 ),
             ]);
@@ -235,13 +234,13 @@ pub fn commands(app: &Kodevi) -> Vec<Entry> {
         entry(
             t!("komut.buyut"),
             "Ctrl +",
-            "yazı boyutu",
+            "yazı boyutu yakınlaştır zoom font",
             Message::CodeSize(SizeChange::Larger),
         ),
         entry(
             t!("komut.kucult"),
             "Ctrl -",
-            "yazı boyutu",
+            "yazı boyutu uzaklaştır zoom font",
             Message::CodeSize(SizeChange::Smaller),
         ),
         entry(
@@ -253,7 +252,7 @@ pub fn commands(app: &Kodevi) -> Vec<Entry> {
         entry(
             t!("komut.tema"),
             "",
-            "gece gündüz karanlık açık",
+            "tema gece gündüz karanlık koyu açık renk",
             Message::NextTheme,
         ),
         entry(
@@ -301,7 +300,7 @@ pub fn commands(app: &Kodevi) -> Vec<Entry> {
         entry(
             t!("komut.ayarlar"),
             "Ctrl ,",
-            "girinti tema",
+            "girinti tema yazı boyutu font",
             Message::TogglePanel(Panel::Ayarlar),
         ),
     ]);
@@ -316,18 +315,56 @@ pub fn commands(app: &Kodevi) -> Vec<Entry> {
     list
 }
 
-/// The commands whose name or extra words contain every typed word, in
-/// list order. Case and I/İ/ı do not matter.
+/// The commands that hold every typed word, best first: every word a whole
+/// word of the name, then of the name or the extra words, then starting a
+/// word of the name, then of the extra words, then (only when nothing
+/// starts with them) anywhere. Within a level a name that starts with the
+/// words comes first, then the list order (D-106).
+/// Case and Turkish letters do not matter: `calistir` finds Çalıştır.
 pub fn filtered(app: &Kodevi, query: &str) -> Vec<Entry> {
-    let folded = |s: &str| s.chars().map(fold).collect::<String>();
-    let words: Vec<String> = query.split_whitespace().map(folded).collect();
-    commands(app)
+    let words: Vec<String> = query.split_whitespace().map(fold_loose).collect();
+    let mut scored: Vec<((u8, u8), Entry)> = commands(app)
         .into_iter()
-        .filter(|e| {
-            let haystack = folded(&format!("{} {}", e.label, e.also));
-            words.iter().all(|w| haystack.contains(w.as_str()))
+        .filter_map(|e| {
+            let label = fold_loose(e.label);
+            let all = format!("{label} {}", fold_loose(e.also));
+            let in_label: Vec<&str> = label.split(|c: char| !c.is_alphanumeric()).collect();
+            let in_all: Vec<&str> = all.split(|c: char| !c.is_alphanumeric()).collect();
+            let every = |test: &dyn Fn(&str) -> bool| words.iter().all(|w| test(w));
+            let level = if every(&|w| in_label.contains(&w)) {
+                0
+            } else if every(&|w| in_all.contains(&w)) {
+                1
+            } else if every(&|w| starts_a_word(&label, w)) {
+                2
+            } else if every(&|w| starts_a_word(&all, w)) {
+                3
+            } else if every(&|w| all.contains(w)) {
+                4
+            } else {
+                return None;
+            };
+            // Within a level, a name that starts with the words first.
+            let name_first = u8::from(!every(&|w| starts_a_word(&label, w)));
+            Some(((level, name_first), e))
         })
-        .collect()
+        .collect();
+    // `sort_by_key` is stable, so the list order stays within a score.
+    scored.sort_by_key(|(score, _)| *score);
+    if scored.first().is_some_and(|((level, _), _)| *level < 4) {
+        scored.retain(|((level, _), _)| *level < 4);
+    }
+    scored.into_iter().map(|(_, e)| e).collect()
+}
+
+/// Whether `part` appears in `text` at the start of a word.
+fn starts_a_word(text: &str, part: &str) -> bool {
+    text.match_indices(part).any(|(at, _)| {
+        text[..at]
+            .chars()
+            .next_back()
+            .is_none_or(|c| !c.is_alphanumeric())
+    })
 }
 
 /// The palette over a dimmed window, near the top.

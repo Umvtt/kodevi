@@ -3485,3 +3485,41 @@ same hard rules and conventions.
   2. Next round: read the F1 command list (palette) as a student: do
      Turkish words find the commands, and are the command names clear?
 
+## Round 51
+
+Started on the owner's standing word (2026-12-18). Built from the round
+50 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [x] Read all 42 command names and tried 60 searches a student might
+      type. The names read well; finding them did not (D-106).
+- [x] Results are ranked (whole words, then word starts, the name before
+      the extra words); matches only inside another word drop out when
+      something better is found.
+- [x] Loose Turkish folding: `calistir` and `başlat` work. Fixed
+      Çalıştır's extra word, which was written without Turkish letters.
+- [x] Added a few extra words (kayıt, koyu, renk, yakınlaştır, değişken,
+      konsol, ekran görüntüsü, tab); no command added or renamed.
+
+### Not tested (round 51)
+
+- Only on tests; not shown to a student. The list looks the same, so no
+  picture changed.
+- There is still no command to close Kodevi; "çıkış" and "kapat" find
+  nothing. Closing the window works as usual.
+
+### Round 51 summary
+
+- **What changed:** F1 puts the command a student means at the top and
+  understands more Turkish words.
+- **Simplicity check:** no new command or screen.
+- **What was removed:** the noise of matches inside other words.
+- **Not tested:** see above.
+- **Questions:** none.
+- **Next steps:**
+  1. Owner: hand-test on Windows from docs/TEST-LISTESI.md; press F1
+     and type `ara`, `geri`, `calistir`.
+  2. Next round: read the start page (Başlangıç) as a first-time
+     student: is it clear what to press first, and do the example cards
+     say what each one teaches?
+

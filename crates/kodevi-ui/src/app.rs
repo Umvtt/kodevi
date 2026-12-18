@@ -8038,6 +8038,47 @@ mod tests {
         let _ = std::fs::remove_dir_all(dir);
     }
     #[test]
+    fn the_palette_finds_turkish_words_and_puts_names_first() {
+        let mut app = Kodevi::new(ThemeKind::Gece);
+        let _ = app.update(Message::OpenExample(1));
+        let first = |query: &str| {
+            crate::palette::filtered(&app, query)
+                .first()
+                .map(|e| e.label)
+                .unwrap_or_else(|| panic!("nothing for {query}"))
+        };
+        for (query, label) in [
+            ("ara", t!("komut.bul")),
+            ("geri", t!("komut.geri-al")),
+            ("hata", t!("komut.hatalar")),
+            ("tema", t!("komut.tema")),
+            ("sil", t!("komut.satiri-sil")),
+            ("başlat", t!("komut.calistir")),
+            ("calistir", t!("komut.calistir")),
+            ("kayıt", t!("komut.kaydet")),
+            ("koyu", t!("komut.tema")),
+            ("yakınlaştır", t!("komut.buyut")),
+            ("değişken", t!("komut.adim-adim")),
+            ("konsol", t!("komut.alt-kart-goster")),
+            ("ekran görüntüsü", t!("komut.kod-resmi-kaydet")),
+        ] {
+            assert_eq!(first(query), label, "{query}");
+        }
+        // A word found only inside another ("sil" in "nasıl") drops out
+        // when a command starts with it.
+        assert!(
+            crate::palette::filtered(&app, "sil")
+                .iter()
+                .all(|e| e.label != t!("komut.tanitim"))
+        );
+        // With nothing typed, every command is listed in order.
+        assert_eq!(
+            crate::palette::filtered(&app, "").len(),
+            crate::palette::commands(&app).len()
+        );
+    }
+
+    #[test]
     fn hizli_dene_runs_one_line_and_keeps_a_short_history() {
         use crate::quick::Outcome;
         use crate::snapshot::simulator::Simulator;

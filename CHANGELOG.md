@@ -2,6 +2,10 @@
 
 ## Yayımlanmadı
 
+- **Komut listesi (F1):** En uygun komut artık en üstte: "ara" önce
+  Dosyada bul'u, "geri" önce Geri al'ı gösteriyor. Türkçe harfsiz yazmak
+  da işe yarıyor ("calistir"). "başlat", "kayıt", "koyu", "yakınlaştır",
+  "değişken", "konsol" ve "ekran görüntüsü" artık ilgili komutu buluyor.
 - **Rehber:** Arama artık Türkçe sözleri de anlıyor: "eğer" `if`'i,
   "yazdır" `print`'i, "uzunluk" `len`'i, "liste ekle" `append`'i
   buluyor. Bir kelimenin içinde geçen eşleşmeler ("değer" içindeki

@@ -2075,3 +2075,25 @@ later starts read the fonts from Windows' memory in about 10 ms.
 - **How kept:** `guide::search` keeps its test, now with the Turkish
   words; a test checks the search words have no stray spaces.
 
+## D-106 The F1 list puts the best match first and folds Turkish letters (2026-12-18)
+
+- **What:** reading the F1 command list as a student, the names were
+  clear, but finding a command was not:
+  - The list was filtered but not ranked: "ara" listed "Akış diyagramı
+    ile kod arasında geç" before "Dosyada bul", "geri" put "Son çalışan
+    sürüme dön" before "Geri al", and "sil" also matched "nasıl" in the
+    tour's extra words.
+  - Çalıştır's extra word was written "baslat", so "başlat" found
+    nothing; "kayıt", "koyu", "renk", "yakınlaştır", "değişken",
+    "konsol" and "ekran görüntüsü" found nothing either.
+- Matching now uses the loose Turkish fold (`fold_loose`), so
+  `calistir` finds Çalıştır and `başlat` finds the extra word.
+- Results are ranked: every typed word a whole word of the name, then a
+  whole word of the name or extra words, then the start of a word of the
+  name, then of the extra words; within a level, names that start with
+  the words first, then the list order. A match only inside another word
+  is kept only when nothing better is found.
+- A few extra words were added to the commands above; no command was
+  added, renamed or removed. With nothing typed the list is unchanged.
+- **How kept:** a test checks the first result for ten Turkish words.
+

@@ -183,6 +183,7 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 - [ ] %125 ölçekte Hızlı dene'yi ve Adım adım'da İz tablosu'nu aç: birkaç satır geçmiş ya da tablo satırı görünmeli; programın ilk satırları da görünmeli.
 
 - [ ] F1'e bas, "hızlı" yaz, Enter: Hızlı dene açılmalı. F1, "alttaki", Enter: alttaki kart gizlenmeli; bir daha: geri gelmeli. Adım adım çalışırken F1, "iz", Enter: İz tablosu açılmalı.
+- [ ] F1'e bas ve sırayla `ara`, `geri`, `calistir`, `koyu` yaz: en üstte sırasıyla Dosyada bul, Geri al, Çalıştır ve Temayı değiştir olmalı.
 - [ ] Yan panelin (Ayarlar, Rehber) ve hata kartının × düğmesinin üstüne gel: "Paneli kapat" ve "Kartı kapat" yazmalı.
 
 - [ ] %125 ölçekte F1 → "Kısa tanıtım": üç adımın hepsinde yazı ve Geç, Geri, İleri / Başla düğmeleri görünmeli.
