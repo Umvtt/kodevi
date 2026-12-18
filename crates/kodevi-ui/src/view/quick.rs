@@ -69,6 +69,7 @@ pub fn quick_tab(app: &Kodevi) -> Element<'_, Message> {
                 output,
                 title,
                 kind,
+                ..
             } => {
                 if !output.is_empty() {
                     item = item.push(indent(code_text(shown(output), color(p.text))));
@@ -97,6 +98,19 @@ pub fn quick_tab(app: &Kodevi) -> Element<'_, Message> {
                         .into(),
                 ));
             }
+        }
+        if let Some(tip) = crate::quick::tip(&quick.history, index) {
+            let try_line = button(code_text(tip.line.clone(), color(p.text)))
+                .padding(0.0)
+                .style(style::row_button(app.theme, false));
+            let try_line = if quick.running {
+                try_line
+            } else {
+                try_line.on_press(Message::QuickInput(tip.line))
+            };
+            item = item.push(indent(
+                column![muted(tip.words), try_line].spacing(2.0).into(),
+            ));
         }
         list = list.push(item);
     }

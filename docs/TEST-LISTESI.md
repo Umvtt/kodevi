@@ -150,6 +150,7 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 ## Hızlı dene
 
 - [ ] ☰ → Hızlı dene'yi aç, `2 + 3 * 4` yaz ve Enter'a bas: altında 14 görünmeli, kutu boşalmalı ve yazmaya hazır olmalı.
+- [ ] Hızlı dene'de `x = 5` yaz, sonra `x * 2` yaz: hatanın altında önceki satırın hatırlanmadığını söyleyen bir not ve `x = 5; x * 2` satırı olmalı; o satıra basınca kutuya gelmeli, Enter'a basınca 10 görünmeli. `'a'.upper` ve `range(5)` yazınca da kısa bir not çıkmalı.
 - [ ] `"şeker".upper()` ve `print("merhaba")` dene: Türkçe harfler doğru görünmeli.
 - [ ] `int("on iki")` dene: kırmızı, Türkçe bir hata satırı görünmeli. `input()` dene: dosyada Çalıştır ile denemen söylenmeli.
 - [ ] `while True: pass` dene: 3 saniye sonra durduğu söylenmeli, Kodevi donmamalı.

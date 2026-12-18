@@ -115,7 +115,7 @@ hizli-dene = "Hızlı dene"
 gizle = "Gizle"
 
 [hizli]
-bos = "Tek satır Python yaz ve Enter'a bas: 2 + 3 * 4 ya da 'merhaba'.upper() gibi. Her satır ayrı çalışır; önceki satırların değişkenleri hatırlanmaz."
+bos = "Tek satır Python yaz ve Enter'a bas: 2 + 3 * 4 ya da 'merhaba'.upper() gibi. Her satır ayrı çalışır, önceki satırlar hatırlanmaz. Birkaç adımı ; ile aynı satıra yazabilirsin: x = 5; x * 2"
 yer-tutucu = "Bir satır Python yaz, Enter'a bas"
 calisiyor = "Çalışıyor…"
 dene = "Dene"
@@ -129,6 +129,9 @@ bellek = "Satır çok fazla bellek kullandı ve durduruldu."
 girdi = "Hızlı dene input() ile girdi alamaz. Bunu bir dosyada Çalıştır ile dene."
 baslamadi = "Çalıştırılamadı: {hata}"
 durdu = "Hızlı dene beklenmedik biçimde durdu."
+unutur = "Hızlı dene her satırı ayrı çalıştırır, önceki satırdaki '{ad}' burada bilinmiyor. İkisini aynı satırda ; ile yaz:"
+parantez = "Bu, fonksiyonun kendisi. Çalıştırmak için sonuna () ekle:"
+range = "range sayıları tek tek göstermez. Görmek için list() içine al:"
 
 [tema]
 gece = "Gece"

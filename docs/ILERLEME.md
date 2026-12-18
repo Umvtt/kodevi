@@ -3404,3 +3404,44 @@ same hard rules and conventions.
      ver, leave out the comma and press Kontrol et.
   2. Next round: look at Hızlı dene (quick try) with a student's eyes:
      are its messages and its result clear when the answer is wrong?
+
+## Round 49
+
+Started on the owner's standing word (2026-12-18). Built from the round
+48 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [x] Tried 25 lines a beginner might type in Hızlı dene, right and
+      wrong, through the real runner. Most errors already had a clear
+      Turkish title; three results gave no clue (D-104).
+- [x] A name made on an earlier line: a tip says lines are not
+      remembered and offers both lines joined with `;`.
+- [x] A function without `()` and `range(5)`: a tip offers the line
+      with `()` or inside `list()`.
+- [x] A line of several statements shows its last value, so the joined
+      line works (`x = 5; x + 1` shows 6).
+- [x] The empty-history text mentions `;`. The kept `hizli-dene` screen
+      now shows the first tip; looked at it in two themes.
+
+### Not tested (round 49)
+
+- Only on self-rendered pictures and tests; not shown to a student.
+- The check for "an earlier line made this name" reads the text simply;
+  unusual lines (`(a, b) = …` across brackets, `with … as x`, `x: int =
+  5`) get no tip, which is the same as before.
+
+### Round 49 summary
+
+- **What changed:** Hızlı dene explains three results that puzzled a
+  beginner, with a line to try, and joined lines show their last value.
+- **Simplicity check:** one muted sentence and one line, only for those
+  three cases.
+- **What was removed:** nothing.
+- **Not tested:** see above.
+- **Questions:** none.
+- **Next steps:**
+  1. Owner: hand-test on Windows from docs/TEST-LISTESI.md; in Hızlı
+     dene, type `x = 5`, then `x * 2`, and press the suggested line.
+  2. Next round: read the Rehber (guide) pages as a student: does each
+     example run as shown, and do the words match what the app does now?
+

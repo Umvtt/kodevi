@@ -1651,13 +1651,23 @@ impl Kodevi {
                 let tried = [
                     ("2 + 3 * 4", Outcome::Printed("14".into())),
                     ("'merhaba'.upper()", Outcome::Printed("'MERHABA'".into())),
-                    ("len('Kodevi')", Outcome::Printed("6".into())),
                     (
                         "int('on iki')",
                         Outcome::Error {
                             output: String::new(),
                             title: "'on iki' tam sayıya çevrilemez".into(),
                             kind: "ValueError".into(),
+                            unknown: None,
+                        },
+                    ),
+                    ("x = 5", Outcome::Printed(String::new())),
+                    (
+                        "x * 2",
+                        Outcome::Error {
+                            output: String::new(),
+                            title: "'x' henüz tanımlanmadı".into(),
+                            kind: "NameError".into(),
+                            unknown: Some("x".into()),
                         },
                     ),
                 ];
@@ -8051,11 +8061,22 @@ mod tests {
         );
         assert_eq!(tried(&mut sim, "x = 5"), Outcome::Printed(String::new()));
         // Nothing is remembered between lines.
-        let Outcome::Error { kind, title, .. } = tried(&mut sim, "x + 1") else {
+        let Outcome::Error {
+            kind,
+            title,
+            unknown,
+            ..
+        } = tried(&mut sim, "x + 1")
+        else {
             panic!("x should be unknown");
         };
         assert_eq!(kind, "NameError");
         assert!(!title.is_empty());
+        assert_eq!(unknown.as_deref(), Some("x"));
+        // The tip offers both lines together, and that works.
+        let together = crate::quick::tip(&sim.app.quick.history, 3).unwrap().line;
+        assert_eq!(together, "x = 5; x + 1");
+        assert_eq!(tried(&mut sim, &together), Outcome::Printed("6".into()));
         let Outcome::Error { kind, .. } = tried(&mut sim, "print(1") else {
             panic!("a syntax error");
         };

@@ -25,12 +25,13 @@ pub const MAX_LINE: usize = 2_000;
 pub enum Outcome {
     /// It ended without an error; what it printed, the value last.
     Printed(String),
-    /// It stopped with an error: Kodevi's short Turkish title for it, and
-    /// Python's class name.
+    /// It stopped with an error: Kodevi's short Turkish title for it,
+    /// Python's class name, and for a `NameError` the unknown name.
     Error {
         output: String,
         title: String,
         kind: String,
+        unknown: Option<String>,
     },
     /// It touches files or the computer; it was not run.
     Risky,
@@ -73,14 +74,18 @@ impl Quick {
 }
 
 /// The script that runs `code`: tried as an expression first (its value
-/// shown with `repr` unless it is `None`), else as statements.
+/// shown with `repr` unless it is `None`), then as one line of Python's own
+/// prompt (so `x = 5; x + 1` shows 6), else as plain statements.
 pub fn script(code: &str) -> String {
     format!(
         "_kod = \"{}\"\n\
          _yer = {{\"__name__\": \"__main__\", \"__builtins__\": __builtins__}}\n\
          try:\n    _derlenmis = compile(_kod, \"<hizli-dene>\", \"eval\")\n\
          except SyntaxError:\n    _derlenmis = None\n\
-         if _derlenmis is None:\n    exec(compile(_kod, \"<hizli-dene>\", \"exec\"), _yer)\n\
+         if _derlenmis is None:\n    \
+         try:\n        _satir = compile(_kod, \"<hizli-dene>\", \"single\")\n    \
+         except SyntaxError:\n        _satir = compile(_kod, \"<hizli-dene>\", \"exec\")\n    \
+         exec(_satir, _yer)\n\
          else:\n    _deger = eval(_derlenmis, _yer)\n    if _deger is not None:\n        print(repr(_deger))\n",
         escape(code)
     )
@@ -138,9 +143,158 @@ pub fn judge(code: &str, finished: &Finished) -> Outcome {
             output,
             title: kodevi_errors::explain(error, None, Some(code)).title,
             kind: error.kind.clone(),
+            unknown: unknown_name(&error.kind, &error.message),
         },
         None => Outcome::Printed(output),
     }
+}
+
+/// The name in a `NameError`'s message: `name 'x' is not defined`.
+fn unknown_name(kind: &str, message: &str) -> Option<String> {
+    if kind != "NameError" {
+        return None;
+    }
+    let (name, _) = message.strip_prefix("name '")?.split_once('\'')?;
+    is_name(name).then(|| name.to_string())
+}
+
+fn is_name(word: &str) -> bool {
+    let mut chars = word.chars();
+    chars.next().is_some_and(|c| c.is_alphabetic() || c == '_')
+        && chars.all(|c| c.is_alphanumeric() || c == '_')
+}
+
+/// A short tip under a result that often puzzles a beginner, with a line
+/// to try instead (see D-104).
+#[derive(Debug, Clone, PartialEq)]
+pub struct Tip {
+    pub words: String,
+    pub line: String,
+}
+
+/// The tip for the history's line `index`, if it needs one.
+pub fn tip(history: &VecDeque<Entry>, index: usize) -> Option<Tip> {
+    let entry = history.get(index)?;
+    let code = entry.code.trim();
+    match &entry.outcome {
+        // The name was made on an earlier line, which is not remembered.
+        Outcome::Error {
+            unknown: Some(name),
+            ..
+        } => {
+            let earlier = history
+                .iter()
+                .take(index)
+                .rev()
+                .find(|e| matches!(e.outcome, Outcome::Printed(_)) && defines(&e.code, name))?;
+            let earlier = earlier.code.trim();
+            if earlier.contains('\n') || code.contains('\n') {
+                return None;
+            }
+            Some(Tip {
+                words: kodevi_i18n::t!("hizli.unutur", ad = name).to_string(),
+                line: format!("{earlier}; {code}"),
+            })
+        }
+        // A function written without its parentheses shows only itself.
+        Outcome::Printed(output)
+            if [
+                "<built-in method ",
+                "<bound method ",
+                "<function ",
+                "<built-in function ",
+            ]
+            .iter()
+            .any(|start| output.starts_with(start))
+                && code.ends_with(|c: char| c.is_alphanumeric() || c == '_')
+                && !code.contains('\n') =>
+        {
+            Some(Tip {
+                words: kodevi_i18n::t!("hizli.parantez").to_string(),
+                line: format!("{code}()"),
+            })
+        }
+        // range(5) shows itself, not its numbers.
+        Outcome::Printed(output)
+            if output.starts_with("range(")
+                && code.starts_with("range(")
+                && code.ends_with(')') =>
+        {
+            Some(Tip {
+                words: kodevi_i18n::t!("hizli.range").to_string(),
+                line: format!("list({code})"),
+            })
+        }
+        _ => None,
+    }
+}
+
+/// Whether `code` gives `name` a value: `name = …`, `a, name = …`,
+/// `name += …`, `for name in …`, `def name(`, `import name`.
+fn defines(code: &str, name: &str) -> bool {
+    code.split(['\n', ';']).any(|statement| {
+        let statement = statement.trim();
+        let mut words = statement.split_whitespace();
+        match words.next() {
+            Some("for") => {
+                let rest = statement["for".len()..].trim_start();
+                let targets = rest.split(" in ").next().unwrap_or("");
+                return listed(targets, name);
+            }
+            Some("def" | "class") => {
+                let rest = statement.split_whitespace().nth(1).unwrap_or("");
+                return rest.split(['(', ':']).next() == Some(name);
+            }
+            Some("import") => {
+                return statement["import".len()..].split(',').any(|part| {
+                    let part = part.trim();
+                    part.rsplit(" as ").next().map(str::trim) == Some(name)
+                        || part.split('.').next() == Some(name)
+                });
+            }
+            Some("from") => {
+                return statement.split_once(" import ").is_some_and(|(_, names)| {
+                    names
+                        .split(',')
+                        .any(|part| part.rsplit(" as ").next().map(str::trim) == Some(name))
+                });
+            }
+            _ => {}
+        }
+        let Some(left) = assigned_part(statement) else {
+            return false;
+        };
+        listed(left, name)
+    })
+}
+
+/// The part before the first `=` that assigns (not `==`, `<=`, `>=`, `!=`),
+/// without an operator like `+` in `+=`.
+fn assigned_part(statement: &str) -> Option<&str> {
+    let bytes = statement.as_bytes();
+    for (i, &b) in bytes.iter().enumerate() {
+        if b == b'(' || b == b'[' || b == b'"' || b == b'\'' {
+            return None;
+        }
+        if b != b'=' {
+            continue;
+        }
+        let before = i.checked_sub(1).map(|j| bytes[j]);
+        let after = bytes.get(i + 1).copied();
+        if after == Some(b'=') || matches!(before, Some(b'=' | b'<' | b'>' | b'!')) {
+            return None;
+        }
+        let left = statement[..i].trim_end_matches(['+', '-', '*', '/', '%']);
+        return Some(left);
+    }
+    None
+}
+
+/// Whether `name` is one of the comma-separated names in `targets`.
+fn listed(targets: &str, name: &str) -> bool {
+    targets
+        .split(',')
+        .any(|part| part.trim().trim_matches(['(', ')']).trim() == name)
 }
 
 #[cfg(test)]
@@ -155,6 +309,57 @@ mod tests {
         );
         assert_eq!(escape("a\\b"), "a\\U0000005cb");
         assert!(script("1 + 1").is_ascii());
+    }
+
+    #[test]
+    fn a_puzzling_result_gets_a_tip() {
+        let entry = |code: &str, outcome: Outcome| Entry {
+            code: code.into(),
+            outcome,
+        };
+        let unknown = |name: &str| Outcome::Error {
+            output: String::new(),
+            title: String::new(),
+            kind: "NameError".into(),
+            unknown: Some(name.into()),
+        };
+        let printed = |out: &str| Outcome::Printed(out.into());
+        let history: VecDeque<Entry> = [
+            entry("x = 5", printed("")),
+            entry("2 + 2", printed("4")),
+            entry("x * 2", unknown("x")),
+            entry("y * 2", unknown("y")),
+            entry(
+                "'a'.upper",
+                printed("<built-in method upper of str object at 0x1>"),
+            ),
+            entry("range(5)", printed("range(0, 5)")),
+            entry("'a'.upper()", printed("'A'")),
+        ]
+        .into();
+        let line = |index: usize| tip(&history, index).map(|t| t.line);
+        assert_eq!(line(2).as_deref(), Some("x = 5; x * 2"));
+        assert_eq!(line(3), None);
+        assert_eq!(line(4).as_deref(), Some("'a'.upper()"));
+        assert_eq!(line(5).as_deref(), Some("list(range(5))"));
+        assert_eq!(line(6), None);
+        assert_eq!(line(0), None);
+
+        assert!(defines("a, b = 1, 2", "b"));
+        assert!(defines("toplam += 1", "toplam"));
+        assert!(defines("for i in range(3): print(i)", "i"));
+        assert!(defines("import math", "math"));
+        assert!(defines("from math import sqrt as kok", "kok"));
+        assert!(defines("def selam(): return 1", "selam"));
+        assert!(!defines("x == 5", "x"));
+        assert!(!defines("print(x = 5)", "x"));
+        assert!(!defines("xy = 5", "x"));
+
+        assert_eq!(
+            unknown_name("NameError", "name 'sayı' is not defined").as_deref(),
+            Some("sayı")
+        );
+        assert_eq!(unknown_name("TypeError", "name 'x' is not defined"), None);
     }
 
     #[test]
@@ -196,6 +401,9 @@ mod tests {
         assert_eq!(plain("\"şeker\".upper()").unwrap(), "'ŞEKER'\n");
         assert_eq!(plain("print(\"merhaba\")").unwrap(), "merhaba\n");
         assert_eq!(plain("x = 5; print(x * 2)").unwrap(), "10\n");
+        assert_eq!(plain("x = 5; x + 1").unwrap(), "6\n");
+        assert_eq!(plain("for i in range(2): print(i)").unwrap(), "0\n1\n");
+        assert_eq!(plain("x = 1\nprint(x)").unwrap(), "1\n");
         assert_eq!(plain("None").unwrap(), "");
     }
 }

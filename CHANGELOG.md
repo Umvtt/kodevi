@@ -2,6 +2,11 @@
 
 ## Yayımlanmadı
 
+- **Hızlı dene:** Önceki satırda yapılan bir değişken bulunamayınca,
+  sonuna `()` unutulmuş bir fonksiyon yazılınca ya da `range(5)`
+  yazılınca altında kısa bir not ve denenecek bir satır çıkıyor; satıra
+  basınca kutuya geliyor. `x = 5; x + 1` gibi birkaç adımlı bir satır
+  artık son değeri (6) gösteriyor.
 - **Alıştırmalar:** Bir örneğin çıktısı tutmayınca Kodevi artık ilk
   farkın yerini söylüyor: hangi satırda, hangi yazıdan sonra, beklenen
   ve yazılan karakter. Eksik bir boşluk ya da virgül artık gözle

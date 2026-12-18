@@ -2027,3 +2027,28 @@ later starts read the fonts from Windows' memory in about 10 ms.
 - **How kept:** `exercise::first_difference` is a pure function with its
   own test; the outputs are compared after the same normalizing as the
   check itself.
+
+## D-104 Hızlı dene explains three puzzling results (2026-12-18)
+
+- **What:** going through Hızlı dene as a student, three results gave no
+  clue what went wrong:
+  - `x = 5`, then `x * 2`: "'x' henüz tanımlanmadı", though the student
+    just made x. Each line runs on its own, which was said only while
+    the history was empty.
+  - `'a'.upper` (no parentheses): `<built-in method upper of str object
+    at 0x…>`.
+  - `range(5)`: `range(0, 5)`, not the numbers.
+- A short muted tip now shows under such a result, with a line to try
+  (`x = 5; x * 2`, `'a'.upper()`, `list(range(5))`). Pressing the line
+  puts it in the box, like a history line; nothing runs by itself.
+  - The first tip comes only when an earlier line in the history gave
+    that name a value (`=`, `+=`, `for`, `def`, `import`) and ended
+    without an error; a name nobody made keeps the plain error.
+- A line of several statements now shows the value of its last
+  expression, like Python's own prompt (`x = 5; x + 1` shows 6). Without
+  this the suggested line showed nothing. The script tries `eval`, then
+  `compile(…, "single")`, then plain `exec` for lines with a line break.
+- The empty-history text now says that steps can be joined with `;`.
+- **How kept:** `quick::tip` is a pure function of the history with its
+  own test; the app test runs the suggested line for real.
+
