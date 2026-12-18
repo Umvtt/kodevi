@@ -2,6 +2,10 @@
 
 ## Yayımlanmadı
 
+- **Çıktı paneli hızı:** Çok yazı yazan bir program artık paneli
+  yavaşlatmıyor. Panel bir çalıştırmadan en fazla 60.000 harf ve bir
+  satırdan en fazla 3.000 harf tutuyor; daha uzun bir satır "…" ile
+  bitiyor, en eski satırlar önceden olduğu gibi siliniyor.
 - **Uzun satırlar:** Çıktı panelinde çok uzun bir satır artık panelin
   dışına taşmıyor, alt satıra geçiyor. Hata kartında, programa yazılan çok
   uzun bir değer (örneğin sayı yerine yazılmış uzun bir metin) ilk 40

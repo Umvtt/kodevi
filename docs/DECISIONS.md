@@ -1786,3 +1786,19 @@ later starts read the fonts from Windows' memory in about 10 ms.
   type label and the flowchart's Girdi form said "yazı" before.
 - The writing guide now says "ondalık sayı", the word the app already
   used everywhere.
+
+## D-092 The Çıktı panel keeps a limited amount of text (2026-12-18)
+
+- **What:** besides the last 1,000 lines (D-036), one run keeps at
+  most 60,000 letters in all and 3,000 letters per line. Older lines go
+  first ("En eski satırlar silindi." shows at the top, as before); the
+  rest of a too-long line is left out and the line ends in "…".
+- **Why:** after round 36 the panel wraps long lines, and drawing it
+  takes longer the more text it holds. Snapshot renderer on the build
+  machine, whole 1366×768 frame: 1,000 lines of 300 letters 0.30 s;
+  one line of 1,000,000 letters 1.1 s and of 5,000,000 letters 5.1 s.
+  With the limits: 0.10 s, 0.07 s and 0.07 s; an ordinary 1,000 lines of
+  40 letters is unchanged (about 0.08 s). An endless `print` loop also
+  stops filling the memory through one never-ending line.
+- **Not changed:** exercise checks read the whole output from the runner
+  (their own limit), not from this panel.

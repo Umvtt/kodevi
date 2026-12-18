@@ -9,6 +9,16 @@ use kodevi_runner::PythonError;
 /// `print` loop cannot fill the memory of a weak PC.
 pub const MAX_LINES: usize = 1000;
 
+/// Letters kept from one run in all. Drawing the panel takes longer the
+/// more text it holds (about a quarter second for 300,000 letters on the
+/// build machine), so older lines go once this is passed.
+pub const MAX_CHARS: usize = 60_000;
+
+/// Letters kept from one line; the rest of the line is left out and "…"
+/// shows where. One `print("a" * 1_000_000)` would otherwise slow the
+/// panel down by itself.
+pub const MAX_LINE_CHARS: usize = 3_000;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Kind {
     /// What the program printed.
@@ -24,13 +34,30 @@ pub enum Kind {
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Line {
     pub pieces: Vec<(Kind, String)>,
+    /// Letters in [`Line::pieces`].
+    chars: usize,
+    /// The line passed [`MAX_LINE_CHARS`] and ends in "…".
+    cut: bool,
 }
 
 impl Line {
     fn push(&mut self, kind: Kind, text: &str) {
+        if self.cut || text.is_empty() {
+            return;
+        }
+        let room = MAX_LINE_CHARS - self.chars;
+        let letters = text.chars().count();
+        let text = if letters > room {
+            self.cut = true;
+            let end = text.char_indices().nth(room).map_or(text.len(), |(i, _)| i);
+            format!("{}…", &text[..end])
+        } else {
+            text.to_string()
+        };
+        self.chars += letters.min(room);
         match self.pieces.last_mut() {
-            Some((last, piece)) if *last == kind => piece.push_str(text),
-            _ => self.pieces.push((kind, text.to_string())),
+            Some((last, piece)) if *last == kind => piece.push_str(&text),
+            _ => self.pieces.push((kind, text)),
         }
     }
 
@@ -56,8 +83,10 @@ pub struct Output {
     pub lines: VecDeque<Line>,
     /// The line being written, until its newline arrives.
     pub current: Line,
-    /// Some lines at the start were dropped ([`MAX_LINES`]).
+    /// Some lines at the start were dropped ([`MAX_LINES`], [`MAX_CHARS`]).
     pub dropped: bool,
+    /// Letters in [`Output::lines`].
+    chars: usize,
     pub status: Status,
     /// The program called `input()` and waits.
     pub waiting: bool,
@@ -82,6 +111,7 @@ impl Default for Output {
             lines: VecDeque::new(),
             current: Line::default(),
             dropped: false,
+            chars: 0,
             status: Status::Idle,
             waiting: false,
             long_running: false,
@@ -143,9 +173,13 @@ impl Output {
 
     fn end_line(&mut self) {
         let line = std::mem::take(&mut self.current);
+        self.chars += line.chars;
         self.lines.push_back(line);
-        while self.lines.len() > MAX_LINES {
-            self.lines.pop_front();
+        while self.lines.len() > MAX_LINES || self.chars > MAX_CHARS {
+            let Some(old) = self.lines.pop_front() else {
+                break;
+            };
+            self.chars -= old.chars;
             self.dropped = true;
         }
     }
@@ -253,6 +287,28 @@ mod tests {
         assert_eq!(output.lines.len(), MAX_LINES);
         assert!(output.dropped);
         assert_eq!(text(&output)[0], "10");
+    }
+
+    #[test]
+    fn a_very_long_line_is_cut_and_long_output_keeps_its_end() {
+        let mut output = Output::default();
+        output.push(Kind::Out, &"ş".repeat(MAX_LINE_CHARS - 1));
+        output.push(Kind::Out, "abc");
+        output.push(Kind::Out, "def\nsonra\n");
+        let lines = text(&output);
+        assert_eq!(lines[0].chars().count(), MAX_LINE_CHARS + 1);
+        assert!(lines[0].ends_with("şa…"), "cut once, with a mark");
+        assert_eq!(lines[1], "sonra", "the next line starts fresh");
+
+        let mut output = Output::default();
+        let line = "x".repeat(1_000);
+        for i in 0..200 {
+            output.push(Kind::Out, &format!("{i} {line}\n"));
+        }
+        assert!(output.dropped);
+        let kept: usize = output.lines.iter().map(|l| l.chars).sum();
+        assert!(kept <= MAX_CHARS);
+        assert!(text(&output).last().unwrap().starts_with("199 "));
     }
 
     #[test]

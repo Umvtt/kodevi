@@ -2844,3 +2844,47 @@ same hard rules and conventions.
      prints 5,000 long lines with the snapshot renderer and a test, and
      if drawing slows down, keep only the last part of the output on
      screen with a line saying how much was left out.
+
+## Round 37
+
+Started on the owner's standing word (2026-12-18). Built from the round
+36 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [x] Speed check of the Çıktı panel: find how much output it keeps and
+      time drawing 5,000 long lines. It kept the last 1,000 lines but had
+      no limit on letters. Timed whole `--snapshot cikti` runs with a
+      temporary, uncommitted change that prints N lines of W letters:
+      1,000 × 300 letters 0.30 s, one line of 1,000,000 letters 1.1 s,
+      of 5,000,000 letters 5.1 s (an ordinary 1,000 × 40 letters 0.08 s).
+- [x] If drawing is slow, show only the last part with a line saying how
+      much was left out. The panel now keeps at most 60,000 letters and
+      3,000 per line (D-092): older lines go with the existing "En eski
+      satırlar silindi." line, a too-long line ends in "…". The same
+      runs now take 0.10 s, 0.07 s and 0.07 s. Test
+      `a_very_long_line_is_cut_and_long_output_keeps_its_end`.
+      PERFORMANS.md has the numbers.
+- [x] TEST-LISTESI, CHANGELOG and the round 37 summary.
+
+### Not tested (round 37)
+
+- Timed only with the software snapshot renderer on the build machine
+  (start-up included), not in a real window or with the graphics card
+  renderer, and not while a program is still printing.
+- Whether students miss the cut part of a very long line was not asked;
+  "Python'un kendi mesajı" and exercise checks are not affected.
+
+### Round 37 summary
+
+- **What changed:** the Çıktı panel holds at most 60,000 letters and
+  3,000 per line, so a program that prints a lot no longer slows it down.
+- **Simplicity check:** no new buttons; the existing "En eski satırlar
+  silindi." line and a "…" say what was left out.
+- **What was removed:** nothing a student would normally see.
+- **Not tested:** see above.
+- **Questions:** none.
+- **Next steps:**
+  1. Owner: hand-test on Windows from docs/TEST-LISTESI.md.
+  2. Next round: time the Çıktı panel in the real window on the Windows
+     runner (installer job) while a program prints without stopping, and
+     write the numbers into PERFORMANS.md.
