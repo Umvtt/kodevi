@@ -2187,10 +2187,67 @@ Started on the owner's standing word (2026-12-18). Built from the round
 24 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
 same hard rules and conventions.
 
-- [ ] Time the whole picture after a save: when the test asks, note when
+- [x] Time the whole picture after a save: when the test asks, note when
       laying out the whole window, drawing it, or handling its events
       takes more than 8 ms, through a see-through wrapper around the
-      window that changes nothing on screen. The installer job prints
-      them beside the slow keys, to tell whether the wait after a save
-      is Kodevi drawing or Windows.
-- [ ] Pictures, TEST-LISTESI, CHANGELOG and the round 25 summary.
+      window that changes nothing on screen (f4e1457). A third typing
+      pass uses the software renderer (f6c4e33). Found: none of these
+      took over 8 ms, and with the software renderer the waits were
+      bigger (5.8 ms on average, slowest 152 ms, 15 of 200 keys over
+      16 ms), still right after each save. So the wait is in putting the
+      new picture on the screen after the top bar changed.
+- [x] Keep the top bar still: each auto-save made "Kaydedildi" appear or
+      go, and the Kod/Akış switch moved sideways by half the word's
+      width every 1.5 s while typing. The word now always takes the room
+      of the longest word (5d53c85). Next Windows run: software renderer
+      0.8 ms on average, slowest 15 ms, no key over 16 ms; graphics card
+      renderer 1.2–1.8 ms on average, 4–8 of 200 keys still 17–42 ms,
+      still just after a save. Helped a lot with the software renderer;
+      not fixed with the graphics card one.
+- [x] Pictures, TEST-LISTESI, CHANGELOG and the round 25 summary. The
+      pictures moved the Kod/Akış switch a few pixels to the right on
+      every screen. CHANGELOG has one bullet. TEST-LISTESI: nothing new.
+
+### Not tested (round 25)
+
+- Why a few keys still wait 17–42 ms after a save with the graphics card
+  renderer. Only one run after the fix; the numbers move between runs.
+- Only on the GitHub runner, which may behave differently from a school
+  PC. Nobody looked at the real window by eye.
+
+### Round 25 summary
+
+**What changed:** the Kod/Akış switch at the top no longer jumps sideways
+every time auto-save finishes while you type. With the software
+renderer, the slow keys after a save are gone in the test; with the
+graphics card, a few still wait up to about 40 ms.
+
+**Simplicity check:** same number of things on screen, nothing new to
+press, fits 1366×768. The switch sits a few pixels further right.
+
+**What was removed:** nothing.
+
+**Not tested (round 25):** see "Not tested (round 25)" above.
+
+**Questions:** none.
+
+**Next steps I'd suggest:**
+1. Hand-test 0.1.7 on a school PC with docs/TEST-LISTESI.md (owner).
+2. Look-over of every screen: go through all 32 pictures at 1366×768 at
+   100 % and 125 % and fix anything that is out of line, uneven or
+   cramped (the owner asked early on for the screens to look neater).
+   The last few rounds were about speed, so this goes back to how
+   Kodevi looks.
+
+## Round 26
+
+Started on the owner's standing word (2026-12-18). Built from the round
+25 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [ ] Look over every screen at 1366×768 at 100 % and 125 % (all three
+      themes) against the simplicity checklist, and list what is out of
+      line, uneven, cramped or hard to read.
+- [ ] Fix the listed problems, smallest change first, and render the
+      pictures again to check each fix.
+- [ ] Pictures, TEST-LISTESI, CHANGELOG and the round 26 summary.
