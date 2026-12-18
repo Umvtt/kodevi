@@ -834,6 +834,13 @@ try {
     $longTyping = Join-Path $smoke 'yazma-uzun.py'
     Copy-Item $longFile $longTyping
     Test-KeyTiming 'uzun' $longTyping
+    # The same with the software renderer (round 25): if the keys after a
+    # save wait here too, the graphics card is not the cause.
+    $softTyping = Join-Path $smoke 'yazma-uzun-yazilim.py'
+    Copy-Item $longFile $softTyping
+    $env:ICED_BACKEND = 'tiny-skia'
+    try { Test-KeyTiming 'uzun-yazilim' $softTyping }
+    finally { Remove-Item Env:ICED_BACKEND -ErrorAction SilentlyContinue }
 
     # 2 ------------------------------------------------------------------
     Write-Step 'Failure paths'
