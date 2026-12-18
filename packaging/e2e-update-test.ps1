@@ -700,16 +700,20 @@ function Test-Window([string]$name, [string]$file, [bool]$oneCore, [bool]$viaShe
         Remove-Item Env:KODEVI_ACILIS_SURELERI -ErrorAction SilentlyContinue
     }
     if ($switched) {
+        # Looked for every 50 ms, so the time to the window stays true.
         $first = $process
-        Wait-Until { $first.HasExited } 30 "the first $name copy leaves after starting the software-drawing one"
-        Assert ($first.ExitCode -eq 0) "the first $name copy exits with 0 (got $($first.ExitCode))"
-        $found = @{ Process = $null }
-        Wait-Until {
-            $found.Process = Get-Process -Name kodevi -ErrorAction SilentlyContinue | Where-Object { $_.Id -ne $first.Id } | Select-Object -First 1
-            $null -ne $found.Process
-        } 30 "the software-drawing $name copy is running"
-        $process = $found.Process
+        $process = $null
+        $deadline = (Get-Date).AddSeconds(30)
+        while ($null -eq $process) {
+            $process = Get-Process -Name kodevi -ErrorAction SilentlyContinue | Where-Object { $_.Id -ne $first.Id } | Select-Object -First 1
+            if ($null -eq $process) {
+                if ((Get-Date) -gt $deadline) { throw "FAILED: no software-drawing $name copy after 30 s" }
+                Start-Sleep -Milliseconds 50
+            }
+        }
         $null = $process.Handle
+        Assert ($first.WaitForExit(30000)) "the first $name copy leaves after starting the software-drawing one"
+        Assert ($first.ExitCode -eq 0) "the first $name copy exits with 0 (got $($first.ExitCode))"
     }
     if ($oneCore) {
         # Set right after the start, so the first few milliseconds may

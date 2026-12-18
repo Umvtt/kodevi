@@ -3049,3 +3049,66 @@ same hard rules and conventions.
      (no real graphics card, as on the runner and on some school PCs),
      check whether Kodevi should draw with its own software renderer
      instead, by timing both on the runner.
+
+## Round 41
+
+Started on the owner's standing word (2026-12-18). Built from the round
+40 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [x] Find how to tell that Windows offers only its software graphics
+      driver. New `kodevi --cizim-denetimi` lists the adapters wgpu sees
+      (through iced, no new dependency). On the runner: only "Microsoft
+      Basic Render Driver", a software adapter; asking takes 27–31 ms,
+      the whole short process 0.13–0.18 s (commit 250875e).
+- [x] Time both renderers there. Graphics card renderer on the stand-in
+      against Kodevi's software renderer: memory 96–102 MB against
+      30–31 MB, window 0.32–0.39 s against 0.07–0.13 s, typing with
+      nothing running 1.2 ms both, typing while a program prints as
+      fast as it can 63–85 ms against 35–37 ms, first flowchart of the
+      5,000-line program 83 ms against 52 ms. The software renderer is
+      as good or better in every one.
+- [x] Use it there (D-096, commit 3aecd62). Five seconds after start,
+      on Windows and when nobody chose a renderer, Kodevi runs the check
+      in the background and keeps the answer in `cizim.txt` in its data
+      folder. With only a software adapter, the next start starts itself
+      again with the software renderer and leaves. A renderer set by
+      hand is left alone. `--yazilim-cizimi` now also leaves at once.
+      Four unit tests. The installer job keeps the graphics card
+      renderer for every window it measures and tests the switch in two
+      new windows: the first start writes `yalniz-yazilim`, the second
+      moves by itself and uses 31 MB.
+- [x] The installer job's "window after" for the moved start counted
+      the test's own 2-second waits; it now looks every 50 ms.
+- [x] DECISIONS.md (D-096), PERFORMANS.md, CHANGELOG.md,
+      OKUL-BILGISAYARLARI.md and the round 41 summary.
+
+### Not tested (round 41)
+
+- Not run on a PC with a real graphics card, where the check should say
+  "kart" and change nothing, and where how long the check takes is not
+  known. Only the runner, which has no graphics card, was measured.
+- Not seen that a graphics driver installed later brings the graphics
+  card renderer back (the runner cannot add one).
+- Not timed: panning the flowchart in each renderer; only the first
+  paint was.
+
+### Round 41 summary
+
+- **What changed:** on a Windows PC with no real graphics card (or no
+  driver for it), Kodevi notices on its first start and draws with its
+  own lighter software mode from the second start on. On the online
+  Windows machine this used 31 MB instead of 99 MB and made typing
+  twice as quick while a program printed.
+- **Simplicity check:** nothing new on screen and nothing to set; the
+  student does not see the change.
+- **What was removed:** nothing.
+- **Not tested:** see above.
+- **Questions:** none.
+- **Next steps:**
+  1. Owner: hand-test on Windows from docs/TEST-LISTESI.md. On a PC
+     with a graphics card, `cizim.txt` in Kodevi's folder should say
+     `kart` after the first start.
+  2. Next round: the first start after installing still takes 2–4 s on
+     the runner (round 15, D-090). Find what is left of that time and
+     cut what is Kodevi's.

@@ -1869,9 +1869,10 @@ later starts read the fonts from Windows' memory in about 10 ms.
   | | Graphics card renderer on the stand-in | Kodevi's software renderer |
   | --- | --- | --- |
   | Memory in use | 96–102 MB | 30–31 MB |
-  | Window after (later starts) | 0.34–0.37 s | 0.07–0.13 s |
+  | Window after (later starts) | 0.32–0.39 s | 0.07–0.13 s |
   | Typing with nothing running | 1.2 ms | 1.2 ms |
   | Typing while a program prints as fast as it can | 63–85 ms | 35–37 ms |
+  | 5,000-line program: first flowchart painted after switching | 83 ms | 52 ms |
 
   D-089 kept the graphics card renderer because software frames cost
   22–31 ms; on the stand-in, the graphics card renderer draws in

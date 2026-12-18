@@ -16,6 +16,7 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 - [ ] Kodevi'yi kapatıp yeniden aç: tanıtım bir daha çıkmamalı.
 - [ ] Açılış iki saniyeden kısa sürmeli; yazılar ve Türkçe harfler (ğ, ş, ı, İ) düzgün görünmeli. Bilgisayar yeni açıldıysa ilk açılış birkaç saniye sürebilir (Kodevi bilgisayardaki yazı tiplerini okur); ikinci açılış kısa olmalı. İki süreyi de not al.
 - [ ] Kodevi açıkken Görev Yöneticisi'ni aç ve Kodevi'nin Bellek sayısını not al. Ekran kartı olmayan bulut bilgisayarda 100 MB kadardı; okul bilgisayarındaki sayı bunu karşılaştırmaya yarar.
+- [ ] Kodevi'yi bir kez açıp 10 saniye beklet, kapat. Kodevi'nin klasöründeki (`%LOCALAPPDATA%\Kodevi`) `cizim.txt` ekran kartı olan bir bilgisayarda `kart` demeli. Ekran kartı olmayan bir bilgisayarda `yalniz-yazilim` der; o zaman ikinci açılışta Görev Yöneticisi'ndeki bellek 30 MB kadar olmalı.
 - [ ] Ekran ölçeğini %125 ve %150 yapıp Kodevi'yi aç: yazılar keskin, düğmeler taşmamış olmalı.
 
 ## Akış diyagramı ve kod
