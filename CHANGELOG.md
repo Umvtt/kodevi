@@ -2,6 +2,10 @@
 
 ## Yayımlanmadı
 
+- **Alıştırma sonucu:** Boşluksuz çok uzun bir satır artık kutunun dışına
+  taşmıyor, alt satıra geçiyor. Program çok satır yazdıysa kutuda ilk 11
+  satır ve "… ve 49 satır daha" gibi bir not görünüyor; kart ekranı
+  doldurmuyor.
 - **Esc tuşu:** ☰ menüsünü ve akış diyagramının kaydetme kartını artık Esc
   kapatıyor. Hazır kalıplardan birine bakarken Esc, Vazgeç gibi listeye
   geri döndürüyor.

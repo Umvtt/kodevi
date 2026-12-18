@@ -110,6 +110,7 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 - [ ] Yeni bir akış diyagramında (henüz geri alınacak bir şey yokken) sağ üstteki geri al okuna bak: üç temada da görünmeli ama soluk olmalı; bir adım ekleyince parlak olmalı.
 - [ ] Akış diyagramındayken komut listesini aç ve "dışa aktar" yaz: "Akış diyagramını resim ya da PDF olarak kaydet" çıkmalı, basınca kaydetme kartı açılmalı.
 - [ ] ☰ menüsünü aç ve Esc'ye bas: menü kapanmalı. Akış diyagramında ☰ → Resim / PDF olarak kaydet kartını aç ve Esc'ye bas: kart kapanmalı, diyagram olduğu gibi kalmalı.
+- [ ] Bir alıştırmada `for i in range(100): print(i)` yaz ve Kontrol et'e bas: Programın yazdığı kutusunda 11 satır ve "… ve 89 satır daha" görünmeli. Sonra `print("ş" * 200)` dene: satır kutunun içinde alt satıra geçmeli.
 - [ ] Ayarlar tek sayfada kaydırmadan sığmalı (1366×768): Tema, Yazı boyutu, Akış diyagramındaki sözler, Kod görünümü, Güncellemeler ve kurulu Kodevi'de Kodevi'yi kaldır. Ölçek %125'te Güncellemeleri denetle düğmesine kadar her şey kaydırmadan görünmeli; Kodevi'yi kaldır için biraz kaydırmak gerekebilir.
 - [ ] Yalnız klavyeyle bir kaydetme kartını doldur: Tab alanlar arasında gezmeli, Enter vurgulu düğmeye basmalı.
 

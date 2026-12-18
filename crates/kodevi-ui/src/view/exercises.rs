@@ -115,6 +115,25 @@ fn input_lines(input: &[String]) -> String {
     }
 }
 
+/// The most lines a Girdi, Beklenen or Programın yazdığı box shows; a
+/// program that printed hundreds of lines would push everything else away.
+const BOX_LINES: usize = 12;
+
+/// `body` cut to [`BOX_LINES`] lines, with a line saying how many more.
+fn first_lines(body: &str) -> String {
+    let lines: Vec<&str> = body.lines().collect();
+    if lines.len() <= BOX_LINES {
+        return body.to_string();
+    }
+    let mut shown = lines[..BOX_LINES - 1].join("\n");
+    shown.push('\n');
+    shown.push_str(&t!(
+        "alistirma.daha-satir",
+        sayi = lines.len() - (BOX_LINES - 1)
+    ));
+    shown
+}
+
 /// A labeled box of program text.
 fn boxed(
     app: &Kodevi,
@@ -130,9 +149,12 @@ fn boxed(
                 .size(m.ui_font_size - 1.0)
                 .font(fonts::UI_SEMIBOLD)
                 .style(style::text_color(tint)),
-            text(body)
+            // A long line with no spaces breaks anywhere instead of
+            // running past the box.
+            text(first_lines(&body))
                 .size(m.ui_font_size)
                 .font(fonts::CODE)
+                .wrapping(text::Wrapping::WordOrGlyph)
                 .style(style::text_color(color(p.text))),
         ]
         .spacing(2.0),
@@ -494,4 +516,23 @@ fn middle<'a>(content: impl Into<Element<'a, Message>>) -> Element<'a, Message> 
         .height(Fill)
         .align_y(Alignment::Center)
         .into()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_long_output_is_cut_with_a_count() {
+        let short = "1\n2\n3";
+        assert_eq!(first_lines(short), short);
+        let twelve: Vec<String> = (1..=BOX_LINES).map(|i| i.to_string()).collect();
+        assert_eq!(first_lines(&twelve.join("\n")), twelve.join("\n"));
+        let sixty: Vec<String> = (1..=60).map(|i| i.to_string()).collect();
+        let cut = first_lines(&sixty.join("\n"));
+        let lines: Vec<&str> = cut.lines().collect();
+        assert_eq!(lines.len(), BOX_LINES);
+        assert_eq!(lines[BOX_LINES - 2], "11");
+        assert!(lines[BOX_LINES - 1].contains("49"), "{cut}");
+    }
 }

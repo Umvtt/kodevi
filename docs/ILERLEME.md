@@ -2740,3 +2740,52 @@ same hard rules and conventions.
      exercise check with empty input, a very long line and Turkish
      letters, and make sure every message Kodevi shows still reads well
      and nothing overflows its card.
+
+## Round 35
+
+Started on the owner's standing word (2026-12-18). Built from the round
+34 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [x] Odd input look-over: try the exercise checks and the messages
+      Kodevi shows with empty input, a very long line and Turkish
+      letters. Rendered the Alıştırma screen's result card (a failed
+      sample) with a temporary, uncommitted change to its snapshot setup:
+      a 280-letter Turkish line with no spaces as input and output, an
+      empty input and empty output with an 80-word expected line, and a
+      60-line output.
+- [x] List any message that reads badly or overflows its card. Found: a
+      long line with no spaces ran past the right edge of its box (cut
+      off under the border); 60 lines of output made one very tall box
+      that pushed the hint and the rest out of sight. Empty input and
+      empty output read well ("(hiçbir şey yazmadı)"); Turkish letters
+      draw fine.
+- [x] Fix them, smallest change first. The Girdi, Beklenen and Programın
+      yazdığı boxes now break a long word anywhere
+      (`Wrapping::WordOrGlyph`) and show at most 12 lines: 11 lines and
+      "… ve N satır daha" (new key `alistirma.daha-satir`). Test
+      `a_long_output_is_cut_with_a_count`. Re-rendered and looked at
+      both cases.
+- [x] TEST-LISTESI, CHANGELOG and the round 35 summary.
+
+### Not tested (round 35)
+
+- Seen only in software-rendered pictures and a unit test, not in a real
+  window on Windows.
+- Only the Alıştırma result card was tried with odd input; the Çıktı
+  panel and the error cards were not part of this round.
+
+### Round 35 summary
+
+- **What changed:** the exercise result boxes wrap very long lines and
+  stop after 12 lines with a count of the rest.
+- **Simplicity check:** no new buttons; the card stays short enough that
+  the hint under it is still in reach.
+- **What was removed:** nothing.
+- **Not tested:** see above.
+- **Questions:** none.
+- **Next steps:**
+  1. Owner: hand-test on Windows from docs/TEST-LISTESI.md.
+  2. Next round: the same odd input look-over for the Çıktı panel and
+     the Hata Yardımcısı cards (a very long error line, a file name with
+     Turkish letters and spaces, a very long variable name).
