@@ -193,6 +193,10 @@ const STARTUP_CHECK_DELAY: Duration = Duration::from_secs(3);
 /// How long a changed program waits before it saves itself.
 pub const AUTOSAVE_DELAY: Duration = Duration::from_millis(1_500);
 
+/// At most this many things that happened in a run are handled as one
+/// message (round 38).
+const RUN_EVENTS_AT_ONCE: usize = 4_096;
+
 impl Screen {
     pub const ALL: [Screen; 32] = [
         Screen::Baslangic,
@@ -648,6 +652,9 @@ pub enum Message {
     StepClose,
     /// Something happened in the run with this number.
     RunEvent(u64, kodevi_runner::Event),
+    /// Everything that happened in the run since the window last looked,
+    /// handled together so the window is laid out once for all of it.
+    RunEvents(u64, Vec<kodevi_runner::Event>),
     /// The input line under the output.
     RunInput(String),
     RunInputSubmit,
@@ -2243,6 +2250,13 @@ impl Kodevi {
             }
             Message::StepClose => self.step = None,
             Message::RunEvent(generation, event) => return self.run_event(generation, event),
+            Message::RunEvents(generation, events) => {
+                let tasks: Vec<_> = events
+                    .into_iter()
+                    .map(|event| self.run_event(generation, event))
+                    .collect();
+                return Task::batch(tasks);
+            }
             Message::RunInput(text) => self.output.input = text,
             Message::RunInputSubmit => {
                 if let Some(active) = &mut self.running {
@@ -3536,7 +3550,13 @@ impl Kodevi {
                 self.bottom_open = true;
                 self.bottom_tab = BottomTab::Cikti;
                 self.running = Some(ActiveRun { run });
-                Task::run(events, move |event| Message::RunEvent(generation, event))
+                // A program prints one line at a time; whatever arrived
+                // since the window last looked is handled as one message,
+                // so the window is not laid out again for every line.
+                use iced::futures::StreamExt;
+                Task::run(events.ready_chunks(RUN_EVENTS_AT_ONCE), move |events| {
+                    Message::RunEvents(generation, events)
+                })
             }
             Err(e) => {
                 self.cannot_run(t!("calistir.baslamadi", hata = e).to_string());
@@ -5776,6 +5796,44 @@ mod tests {
                 .starts_with("# benim ")
         );
         let _ = std::fs::remove_dir_all(root);
+    }
+
+    /// Events handled together keep their order: the lines, then the end.
+    #[test]
+    fn run_events_handled_together_keep_their_order() {
+        use crate::run::Status;
+        use kodevi_runner::{Event, Exit};
+
+        let mut app = Kodevi::new(ThemeKind::Gece);
+        app.output.start();
+        let generation = app.run_generation;
+        let mut events: Vec<_> = (0..500).map(|i| Event::Output(format!("{i}\n"))).collect();
+        events.push(Event::Exited(Exit {
+            code: Some(0),
+            elapsed: Duration::from_millis(30),
+            stopped: false,
+            memory_limit: false,
+        }));
+        let _ = app.update(Message::RunEvents(generation, events));
+        let lines: Vec<String> = app
+            .output
+            .all_lines()
+            .map(|line| line.pieces.iter().map(|(_, t)| t.as_str()).collect())
+            .collect();
+        assert_eq!(lines.len(), 500);
+        assert_eq!(lines[0], "0");
+        assert_eq!(lines[499], "499");
+        assert_eq!(
+            app.output.status,
+            Status::Finished(Duration::from_millis(30))
+        );
+        assert!(app.running.is_none());
+        // Another run's batch changes nothing.
+        let _ = app.update(Message::RunEvents(
+            generation + 1,
+            vec![Event::Output("eski\n".into())],
+        ));
+        assert_eq!(app.output.all_lines().count(), 500);
     }
 
     /// The command palette, driven by real key events.

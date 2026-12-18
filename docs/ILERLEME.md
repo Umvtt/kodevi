@@ -2888,3 +2888,25 @@ same hard rules and conventions.
   2. Next round: time the Çıktı panel in the real window on the Windows
      runner (installer job) while a program prints without stopping, and
      write the numbers into PERFORMANS.md.
+
+## Round 38
+
+Started on the owner's standing word (2026-12-18). Built from the round
+37 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [x] Time the Çıktı panel in the real window on the Windows runner
+      while a program prints without stopping. The installer job now
+      runs a program that prints 20,000 lines and then one
+      1,000,000-letter line, and writes down from Kodevi's own notes how
+      long it ran in the window and which steps kept the window busy
+      over 8 ms (`Test-OutputTiming`; Kodevi notes `program-basladi`
+      only when a test asks for timings). First result (commit 1dcea74):
+      21.2 s in the window, with 558 steps over 8 ms, all of them laying
+      out the window (30 to 35 ms each).
+- [x] Handle everything the program printed since the window last looked
+      as one message, so the window is laid out once for all of it, not
+      once per printed line (at most 4,096 at once). Test
+      `run_events_handled_together_keep_their_order`.
+- [ ] Measure again on the Windows runner and write the numbers into
+      PERFORMANS.md.
