@@ -5,9 +5,9 @@ exception = "IndexError"
 priority = 10
 message_regex = "(?:list|tuple|string|range object) index out of range"
 detector = "liste_sinir"
-title = "'{liste}' içinde {istenen} numaralı öğe yok"
-ne_oldu = "{satir}. satırda `{liste}` içinden {istenen} numaralı öğeyi istedin ama `{liste}` içinde {uzunluk} öğe var."
-neden = "Sayma 0'dan başlar: {uzunluk} öğeli bir listede numaralar 0 ile {son} arasındadır. Son öğe `{liste}[{son}]` ya da `{liste}[-1]`."
+title = "'{liste}' içinde {istenen} numaralı eleman yok"
+ne_oldu = "{satir}. satırda `{liste}` içinden {istenen} numaralı elemanı istedin ama `{liste}` içinde {uzunluk} eleman var."
+neden = "Sayma 0'dan başlar: {uzunluk} elemanlı bir listede numaralar 0 ile {son} arasındadır. Son eleman `{liste}[{son}]` ya da `{liste}[-1]`."
 ne_yapmali = [
     "Numarayı 0 ile {son} arasında tut.",
     "Döngüde `range(len({liste}))` kullan; `range(len({liste}) + 1)` bir fazla döner.",

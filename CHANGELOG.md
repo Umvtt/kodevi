@@ -2,6 +2,10 @@
 
 ## Yayımlanmadı
 
+- **Hata kartları:** Kartlar artık Kodevi'de gerçekten olan yerleri
+  gösteriyor: değerlere bakmak için Adım adım çalıştırıp Değişkenler
+  listesine, Python'un mesajı için karttaki "Python'un kendi mesajı"
+  bölümüne. Listedeki parçalara her yerde "eleman" deniyor.
 - **Python Rehberi:** Rehber paneli biraz genişledi; artık her örneğin
   tamamı yana kaydırmadan görünüyor. Bazı örnekler kısaldı, birkaç
   açıklama daha anlaşılır oldu.

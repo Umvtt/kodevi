@@ -6,4 +6,4 @@ exception = "ZeroDivisionError"
 title = "Sıfıra bölme"
 ne_oldu = "{satir}. satırda bir sayıyı sıfıra böldün."
 neden = "Bir sayı sıfıra bölünemez; bölen değişken o anda 0'dı."
-ne_yapmali = ["Bölmeden önce böleni kontrol et: `if bolen != 0:`.", "Bölenin neden 0 olduğunu Değişkenler sekmesinde bul."]
+ne_yapmali = ["Bölmeden önce böleni kontrol et: `if bolen != 0:`.", "Bölenin neden 0 olduğunu bulmak için Adım adım çalıştır ve Değişkenler listesine bak."]

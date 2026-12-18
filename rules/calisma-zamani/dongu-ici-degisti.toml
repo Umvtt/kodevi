@@ -4,7 +4,7 @@ severity = "hata"
 exception = "RuntimeError"
 message_regex = "(?P<tur>dictionary|set) changed size during iteration"
 title = "Döngü sırasında sözlük değişti"
-ne_oldu = "{satir}. satırda bir sözlüğün (ya da kümenin) üzerinde dönerken ona öğe ekledin ya da sildin."
+ne_oldu = "{satir}. satırda bir sözlüğün (ya da kümenin) üzerinde dönerken ona eleman ekledin ya da sildin."
 neden = "Python, üzerinde döndüğün bir sözlüğün boyunun değişmesine izin vermez."
 ne_yapmali = [
     "Bir kopyasının üzerinde dön: `for anahtar in list(sozluk):`.",

@@ -31,7 +31,7 @@ title = "{deger} tam sayıya çevrilemez"
 ne_oldu = "{satir}. satırda {deger} metnini `int(...)` ile tam sayıya çevirmeye çalıştın."
 neden = "`int()` yalnızca rakamlardan oluşan metni çevirebilir."
 ne_yapmali = [
-    "Girilen değerin yalnızca rakam olduğundan emin ol.",
+    "Girilen değer yalnızca rakam olmalı: programı yeniden çalıştır ve rakamla yaz, örneğin `90`.",
     "Ondalık bir sayıysa `float(...)` kullan.",
 ]
 ornek = "int('on beş')\n"
@@ -56,6 +56,11 @@ ornek = "int('on beş')\n"
 
 Metinlerde `` `ters tırnak` `` arasına yazdığın kod, kartta kod yazı tipiyle
 gösterilir.
+
+Öğrenciyi Kodevi'de bir yere gönderiyorsan o yerin ekrandaki adını aynen
+yaz: **Adım adım** düğmesi ve onun **Değişkenler** listesi, karttaki
+**Python'un kendi mesajı** bölümü. Kodevi'de olmayan bir sekmeye ya da
+pencereye gönderme. Liste, metin ve sözlükteki parçalara **eleman** de.
 
 ## Hazır yer tutucular
 

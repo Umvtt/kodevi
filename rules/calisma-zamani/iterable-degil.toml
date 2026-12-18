@@ -4,11 +4,11 @@ severity = "hata"
 exception = "TypeError"
 message_regex = "'(?P<tur>[^']+)' object is not iterable"
 title = "Bu değerin üzerinde dönülemez"
-ne_oldu = "{satir}. satırda `{tur}` türünde bir değerin öğelerini tek tek almaya çalıştın."
-neden = "`for` döngüsü ya da listeye çevirme, liste ya da metin gibi öğeleri olan bir değer bekler. Tek bir sayının öğeleri yoktur."
+ne_oldu = "{satir}. satırda `{tur}` türünde bir değerin elemanlarını tek tek almaya çalıştın."
+neden = "`for` döngüsü ya da listeye çevirme, liste ya da metin gibi elemanları olan bir değer bekler. Tek bir sayının elemanları yoktur."
 ne_yapmali = [
     "Bir sayı kadar dönmek istiyorsan `range(...)` kullan: `for i in range(5):`.",
-    "Değişkenler sekmesinde döngüye giren değere bak.",
+    "Adım adım çalıştır ve Değişkenler listesinde döngüye giren değere bak.",
 ]
 yanlis = "for i in 5:\n    print(i)"
 dogru = "for i in range(5):\n    print(i)"

@@ -6,5 +6,5 @@ exception = "ExceptionGroup"
 title = "Birden fazla hata birlikte oluştu"
 ne_oldu = "Program aynı anda birkaç hatayla durdu."
 neden = "Bazı araçlar birden çok hatayı bir grup olarak bildirir."
-ne_yapmali = ["Ham Python çıktısında gruptaki hataların her birine bak.", "Her hatayı tek tek düzelt."]
+ne_yapmali = ["Karttaki “Python'un kendi mesajı” bölümünü aç ve gruptaki hataların her birine bak.", "Her hatayı tek tek düzelt."]
 ornek = "raise ExceptionGroup('iki hata', [ValueError('a'), TypeError('b')])\n"

@@ -3,11 +3,11 @@ kind = "runtime"
 severity = "hata"
 exception = "IndexError"
 message_regex = "(?P<tur>list|tuple|string|range object) index out of range"
-title = "Bu sırada öğe yok"
-ne_oldu = "{satir}. satırda bir `{tur}` içinden, içinde olmayan bir sıradaki öğeyi istedin."
-neden = "Sayma 0'dan başlar: 3 öğeli bir listede numaralar 0, 1 ve 2'dir."
+title = "Bu sırada eleman yok"
+ne_oldu = "{satir}. satırda bir `{tur}` içinden, içinde olmayan bir sıradaki elemanı istedin."
+neden = "Sayma 0'dan başlar: 3 elemanlı bir listede numaralar 0, 1 ve 2'dir."
 ne_yapmali = [
-    "Değişkenler sekmesinde listenin uzunluğuna ve istediğin numaraya bak.",
-    "Son öğeyi almak için `[-1]` kullanabilirsin.",
+    "Adım adım çalıştır ve Değişkenler listesinde listenin uzunluğuna ve istediğin numaraya bak.",
+    "Son elemanı almak için `[-1]` kullanabilirsin.",
 ]
 ornek = "notlar = [80, 95]\nprint(notlar[1 + 1])\n"

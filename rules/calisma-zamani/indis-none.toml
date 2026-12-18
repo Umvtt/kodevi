@@ -5,7 +5,7 @@ exception = "TypeError"
 priority = 10
 message_regex = "'NoneType' object is not subscriptable"
 title = "None (boş değer) içinde [ ] kullanılamaz"
-ne_oldu = "{satir}. satırda `None` olan bir değerin içinden `[...]` ile öğe almaya çalıştın."
+ne_oldu = "{satir}. satırda `None` olan bir değerin içinden `[...]` ile eleman almaya çalıştın."
 neden = "Değer `None`, yani hiçbir şey. Çoğu zaman bir fonksiyon `return` etmeyi unutunca ya da `liste.sort()` gibi bir işlemin sonucu bir değişkene atanınca olur."
 ne_yapmali = [
     "Bu değeri üreten fonksiyonun sonunda `return` olduğundan emin ol.",

@@ -3,11 +3,11 @@ kind = "runtime"
 severity = "hata"
 exception = "ValueError"
 message_regex = "list\\.remove\\(x\\): x not in list"
-title = "Silmek istediğin öğe listede yok"
-ne_oldu = "{satir}. satırda `remove(...)` ile listeden bir öğe silmek istedin ama o öğe listede yok."
-neden = "`remove` yalnızca listede olan bir öğeyi silebilir."
+title = "Silmek istediğin eleman listede yok"
+ne_oldu = "{satir}. satırda `remove(...)` ile listeden bir eleman silmek istedin ama o eleman listede yok."
+neden = "`remove` yalnızca listede olan bir elemanı silebilir."
 ne_yapmali = [
-    "Silmeden önce kontrol et: `if oge in liste: liste.remove(oge)`.",
-    "Değişkenler sekmesinde listenin içine bak.",
+    "Silmeden önce kontrol et: `if eleman in liste: liste.remove(eleman)`.",
+    "Adım adım çalıştır ve Değişkenler listesinde listenin içine bak.",
 ]
 ornek = "meyveler = ['elma', 'armut']\nmeyveler.remove('muz')\n"

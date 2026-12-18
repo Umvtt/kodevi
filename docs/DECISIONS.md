@@ -1929,3 +1929,22 @@ later starts read the fonts from Windows' memory in about 10 ms.
   and int and round say "noktadan sonra" (Python writes 3.5, not 3,5).
   On Başlangıç, the group with Alıştırmalar and Hatalarım is headed
   "Öğren", because Hatalarım is not an exercise.
+
+## D-099 Error cards send the student only to places Kodevi has (2026-12-18)
+
+- **What:** the 159 error rules were read as a student would.
+  - 20 rules said "Değişkenler sekmesinde … bak", but Kodevi has no
+    Değişkenler tab since round 5. They now say "Adım adım çalıştır ve
+    Değişkenler listesinde … bak", which is the list on the Adım adım
+    card.
+  - 14 rules said "Ham Python çıktısında …", but the card's own button
+    is called "Python'un kendi mesajı". They now say "Karttaki
+    “Python'un kendi mesajı” bölümünü aç ve …".
+  - "öğe" and "eleman" both meant an item of a list; now it is always
+    "eleman", as in the Rehber and school books. The card's variable
+    line says "{uzunluk} eleman" too. YAZIM-KILAVUZU.md lists it.
+  - The int and float conversion cards now say what to do in the usual
+    case: run again and type the number in digits, for example 90.
+- **How kept:** KURAL-YAZMA.md now says to name only places that exist,
+  with their on-screen names. No code changed; every rule's example
+  still runs and matches (existing tests).

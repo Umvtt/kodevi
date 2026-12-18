@@ -35,6 +35,7 @@ güncellenir.
 | string | metin (karakter dizisi) |
 | integer / float | tam sayı / ondalık sayı |
 | list / dictionary | liste / sözlük |
+| element / item | eleman |
 | loop | döngü |
 | condition | koşul (şart) |
 | function | fonksiyon (işlev) |

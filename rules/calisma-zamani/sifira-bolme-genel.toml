@@ -7,7 +7,7 @@ title = "Sıfıra bölünemez"
 ne_oldu = "{satir}. satırda bir sayıyı 0'a böldün."
 neden = "Matematikte olduğu gibi Python'da da bir sayı 0'a bölünemez. `%` (kalan) işlemi de 0 ile yapılamaz."
 ne_yapmali = [
-    "Değişkenler sekmesinde hangi değerin 0 olduğuna bak.",
+    "Adım adım çalıştır ve Değişkenler listesinde hangi değerin 0 olduğuna bak.",
     "Bölmeden önce kontrol et: `if bolen != 0:`.",
 ]
 ornek = "print(divmod(7, 0))\n"

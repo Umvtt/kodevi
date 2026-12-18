@@ -6,4 +6,4 @@ exception = "FutureWarning"
 title = "İleride değişecek bir özellik"
 ne_oldu = "Kod, Python'un ileride farklı davranacak bir özelliğini kullanıyor."
 neden = "Bugün çalışan kod gelecekte farklı sonuç verebilir."
-ne_yapmali = ["Ham Python çıktısındaki açıklamayı oku."]
+ne_yapmali = ["Karttaki “Python'un kendi mesajı” bölümünü aç ve açıklamayı oku."]

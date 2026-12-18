@@ -3200,3 +3200,49 @@ same hard rules and conventions.
      ☰ → Python Rehberi and look at a few examples.
   2. Next round: read the error explanations (Hata Yardımcısı cards)
      with a student's eyes and fix unclear words or steps the same way.
+
+## Round 44
+
+Started on the owner's standing word (2026-12-18). Built from the round
+43 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [x] Read all 159 error rules (calisma-zamani, sozdizimi, genel) as a
+      student would.
+- [x] 20 rules pointed to a "Değişkenler sekmesi" that no longer exists;
+      they now point to the Değişkenler list of Adım adım (D-099).
+- [x] 14 rules pointed to "Ham Python çıktısı"; they now name the card's
+      own "Python'un kendi mesajı" part (D-099).
+- [x] "öğe" became "eleman" everywhere (rules and the card's variable
+      line), matching the Rehber; added to YAZIM-KILAVUZU.md.
+- [x] int and float conversion cards: the first step says to run again
+      and type the number in digits.
+- [x] KURAL-YAZMA.md: name only places Kodevi has, with their on-screen
+      names. Error card pictures re-rendered and looked at. 370 tests
+      pass.
+
+### Not tested (round 44)
+
+- Only on self-rendered pictures; the new wording was not shown to a
+  student.
+- Adım adım works with programs that ask for input, but a student who
+  follows "Adım adım çalıştır" for an error deep in a long loop has to
+  press Sonraki adım many times; Sonuna kadar stops at the error only if
+  it does today (not checked this round).
+
+### Round 44 summary
+
+- **What changed:** error cards no longer send students to a tab or a
+  name that does not exist; one word for list items everywhere.
+- **Simplicity check:** wording only.
+- **What was removed:** two old names ("Değişkenler sekmesi", "Ham
+  Python çıktısı") and the word "öğe".
+- **Not tested:** see above.
+- **Questions:** none.
+- **Next steps:**
+  1. Owner: hand-test on Windows from docs/TEST-LISTESI.md; make an
+     error on purpose (divide by 0) and follow the card's steps.
+  2. Next round: check what Adım adım does when the program hits an
+     error (does the card and the Değişkenler list show the values at
+     that moment?), and make it so, since the error cards now send
+     students there.
