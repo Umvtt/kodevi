@@ -1,0 +1,15 @@
+id = "calisma-zamani/isim-buyuk-harf"
+kind = "runtime"
+severity = "hata"
+exception = "NameError"
+priority = 11
+message_regex = "name '(?P<ad>[^']+)' is not defined.*"
+detector = "buyuk_harf"
+title = "'{ad}' değil, '{oneri}'"
+defter = "Büyük ve küçük harf karıştı"
+ne_oldu = "{satir}. satırda '{ad}' yazdın. Tanımlı olan ad '{oneri}': aradaki tek fark büyük ve küçük harfler."
+neden = "Python büyük ve küçük harfi ayırır: `Print` ile `print`, `Toplam` ile `toplam` ayrı adlardır."
+ne_yapmali = ["{satir}. satırda '{ad}' yerine '{oneri}' yaz."]
+yanlis = "Print(\"Merhaba\")"
+dogru = "print(\"Merhaba\")"
+ornek = "Print('Merhaba')\n"

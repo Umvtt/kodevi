@@ -3751,3 +3751,47 @@ same hard rules and conventions.
   2. Next round: read the Hata Yardımcısı card as a student for three
      common first errors (a missing `:`, a wrong indent, a misspelt
      name): does each say plainly what to change, on which line?
+
+## Round 58
+
+Started on the owner's standing word (2026-12-18). Built from the round
+57 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [x] Ran 14 small wrong programs with real Python (a missing `:` after
+      `if`, `for`, `def`, `else` and `while`; a line not indented under
+      `if` and `for`; a line indented for no reason; a wrong unindent; a
+      misspelt variable and function; `Print`; a name never set; a text
+      without quotes) and read each card as a student.
+- [x] The `:` and indent cards say plainly what to change and on which
+      line. Their reason now also names `elif`.
+- [x] The misspelt-name card always added "Python büyük ve küçük harfi
+      ayırır: `Print` ile `print` farklıdır", even for `toplm`, where
+      case is not the problem; and its step named no line. The step now
+      says "Bunu mu demek istedin: 'toplam'? 2. satırda yazımı düzelt."
+- [x] A name that differs only in upper and lower case (`Print`,
+      `Toplam`) gets its own card: "'Print' değil, 'print'", with one
+      step "1. satırda 'Print' yerine 'print' yaz." (D-113).
+
+### Not tested (round 58)
+
+- No kept screen shows these cards; I read the card texts from real
+  Python runs, not in the window.
+- Only Python on this machine was used; other versions may word the
+  messages differently (the rules match the same words as before).
+
+### Round 58 summary
+
+- **What changed:** two name-error cards say exactly what to change.
+- **Simplicity check:** one card lost a line; the new card has one step.
+- **What was removed:** the upper/lower case tip from the misspelt-name
+  card.
+- **Not tested:** see above.
+- **Questions:** none.
+- **Next steps:**
+  1. Owner: hand-test on Windows from docs/TEST-LISTESI.md: run
+     `Print("merhaba")` and read the card.
+  2. Next round: read the five most common run-time error cards as a
+     student (a text plus a number, `int()` of a word, a list index too
+     big, dividing by zero, a missing argument): does each say what to
+     change, on which line?

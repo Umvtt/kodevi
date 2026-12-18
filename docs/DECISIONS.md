@@ -2201,3 +2201,20 @@ later starts read the fonts from Windows' memory in about 10 ms.
 - **How kept:** the `girdi` screen (line 4 lit); a runner test checks
   the line numbers with real Python; an app test checks when the line is
   lit and when it is not.
+
+## D-113 A name that differs only in case gets its own card (2026-12-18)
+
+- **What:** read as a student, the misspelt-name card (`isim-yazim`)
+  always ended with "Python büyük ve küçük harfi ayırır: `Print` ile
+  `print` farklıdır", also for `toplm` where case has nothing to do with
+  it, and its step did not say which line to change.
+- **Now:** a new detector `buyuk_harf` finds the nearest name only when
+  it differs just in upper and lower case, and the new rule
+  `calisma-zamani/isim-buyuk-harf` (priority 11, above `isim-yazim`)
+  says "'Print' değil, 'print'" with the one step "1. satırda 'Print'
+  yerine 'print' yaz." The misspelt-name card keeps one step, which now
+  names the line, and no longer has the case tip.
+- **Also:** the missing-`:` card's reason names `elif` too.
+- **How kept:** the corpus program `isim-buyuk-harf.py` now expects the
+  new rule; two unit tests check both cards; the rule's `ornek` is run
+  by the example check.

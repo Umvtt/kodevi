@@ -15,6 +15,7 @@ type Found = Option<Vec<(&'static str, String)>>;
 /// Every detector and the placeholders it adds.
 pub const DETECTORS: &[(&str, &[&str])] = &[
     ("benzer_isim", &["oneri"]),
+    ("buyuk_harf", &["oneri"]),
     ("turkce_kelime", &["dogru"]),
     ("diger_dil", &["dogru"]),
     ("liste_sinir", &["liste", "uzunluk", "son", "istenen"]),
@@ -38,6 +39,7 @@ pub const DETECTORS: &[(&str, &[&str])] = &[
 pub fn run(name: &str, s: &Situation<'_>) -> Option<HashMap<String, String>> {
     let found = match name {
         "benzer_isim" => benzer_isim(s),
+        "buyuk_harf" => buyuk_harf(s),
         "turkce_kelime" => word(s, TURKISH),
         "diger_dil" => word(s, OTHER_LANGUAGES),
         "liste_sinir" => liste_sinir(s, false),
@@ -107,6 +109,15 @@ fn benzer_isim(s: &Situation<'_>) -> Found {
     let own: Vec<&str> = own.into_iter().filter(|n| *n != wrong).collect();
     let suggestion = similar::suggest(wrong, &own)?;
     Some(vec![("oneri", suggestion.to_string())])
+}
+
+/// The nearest name differs only in upper and lower case (`Print`,
+/// `Toplam`): a card of its own says just that.
+fn buyuk_harf(s: &Situation<'_>) -> Found {
+    let wrong = captured(s, "ad")?;
+    let found = benzer_isim(s)?;
+    let suggestion = &found.first()?.1;
+    (suggestion.to_lowercase() == wrong.to_lowercase()).then_some(found)
 }
 
 /// Turkish words written where Python expects its own (English) word.

@@ -81,6 +81,28 @@ fn a_misspelled_name_gets_a_suggestion() {
     assert!(card.neden.contains("'toplam'"), "{}", card.neden);
     assert_eq!((card.file.as_str(), card.line), ("ana.py", 3));
     assert!(!card.generic);
+    // The step names the line, and says nothing about upper and lower
+    // case, which is not the problem here (round 58).
+    assert_eq!(card.ne_yapmali.len(), 1);
+    assert!(
+        card.ne_yapmali[0].contains("3. satırda"),
+        "{:?}",
+        card.ne_yapmali
+    );
+}
+
+#[test]
+fn a_name_that_differs_only_in_case_gets_its_own_card() {
+    let e = error(
+        "NameError",
+        NAME,
+        "name 'Print' is not defined",
+        vec![frame("/k/ana.py", 1, "<module>", &[])],
+    );
+    let card = explain(&e, None, None);
+    assert_eq!(card.rule, "calisma-zamani/isim-buyuk-harf");
+    assert_eq!(card.title, "'Print' değil, 'print'");
+    assert_eq!(card.ne_yapmali, ["1. satırda 'Print' yerine 'print' yaz."]);
 }
 
 #[test]

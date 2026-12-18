@@ -89,6 +89,7 @@ atlanır: yanlış bir ipucu, genel karttan daha kötüdür.
 | Ad | Eklediği yer tutucular | Ne yapar |
 | --- | --- | --- |
 | `benzer_isim` | `oneri` | Yanlış yazılmış bir ada en yakın adı bulur (`toplm` → `toplam`). `ad` yakalanmış olmalı. |
+| `buyuk_harf` | `oneri` | `benzer_isim` gibi, ama yalnızca en yakın ad sadece büyük/küçük harfte ayrılıyorsa (`Print` → `print`). |
 | `turkce_kelime` | `dogru` | `yazdır` gibi Türkçe kelimenin Python karşılığı. |
 | `diger_dil` | `dogru` | `null`, `length` gibi başka dillerden gelen kelimenin karşılığı. |
 | `liste_sinir` | `liste`, `uzunluk`, `son`, `istenen` | Hangi listenin kaç öğesi olduğu ve hangi sıranın istendiği. |

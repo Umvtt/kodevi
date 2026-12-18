@@ -2,6 +2,10 @@
 
 ## Yayımlanmadı
 
+- **Hata Yardımcısı:** Yalnızca büyük/küçük harfi farklı bir ad (`Print`,
+  `Toplam`) artık kendi kartını alıyor: "'Print' değil, 'print'". Yanlış
+  yazılmış adın kartı da hangi satırın düzeltileceğini söylüyor ve
+  gereksiz büyük harf notunu artık göstermiyor.
 - **Çıktı:** Program senden bir cevap beklerken, soruyu soran `input()`
   satırı kodda ve akış diyagramında yanıyor; altta "4. satır senden bir
   şey yazmanı bekliyor" gibi hangi satır olduğu yazıyor.
