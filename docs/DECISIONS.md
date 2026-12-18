@@ -2152,3 +2152,18 @@ later starts read the fonts from Windows' memory in about 10 ms.
 - **Not done:** a link back to the line where the error happened. The
   notebook keeps no code or file names on purpose (D-051), and the error
   card already jumps to the line while the program is open.
+
+## D-110 Adım adım marks the value that just changed (2026-12-18)
+
+- **What:** read as a student, the step card listed every variable but
+  did not show which one the last step changed. To see that `i` went
+  from 3 to 4, the student had to remember the list from the step before.
+- **Now:** a variable that is new, or holds another value than at the
+  step before, ends with "· yeni değer" in the accent colour. Nothing is
+  marked on the first step or when the program has just gone into another
+  function, where every name would be new.
+- **Why this shape:** one short word on the line, no colour on the whole
+  row, so the list stays calm and the change still stands out. Lines that
+  had no symbol and were gone over count as part of the same step.
+- **How kept:** the `kod-adim` and `akis-adim` screens (the fourth turn of
+  the loop, `i` marked); a test checks which names are marked.

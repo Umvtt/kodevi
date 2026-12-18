@@ -3637,3 +3637,40 @@ same hard rules and conventions.
      NameError, then open Hatalarım.
   2. Next round: read the Adım adım (step by step) view as a student:
      does each step say what changed, and are its buttons clear?
+
+## Round 55
+
+Started on the owner's standing word (2026-12-18). Built from the round
+54 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [x] Read the Adım adım card as a student, in code and in the
+      flowchart. The place ("12. adım · satır 6") and the buttons read
+      well; nothing showed which value the last step changed (D-110).
+- [x] A variable that is new or changed since the step before ends with
+      "· yeni değer". Not marked on the first step or right after going
+      into another function.
+- [x] The kept step screens now start from the `for` line with `i = 3`,
+      so they show `i = 4 · yeni değer`.
+- [x] Looked at both step screens.
+
+### Not tested (round 55)
+
+- Only on self-rendered pictures and a unit test; not run step by step
+  in a real window.
+- A value whose text form is cut at 200 characters may change without
+  being marked, if the change is past the cut.
+
+### Round 55 summary
+
+- **What changed:** the step card shows which value just changed.
+- **Simplicity check:** two words on one line; no new button.
+- **What was removed:** nothing.
+- **Not tested:** see above.
+- **Questions:** none.
+- **Next steps:**
+  1. Owner: hand-test on Windows from docs/TEST-LISTESI.md: run
+     Faktöriyel with Adım adım and press Sonraki adım a few times.
+  2. Next round: read the Çıktı panel and the input line as a student:
+     is it clear where to type when the program asks something, and what
+     each message there means?

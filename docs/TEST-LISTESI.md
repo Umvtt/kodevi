@@ -203,3 +203,4 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 - [ ] Taşınabilir (Portable.zip) sürümü bir klasöre aç ve çalıştır: kurulum istemeden açılmalı.
 - [ ] Ayarlar'da + ve −'ye bas: aradaki `x = 5` hemen büyüyüp küçülmeli. Türkçe / Python'a bas: altındaki satır "Yaz: x" ile "print(x)" arasında değişmeli.
 - [ ] `print(sonuc)` yazıp Çalıştır'a bas, sonra Hatalarım'ı aç: Hata Defteri'nde "Bir ad henüz tanımlanmadı" görünmeli, içinde "'…'" olmamalı.
+- [ ] Faktöriyel örneğini Adım adım ile çalıştır ve birkaç kez Sonraki adım'a bas: değeri değişen değişkenin yanında "yeni değer" görünmeli, değişmeyenlerde görünmemeli.

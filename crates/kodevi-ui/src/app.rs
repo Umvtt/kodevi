@@ -492,6 +492,23 @@ pub struct Kodevi {
     pub(crate) trace: crate::trace::Trace,
 }
 
+/// The names in `after` that are new or hold another value than in
+/// `before`.
+fn changed_names(
+    before: &[kodevi_runner::Variable],
+    after: &[kodevi_runner::Variable],
+) -> Vec<String> {
+    after
+        .iter()
+        .filter(|v| {
+            !before
+                .iter()
+                .any(|b| b.name == v.name && b.value == v.value && b.kind == v.kind)
+        })
+        .map(|v| v.name.clone())
+        .collect()
+}
+
 /// Where a program run step by step is, for the lit symbol and the card.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct StepView {
@@ -501,6 +518,9 @@ pub struct StepView {
     /// `<module>` or the function's name.
     pub function: String,
     pub variables: Vec<kodevi_runner::Variable>,
+    /// Names in `variables` that are new or hold another value than at the
+    /// step before, in the same function (D-110).
+    pub changed: Vec<String>,
     /// How many steps so far.
     pub count: u32,
     /// Stopped at `line`, waiting for F10.
@@ -1521,12 +1541,18 @@ impl Kodevi {
                     value: value.into(),
                     length: None,
                 };
-                // The fourth turn of the loop in faktoriyel_dongu(5).
+                // The fourth turn of the loop in faktoriyel_dongu(5): the
+                // step before was the `for` line, with i still 3.
                 app.step = Some(StepView {
                     doc: id,
-                    line: 0,
-                    function: String::new(),
-                    variables: Vec::new(),
+                    line: 4,
+                    function: "faktoriyel_dongu".into(),
+                    variables: vec![
+                        variable("n", "5"),
+                        variable("sonuc", "6"),
+                        variable("i", "3"),
+                    ],
+                    changed: Vec::new(),
                     count: 11,
                     waiting: true,
                     finished: false,
@@ -1572,6 +1598,7 @@ impl Kodevi {
                     line: 0,
                     function: String::new(),
                     variables: Vec::new(),
+                    changed: Vec::new(),
                     count: 1,
                     waiting: true,
                     finished: false,
@@ -3672,11 +3699,18 @@ impl Kodevi {
         }
         self.trace
             .push(count, line, &step.function, &step.variables);
+        let changed = self
+            .step
+            .as_ref()
+            .filter(|before| count > 1 && before.function == step.function)
+            .map(|before| changed_names(&before.variables, &step.variables))
+            .unwrap_or_default();
         self.step = Some(StepView {
             doc: target.doc,
             line,
             function: step.function,
             variables: step.variables,
+            changed,
             count,
             waiting: true,
             finished: false,
@@ -5390,6 +5424,7 @@ impl Kodevi {
             line: usize::try_from(frame.line).ok()?.checked_sub(1)?,
             function: frame.function.clone(),
             variables: frame.variables.clone(),
+            changed: Vec::new(),
             count: self.step.as_ref().map_or(0, |s| s.count),
             waiting: false,
             finished: false,
@@ -8076,6 +8111,20 @@ mod tests {
             crate::palette::filtered(&app, "").len(),
             crate::palette::commands(&app).len()
         );
+    }
+
+    #[test]
+    fn a_step_marks_the_values_that_are_new_or_changed() {
+        let v = |name: &str, value: &str| kodevi_runner::Variable {
+            name: name.into(),
+            kind: "int".into(),
+            value: value.into(),
+            length: None,
+        };
+        let before = [v("n", "5"), v("i", "3")];
+        let after = [v("n", "5"), v("i", "4"), v("sonuc", "6")];
+        assert_eq!(changed_names(&before, &after), ["i", "sonuc"]);
+        assert!(changed_names(&after, &after).is_empty());
     }
 
     #[test]

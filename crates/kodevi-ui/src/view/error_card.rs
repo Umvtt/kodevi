@@ -460,15 +460,17 @@ fn card_variables<'a>(
     let m = metrics();
     let mut list = column![heading(app, t!("hata-karti.degiskenler"))].spacing(m.space(1));
     for variable in shown {
-        list = list.push(variable_line(app, variable));
+        list = list.push(variable_line(app, variable, false));
     }
     Some(list.into())
 }
 
-/// `ad = değer   tür`, with the length for collections.
+/// `ad = değer   tür`, with the length for collections; `changed` adds
+/// "yeni değer" in the accent colour (Adım adım, D-110).
 pub(crate) fn variable_line<'a>(
     app: &Kodevi,
     v: &'a kodevi_runner::Variable,
+    changed: bool,
 ) -> Element<'a, Message> {
     let m = metrics();
     let p = style::palette(app.theme);
@@ -480,7 +482,7 @@ pub(crate) fn variable_line<'a>(
         ),
         None => kind_name(&v.kind).to_string(),
     };
-    let spans: Vec<iced::advanced::text::Span<'a, (), iced::Font>> = vec![
+    let mut spans: Vec<iced::advanced::text::Span<'a, (), iced::Font>> = vec![
         span(v.name.as_str())
             .font(fonts::CODE_BOLD)
             .color(color(p.text)),
@@ -492,6 +494,13 @@ pub(crate) fn variable_line<'a>(
             .font(fonts::UI)
             .color(color(p.muted_text)),
     ];
+    if changed {
+        spans.push(
+            span(format!(" · {}", t!("adim.yeni-deger")))
+                .font(fonts::UI_MEDIUM)
+                .color(color(p.accent_text)),
+        );
+    }
     rich_text(spans)
         .size(m.ui_font_size)
         .wrapping(text::Wrapping::WordOrGlyph)

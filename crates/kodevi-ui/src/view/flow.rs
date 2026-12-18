@@ -493,7 +493,8 @@ pub(crate) fn step_card<'a>(
             c = c.push(muted(app, t!("adim.degisken-yok")).width(Fill));
         }
         for variable in &step.variables {
-            c = c.push(super::error_card::variable_line(app, variable));
+            let changed = step.changed.contains(&variable.name);
+            c = c.push(super::error_card::variable_line(app, variable, changed));
         }
         c
     };

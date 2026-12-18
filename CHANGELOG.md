@@ -2,6 +2,9 @@
 
 ## Yayımlanmadı
 
+- **Adım adım:** Son adımda yeni gelen ya da değeri değişen değişkenin
+  yanında artık "yeni değer" yazıyor; neyin değiştiğini görmek için
+  listeyi akılda tutmak gerekmiyor.
 - **Hatalarım:** Hata Defteri'ndeki adlarda artık "'…' henüz
   tanımlanmadı" gibi boşluklar yok; her hata "Bir ad henüz tanımlanmadı"
   gibi tam bir adla görünüyor.
