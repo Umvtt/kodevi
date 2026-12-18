@@ -884,6 +884,14 @@ try {
     New-Item -ItemType Directory -Path $smoke -Force | Out-Null
     $program = Join-Path $smoke 'carpim-satiri.py'
     Copy-Item (Join-Path $root 'alistirmalar/ornek-cozumler/carpim-satiri.py') $program
+    # The first, cold start uses the software renderer (round 42): a PC
+    # with no graphics card draws that way from its second start (D-096),
+    # so after Windows starts this is the cold start such a school PC sees,
+    # and it shows the fonts' share alone. 'ornek' after it still sets up
+    # the graphics card renderer cold.
+    $env:ICED_BACKEND = 'tiny-skia'
+    try { Test-Window 'soguk-yazilim' $program $false }
+    finally { $env:ICED_BACKEND = 'wgpu' }
     Test-Window 'ornek' $program $false
     Test-Window 'tek-cekirdek' $program $true
     $kdv = Join-Path $smoke 'carpim satiri.kdv'
