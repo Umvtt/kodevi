@@ -4,7 +4,9 @@
 //! switching to the flowchart (round 20), how long a typed key takes to
 //! be drawn (rounds 22 and 23), and any step that keeps the window busy
 //! for long, each save, each change of the window title, and each of
-//! these notes that took long to write (round 24).
+//! these notes that took long to write (round 24), and laying out,
+//! drawing and handling events for the whole window (round 25, see
+//! `olcum`).
 //!
 //! Only when the environment variable `KODEVI_ACILIS_SURELERI` names a
 //! file, Kodevi appends one line per step to it: the step, milliseconds

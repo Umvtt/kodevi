@@ -2180,3 +2180,17 @@ help and was taken back. Nothing a student sees changed.
    long laying out and drawing the whole window takes and how far apart
    the pictures come, to tell whether the wait after a save is Kodevi
    drawing or Windows.
+
+## Round 25
+
+Started on the owner's standing word (2026-12-18). Built from the round
+24 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [ ] Time the whole picture after a save: when the test asks, note when
+      laying out the whole window, drawing it, or handling its events
+      takes more than 8 ms, through a see-through wrapper around the
+      window that changes nothing on screen. The installer job prints
+      them beside the slow keys, to tell whether the wait after a save
+      is Kodevi drawing or Windows.
+- [ ] Pictures, TEST-LISTESI, CHANGELOG and the round 25 summary.

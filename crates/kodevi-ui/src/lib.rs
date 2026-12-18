@@ -21,6 +21,7 @@ pub mod fonts;
 pub mod guide;
 pub mod icons;
 mod notebook;
+mod olcum;
 mod palette;
 mod programs;
 mod quick;

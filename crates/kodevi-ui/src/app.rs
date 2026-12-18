@@ -4350,7 +4350,7 @@ impl Kodevi {
     pub fn view(&self) -> Element<'_, Message> {
         crate::acilis::first_view();
         let busy = crate::acilis::Busy::named("Gorunum");
-        let view = crate::view::workbench(self);
+        let view = crate::olcum::timed(crate::view::workbench(self));
         busy.finish();
         view
     }
