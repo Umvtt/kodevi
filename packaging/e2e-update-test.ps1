@@ -932,6 +932,13 @@ try {
     $printTyping = Join-Path $smoke 'yazma-cikti.py'
     [IO.File]::WriteAllText($printTyping, "import time`nbitis = time.time() + 60`ni = 0`nwhile time.time() < bitis:`n    print(`"satir`", i)`n    i += 1`n", (New-Object System.Text.UTF8Encoding $false))
     Test-KeyTiming 'cikti-akarken' $printTyping $true
+    # The same with the software renderer (round 40): the runner has no
+    # graphics card, so this tells the drawing apart from Kodevi's work.
+    $printSoft = Join-Path $smoke 'yazma-cikti-yazilim.py'
+    Copy-Item $printTyping $printSoft
+    $env:ICED_BACKEND = 'tiny-skia'
+    try { Test-KeyTiming 'cikti-akarken-yazilim' $printSoft $true }
+    finally { Remove-Item Env:ICED_BACKEND -ErrorAction SilentlyContinue }
     # The same with a program that only does sums and prints nothing, and
     # with one that prints a line every tenth of a second (round 40), to
     # tell a busy program apart from a lot of output.
