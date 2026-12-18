@@ -2,6 +2,8 @@
 
 ## Yayımlanmadı
 
+- **Alıştırmalar:** Girdi alan alıştırmaların kartında, girdi isterken
+  yazılan sorunun kontrolde sayılmadığı yazıyor.
 - **Python Rehberi:** Bir adın üzerine gelince çıkan kartta `range`,
   `randint`, `append`, `sort` ve `==` için en sık yapılan hata da
   yazıyor (örneğin `range`'de bitiş sayısı dahil değildir).

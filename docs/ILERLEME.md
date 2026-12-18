@@ -3946,3 +3946,34 @@ same hard rules and conventions.
   2. Next round: read the Alıştırmalar list and one exercise card as a
      student: is the task clear, and does the hint help without giving
      the answer?
+
+## Round 63
+
+Started on the owner's standing word (2026-12-18). Built from the round
+62 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [x] Read the Alıştırmalar list and all ten exercises (task, examples,
+      hints) as a student. Each task gives the exact output, and the
+      hints go from a nudge to the method without writing the program.
+- [x] Nothing told the student that the question inside `input()` is
+      left out of the check. The card now says so under the examples
+      (D-118).
+
+### Not tested (round 63)
+
+- Seen only in the `alistirma` picture (Tek mi, çift mi?); the other
+  exercises show the same line by the same code.
+
+### Round 63 summary
+
+- **What changed:** one short line on the exercise card.
+- **Simplicity check:** no new button or setting.
+- **What was removed:** nothing.
+- **Not tested:** see above.
+- **Questions:** none.
+- **Next steps:**
+  1. Owner: hand-test on Windows from docs/TEST-LISTESI.md: solve "Selam
+     ver" with a question inside `input()`.
+  2. Next round: read the start screen (Merhaba) as a first-time student:
+     is it clear what to press first, and is anything on it not needed?

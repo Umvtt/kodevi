@@ -259,6 +259,11 @@ fn one<'a>(app: &'a Kodevi, exercise: &'a Exercise, open: &'a Open) -> Element<'
     if !exercise.ornek.is_empty() {
         c = c.push(heading(app, t!("alistirma.ornekler").to_string()));
         c = c.push(samples(app, exercise));
+        // A student who writes input("Adın? ") wonders whether the
+        // question spoils the check; it does not (D-118).
+        if exercise.ornek.iter().any(|case| !case.girdi.is_empty()) {
+            c = c.push(muted(app, t!("alistirma.soru-sayilmaz").to_string()));
+        }
     }
 
     if app.document(open.doc).is_none() {

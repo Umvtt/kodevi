@@ -2283,3 +2283,19 @@ later starts read the fonts from Windows' memory in about 10 ms.
   does not cover the code; one clause in the summary is enough.
 - **How kept:** a test checks that each of these summaries (and
   `input`'s) still names its trap.
+
+## D-118 The exercise card says the input() question is not checked (2026-12-18)
+
+- **What:** the check leaves out what `input("Adın? ")` prints (see
+  docs/ALISTIRMA-YAZMA.md), but the card never said so. A student who
+  wants a question on screen could not tell whether it would make the
+  check fail, and might drop it or not try.
+- **Now:** under the examples, on exercises that take input, one muted
+  line: "Girdi isterken yazdığın soru (örneğin “Adın ne?”) kontrolde
+  sayılmaz." It names no Python word, so it reads the same when the
+  exercise is solved with the flowchart.
+- **Why so short:** the card is narrow; a longer sentence took three
+  lines above the Kontrol et button.
+- **Also read:** the ten tasks and their hints. Each task says the
+  exact output, and the hints go from a nudge to the method without
+  giving the program; nothing else changed.

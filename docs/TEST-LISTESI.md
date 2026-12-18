@@ -211,3 +211,4 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 - [ ] Ayarlar'da şekil sözcüklerini Python yap, sonra `i = 1`, `while i <= 5:`, `    print(i)` yazıp Akış diyagramına geç: sağdaki not "örneğin “i = i + 1”" demeli, içinde "←" olmamalı.
 - [ ] Akış diyagramında bir + düğmesine bas, Hazır kalıplar'dan "1'den n'ye kadar topla"yı seç: adımların altında "Ekledikten sonra değiştirmek istersen" satırı olmalı. Ekle'ye bas, söylenen değişikliği yap (ilk değer 1, + yerine *) ve 5 ile çalıştır: 120 yazmalı.
 - [ ] Kodda `range` yazan bir satırda farenin kelimenin üzerinde durmasını bekle: çıkan kart "bitiş sayısı diziye dahil değildir" demeli. `append` üzerinde de "bir şey döndürmez" yazmalı.
+- [ ] Alıştırmalar'dan "Selam ver"i aç: Örnekler'in altında "Girdi isterken yazdığın soru (örneğin “Adın ne?”) kontrolde sayılmaz." yazmalı. `ad = input("Adın ne? ")` ve `print("Merhaba, " + ad + "!")` yazıp Kontrol et'e bas: bütün kontroller geçmeli.
