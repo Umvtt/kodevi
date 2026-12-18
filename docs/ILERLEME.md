@@ -3837,3 +3837,40 @@ same hard rules and conventions.
      function with two values missing and read the card.
   2. Next round: read the Kontroller notes in the flowchart (the quiet
      badges on symbols) as a student: does each say what to change?
+
+## Round 60
+
+Started on the owner's standing word (2026-12-18). Built from the round
+59 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [x] Read the three Kontroller notes (a step never reached, a `while
+      True` with no way out, a loop whose condition never changes) as a
+      student, in the `akis-kontrol` screen and the note texts.
+- [x] With Türkçe words on the symbols they read well.
+- [x] With Python words on the symbols, the notes still spoke in the
+      Türkçe words: "Hemen üstündeki “Döndür: x” adımı", "“Hep
+      tekrarla” döngüsü", "örneğin “i ← i + 1”", while the symbols said
+      `return x`, `while True` and `i = i + 1`. The notes now use the
+      same words as the symbols (D-115).
+
+### Not tested (round 60)
+
+- The Python-words note was seen only in a temporary picture; the kept
+  `akis-kontrol` screen uses Türkçe words and did not change.
+- The "never reached" and "never ends" notes in Python words were
+  checked by tests, not in a picture.
+
+### Round 60 summary
+
+- **What changed:** the flowchart notes use the words the symbols show.
+- **Simplicity check:** no new button or setting.
+- **What was removed:** nothing.
+- **Not tested:** see above.
+- **Questions:** none.
+- **Next steps:**
+  1. Owner: hand-test on Windows from docs/TEST-LISTESI.md: open a
+     `while` loop that never changes its counter with Python words on.
+  2. Next round: read the Hazır kalıplar list (ready patterns) as a
+     student: does each name and line say what it does, and is the added
+     code easy to change?

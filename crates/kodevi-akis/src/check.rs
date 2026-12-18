@@ -11,6 +11,7 @@ use kodevi_i18n::t;
 
 use crate::chart::{Diagram, Flow, Node, Role, contains_break};
 use crate::label::{assignment, is_keyword, matching_close};
+use crate::layout::Words;
 use crate::parse::{is_word, split_top, walk};
 
 /// A note on one symbol.
@@ -24,8 +25,9 @@ pub struct Finding {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Check {
     /// The step before it never lets the program come here. `after` is the
-    /// symbol that leads away (`return`, `break`...), if it is one symbol.
-    Unreachable { after: Option<String> },
+    /// symbol that leads away (`return`, `break`...), if it is one symbol:
+    /// its index in [`Diagram::nodes`].
+    Unreachable { after: Option<usize> },
     /// `while True:` with no way out.
     Endless,
     /// A `while` whose condition's names never change inside the loop.
@@ -43,28 +45,46 @@ impl Finding {
         .to_string()
     }
 
-    /// What is wrong and what to do, in plain words.
-    pub fn explain(&self) -> String {
+    /// What is wrong and what to do, in plain words: the words the
+    /// symbols show (`words`), so the note names what the student sees.
+    /// `nodes` are the diagram's symbols.
+    pub fn explain(&self, nodes: &[Node], words: Words) -> String {
+        let python = words == Words::Python;
         match &self.kind {
-            Check::Unreachable { after: Some(step) } => {
-                t!("kontrol.ulasilamaz-adim", adim = step.as_str())
-            }
-            Check::Unreachable { after: None } => t!("kontrol.ulasilamaz-yollar").to_string(),
-            Check::Endless => t!("kontrol.bitmez-aciklama").to_string(),
-            Check::Unchanged { names } => match names.as_slice() {
-                [one] => t!("kontrol.degismiyor", ad = one.as_str()),
-                [first, ..] => {
-                    // "a, b ve c"
-                    let (last, rest) = names.split_last().unwrap_or((first, &[]));
-                    let list = format!("{} {} {last}", rest.join(", "), t!("kontrol.ve"));
-                    t!(
-                        "kontrol.degismiyor-hepsi",
-                        adlar = list.as_str(),
-                        ilk = first.as_str()
-                    )
+            Check::Unreachable { after: Some(step) } => match nodes.get(*step) {
+                Some(node) => {
+                    let shown = if python { &node.python } else { &node.turkish };
+                    t!("kontrol.ulasilamaz-adim", adim = shown.as_str())
                 }
-                [] => String::new(),
+                None => t!("kontrol.ulasilamaz-yollar").to_string(),
             },
+            Check::Unreachable { after: None } => t!("kontrol.ulasilamaz-yollar").to_string(),
+            Check::Endless if python => t!("kontrol.bitmez-aciklama-python").to_string(),
+            Check::Endless => t!("kontrol.bitmez-aciklama").to_string(),
+            Check::Unchanged { names } => {
+                let example = |name: &str| {
+                    let arrow = if python { "=" } else { "←" };
+                    format!("{name} {arrow} {name} + 1")
+                };
+                match names.as_slice() {
+                    [one] => t!(
+                        "kontrol.degismiyor",
+                        ad = one.as_str(),
+                        ornek = example(one).as_str()
+                    ),
+                    [first, ..] => {
+                        // "a, b ve c"
+                        let (last, rest) = names.split_last().unwrap_or((first, &[]));
+                        let list = format!("{} {} {last}", rest.join(", "), t!("kontrol.ve"));
+                        t!(
+                            "kontrol.degismiyor-hepsi",
+                            adlar = list.as_str(),
+                            ornek = example(first).as_str()
+                        )
+                    }
+                    [] => String::new(),
+                }
+            }
         }
     }
 }
@@ -106,7 +126,7 @@ fn visit(
                     && !endless
                 {
                     let after = match item {
-                        Flow::Node(n) => Some(nodes[*n].turkish.clone()),
+                        Flow::Node(n) => Some(*n),
                         _ => None,
                     };
                     out.push(Finding {
@@ -445,15 +465,33 @@ mod tests {
 
     #[test]
     fn a_step_after_return_or_break_is_never_reached() {
-        let found = findings("def f(x):\n    return x\n    print(x)\n");
-        assert_eq!(
-            found,
-            [(
-                "print(x)".to_string(),
-                Check::Unreachable {
-                    after: Some("Döndür: x".into())
-                }
-            )]
+        let source = "def f(x):\n    return x\n    print(x)\n";
+        let found = findings(source);
+        assert_eq!(found.len(), 1);
+        assert_eq!(found[0].0, "print(x)");
+        let Check::Unreachable { after: Some(after) } = found[0].1 else {
+            panic!("{found:?}");
+        };
+        // The note names the leaving step in the words the symbols show.
+        let chart = chart(source);
+        let nodes = &chart.diagrams[1].nodes;
+        assert_eq!(nodes[after].python, "return x");
+        let note = |words| {
+            Finding {
+                node: 0,
+                kind: found[0].1.clone(),
+            }
+            .explain(nodes, words)
+        };
+        assert!(
+            note(Words::Turkish).contains("“Döndür: x”"),
+            "{}",
+            note(Words::Turkish)
+        );
+        assert!(
+            note(Words::Python).contains("“return x”"),
+            "{}",
+            note(Words::Python)
         );
         let found = findings("for i in range(3):\n    break\n    i += 1\n");
         assert_eq!(found.len(), 1);
@@ -550,19 +588,37 @@ mod tests {
 
     #[test]
     fn the_notes_name_what_to_change() {
-        let note = |names: &[&str]| {
+        let note = |names: &[&str], words| {
             Finding {
                 node: 0,
                 kind: Check::Unchanged {
                     names: names.iter().map(|n| n.to_string()).collect(),
                 },
             }
-            .explain()
+            .explain(&[], words)
         };
-        assert!(note(&["i"]).contains("“i ← i + 1”"), "{}", note(&["i"]));
-        let many = note(&["i", "j", "sayi"]);
+        let one = note(&["i"], Words::Turkish);
+        assert!(one.contains("“i ← i + 1”"), "{one}");
+        let many = note(&["i", "j", "sayi"], Words::Turkish);
         assert!(many.starts_with("Koşuldaki i, j ve sayi "), "{many}");
         assert!(many.contains("“i ← i + 1”"), "{many}");
+        // With Python words on the symbols, the example is Python too.
+        let python = note(&["i"], Words::Python);
+        assert!(python.contains("“i = i + 1”"), "{python}");
+        let endless = |words| {
+            Finding {
+                node: 0,
+                kind: Check::Endless,
+            }
+            .explain(&[], words)
+        };
+        assert!(endless(Words::Turkish).contains("“Hep tekrarla”"));
+        assert!(
+            endless(Words::Python).contains("“while True”"),
+            "{}",
+            endless(Words::Python)
+        );
+        assert!(!endless(Words::Python).contains("Hep tekrarla"));
     }
 
     #[test]

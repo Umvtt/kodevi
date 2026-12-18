@@ -584,12 +584,13 @@ ulasilamaz-adim = "Hemen üstündeki “{adim}” adımı programı başka yere 
 ulasilamaz-yollar = "Üstündeki yolların hepsi başka yere gidiyor. Bu yüzden bu adım hiç çalışmaz. Gerekmiyorsa silebilirsin; gerekiyorsa daha yukarı taşı."
 bitmez = "Bu döngü hiç bitmiyor"
 bitmez-aciklama = "“Hep tekrarla” döngüsünün içinde döngüden çıkış (break) yok. Program burada sonsuza kadar döner. Durması gereken yere bir Karar ve içine “Döngüden çık” ekle."
+bitmez-aciklama-python = "“while True” döngüsünün içinde “break” yok. Program burada sonsuza kadar döner. Durması gereken yere bir “if” ve içine “break” ekle."
 bitmeyebilir = "Bu döngü bitmeyebilir"
 goster = "Şekli göster"
 kodda-goster = "Kodda göster"
 daha = "Bu diyagramda {sayi} not daha var; şekillerin köşesindeki ? işaretine bak."
-degismiyor = "Koşuldaki {ad} döngünün içinde hiç değişmiyor. Koşul bir kez doğruysa hep doğru kalır ve döngü bitmez. Döngünün içinde {ad} değerini değiştiren bir adım olmalı, örneğin “{ad} ← {ad} + 1”."
-degismiyor-hepsi = "Koşuldaki {adlar} döngünün içinde hiç değişmiyor. Koşul bir kez doğruysa hep doğru kalır ve döngü bitmez. Döngünün içinde bunlardan en az birini değiştiren bir adım olmalı, örneğin “{ilk} ← {ilk} + 1”."
+degismiyor = "Koşuldaki {ad} döngünün içinde hiç değişmiyor. Koşul bir kez doğruysa hep doğru kalır ve döngü bitmez. Döngünün içinde {ad} değerini değiştiren bir adım olmalı, örneğin “{ornek}”."
+degismiyor-hepsi = "Koşuldaki {adlar} döngünün içinde hiç değişmiyor. Koşul bir kez doğruysa hep doğru kalır ve döngü bitmez. Döngünün içinde bunlardan en az birini değiştiren bir adım olmalı, örneğin “{ornek}”."
 ve = "ve"
 
 [kalip]

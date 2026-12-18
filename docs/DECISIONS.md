@@ -2234,3 +2234,18 @@ later starts read the fonts from Windows' memory in about 10 ms.
   Turkish needs a little logic, and the detector keeps it in one place.
 - **How kept:** a unit test checks two and three missing names; the
   rules' examples and the corpus still pass.
+
+## D-115 Flowchart notes use the words the symbols show (2026-12-18)
+
+- **What:** the Kontroller notes always used the Türkçe words: the step
+  that leads away ("Döndür: x"), "Hep tekrarla" and "Döngüden çık", and
+  the example "i ← i + 1". With Python words chosen, the symbols said
+  `return x`, `while True`, `break` and `i = i + 1`, so the note named
+  things the student could not find.
+- **Now:** `Finding::explain` takes the diagram's symbols and the chosen
+  words. A never-reached note names the leaving symbol in those words
+  (the check now keeps its index, not its Türkçe text); the never-ends
+  note has a Python version; the loop example uses `=` with Python
+  words.
+- **How kept:** two tests in `kodevi-akis` check both words for all
+  three notes.

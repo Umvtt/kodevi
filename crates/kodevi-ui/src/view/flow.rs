@@ -740,7 +740,7 @@ fn check_note<'a>(app: &'a Kodevi, doc: &'a Document) -> Option<Element<'a, Mess
             )
         }
     };
-    let mut body = finding.explain();
+    let mut body = finding.explain(&diagram.nodes, app.words);
     if picked.is_none() && findings.len() > 1 {
         body = format!("{body}\n{}", t!("kontrol.daha", sayi = findings.len() - 1));
     }

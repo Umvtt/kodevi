@@ -2,6 +2,9 @@
 
 ## Yayımlanmadı
 
+- **Akış diyagramı:** Şekillerde Python sözcükleri seçiliyken Kontroller
+  notları da aynı sözcükleri kullanıyor: örnek "i = i + 1", "while True",
+  "break" oluyor.
 - **Hata Yardımcısı:** Eksik değer kartı artık eksik parametreleri Türkçe
   yazıyor ("'a' ve 'b'"); metin ile sayı, eksik ve fazla değer kartları
   hangi satırda neyin değişeceğini söylüyor. Metin ile sayı kartı,
