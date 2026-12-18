@@ -479,7 +479,8 @@ fn about(app: &Kodevi) -> Element<'_, Message> {
     let credits = scrollable(
         column(credits)
             .spacing(m.space(2))
-            .padding(iced::Padding::ZERO.right(m.space(3))),
+            // Room for the scroll bar, so the last word stays clear of it.
+            .padding(iced::Padding::ZERO.right(m.space(5))),
     )
     .height(Length::Fixed(CREDITS_HEIGHT));
 

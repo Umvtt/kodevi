@@ -2,6 +2,12 @@
 
 ## Yayımlanmadı
 
+- **Daha düzgün yan paneller:** Ayarlar, Rehber, Hatalar ve Alıştırmalar
+  panellerinin başlığı artık altındaki yazılarla aynı hizada başlıyor.
+- **Rehber'de bölünmeyen kod:** Örnek koddaki uzun bir satır artık ikiye
+  bölünmüyor; sığmazsa yana kaydırılarak okunuyor.
+- **Başlangıç ekranında aynı hizada kartlar:** Programlarım ve Örnekler
+  kartları artık aynı sütunlara diziliyor.
 - **Yazarken kıpırdamayan üst çubuk:** "Kaydedildi" yazısı gelip
   gittiğinde Kod/Akış düğmesi artık yana kaymıyor.
 - **Alıştırma ipuçları:** İki ipucu daha basit sözcüklerle yazıldı.

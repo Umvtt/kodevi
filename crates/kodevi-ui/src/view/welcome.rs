@@ -46,16 +46,8 @@ fn page(app: &Kodevi, available: f32) -> Element<'_, Message> {
         m.space(5)
     };
     let width = (available - 2.0 * side).clamp(240.0, MAX_WIDTH);
-    let columns = if width >= 900.0 {
-        4
-    } else if width >= 660.0 {
-        3
-    } else if width >= 420.0 {
-        2
-    } else {
-        1
-    };
-    let example_columns = if width >= 720.0 {
+    // Programlarım and Örnekler share one grid, so their cards line up.
+    let columns = if width >= 720.0 {
         3
     } else if width >= 440.0 {
         2
@@ -67,11 +59,7 @@ fn page(app: &Kodevi, available: f32) -> Element<'_, Message> {
         start(app, width >= 660.0),
         section(app, t!("baslangic.programlarim"), programs(app, columns)),
         section(app, t!("baslangic.alistirmalar"), exercises(app)),
-        section(
-            app,
-            t!("baslangic.ornekler"),
-            examples(app, example_columns)
-        ),
+        section(app, t!("baslangic.ornekler"), examples(app, columns)),
     ]
     .spacing(m.space(6))
     .width(Length::Fixed(width));

@@ -45,7 +45,13 @@ pub fn view(app: &Kodevi, panel: Panel) -> Element<'_, Message> {
         .align_y(Alignment::Center),
     )
     .align_y(Alignment::Center)
-    .padding([m.space(2), m.space(2)]);
+    // The title starts where the panel's content starts below it.
+    .padding(
+        iced::Padding::ZERO
+            .vertical(m.space(2))
+            .left(m.space(4))
+            .right(m.space(2)),
+    );
 
     container(column![header, body])
         .width(Length::Fixed(WIDTH))

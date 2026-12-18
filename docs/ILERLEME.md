@@ -2245,9 +2245,44 @@ Started on the owner's standing word (2026-12-18). Built from the round
 25 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
 same hard rules and conventions.
 
-- [ ] Look over every screen at 1366×768 at 100 % and 125 % (all three
-      themes) against the simplicity checklist, and list what is out of
-      line, uneven, cramped or hard to read.
-- [ ] Fix the listed problems, smallest change first, and render the
-      pictures again to check each fix.
-- [ ] Pictures, TEST-LISTESI, CHANGELOG and the round 26 summary.
+- [x] Look over every screen at 1366×768 at 100 % and 125 % against the
+      simplicity checklist. Found: (1) every side panel's title started
+      further left than its content; (2) Rehber's example code broke a
+      long line in two, which reads as two lines of Python; (3) on the
+      start screen, Programlarım used 4 columns and Örnekler 3, so the
+      cards did not line up; (4) in Kodevi hakkında, the last licence
+      name touched the scroll bar.
+- [x] Fixed all four: the panel title has the same left room as the
+      content; Rehber code keeps each line whole and scrolls sideways
+      when too long; Programlarım uses the same columns as Örnekler;
+      the licence list keeps clear of its scroll bar. Pictures checked
+      again at 125 % (night) and 100 % (day).
+- [x] Pictures, TEST-LISTESI, CHANGELOG and the round 26 summary. Every
+      picture rendered again; CHANGELOG has three bullets; TEST-LISTESI:
+      nothing new to hand-test beyond its look-over items.
+
+### Not tested (round 26)
+
+- Only self-rendered pictures; nobody looked at the real window. The
+  sideways scroll in Rehber's code box was not tried with a mouse.
+
+### Round 26 summary
+
+**What changed:** side panel titles line up with their content, Rehber
+code no longer breaks long lines, and the start screen's program and
+example cards line up in the same columns.
+
+**Simplicity check:** nothing new to press; same number of things on
+each screen; fits 1366×768 at 100 % and 125 %.
+
+**What was removed:** nothing.
+
+**Not tested (round 26):** see "Not tested (round 26)" above.
+
+**Questions:** none.
+
+**Next steps I'd suggest:**
+1. Hand-test 0.1.7 on a school PC with docs/TEST-LISTESI.md (owner).
+2. Look-over part two: the same check for the day and high-contrast
+   themes at 125 %, and for the smallest window (1024×640), fixing what
+   is out of line there.

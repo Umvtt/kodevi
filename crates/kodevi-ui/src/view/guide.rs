@@ -218,13 +218,25 @@ fn code<'a>(app: &Kodevi, source: &'a str) -> Element<'a, Message> {
             spans.push(span(&line[token.start..token.end]).color(color(tint)));
         }
     }
+    // A line of code never breaks in two, because a broken line reads as
+    // two lines of Python; a long one scrolls sideways instead.
     framed(
         app,
-        rich_text(spans)
-            .font(fonts::CODE)
-            .size(m.ui_font_size - 1.0)
-            .line_height(m.ui_line_height)
-            .into(),
+        scrollable(
+            rich_text(spans)
+                .font(fonts::CODE)
+                .size(m.ui_font_size - 1.0)
+                .line_height(m.ui_line_height)
+                .wrapping(iced::widget::text::Wrapping::None),
+        )
+        .direction(scrollable::Direction::Horizontal(
+            scrollable::Scrollbar::new()
+                .width(m.space(1))
+                .scroller_width(m.space(1))
+                .spacing(m.space(1)),
+        ))
+        .width(Fill)
+        .into(),
     )
 }
 
