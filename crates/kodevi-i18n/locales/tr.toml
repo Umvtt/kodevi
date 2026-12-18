@@ -568,7 +568,7 @@ degisken-yok = "Henüz değişken yok."
 bitti = "Program bitti"
 bitti-aciklama = "Bitir'e ulaştı. Toplam {sayi} adım sürdü."
 hata = "Program hata ile durdu"
-hata-aciklama = "{satir}. satır çalışırken hata çıktı. Aşağıdaki değerler, o satır çalışmadan hemen önceki değerler."
+hata-aciklama = "{satir}. satırda hata çıktı. Aşağıdaki değerler, hata çıktığı andaki değerler."
 bastan = "Baştan başla"
 kapat = "Kapat"
 

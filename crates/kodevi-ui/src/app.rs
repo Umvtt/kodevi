@@ -3730,28 +3730,35 @@ impl Kodevi {
             Event::Step(step) => return self.stepped(step),
             Event::Exited(exit) => {
                 self.running = None;
-                self.stepping = false;
+                let stepped = std::mem::replace(&mut self.stepping, false);
                 // A program run step by step that ended normally lights
-                // Bitir. One that crashed keeps the card with the values
-                // just before the failing line, so the student can see
-                // why (the error cards send them there). Stopped, the card
-                // goes away.
+                // Bitir. One that crashed, also after Sonuna kadar, shows
+                // the card at the failing line with the values at that
+                // moment, so the student can see why (the error cards send
+                // them there; D-100, D-101). Stopped, the card goes away.
                 let finished = exit.code == Some(0)
                     && !exit.stopped
                     && !exit.memory_limit
                     && self.output.error.is_none();
-                let crashed = !exit.stopped && !exit.memory_limit && self.output.error.is_some();
-                match &mut self.step {
-                    Some(step) if finished => {
-                        step.finished = true;
-                        step.waiting = false;
-                        step.variables.clear();
-                    }
-                    Some(step) if crashed => {
+                let crashed =
+                    stepped && !exit.stopped && !exit.memory_limit && self.output.error.is_some();
+                if crashed {
+                    let at_error = self.crash_step();
+                    self.step = at_error.or_else(|| {
+                        let mut step = self.step.take()?;
                         step.crashed = true;
                         step.waiting = false;
+                        Some(step)
+                    });
+                } else {
+                    match &mut self.step {
+                        Some(step) if finished => {
+                            step.finished = true;
+                            step.waiting = false;
+                            step.variables.clear();
+                        }
+                        _ => self.step = None,
                     }
-                    _ => self.step = None,
                 }
                 self.output.waiting = false;
                 self.output.long_running = false;
@@ -5349,6 +5356,35 @@ impl Kodevi {
     /// Whether Kodevi was installed with its updater (not a test build).
     pub(crate) fn can_update(&self) -> bool {
         self.updater.is_some()
+    }
+
+    /// The step card of a program run step by step that crashed: at the
+    /// failing line of the program that ran, with its frame's variables
+    /// when the error happened. None when the error is not in that file
+    /// (a syntax error, another file).
+    fn crash_step(&self) -> Option<StepView> {
+        let target = self.run_target.as_ref()?;
+        let crash = self.crash.as_ref()?;
+        let (doc, _) = crash.doc?;
+        if doc != target.doc || crash.card.file_path.is_empty() {
+            return None;
+        }
+        let error = self.output.error.as_ref()?;
+        let frame = error
+            .frames
+            .iter()
+            .rev()
+            .find(|f| f.file == crash.card.file_path && f.line == crash.card.line)?;
+        Some(StepView {
+            doc,
+            line: usize::try_from(frame.line).ok()?.checked_sub(1)?,
+            function: frame.function.clone(),
+            variables: frame.variables.clone(),
+            count: self.step.as_ref().map_or(0, |s| s.count),
+            waiting: false,
+            finished: false,
+            crashed: true,
+        })
     }
 
     /// Adım adım çalıştır on this document.
@@ -7626,6 +7662,75 @@ mod tests {
         assert!(!sim.app.step_waiting() && sim.app.running.is_none());
         let _ = sim.app.view();
         let _ = sim.app.update(Message::StepClose);
+        assert!(sim.app.step.is_none());
+
+        // After Sonuna kadar the card is gone; a crash later brings it back
+        // at the failing line with the values Python reports for it.
+        let _ = sim.app.update(Message::Step);
+        let generation = sim.app.run_generation;
+        let event = |e| Message::RunEvent(generation, e);
+        let _ = sim.app.update(event(step(14, "<module>", vec![])));
+        let _ = sim.app.update(Message::StepContinue);
+        assert!(sim.app.step.is_none() && sim.app.stepping);
+        let file = sim.app.run_target.as_ref().unwrap().file.clone();
+        let _ = sim
+            .app
+            .update(event(Event::Error(kodevi_runner::PythonError {
+                kind: "ZeroDivisionError".into(),
+                classes: vec!["ZeroDivisionError".into(), "ArithmeticError".into()],
+                builtin: true,
+                message: "division by zero".into(),
+                frames: vec![kodevi_runner::Frame {
+                    file: file.to_string_lossy().into_owned(),
+                    line: 6,
+                    function: "faktoriyel_dongu".into(),
+                    code: String::new(),
+                    column: 0,
+                    end_line: 6,
+                    end_column: 0,
+                    variables: vec![int("i", "3")],
+                }],
+                skipped_frames: 0,
+                text: "ZeroDivisionError: division by zero\n".into(),
+                line: 0,
+                column: 0,
+                end_line: 0,
+                end_column: 0,
+                chain: Vec::new(),
+            })));
+        let _ = sim.app.update(event(exited(1)));
+        let view = sim
+            .app
+            .step
+            .clone()
+            .expect("the card comes back at the error");
+        assert!(view.crashed && !view.waiting);
+        assert_eq!((view.line, view.function.as_str()), (5, "faktoriyel_dongu"));
+        assert_eq!(view.variables, vec![int("i", "3")]);
+        let _ = sim.app.view();
+        let _ = sim.app.update(Message::StepClose);
+
+        // A crash in a run started with Çalıştır shows no step card.
+        let _ = sim.app.update(Message::Run);
+        let generation = sim.app.run_generation;
+        let _ = sim.app.update(Message::RunEvent(
+            generation,
+            Event::Error(kodevi_runner::PythonError {
+                kind: "ZeroDivisionError".into(),
+                classes: vec!["ZeroDivisionError".into()],
+                builtin: true,
+                message: "division by zero".into(),
+                frames: Vec::new(),
+                skipped_frames: 0,
+                text: "ZeroDivisionError: division by zero\n".into(),
+                line: 0,
+                column: 0,
+                end_line: 0,
+                end_column: 0,
+                chain: Vec::new(),
+            }),
+        ));
+        let _ = sim.app.update(Message::RunEvent(generation, exited(1)));
         assert!(sim.app.step.is_none());
 
         // In Kod mode the cursor goes to the line and the step card stands

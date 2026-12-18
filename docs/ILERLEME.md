@@ -3288,3 +3288,43 @@ same hard rules and conventions.
      (today a crash deep in a loop needs many Sonraki adım presses, and
      Sonuna kadar loses the card); look for a simple way, such as
      Sonuna kadar keeping the card when the program crashes.
+
+## Round 46
+
+Started on the owner's standing word (2026-12-18). Built from the round
+45 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [x] Checked Sonuna kadar followed by a crash: the step card was gone,
+      so a late error in a loop could only be reached with the card by
+      pressing Sonraki adım many times.
+- [x] A run started with Adım adım now shows the red card at a crash
+      also after Sonuna kadar, at the failing line, with the values when
+      the error happened (D-101). The card's sentence says so.
+- [x] Simulator test extended (Sonuna kadar then a crash; a crash after
+      Çalıştır shows no step card). `akis-adim-hata` re-rendered and
+      looked at. TEST-LISTESI.md has one more line.
+
+### Not tested (round 46)
+
+- Only with hand-fed events and self-rendered pictures, not with a real
+  Python crash in a real window.
+- An error inside a second file the program imports: the card falls back
+  to the last step's line and values (or no card after Sonuna kadar);
+  not checked with a real program.
+
+### Round 46 summary
+
+- **What changed:** Sonuna kadar is now a one-press way to reach a late
+  error with the Adım adım card open; the card shows values at the
+  moment of the error.
+- **Simplicity check:** no new button or setting.
+- **What was removed:** nothing.
+- **Not tested:** see above.
+- **Questions:** none.
+- **Next steps:**
+  1. Owner: hand-test on Windows from docs/TEST-LISTESI.md (the two new
+     Adım adım lines).
+  2. Next round: look at the Alıştırmalar (exercises) with a student's
+     eyes: does each one say clearly what to write, and do the checks'
+     messages say what was wrong in plain words?

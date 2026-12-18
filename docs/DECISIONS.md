@@ -1970,3 +1970,23 @@ later starts read the fonts from Windows' memory in about 10 ms.
 - **How kept:** a simulator test (step, error, exit 1: the card stays
   with its values, Kapat closes it) and a new snapshot screen,
   `akis-adim-hata` (33 screens).
+
+## D-101 Sonuna kadar also brings the card back at a crash (2026-12-18)
+
+- **What:** a crash deep in a loop needed many Sonraki adım presses to
+  reach with the card on screen, because Sonuna kadar closed the card
+  and a later crash showed only the error card.
+  - A run started with Adım adım now shows the red card at a crash also
+    after Sonuna kadar: the student presses Sonuna kadar once and lands
+    on the failing line with its values.
+  - The card's line and values now come from the error itself: the
+    failing line of the program that ran, and its function's variables
+    when the error happened (Python reports them with the error, the
+    same values the error card's "O andaki değişkenler" uses). The text
+    says "hata çıktığı andaki değerler". When the error has no such line
+    (another file), the card keeps the last step's values as in D-100.
+- **Not changed:** a run started with Çalıştır never shows the step
+  card; a syntax error shows only the error card; Durdur still closes
+  the card.
+- **How kept:** the stepping simulator test covers Sonuna kadar then a
+  crash, and a crash after Çalıştır.
