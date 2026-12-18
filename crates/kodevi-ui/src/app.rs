@@ -71,6 +71,9 @@ pub enum Screen {
     AkisAdim,
     /// The same stop in Kod mode: the step card beside the code.
     KodAdim,
+    /// Adım adım çalıştır stopped by an error: the card keeps the values
+    /// just before the failing line.
+    AkisAdimHata,
     /// A new, empty program as a flowchart: Başla, Bitir and the big
     /// "İlk adımı ekle".
     AkisBos,
@@ -194,7 +197,7 @@ const STARTUP_CHECK_DELAY: Duration = Duration::from_secs(3);
 pub const AUTOSAVE_DELAY: Duration = Duration::from_millis(1_500);
 
 impl Screen {
-    pub const ALL: [Screen; 32] = [
+    pub const ALL: [Screen; 33] = [
         Screen::Baslangic,
         Screen::Kod,
         Screen::Ayarlar,
@@ -203,6 +206,7 @@ impl Screen {
         Screen::AkisKaydet,
         Screen::AkisAdim,
         Screen::KodAdim,
+        Screen::AkisAdimHata,
         Screen::AkisBos,
         Screen::Girdi,
         Screen::IzTablosu,
@@ -240,6 +244,7 @@ impl Screen {
             Screen::AkisKaydet => "akis-kaydet",
             Screen::AkisAdim => "akis-adim",
             Screen::KodAdim => "kod-adim",
+            Screen::AkisAdimHata => "akis-adim-hata",
             Screen::AkisBos => "akis-bos",
             Screen::Girdi => "girdi",
             Screen::IzTablosu => "iz-tablosu",
@@ -269,6 +274,40 @@ impl Screen {
 
     pub fn from_key(key: &str) -> Option<Self> {
         Self::ALL.into_iter().find(|s| s.key() == key)
+    }
+}
+
+/// The crash of the snapshot scenes: not-hesaplama.py given "doksan" for
+/// the second mark.
+fn not_hesaplama_error() -> kodevi_runner::PythonError {
+    let file = "not-hesaplama.py";
+    kodevi_runner::PythonError {
+        kind: "ValueError".into(),
+        classes: vec!["ValueError".into(), "Exception".into(), "BaseException".into()],
+        builtin: true,
+        message: "could not convert string to float: 'doksan'".into(),
+        frames: vec![kodevi_runner::Frame {
+            file: file.into(),
+            line: 4,
+            function: "<module>".into(),
+            code: "sinav2 = float(input(\"2. sınav notu: \"))".into(),
+            column: 10,
+            end_line: 4,
+            end_column: 41,
+            variables: vec![kodevi_runner::Variable {
+                name: "sinav1".into(),
+                kind: "float".into(),
+                value: "85.0".into(),
+                length: None,
+            }],
+        }],
+        skipped_frames: 0,
+        text: "Traceback (most recent call last):\n  File \"not-hesaplama.py\", line 4, in <module>\n    sinav2 = float(input(\"2. sınav notu: \"))\nValueError: could not convert string to float: 'doksan'\n".into(),
+        line: 0,
+        column: 0,
+        end_line: 0,
+        end_column: 0,
+        chain: Vec::new(),
     }
 }
 
@@ -468,6 +507,9 @@ pub struct StepView {
     pub waiting: bool,
     /// The program ended normally: Bitir is lit.
     pub finished: bool,
+    /// The program stopped with an error at `line`; `variables` hold the
+    /// values just before that line ran.
+    pub crashed: bool,
 }
 
 #[derive(Debug, Clone)]
@@ -1093,6 +1135,7 @@ impl Kodevi {
                 | Screen::AkisEkle
                 | Screen::AkisKaydet
                 | Screen::AkisAdim
+                | Screen::AkisAdimHata
                 | Screen::AkisBos
                 | Screen::IzTablosu
                 | Screen::AkisKontrol
@@ -1260,34 +1303,7 @@ impl Kodevi {
                 app.output.typed("doksan");
                 app.output.status = crate::run::Status::Failed(Duration::from_millis(4_180));
                 let file = "not-hesaplama.py";
-                let error = kodevi_runner::PythonError {
-                    kind: "ValueError".into(),
-                    classes: vec!["ValueError".into(), "Exception".into(), "BaseException".into()],
-                    builtin: true,
-                    message: "could not convert string to float: 'doksan'".into(),
-                    frames: vec![kodevi_runner::Frame {
-                        file: file.into(),
-                        line: 4,
-                        function: "<module>".into(),
-                        code: "sinav2 = float(input(\"2. sınav notu: \"))".into(),
-                        column: 10,
-                        end_line: 4,
-                        end_column: 41,
-                        variables: vec![kodevi_runner::Variable {
-                            name: "sinav1".into(),
-                            kind: "float".into(),
-                            value: "85.0".into(),
-                            length: None,
-                        }],
-                    }],
-                    skipped_frames: 0,
-                    text: "Traceback (most recent call last):\n  File \"not-hesaplama.py\", line 4, in <module>\n    sinav2 = float(input(\"2. sınav notu: \"))\nValueError: could not convert string to float: 'doksan'\n".into(),
-                    line: 0,
-                    column: 0,
-                    end_line: 0,
-                    end_column: 0,
-                    chain: Vec::new(),
-                };
+                let error = not_hesaplama_error();
                 app.output.push_error(&error.text);
                 app.run_target = Some(RunTarget {
                     doc: id,
@@ -1514,6 +1530,7 @@ impl Kodevi {
                     count: 11,
                     waiting: true,
                     finished: false,
+                    crashed: false,
                 });
                 let _ = app.stepped(Step {
                     line: 6,
@@ -1527,6 +1544,60 @@ impl Kodevi {
                 app.output.start();
                 app.output.push(Kind::Out, "Faktöriyeli alınacak sayı: ");
                 app.output.typed("5");
+            }
+            Screen::AkisAdimHata => {
+                use crate::run::Kind;
+                use kodevi_runner::{Event, Exit, Step, Variable};
+                app.panel = None;
+                let _ = app.update(Message::OpenExample(1));
+                let _ = app.update(Message::Flow(FlowMessage::Resized(iced::Size::new(
+                    962.0, 488.0,
+                ))));
+                let id = app.documents[0].id;
+                app.run_target = Some(RunTarget {
+                    doc: id,
+                    file: PathBuf::from("not-hesaplama.py"),
+                    revision: app.documents[0].editor.revision(),
+                    version: None,
+                });
+                app.stepping = true;
+                app.output.start();
+                app.output.push(Kind::Out, "1. sınav notu: ");
+                app.output.typed("85");
+                app.output.push(Kind::Out, "2. sınav notu: ");
+                app.output.typed("doksan");
+                // Stopped before line 4, then F10 and "doksan": float() fails.
+                app.step = Some(StepView {
+                    doc: id,
+                    line: 0,
+                    function: String::new(),
+                    variables: Vec::new(),
+                    count: 1,
+                    waiting: true,
+                    finished: false,
+                    crashed: false,
+                });
+                let _ = app.stepped(Step {
+                    line: 4,
+                    function: "<module>".into(),
+                    variables: vec![Variable {
+                        name: "sinav1".into(),
+                        kind: "float".into(),
+                        value: "85.0".into(),
+                        length: None,
+                    }],
+                });
+                let generation = app.run_generation;
+                let _ = app.run_event(generation, Event::Error(not_hesaplama_error()));
+                let _ = app.run_event(
+                    generation,
+                    Event::Exited(Exit {
+                        code: Some(1),
+                        elapsed: Duration::from_millis(4_180),
+                        stopped: false,
+                        memory_limit: false,
+                    }),
+                );
             }
             Screen::IzTablosu => {
                 use crate::run::Kind;
@@ -3599,6 +3670,7 @@ impl Kodevi {
             count,
             waiting: true,
             finished: false,
+            crashed: false,
         });
         self.output.long_running = false;
         if self.active_document().map(|d| d.id) != Some(target.doc) {
@@ -3660,16 +3732,24 @@ impl Kodevi {
                 self.running = None;
                 self.stepping = false;
                 // A program run step by step that ended normally lights
-                // Bitir; stopped or crashed, the card goes away.
+                // Bitir. One that crashed keeps the card with the values
+                // just before the failing line, so the student can see
+                // why (the error cards send them there). Stopped, the card
+                // goes away.
                 let finished = exit.code == Some(0)
                     && !exit.stopped
                     && !exit.memory_limit
                     && self.output.error.is_none();
+                let crashed = !exit.stopped && !exit.memory_limit && self.output.error.is_some();
                 match &mut self.step {
                     Some(step) if finished => {
                         step.finished = true;
                         step.waiting = false;
                         step.variables.clear();
+                    }
+                    Some(step) if crashed => {
+                        step.crashed = true;
+                        step.waiting = false;
                     }
                     _ => self.step = None,
                 }
@@ -7499,12 +7579,53 @@ mod tests {
         let _ = sim.app.update(Message::StepClose);
         assert!(sim.app.step.is_none());
 
-        // A crash takes the card away: the error card explains it.
+        // Ending with an exit code and no error (sys.exit) takes the card away.
         let _ = sim.app.update(Message::Step);
         let generation = sim.app.run_generation;
         let event = |e| Message::RunEvent(generation, e);
         let _ = sim.app.update(event(step(14, "<module>", vec![])));
         let _ = sim.app.update(event(exited(1)));
+        assert!(sim.app.step.is_none());
+
+        // A crash keeps the card with the values just before the failing
+        // line, since the error cards send the student there.
+        let _ = sim.app.update(Message::Step);
+        let generation = sim.app.run_generation;
+        let event = |e| Message::RunEvent(generation, e);
+        let int = |name: &str, value: &str| Variable {
+            name: name.into(),
+            kind: "int".into(),
+            value: value.into(),
+            length: None,
+        };
+        let _ = sim
+            .app
+            .update(event(step(14, "<module>", vec![int("sayi", "0")])));
+        let _ = sim.app.update(Message::Step);
+        let _ = sim
+            .app
+            .update(event(Event::Error(kodevi_runner::PythonError {
+                kind: "ZeroDivisionError".into(),
+                classes: vec!["ZeroDivisionError".into(), "ArithmeticError".into()],
+                builtin: true,
+                message: "division by zero".into(),
+                frames: Vec::new(),
+                skipped_frames: 0,
+                text: "ZeroDivisionError: division by zero\n".into(),
+                line: 0,
+                column: 0,
+                end_line: 0,
+                end_column: 0,
+                chain: Vec::new(),
+            })));
+        let _ = sim.app.update(event(exited(1)));
+        let view = sim.app.step.clone().expect("the card stays after a crash");
+        assert!(view.crashed && !view.finished && !view.waiting);
+        assert_eq!(view.line, 13);
+        assert_eq!(view.variables, vec![int("sayi", "0")]);
+        assert!(!sim.app.step_waiting() && sim.app.running.is_none());
+        let _ = sim.app.view();
+        let _ = sim.app.update(Message::StepClose);
         assert!(sim.app.step.is_none());
 
         // In Kod mode the cursor goes to the line and the step card stands

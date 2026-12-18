@@ -418,14 +418,22 @@ pub(crate) fn step_card<'a>(
 ) -> Element<'a, Message> {
     let m = metrics();
     let p = style::palette(app.theme);
-    let title = if step.finished {
+    let title = if step.crashed {
+        t!("adim.hata")
+    } else if step.finished {
         t!("adim.bitti")
     } else {
         t!("adim.baslik")
     };
+    // A crash shows in the error colour, like the error card.
+    let (glyph, tint) = if step.crashed {
+        (Icon::CircleAlert, p.error)
+    } else {
+        (Icon::StepForward, p.success)
+    };
     let mut c = column![
         row![
-            icon(Icon::StepForward, m.icon_small, color(p.success)),
+            icon(glyph, m.icon_small, color(tint)),
             text(title)
                 .size(m.ui_font_size + 2.0)
                 .font(fonts::UI_SEMIBOLD)
@@ -460,6 +468,81 @@ pub(crate) fn step_card<'a>(
         .style(style::button(app.theme, kind))
         .on_press_maybe(message)
     };
+    // Değişkenler with the link to İz tablosu, and the values.
+    let variables = |mut c: iced::widget::Column<'a, Message>| {
+        c = c.push(
+            row![
+                text(t!("adim.degiskenler"))
+                    .size(m.ui_font_size)
+                    .font(fonts::UI_MEDIUM),
+                Space::new().width(Fill),
+                // 40 px tall like every other button (D-088).
+                crate::view::chrome::tall_button(
+                    app,
+                    text(t!("adim.iz-tablosu"))
+                        .size(m.ui_font_size)
+                        .style(style::text_color(color(p.accent_text))),
+                    ButtonKind::Ghost,
+                )
+                .padding([0.0, m.space(1)])
+                .on_press(Message::SelectBottomTab(BottomTab::IzTablosu)),
+            ]
+            .align_y(Alignment::Center),
+        );
+        if step.variables.is_empty() {
+            c = c.push(muted(app, t!("adim.degisken-yok")).width(Fill));
+        }
+        for variable in &step.variables {
+            c = c.push(super::error_card::variable_line(app, variable));
+        }
+        c
+    };
+    let framed = |c: iced::widget::Column<'a, Message>, border| {
+        container(c)
+            .padding(m.space(3))
+            .width(Fill)
+            .style(style::surface(
+                color(p.editor),
+                Some(color(border)),
+                m.radius_panel,
+            ))
+            .into()
+    };
+    if step.crashed {
+        // Stopped with an error: the values just before the failing line,
+        // which the error cards send the student to look at (D-100).
+        c = c.push(muted(app, t!("adim.hata-aciklama", satir = step.line + 1)).width(Fill));
+        c = variables(c);
+        if app.mode == Mode::Akis && app.crash.is_some() {
+            c = c.push(
+                button_with(
+                    Icon::CircleAlert,
+                    t!("akis.hatayi-ac"),
+                    ButtonKind::Primary,
+                    Some(msg(FlowMessage::ShowCrash)),
+                )
+                .width(Fill),
+            );
+        }
+        c = c.push(
+            row![
+                button_with(
+                    Icon::StepForward,
+                    t!("adim.bastan"),
+                    ButtonKind::Secondary,
+                    Some(Message::Step)
+                ),
+                button_with(
+                    Icon::Close,
+                    t!("adim.kapat"),
+                    ButtonKind::Secondary,
+                    Some(Message::StepClose)
+                ),
+            ]
+            .spacing(m.space(2)),
+        );
+        return framed(c, p.error);
+    }
     if step.finished {
         c = c.push(muted(app, t!("adim.bitti-aciklama", sayi = step.count)).width(Fill));
         c = c.push(
@@ -540,40 +623,8 @@ pub(crate) fn step_card<'a>(
         ]
         .spacing(m.space(2)),
     );
-    c = c.push(
-        row![
-            text(t!("adim.degiskenler"))
-                .size(m.ui_font_size)
-                .font(fonts::UI_MEDIUM),
-            Space::new().width(Fill),
-            // 40 px tall like every other button (D-088).
-            crate::view::chrome::tall_button(
-                app,
-                text(t!("adim.iz-tablosu"))
-                    .size(m.ui_font_size)
-                    .style(style::text_color(color(p.accent_text))),
-                ButtonKind::Ghost,
-            )
-            .padding([0.0, m.space(1)])
-            .on_press(Message::SelectBottomTab(BottomTab::IzTablosu)),
-        ]
-        .align_y(Alignment::Center),
-    );
-    if step.variables.is_empty() {
-        c = c.push(muted(app, t!("adim.degisken-yok")).width(Fill));
-    }
-    for variable in &step.variables {
-        c = c.push(super::error_card::variable_line(app, variable));
-    }
-    container(c)
-        .padding(m.space(3))
-        .width(Fill)
-        .style(style::surface(
-            color(p.editor),
-            Some(color(p.success)),
-            m.radius_panel,
-        ))
-        .into()
+    c = variables(c);
+    framed(c, p.success)
 }
 
 fn heading<'a>(app: &'a Kodevi, shape: Option<Shape>, title: String) -> Element<'a, Message> {
@@ -2216,8 +2267,12 @@ impl canvas::Program<Message> for ChartView<'_> {
 }
 
 /// The symbol of `diagram` the stepped program is at: the line's symbol,
-/// or Bitir once the program ended.
+/// or Bitir once the program ended. After a crash none: the crash mark
+/// shows where it stopped.
 fn step_node(doc: &Document, diagram: &Diagram, step: &StepView) -> Option<usize> {
+    if step.crashed {
+        return None;
+    }
     if step.finished {
         return diagram
             .function

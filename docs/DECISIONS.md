@@ -1948,3 +1948,25 @@ later starts read the fonts from Windows' memory in about 10 ms.
 - **How kept:** KURAL-YAZMA.md now says to name only places that exist,
   with their on-screen names. No code changed; every rule's example
   still runs and matches (existing tests).
+
+## D-100 Adım adım keeps its card when the program crashes (2026-12-18)
+
+- **What:** before, a program run step by step that stopped with an
+  error took the step card away, with its Değişkenler list. Since D-099
+  the error cards tell the student to run Adım adım and look at that
+  list, so the list vanished exactly when it was needed.
+  - Now the card stays. Its title is "Program hata ile durdu" with the
+    error icon and colour, and one sentence says that the values shown
+    are the ones just before the failing line ran (the last step's
+    values; Python reports them before each line).
+  - In Akış diyagramı the side card is all there is while stepping, so
+    the card has "Hatayı açıkla" to open the error card in Kod; in Kod
+    the error card already floats over the code.
+  - Baştan başla and Kapat work as on the finished card. The lit symbol
+    goes out; the symbol's crash mark shows where it stopped.
+- **Not changed:** Durdur, the memory limit and an exit with a code but
+  no Python error (sys.exit) still close the card. After Sonuna kadar
+  there is no step card, so a crash there shows only the error card.
+- **How kept:** a simulator test (step, error, exit 1: the card stays
+  with its values, Kapat closes it) and a new snapshot screen,
+  `akis-adim-hata` (33 screens).

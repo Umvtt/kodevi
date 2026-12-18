@@ -76,6 +76,7 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 - [ ] Örneklerden "1'den n'ye toplam"ı F5 ile çalıştır, bir sayı gir: sonuç Çıktı'da görünmeli, kısa bir başarı mesajı çıkmalı.
 - [ ] Aynı örneği F10 ile adım adım çalıştır: sıradaki şekil yanmalı, yandaki karttaki değişkenler güncellenmeli ve türleri Türkçe yazmalı ("tam sayı", "yazı").
 - [ ] Kod görünümünde Adım adım'a bas: kart kodun yanında açılmalı, imleç çalışan satıra gitmeli, alttaki kart açılmamalı.
+- [ ] not-hesaplama.py örneğini Adım adım çalıştır, ikinci nota "doksan" yaz: kart kırmızı "Program hata ile durdu" olarak kalmalı ve sinav1 = 85.0 görünmeli; "Hatayı açıkla" hata kartını açmalı, Kapat kartı kapatmalı.
 - [ ] Karttaki "Tabloyu göster"e bas: İz tablosu açılmalı.
 - [ ] Pencereyi küçült (1024×640 gibi) ve İz tablosu'nda satırları yukarı kaydır: sütun başlıklarının altında ince bir çizgi olmalı; yarım kalan satır başlıkların üstüne binmiş gibi görünmemeli.
 - [ ] Kodevi'yi 1024×640'lık küçük bir pencerede aç ve her ekranı gez: hiçbir düğme ya da yazı kesik kalmamalı; sığmayan listeler kaydırılabilmeli.

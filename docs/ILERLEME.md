@@ -3246,3 +3246,45 @@ same hard rules and conventions.
      error (does the card and the Değişkenler list show the values at
      that moment?), and make it so, since the error cards now send
      students there.
+
+## Round 45
+
+Started on the owner's standing word (2026-12-18). Built from the round
+44 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [x] Checked what Adım adım does when the program stops with an error:
+      the step card and its Değişkenler list disappeared.
+- [x] The card now stays, red, "Program hata ile durdu", with the values
+      just before the failing line, "Hatayı açıkla" (Akış only), Baştan
+      başla and Kapat (D-100).
+- [x] Simulator test for the crash; new snapshot screen `akis-adim-hata`
+      (before: none; after: akis-adim-hata-*.png). Looked at it in
+      Gündüz and Gece at 100 % and Gündüz at 125 %.
+- [x] TEST-LISTESI.md: one new line for the owner's hand test.
+
+### Not tested (round 45)
+
+- Only with hand-fed events and self-rendered pictures; not with a real
+  Python crash in a real window. The real runner sends the error before
+  the exit, which is the order the test uses.
+- A crash inside a function called from the line: the card shows the
+  last line inside that function, which is right, but not checked with
+  a real program.
+
+### Round 45 summary
+
+- **What changed:** when a program run step by step crashes, the card
+  stays and shows the values at that moment.
+- **Simplicity check:** no new button on the screen except "Hatayı
+  açıkla", which already existed in Akış's side card.
+- **What was removed:** nothing.
+- **Not tested:** see above.
+- **Questions:** none.
+- **Next steps:**
+  1. Owner: hand-test on Windows from docs/TEST-LISTESI.md; run
+     not-hesaplama.py step by step and type "doksan".
+  2. Next round: make reaching a late error by stepping less tedious
+     (today a crash deep in a loop needs many Sonraki adım presses, and
+     Sonuna kadar loses the card); look for a simple way, such as
+     Sonuna kadar keeping the card when the program crashes.

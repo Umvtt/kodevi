@@ -2,6 +2,10 @@
 
 ## Yayımlanmadı
 
+- **Adım adım:** Program adım adım çalışırken hata çıkarsa kart artık
+  kaybolmuyor. Kırmızı "Program hata ile durdu" kartı, değişkenlerin
+  hatalı satır çalışmadan hemen önceki değerlerini gösteriyor. Hata
+  kartları öğrenciyi tam buraya gönderiyor.
 - **Hata kartları:** Kartlar artık Kodevi'de gerçekten olan yerleri
   gösteriyor: değerlere bakmak için Adım adım çalıştırıp Değişkenler
   listesine, Python'un mesajı için karttaki "Python'un kendi mesajı"
