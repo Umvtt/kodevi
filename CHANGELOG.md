@@ -2,6 +2,8 @@
 
 ## Yayımlanmadı
 
+- **İz tablosu:** Sütun başlıklarının altında ince bir çizgi var; satırlar
+  kayarken yarım kalan satır başlıklarla karışmıyor.
 - **Boş programda ilk adım:** Yeni ve boş bir programda ilk satırda
   "Python kodunu buraya yaz, sonra Çalıştır'a bas." yazıyor; ilk harfle
   birlikte kayboluyor.

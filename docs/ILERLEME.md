@@ -2519,3 +2519,63 @@ Hatalarım panel.
 2. Small-window look-over: render every screen at 1024×640 and at
    1280×720 at 125 %, and fix anything cut off, overlapping or
    scrolled out of reach.
+
+## Round 31
+
+Started on the owner's standing word (2026-12-18). Built from the round
+30 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [x] Small-window look-over: render every screen at 1024×640 and at
+      1280×720 at 125 %, and list anything cut off, overlapping or
+      scrolled out of reach. All 32 screens, Gündüz theme, both sizes,
+      looked at one by one. Found:
+      - İz tablosu: with the rows scrolled, the top row is half hidden
+        right under the column titles with nothing between them, so it
+        looks as if the row and the titles overlap.
+      - Fine as they are (each scrolls with a visible bar, and every
+        button stays in view): the start screen's example cards, the
+        flowchart help card's Şekiller list, Alıştırmalar' result
+        cards, Hatalarım's last entry, the step card's Değişkenler at
+        1024×640, the error card's text at 1024×640 (its buttons stay
+        put) and Hakkında's thank-you list.
+      - Long code lines in Sunum modu at 1024×640 run past the right
+        edge, the same as long lines in the normal Kod view; lines are
+        not wrapped, by design. Left as it is.
+      - Nothing found cut off without a way to scroll to it, and no
+        dialog or menu larger than the window.
+- [x] Fix the listed problems, smallest change first:
+      - İz tablosu draws a thin line under the column titles, as wide
+        as the table, so a half-scrolled row reads as scrolled.
+- [x] Pictures, TEST-LISTESI, CHANGELOG and the round 31 summary.
+
+### Not tested (round 31)
+
+- All pictures come from the software renderer, not a real Windows
+  window; Windows' own window frame and taskbar take more room on a
+  real 1366×768 or 1280×720 screen.
+- Scrolling itself (wheel, dragging the bar) at these sizes was not
+  tried by hand; only the still pictures were looked at.
+- The new line under the İz tablosu titles is faint in Gündüz on
+  purpose; whether it is enough on a dim school projector is not known.
+
+### Round 31 summary
+
+**What changed:** the İz tablosu has a thin line under its column
+titles. The rest of the small-window look-over found nothing cut off
+for good: what does not fit scrolls.
+
+**Simplicity check:** nothing new to press; one thin line; fits
+1024×640, 1280×720 at 125 % and 1366×768 at 100 % and 125 %.
+
+**What was removed:** nothing.
+
+**Not tested (round 31):** see "Not tested (round 31)" above.
+
+**Questions:** none.
+
+**Next steps I'd suggest:**
+1. Hand-test 0.1.7 on a school PC with docs/TEST-LISTESI.md (owner).
+2. Dark-theme look-over: render every screen in Gece and Yüksek
+   Kontrast at 1366×768 and fix any text, line or icon that is too
+   faint or too loud next to the rest.

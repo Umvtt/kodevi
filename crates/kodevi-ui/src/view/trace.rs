@@ -1,7 +1,7 @@
 //! The İz tablosu tab of the bottom panel (see [`crate::trace`]).
 
 use iced::widget::scrollable::{Direction, Scrollbar};
-use iced::widget::{Space, column, container, row, scrollable, text};
+use iced::widget::{Space, column, container, row, rule, scrollable, text};
 use iced::{Alignment, Color, Element, Fill, Length};
 use kodevi_i18n::t;
 
@@ -148,6 +148,17 @@ pub fn trace_tab(app: &Kodevi) -> Option<Element<'_, Message>> {
             scrollable(
                 column![
                     header,
+                    // A thin line under the titles, so a row half scrolled
+                    // away under them reads as scrolled, not as overlapping.
+                    container(
+                        rule::horizontal(1).style(move |_: &iced::Theme| rule::Style {
+                            color: color(p.border),
+                            radius: 0.0.into(),
+                            fill_mode: rule::FillMode::Full,
+                            snap: true,
+                        })
+                    )
+                    .width(Length::Fixed(step_width * 2.0 + widths.iter().sum::<f32>())),
                     scrollable(table)
                         .anchor_bottom()
                         .height(Fill)
