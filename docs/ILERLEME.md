@@ -3674,3 +3674,37 @@ same hard rules and conventions.
   2. Next round: read the Çıktı panel and the input line as a student:
      is it clear where to type when the program asks something, and what
      each message there means?
+
+## Round 56
+
+Started on the owner's standing word (2026-12-18). Built from the round
+55 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [x] Read the Çıktı panel and the input line as a student, in the
+      `girdi` and `cikti` screens and the panel's texts. The answer box,
+      its hint and "Gönder" read well.
+- [x] "Girişi bitir", shown during every run, used a word a student does
+      not use and did not say when to press it. It now says
+      "Yazacaklarım bitti", with a hint on hover (D-111).
+- [x] Noted that the editor does not show which `input()` line waits.
+
+### Not tested (round 56)
+
+- The button shows only while a real program runs, so no kept screen
+  has it; I checked that it builds, not how it looks.
+- The hover hint is not seen in any picture.
+
+### Round 56 summary
+
+- **What changed:** one button's words, and a hint for it.
+- **Simplicity check:** no new button.
+- **What was removed:** the word "Girişi" from the screen.
+- **Not tested:** see above.
+- **Questions:** none.
+- **Next steps:**
+  1. Owner: hand-test on Windows from docs/TEST-LISTESI.md: run a
+     program and hold the mouse over "Yazacaklarım bitti".
+  2. Next round: when a program waits for an answer, light the
+     `input()` line in the code and the flowchart, so the student sees
+     which line is asking.

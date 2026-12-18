@@ -230,8 +230,15 @@ pub fn view(app: &Kodevi) -> Option<Element<'_, Message>> {
             .size(size)
             .padding(super::chrome::field_padding())
             .style(style::search_field(app.theme));
-        let end = super::chrome::text_button(app, t!("calistir.girisi-bitir"), ButtonKind::Ghost)
-            .on_press(Message::RunInputEnd);
+        // Ends the input (end of file) for a program that reads until there
+        // is nothing more; the hint says so in a student's words (D-111).
+        let end = super::chrome::floating_tip(
+            app,
+            super::chrome::text_button(app, t!("calistir.girisi-bitir"), ButtonKind::Ghost)
+                .on_press(Message::RunInputEnd),
+            t!("calistir.girisi-bitir-ipucu"),
+            iced::widget::tooltip::Position::Top,
+        );
         content = content.push(
             row![field, end]
                 .spacing(m.space(2))

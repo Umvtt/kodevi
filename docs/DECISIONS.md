@@ -2167,3 +2167,18 @@ later starts read the fonts from Windows' memory in about 10 ms.
   had no symbol and were gone over count as part of the same step.
 - **How kept:** the `kod-adim` and `akis-adim` screens (the fourth turn of
   the loop, `i` marked); a test checks which names are marked.
+
+## D-111 "Girişi bitir" becomes "Yazacaklarım bitti" (2026-12-18)
+
+- **What:** read as a student, the Çıktı panel's waiting answer box and
+  its words were clear. The small button beside the typing-ahead field,
+  shown during every run, said "Girişi bitir": "giriş" is not a word a
+  student uses for what they type, and nothing said when to press it.
+- **Now:** it says "Yazacaklarım bitti", and on hover: "Program sen
+  yazdıkça okuyorsa, artık yazacak başka bir şeyin olmadığını ona
+  söyler." It still ends the input (end of file) as before.
+- **Not done here:** the editor does not show which `input()` line is
+  waiting; the printed question above the answer box says what is asked.
+  Showing the line needs the runner to send it (next round).
+- **How kept:** text only; the field shows only while a real program
+  runs, so no kept screen has it.

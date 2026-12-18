@@ -204,3 +204,4 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 - [ ] Ayarlar'da + ve −'ye bas: aradaki `x = 5` hemen büyüyüp küçülmeli. Türkçe / Python'a bas: altındaki satır "Yaz: x" ile "print(x)" arasında değişmeli.
 - [ ] `print(sonuc)` yazıp Çalıştır'a bas, sonra Hatalarım'ı aç: Hata Defteri'nde "Bir ad henüz tanımlanmadı" görünmeli, içinde "'…'" olmamalı.
 - [ ] Faktöriyel örneğini Adım adım ile çalıştır ve birkaç kez Sonraki adım'a bas: değeri değişen değişkenin yanında "yeni değer" görünmeli, değişmeyenlerde görünmemeli.
+- [ ] Bir programı çalıştırırken altta "Yazacaklarım bitti" düğmesinin üzerine gel: ne işe yaradığını söyleyen kısa bir not çıkmalı.
