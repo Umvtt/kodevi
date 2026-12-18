@@ -279,8 +279,8 @@ kullanim = "koşul1 or koşul2"
 ozet = "Koşullardan en az biri doğruysa doğrudur."
 aciklama = "İki koşul da yanlışsa sonuç False olur."
 ornek = '''
-gun = "pazar"
-print(gun == "cumartesi" or gun == "pazar")
+yas = 70
+print(yas < 12 or yas > 65)
 '''
 ilgili = ["and", "not"]
 cikti = '''
@@ -408,7 +408,7 @@ aciklama = "Yanlış bir değer geldiğinde programı açık bir mesajla durdurm
 ornek = '''
 def yas_kontrol(yas):
     if yas < 0:
-        raise ValueError("Yaş eksi olamaz")
+        raise ValueError("Geçersiz yaş")
     return yas
 
 try:
@@ -418,7 +418,7 @@ except ValueError as hata:
 '''
 ilgili = ["try", "except"]
 cikti = '''
-Yaş eksi olamaz
+Geçersiz yaş
 '''
 
 [[madde]]
@@ -428,9 +428,9 @@ kullanim = "with open(...) as dosya:"
 ozet = "Bir dosyayı açar ve işin bitince kendisi kapatır."
 aciklama = "Dosyayla işin bitince close yazmana gerek kalmaz."
 ornek = '''
-with open("notlar.txt", "w", encoding="utf-8") as dosya:
+with open("not.txt", "w") as dosya:
     dosya.write("Merhaba")
-with open("notlar.txt", encoding="utf-8") as dosya:
+with open("not.txt") as dosya:
     print(dosya.read())
 '''
 ilgili = ["open"]
@@ -465,10 +465,11 @@ ad = "lambda"
 tur = "anahtar kelime"
 kullanim = "lambda x: ifade"
 ozet = "Tek satırlık, adsız küçük bir fonksiyon yazar."
-aciklama = "Çoğunlukla sorted ve map gibi fonksiyonlara verilir."
+aciklama = "Çoğunlukla sort, sorted ve map gibi yerlere verilir."
 ornek = '''
-kelimeler = ["armut", "elma", "muz"]
-print(sorted(kelimeler, key=lambda k: len(k)))
+liste = ["armut", "elma", "muz"]
+liste.sort(key=lambda k: len(k))
+print(liste)
 '''
 ilgili = ["def", "sorted"]
 cikti = '''
@@ -532,7 +533,7 @@ ad = "yield"
 tur = "anahtar kelime"
 kullanim = "yield değer"
 ozet = "Fonksiyonun değerleri tek tek vermesini sağlar."
-aciklama = "yield kullanan fonksiyon bir üreteçtir; for ile gezilebilir."
+aciklama = "return gibi değer verir ama fonksiyon bitmez; sonraki değer istenince kaldığı yerden devam eder. for ile gezilir."
 ornek = '''
 def geri_say(n):
     while n > 0:
@@ -586,7 +587,7 @@ ad = "int"
 tur = "tür"
 kullanim = "int(değer)"
 ozet = "Tam sayı türü; bir değeri tam sayıya çevirir."
-aciklama = "\"12\" gibi bir metni sayıya çevirir. Ondalık sayının virgülden sonrasını atar."
+aciklama = "\"12\" gibi bir metni sayıya çevirir. Ondalık sayının noktadan sonrasını atar: int(3.9) 3 olur."
 ornek = '''
 yas = int("14")
 print(yas + 1)
@@ -668,7 +669,8 @@ kullanim = "{anahtar: değer, ...}"
 ozet = "Anahtar ve değer çiftlerini tutan sözlük."
 aciklama = "Değere sıra numarasıyla değil, anahtarıyla ulaşılır."
 ornek = '''
-baskentler = {"Türkiye": "Ankara", "Fransa": "Paris"}
+baskentler = {"Türkiye": "Ankara",
+              "Fransa": "Paris"}
 print(baskentler["Fransa"])
 '''
 ilgili = ["keys", "items", "get"]
@@ -792,7 +794,7 @@ ad = "round"
 tur = "fonksiyon"
 kullanim = "round(sayı, basamak)"
 ozet = "Bir sayıyı yuvarlar."
-aciklama = "İkinci değer virgülden sonra kaç basamak kalacağını söyler."
+aciklama = "İkinci değer noktadan sonra kaç basamak kalacağını söyler."
 ornek = '''
 print(round(3.14159, 2))
 print(round(7.6))
@@ -891,7 +893,8 @@ kullanim = "enumerate(dizi, başlangıç)"
 ozet = "Elemanları sıra numaralarıyla birlikte verir."
 aciklama = "for döngüsünde hem sırayı hem elemanı almak için kullanılır."
 ornek = '''
-for sira, ad in enumerate(["Ali", "Ece"], 1):
+isimler = ["Ali", "Ece"]
+for sira, ad in enumerate(isimler, 1):
     print(sira, ad)
 '''
 ilgili = ["for", "range"]
@@ -940,8 +943,11 @@ kullanim = "filter(fonksiyon, dizi)"
 ozet = "Yalnızca koşulu sağlayan elemanları bırakır."
 aciklama = "Fonksiyon True döndürdüğü elemanlar kalır."
 ornek = '''
+def cift_mi(x):
+    return x % 2 == 0
+
 sayilar = [1, 2, 3, 4, 5, 6]
-print(list(filter(lambda x: x % 2 == 0, sayilar)))
+print(list(filter(cift_mi, sayilar)))
 '''
 ilgili = ["map", "lambda"]
 cikti = '''
@@ -985,9 +991,10 @@ kullanim = "open(\"dosya\", \"kip\", encoding=\"utf-8\")"
 ozet = "Bir dosyayı okumak ya da yazmak için açar."
 aciklama = "\"r\" okur, \"w\" baştan yazar, \"a\" sonuna ekler. Türkçe harfler için encoding=\"utf-8\" yaz."
 ornek = '''
-with open("liste.txt", "w", encoding="utf-8") as d:
+ad = "liste.txt"
+with open(ad, "w", encoding="utf-8") as d:
     d.write("çilek\n")
-with open("liste.txt", encoding="utf-8") as d:
+with open(ad, encoding="utf-8") as d:
     print(d.read().strip())
 '''
 ilgili = ["with"]
@@ -1118,8 +1125,8 @@ cikti = '''
 [[madde]]
 ad = "next"
 tur = "fonksiyon"
-kullanim = "next(gezici)"
-ozet = "Bir gezicinin sıradaki elemanını verir."
+kullanim = "next(iter(dizi))"
+ozet = "iter ile hazırlanan dizinin sıradaki elemanını verir."
 aciklama = "Eleman kalmadıysa StopIteration hatası verir."
 ornek = '''
 harfler = iter("abc")
@@ -1242,7 +1249,8 @@ kullanim = "ayraç.join(liste)"
 ozet = "Bir listedeki metinleri birleştirir."
 aciklama = "Aralarına konacak metin başta yazılır. Listedekiler metin olmalıdır."
 ornek = '''
-print(", ".join(["elma", "armut", "muz"]))
+meyveler = ["elma", "armut", "muz"]
+print(", ".join(meyveler))
 '''
 ilgili = ["split"]
 cikti = '''
@@ -1256,7 +1264,8 @@ kullanim = "metin.replace(eski, yeni)"
 ozet = "Metindeki bir parçayı başka bir parçayla değiştirir."
 aciklama = "Bulduğu her yeri değiştirir. Asıl metin değişmez."
 ornek = '''
-print("kedi kedi".replace("kedi", "köpek"))
+metin = "kedi kedi"
+print(metin.replace("kedi", "köpek"))
 '''
 ilgili = ["find"]
 cikti = '''
@@ -1770,8 +1779,9 @@ ozet = "Bir listeden rastgele bir eleman seçer."
 aciklama = "Boş listede hata verir."
 ornek = '''
 import random
-secim = random.choice(["taş", "kâğıt", "makas"])
-print(secim in ["taş", "kâğıt", "makas"])
+secenekler = ["taş", "kâğıt", "makas"]
+secim = random.choice(secenekler)
+print(secim in secenekler)
 '''
 ilgili = ["random", "randint"]
 cikti = '''

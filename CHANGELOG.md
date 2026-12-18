@@ -2,6 +2,10 @@
 
 ## Yayımlanmadı
 
+- **Python Rehberi:** Rehber paneli biraz genişledi; artık her örneğin
+  tamamı yana kaydırmadan görünüyor. Bazı örnekler kısaldı, birkaç
+  açıklama daha anlaşılır oldu.
+- **Başlangıç:** Alıştırmalar ve Hatalarım artık "Öğren" başlığı altında.
 - **İlk açılış:** Bilgisayar yeni açıldığında Kodevi'nin ilk açılışı daha
   kısa sürüyor. Windows'un yazı tipleri artık birkaç dosya birden
   okunuyor; deneme bilgisayarında pencere 2,5 saniye yerine 1,7 saniyede

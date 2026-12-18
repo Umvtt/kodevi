@@ -3159,3 +3159,44 @@ same hard rules and conventions.
   2. Next round: look over the Rehber (help) pages and the start screen
      with a student's eyes for words or steps that are unclear, and fix
      what is found (the speed work of rounds 37–42 is done for now).
+
+## Round 43
+
+Started on the owner's standing word (2026-12-18). Built from the round
+42 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [x] Read every Rehber entry and the Başlangıç page as a student would.
+- [x] Rehber examples were cut off at the side: 39 of 112 were wider
+      than the panel. The Rehber panel is now 368 px (other panels stay
+      264 px), 11 examples are shorter, and a test keeps every line at
+      42 characters or fewer (D-098).
+- [x] Clearer words: yield, next, int and round (D-098).
+- [x] Başlangıç: the group holding Alıştırmalar and Hatalarım is headed
+      "Öğren" (it was "Alıştırmalar", the same as its first card).
+- [x] Pictures re-rendered and looked at: Rehber at 100% and 125%, and
+      Başlangıç. 370 tests pass.
+
+### Not tested (round 43)
+
+- Only on self-rendered pictures; no real window.
+- The 42-character limit is measured on the bundled code font at 100%
+  and 125%; at the largest text size from Ayarlar a long example may
+  scroll sideways again.
+- With the Rehber and the small flowchart beside the code both open on
+  a 1366×768 screen at 125%, the code has about 100 px less room.
+
+### Round 43 summary
+
+- **What changed:** every Python Rehberi example now shows in full; a
+  few help sentences use plainer words; Başlangıç's middle group is
+  called "Öğren".
+- **Simplicity check:** nothing added; one heading renamed.
+- **What was removed:** sideways scrolling in Rehber examples.
+- **Not tested:** see above.
+- **Questions:** none.
+- **Next steps:**
+  1. Owner: hand-test on Windows from docs/TEST-LISTESI.md; open
+     ☰ → Python Rehberi and look at a few examples.
+  2. Next round: read the error explanations (Hata Yardımcısı cards)
+     with a student's eyes and fix unclear words or steps the same way.

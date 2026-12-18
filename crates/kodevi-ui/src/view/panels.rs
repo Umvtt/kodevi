@@ -15,6 +15,9 @@ use crate::style::{self, ButtonKind, color, metrics};
 
 /// Width of the side panel.
 const WIDTH: f32 = 264.0;
+/// Python Rehberi is wider, so every example's longest line (42
+/// characters) shows without scrolling sideways.
+const GUIDE_WIDTH: f32 = 368.0;
 
 pub fn view(app: &Kodevi, panel: Panel) -> Element<'_, Message> {
     let m = metrics();
@@ -53,8 +56,13 @@ pub fn view(app: &Kodevi, panel: Panel) -> Element<'_, Message> {
             .right(m.space(2)),
     );
 
+    let width = if panel == Panel::Rehber {
+        GUIDE_WIDTH
+    } else {
+        WIDTH
+    };
     container(column![header, body])
-        .width(Length::Fixed(WIDTH))
+        .width(Length::Fixed(width))
         .height(Fill)
         .style(style::surface(
             color(p.editor),

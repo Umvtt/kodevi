@@ -126,6 +126,18 @@ mod tests {
         }
     }
 
+    /// The Rehber panel is sized for 42 characters (`GUIDE_WIDTH` in
+    /// view/panels.rs), so no example has to scroll sideways.
+    #[test]
+    fn every_example_fits_the_panel() {
+        for e in entries() {
+            for line in e.ornek.lines().chain(e.kullanim.lines()) {
+                let length = line.chars().count();
+                assert!(length <= 42, "{}: {length} characters: {line}", e.ad);
+            }
+        }
+    }
+
     #[test]
     fn search_puts_the_name_first_and_folds_turkish_letters() {
         let first = |q: &str| search(q).first().map(|&i| entries()[i].ad.as_str());

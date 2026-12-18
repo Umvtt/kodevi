@@ -1911,3 +1911,21 @@ later starts read the fonts from Windows' memory in about 10 ms.
 - **How:** std threads and std file reads; no new dependency. One run
   each way, and the runner's cold numbers move between runs (round 15
   saw 2.9–4.6 s), so the gain is about 0.7 s, not exact.
+
+## D-098 Python Rehberi is wide enough for every example (2026-12-18)
+
+- **What:** the Rehber side panel is 368 px wide instead of 264 px; the
+  other side panels stay 264 px. Every example and "how it is written"
+  line in `rehber.toml` is at most 42 characters, and a test keeps it
+  that way. Eleven examples were rewritten shorter (with, dict, open,
+  filter, choice, lambda, enumerate, replace, raise, or, join); each
+  still prints what its entry says, which the existing test checks.
+- **Why:** at 264 px about 28 characters showed, so 39 of the 112
+  examples were cut off at the right and needed sideways scrolling to
+  read, the very lines a student copies. Lines never wrap (a wrapped
+  line reads as two lines of Python), so the panel had to fit them.
+- **Also:** a few words a student would not know were replaced: yield's
+  "üreteç" is now said in plain words, next no longer says "gezici",
+  and int and round say "noktadan sonra" (Python writes 3.5, not 3,5).
+  On Başlangıç, the group with Alıştırmalar and Hatalarım is headed
+  "Öğren", because Hatalarım is not an exercise.
