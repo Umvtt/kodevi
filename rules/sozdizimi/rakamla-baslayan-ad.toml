@@ -6,6 +6,7 @@ priority = 20
 message_regex = "invalid syntax.*"
 detector = "rakamla_ad"
 title = "'{ad}' rakamla başladığı için ad olamaz"
+defter = "Bir ad rakamla başlayamaz"
 ne_oldu = "{satir}. satırda '{ad}' adını kullandın, ama bu ad bir rakamla başlıyor."
 neden = "Değişken adları harfle ya da `_` ile başlar, rakamla başlayamaz. Python rakamı görünce bir sayı bekler."
 ne_yapmali = ["Adı harfle başlat: rakamı sona al ya da yazıyla yaz (`birinci`, `ogrenci1`)."]

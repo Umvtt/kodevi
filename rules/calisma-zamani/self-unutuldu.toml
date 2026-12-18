@@ -5,6 +5,7 @@ exception = "TypeError"
 priority = 10
 message_regex = "(?P<sinif>[A-Za-z_][A-Za-z0-9_]*)\\.(?P<metot>[A-Za-z_][A-Za-z0-9_]*)\\(\\) takes (?P<beklenen>\\d+) positional arguments? but (?P<verilen>\\d+) (?:was|were) given"
 title = "'{metot}' metodunda self unutulmuş olabilir"
+defter = "Bir metotta self unutulmuş"
 ne_oldu = "{satir}. satırda `{metot}` metodu {verilen} değer aldı ama {beklenen} değer bekliyor."
 neden = "Bir nesnenin metodunu çağırınca Python nesnenin kendisini ilk değer olarak gönderir. Bu yüzden metodun ilk parametresi `self` olmalıdır."
 ne_yapmali = [

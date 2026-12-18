@@ -4,6 +4,7 @@ severity = "hata"
 exception = "TypeError"
 message_regex = "(?P<f>[^\\s(]+)\\(\\) missing (?P<sayi>\\d+) required positional arguments?: (?P<adlar>.+)"
 title = "'{f}' fonksiyonuna eksik değer verdin"
+defter = "Bir fonksiyona eksik değer verildi"
 ne_oldu = "{satir}. satırda `{f}()` fonksiyonunu çağırdın ama şu parametrelere değer vermedin: {adlar}."
 neden = "`def` satırındaki her parametre için çağırırken bir değer vermen gerekir."
 ne_yapmali = [

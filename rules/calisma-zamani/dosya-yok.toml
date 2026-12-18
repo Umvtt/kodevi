@@ -6,6 +6,7 @@ priority = 10
 message_regex = "\\[Errno 2\\] No such file or directory: '(?P<yol>[^']+)'"
 detector = "calisma_klasoru"
 title = "'{yol}' dosyası bulunamadı"
+defter = "Açılacak dosya bulunamadı"
 ne_oldu = "{satir}. satırda `{yol}` dosyasını açmaya çalıştın ama böyle bir dosya yok."
 neden = "Python dosyayı programının klasöründe arar: {klasor}"
 ne_yapmali = [

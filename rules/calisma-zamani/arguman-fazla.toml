@@ -4,6 +4,7 @@ severity = "hata"
 exception = "TypeError"
 message_regex = "(?P<f>[^\\s(]+)\\(\\) takes (?:from \\d+ to )?(?P<beklenen>\\d+) positional arguments? but (?P<verilen>\\d+) (?:was|were) given"
 title = "'{f}' fonksiyonuna fazla değer verdin"
+defter = "Bir fonksiyona fazla değer verildi"
 ne_oldu = "{satir}. satırda `{f}()` fonksiyonuna {verilen} değer verdin ama o en çok {beklenen} değer alıyor."
 neden = "Fonksiyonu çağırırken verdiğin değerlerin sayısı, `def` satırındaki parametrelerin sayısıyla aynı olmalı."
 ne_yapmali = [

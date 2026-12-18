@@ -3601,3 +3601,39 @@ same hard rules and conventions.
   2. Next round: read the Hatalarım panel as a student: does each saved
      error say what went wrong and how to fix it, and can they find the
      line again?
+
+## Round 54
+
+Started on the owner's standing word (2026-12-18). Built from the round
+53 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [x] Read the Hatalarım panel as a student. 43 of 159 error names
+      showed "'…'" where the real name was, like "'…' henüz
+      tanımlanmadı" (D-109).
+- [x] Gave those 43 rules a short `defter` name with no gaps; the
+      notebook shows it in place of the title.
+- [x] The rule check now asks for `defter` when a title has a
+      placeholder; checked that it fails when one is removed.
+- [x] Added `defter` to docs/KURAL-YAZMA.md.
+- [x] Finding the line again: left out on purpose, because the notebook
+      keeps no code or file names (D-051).
+
+### Not tested (round 54)
+
+- Only on self-rendered pictures; not shown to a student.
+- The 43 names are my wording; a teacher might prefer other words.
+
+### Round 54 summary
+
+- **What changed:** every error in Hata Defteri has a whole name.
+- **Simplicity check:** one optional field in rule files; nothing new on
+  screen.
+- **What was removed:** the "'…'" gaps in notebook names.
+- **Not tested:** see above.
+- **Questions:** none.
+- **Next steps:**
+  1. Owner: hand-test on Windows from docs/TEST-LISTESI.md: make a
+     NameError, then open Hatalarım.
+  2. Next round: read the Adım adım (step by step) view as a student:
+     does each step say what changed, and are its buttons clear?

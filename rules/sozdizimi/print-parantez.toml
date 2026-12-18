@@ -5,6 +5,7 @@ exception = "SyntaxError"
 priority = 10
 message_regex = "Missing parentheses in call to '(?P<ad>print|exec)'.*"
 title = "{ad} parantezle yazılır"
+defter = "print parantezle yazılır"
 ne_oldu = "{satir}. satırda `{ad}` kelimesinden sonra parantez açmadın."
 neden = "Python 3'te `{ad}` bir fonksiyondur, yazdıracağın şey parantezin içine yazılır. Eski kitaplarda parantezsiz hâli geçebilir."
 ne_yapmali = ["Yazdıracağın şeyi parantez içine al: `{ad}(...)`."]

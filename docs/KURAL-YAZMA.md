@@ -47,6 +47,7 @@ ornek = "int('on beş')\n"
 | `priority` | İsteğe bağlı. Aynı hataya birkaç kural uyuyorsa büyük sayı önce denenir. Varsayılan 0. |
 | `detector` | İsteğe bağlı. Mantık gerektiren işler için Rust'ta yazılmış bir yardımcının adı (aşağıda). |
 | `title` | Kartın kısa başlığı. |
+| `defter` | Başlıkta `{yer_tutucu}` varsa gerekli. Hata Defteri kod saklamaz, o yüzden başlık yerine bu ad görünür: yer tutucusuz, kısa bir ad (ör. "Bir ad henüz tanımlanmadı"). |
 | `ne_oldu` | Bir iki cümle: ne oldu? |
 | `neden` | En olası sebep, sade bir dille. |
 | `ne_yapmali` | Somut adımlar, bir liste. |

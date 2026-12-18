@@ -6,6 +6,7 @@ priority = 20
 message_regex = "'(?P<tur>[^']+)' object is not callable"
 detector = "golge_yerlesik"
 title = "'{ad}' artık bir fonksiyon değil"
+defter = "Bir fonksiyonun adına başka bir değer verildi"
 ne_oldu = "{satir}. satırda `{ad}(...)` fonksiyonunu çağırdın ama programında `{ad}` adına bir değer atanmış."
 neden = "`{ad} = ...` yazınca Python'un kendi `{ad}` fonksiyonunun üzerine yazdın; artık o ad senin değişkenini gösteriyor."
 ne_yapmali = [

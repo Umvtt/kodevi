@@ -6,6 +6,7 @@ priority = 20
 message_regex = "invalid syntax.*"
 detector = "diger_dil_isaret"
 title = "Python'da {isaret} yerine {dogru} yazılır"
+defter = "Başka bir dilin işareti kullanıldı"
 ne_oldu = "{satir}. satırda `{isaret}` yazdın."
 neden = "`{isaret}` başka programlama dillerinde kullanılır. Python'da bunun karşılığı `{dogru}`."
 ne_yapmali = ["`{isaret}` yerine `{dogru}` yaz."]

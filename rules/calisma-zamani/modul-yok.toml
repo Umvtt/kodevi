@@ -4,6 +4,7 @@ severity = "hata"
 exception = "ModuleNotFoundError"
 message_regex = "No module named '(?P<modul>[^']+)'"
 title = "'{modul}' modülü bulunamadı"
+defter = "Modül bulunamadı"
 ne_oldu = "{satir}. satırda `{modul}` modülünü içe aktarmaya (`import`) çalıştın ama Python onu bulamadı."
 neden = "Adı yanlış yazılmış olabilir. Ya da bu modül Python ile gelmiyor ve ayrıca kurulması gerekiyor. Kendi dosyansa, programınla aynı klasörde olmayabilir."
 ne_yapmali = [

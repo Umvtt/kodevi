@@ -6,6 +6,7 @@ priority = 20
 message_regex = "\\[Errno 2\\] No such file or directory: '(?P<yol>[^']+)'"
 detector = "cift_uzanti"
 title = "Dosyanın gerçek adı '{gercek_ad}'"
+defter = "Dosya adının sonunda iki uzantı var"
 ne_oldu = "{satir}. satırda `{yol}` dosyasını açmaya çalıştın ama klasördeki dosyanın gerçek adı `{gercek_ad}`."
 neden = "Windows dosya uzantılarını gizleyebilir. Dosyaya `{yol}` adını verirken sonuna bir uzantı daha eklenmiş."
 ne_yapmali = [

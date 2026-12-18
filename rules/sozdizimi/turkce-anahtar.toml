@@ -6,6 +6,7 @@ priority = 30
 message_regex = "invalid syntax.*"
 detector = "turkce_anahtar"
 title = "Python '{ad}' kelimesini bilmiyor"
+defter = "Python Türkçe bir komutu bilmiyor"
 ne_oldu = "{satir}. satır '{ad}' ile başlıyor."
 neden = "Python'un kelimeleri İngilizcedir. '{ad}' yerine Python '{dogru}' kelimesini kullanır."
 ne_yapmali = ["'{ad}' yerine '{dogru}' yaz."]

@@ -5,6 +5,7 @@ exception = "AttributeError"
 priority = 10
 message_regex = "'NoneType' object has no attribute '(?P<ad>[^']+)'"
 title = "None (boş değer) üzerinde .{ad} kullanılamaz"
+defter = "None (boş değer) üzerinde metot kullanılamaz"
 ne_oldu = "{satir}. satırda `.{ad}` kullandığın değer `None`, yani hiçbir şey."
 neden = "Çoğu zaman `liste = liste.append(x)` ya da `liste = liste.sort()` yazınca olur: bu komutlar listeyi yerinde değiştirir ve `None` döndürür. `return` yazılmayan bir fonksiyon da `None` döndürür."
 ne_yapmali = [

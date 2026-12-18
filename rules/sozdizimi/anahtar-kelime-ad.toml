@@ -6,6 +6,7 @@ priority = 30
 message_regex = "invalid syntax.*"
 detector = "anahtar_degisken"
 title = "'{ad}' Python'un kendi kelimesi"
+defter = "Python'un kendi kelimesi ad olarak kullanıldı"
 ne_oldu = "{satir}. satırda '{ad}' adında bir değişken yapmaya çalıştın."
 neden = "'{ad}' Python'un kendi kelimelerinden biri. Bu kelimeler değişken adı olarak kullanılamaz."
 ne_yapmali = ["Değişkene başka bir ad ver: örneğin '{ad}' yerine Türkçe bir ad."]

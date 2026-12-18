@@ -2,6 +2,7 @@ id = "genel/bilinmeyen"
 kind = "runtime"
 severity = "hata"
 title = "Program bir hatayla durdu: {hata}"
+defter = "Program bir hatayla durdu"
 ne_oldu = "Program, Python'un {hata} hatasıyla durdu."
 neden = "Bu hata için henüz özel bir açıklamam yok. Hatanın yeri ve değişkenlerin o anki değerleri aşağıda."
 ne_yapmali = [

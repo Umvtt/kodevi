@@ -4,6 +4,7 @@ severity = "hata"
 exception = "AttributeError"
 message_regex = "'(?P<tur>[^']+)' object has no attribute '(?P<ad>[^']+)'"
 title = "'{tur}' türünde '{ad}' yok"
+defter = "Bir değerde olmayan bir özellik kullanıldı"
 ne_oldu = "{satir}. satırda `{tur}` türündeki bir değerin `.{ad}` özelliğini ya da metodunu kullandın ama böyle bir şey yok."
 neden = "Her türün kendi metotları vardır: örneğin `append` listelerde vardır, metinlerde yoktur. Kendi sınıfınsa, `self.{ad}` hiç atanmamış olabilir."
 ne_yapmali = [

@@ -5,6 +5,7 @@ exception = "SyntaxError"
 priority = 10
 message_regex = "'(?P<kelime>break|continue)' (outside loop|not properly in loop)"
 title = "{kelime} yalnızca bir döngünün içinde olur"
+defter = "break ya da continue döngünün dışında"
 ne_oldu = "{satir}. satırda `{kelime}` var ama bu satır bir döngünün içinde değil."
 neden = "`break` döngüyü bitirir, `continue` döngünün sıradaki turuna geçer. İkisi de bir `for` ya da `while` döngüsünün içinde olmalı. Belki girinti eksik."
 ne_yapmali = ["Bu satırı döngünün içine al: döngünün diğer satırlarıyla aynı hizaya getir."]

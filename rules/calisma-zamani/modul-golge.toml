@@ -6,6 +6,7 @@ priority = 20
 message_regex = "module '(?P<modul>[^']+)' has no attribute '(?P<ad>[^']+)'.*"
 detector = "golge_modul"
 title = "'{dosya_adi}' dosyan Python'un '{modul}' modülünü gölgeliyor"
+defter = "Bir dosyan Python'un bir modülüyle aynı adı taşıyor"
 ne_oldu = "{satir}. satırda `{modul}.{ad}` kullandın ama Python kendi `{modul}` modülü yerine senin `{dosya_adi}` dosyanı açtı."
 neden = "Programının klasöründe `{dosya_adi}` adında bir dosya var. `import {modul}` önce kendi klasörüne bakar, bu yüzden Python'un modülüne hiç ulaşamaz."
 ne_yapmali = [

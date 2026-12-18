@@ -76,6 +76,23 @@ fn check_rule(compiled: &Compiled) -> Vec<String> {
             problems.push(format!("{field} is empty"));
         }
     }
+    // Hata Defteri keeps no code, so it shows `defter` in place of a title
+    // with a gap in it; a title that only starts with a line number reads
+    // "Bir satırın…" there and needs none (D-109).
+    let line_first = rule
+        .title
+        .strip_prefix('{')
+        .and_then(|rest| rest.split_once("}. "))
+        .is_some_and(|(_, rest)| rule::placeholders(rest).is_empty());
+    match &rule.defter {
+        Some(name) if name.trim().is_empty() || !rule::placeholders(name).is_empty() => {
+            problems.push("defter must be plain words, with no {placeholder}".into());
+        }
+        None if !rule::placeholders(&rule.title).is_empty() && !line_first => {
+            problems.push("a title with a {placeholder} needs a defter name".into());
+        }
+        _ => {}
+    }
     if rule.ne_yapmali.is_empty() || rule.ne_yapmali.iter().any(|s| s.trim().is_empty()) {
         problems.push("ne_yapmali needs at least one step, none empty".into());
     }

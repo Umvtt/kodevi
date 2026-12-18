@@ -4,6 +4,7 @@ severity = "hata"
 exception = "TypeError"
 message_regex = "unsupported operand type\\(s\\) for (?P<islem>[^: ]+)(?: or pow\\(\\))?: '(?:(?:int|float)' and 'str|str' and '(?:int|float))'"
 title = "Sayı ile metin arasında {islem} yapılamaz"
+defter = "Sayı ile metin arasında işlem yapılamaz"
 ne_oldu = "{satir}. satırda bir sayı ile bir metin arasında `{islem}` işlemi yapmaya çalıştın."
 neden = "Değerlerden biri metin (`str`). `input()` her zaman metin döndürür; sayı olarak kullanmak için çevirmek gerekir."
 ne_yapmali = [

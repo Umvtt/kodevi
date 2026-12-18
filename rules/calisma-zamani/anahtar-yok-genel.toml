@@ -4,6 +4,7 @@ severity = "hata"
 exception = "KeyError"
 message_regex = "(?P<anahtar>.+)"
 title = "{anahtar} anahtarı yok"
+defter = "İstenen anahtar yok"
 ne_oldu = "{satir}. satırda bir sözlükten {anahtar} anahtarını istedin ama sözlükte böyle bir anahtar yok."
 neden = "Sözlükler yalnızca eklenmiş anahtarları bilir. Büyük-küçük harf ve boşluklar da önemlidir."
 ne_yapmali = [

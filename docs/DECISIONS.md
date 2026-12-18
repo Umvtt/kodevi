@@ -2135,3 +2135,20 @@ later starts read the fonts from Windows' memory in about 10 ms.
   (D-083), so the sample replaces the number instead of adding a box,
   and the shorter checkbox line pays for the new hint line.
 - **How kept:** the `ayarlar` screen; a test checks both sample lines.
+
+## D-109 Hata Defteri names every error without gaps (2026-12-18)
+
+- **What:** read as a student, 43 of 159 error names in Hatalarım showed
+  "'…'" where the card had the real name: "'…' henüz tanımlanmadı",
+  "… tam sayıya çevrilemez", "Açılan '…' kapanmamış". Hata Defteri keeps
+  no code (D-051), so it cannot fill them in.
+- **Now:** a rule file may carry `defter`, a short name with no
+  placeholder ("Bir ad henüz tanımlanmadı"), and the notebook shows it in
+  place of the title. All 43 rules have one.
+- **Kept honest:** the rule check fails when a title has a placeholder
+  and no `defter` (a title that only starts with a line number already
+  reads "Bir satırın…"), and a UI test checks that no notebook name holds
+  "…" or "{".
+- **Not done:** a link back to the line where the error happened. The
+  notebook keeps no code or file names on purpose (D-051), and the error
+  card already jumps to the line while the program is open.

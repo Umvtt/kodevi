@@ -68,6 +68,10 @@ pub struct Rule {
     #[serde(default)]
     pub priority: i32,
     pub title: String,
+    /// The name in Hata Defteri, which keeps no code: needed when `title`
+    /// has a placeholder, so the notebook never shows "'…'" (D-109).
+    #[serde(default)]
+    pub defter: Option<String>,
     pub ne_oldu: String,
     pub neden: String,
     pub ne_yapmali: Vec<String>,

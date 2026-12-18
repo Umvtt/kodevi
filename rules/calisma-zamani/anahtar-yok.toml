@@ -6,6 +6,7 @@ priority = 10
 message_regex = "(?P<anahtar>.+)"
 detector = "sozluk_adi"
 title = "'{sozluk}' içinde {anahtar} yok"
+defter = "Sözlükte olmayan bir anahtar istendi"
 ne_oldu = "{satir}. satırda `{sozluk}` sözlüğünden {anahtar} anahtarını istedin ama sözlükte böyle bir anahtar yok."
 neden = "Sözlükler yalnızca eklenmiş anahtarları bilir. Büyük-küçük harf ve boşluklar da önemlidir: `\"Ali\"` ile `\"ali\"` farklıdır."
 ne_yapmali = [

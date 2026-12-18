@@ -2,6 +2,9 @@
 
 ## Yayımlanmadı
 
+- **Hatalarım:** Hata Defteri'ndeki adlarda artık "'…' henüz
+  tanımlanmadı" gibi boşluklar yok; her hata "Bir ad henüz tanımlanmadı"
+  gibi tam bir adla görünüyor.
 - **Ayarlar:** Yazı boyutu artık "Kodun yazı boyutu" ve − ile + arasında
   seçilen boyutta küçük bir kod örneği var; basınca hemen büyüyüp
   küçülüyor. Türkçe / Python seçiminin altında bir adımın diyagramda

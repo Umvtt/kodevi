@@ -4,6 +4,7 @@ severity = "hata"
 exception = "NameError"
 message_regex = "name '(?P<ad>[^']+)' is not defined.*"
 title = "'{ad}' henüz tanımlanmadı"
+defter = "Bir ad henüz tanımlanmadı"
 ne_oldu = "{satir}. satırda '{ad}' adını kullandın ama bu ada daha önce bir değer verilmedi."
 neden = "Bir değişkeni kullanmadan önce ona bir değer vermelisin. Bir metin yazmak istediysen tırnak unutulmuş olabilir."
 ne_yapmali = [

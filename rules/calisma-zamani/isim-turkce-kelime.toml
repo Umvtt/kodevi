@@ -6,6 +6,7 @@ priority = 30
 message_regex = "name '(?P<ad>[^']+)' is not defined.*"
 detector = "turkce_kelime"
 title = "Python '{ad}' kelimesini bilmiyor"
+defter = "Python Türkçe bir kelimeyi bilmiyor"
 ne_oldu = "{satir}. satırda '{ad}' yazdın. Python bunu bir değişken adı sandı ama böyle bir değişken yok."
 neden = "Python'un kelimeleri İngilizcedir. '{ad}' yerine Python '{dogru}' kelimesini kullanır."
 ne_yapmali = ["'{ad}' yerine '{dogru}' yaz."]

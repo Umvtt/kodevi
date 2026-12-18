@@ -252,7 +252,7 @@ pub fn lesson(rule: &str) -> Option<Lesson> {
         _ => None,
     };
     Some(Lesson {
-        title: title(&rule.title),
+        title: rule.defter.clone().unwrap_or_else(|| title(&rule.title)),
         neden: without_placeholders(&rule.neden),
         tip: rule
             .ne_yapmali
@@ -266,6 +266,23 @@ pub fn lesson(rule: &str) -> Option<Lesson> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn every_notebook_name_reads_without_gaps() {
+        let (rules, _) = kodevi_errors::rule::all();
+        for rule in rules.iter() {
+            let name = lesson(&rule.rule.id).unwrap().title;
+            assert!(
+                !name.contains('…') && !name.contains('{'),
+                "{}: {name}",
+                rule.rule.id
+            );
+        }
+        assert_eq!(
+            lesson("calisma-zamani/isim-tanimsiz").unwrap().title,
+            "Bir ad henüz tanımlanmadı"
+        );
+    }
 
     #[test]
     fn days_round_trip_through_dates() {
