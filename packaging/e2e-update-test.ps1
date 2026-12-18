@@ -932,6 +932,15 @@ try {
     $printTyping = Join-Path $smoke 'yazma-cikti.py'
     [IO.File]::WriteAllText($printTyping, "import time`nbitis = time.time() + 60`ni = 0`nwhile time.time() < bitis:`n    print(`"satir`", i)`n    i += 1`n", (New-Object System.Text.UTF8Encoding $false))
     Test-KeyTiming 'cikti-akarken' $printTyping $true
+    # The same with a program that only does sums and prints nothing, and
+    # with one that prints a line every tenth of a second (round 40), to
+    # tell a busy program apart from a lot of output.
+    $sumTyping = Join-Path $smoke 'yazma-hesap.py'
+    [IO.File]::WriteAllText($sumTyping, "import time`nbitis = time.time() + 60`ni = 0`nwhile time.time() < bitis:`n    i += 1`n", (New-Object System.Text.UTF8Encoding $false))
+    Test-KeyTiming 'hesap-akarken' $sumTyping $true
+    $slowTyping = Join-Path $smoke 'yazma-yavas.py'
+    [IO.File]::WriteAllText($slowTyping, "import time`nbitis = time.time() + 60`ni = 0`nwhile time.time() < bitis:`n    print(`"satir`", i)`n    i += 1`n    time.sleep(0.1)`n", (New-Object System.Text.UTF8Encoding $false))
+    Test-KeyTiming 'yavas-cikti' $slowTyping $true
 
     # 2 ------------------------------------------------------------------
     Write-Step 'Failure paths'
