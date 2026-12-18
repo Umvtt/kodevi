@@ -2135,15 +2135,48 @@ Started on the owner's standing word (2026-12-17). Built from the round
 23 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
 same hard rules and conventions.
 
-- [ ] Find what holds up the slow keys: when the test asks, Kodevi notes
+- [x] Find what holds up the slow keys: when the test asks, Kodevi notes
       every message it handles and every view it builds that takes more
-      than 8 ms (by the message's name only), and when each key reaches
-      it. The installer job prints both. Then fix the cause if it is
-      Kodevi's. Found so far: no message or view took over 8 ms; each
-      slow key came 10–80 ms after an auto-save. The window title loses
-      its ● at each save, so I kept the title still while auto-save is
-      on (3b0cd6c): the keys still waited, so the title was not the
-      cause, and that change is taken back. Next check: whether
-      Kodevi's own timing notes (written to a file only in the test)
-      wait while the save writes its file to the disk.
-- [ ] Pictures, TEST-LISTESI, CHANGELOG and the round 24 summary.
+      than 8 ms (by the message's name only), when each key reaches it,
+      each save, each change of the window title, and any of its own
+      notes that took over 8 ms to write. The installer job prints them
+      beside the slow keys. Found, over 4 runs: no message, view or note
+      took over 8 ms; each slow key (2–11 of 200, 17–62 ms) was sent
+      10–80 ms after an auto-save. The window title loses its ● at each
+      save, so I kept the title still while auto-save is on (3b0cd6c):
+      the keys still waited, so the title was not the cause, and that
+      change was taken back (b7a9ea7). Not fixed: the wait happens
+      outside the parts of Kodevi that are timed.
+- [x] Pictures, TEST-LISTESI, CHANGELOG and the round 24 summary. No
+      picture or app text changed in the end, so CHANGELOG and
+      TEST-LISTESI have nothing new.
+
+### Not tested (round 24)
+
+- Where the wait after a save happens: drawing the whole window, putting
+  the picture on the screen, or Windows itself (the save writes the file
+  and makes sure it is on the disk). Only on the GitHub runner, which may
+  behave differently from a school PC.
+
+### Round 24 summary
+
+**What changed:** the installer job now prints what Kodevi was doing
+around each slow key. The slow keys come just after an auto-save, and
+none of Kodevi's own steps takes over 8 ms then, so the wait is
+somewhere not yet timed. A try at keeping the window title still did not
+help and was taken back. Nothing a student sees changed.
+
+**Simplicity check:** no change on screen.
+
+**What was removed:** nothing.
+
+**Not tested (round 24):** see "Not tested (round 24)" above.
+
+**Questions:** none.
+
+**Next steps I'd suggest:**
+1. Hand-test 0.1.7 on a school PC with docs/TEST-LISTESI.md (owner).
+2. Time the whole picture after a save: when the test asks, note how
+   long laying out and drawing the whole window takes and how far apart
+   the pictures come, to tell whether the wait after a save is Kodevi
+   drawing or Windows.
