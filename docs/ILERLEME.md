@@ -2579,3 +2579,60 @@ for good: what does not fit scrolls.
 2. Dark-theme look-over: render every screen in Gece and Yüksek
    Kontrast at 1366×768 and fix any text, line or icon that is too
    faint or too loud next to the rest.
+
+## Round 32
+
+Started on the owner's standing word (2026-12-18). Built from the round
+31 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [x] Dark-theme look-over: render every screen in Gece and Yüksek
+      Kontrast at 1366×768 and list any text, line or icon that is too
+      faint or too loud next to the rest. All 32 screens in both themes
+      looked at, and the theme's colors measured against each other.
+      Found:
+      - The flowchart's undo arrow, when there is nothing to undo, was
+        drawn in the line color: about 1.3:1 on the canvas in Gece, so
+        it nearly vanished, and light grey in Yüksek Kontrast, so it
+        looked available. Every other unavailable button is dimmed to
+        half instead.
+      - Fine as they are: interface and code text (already checked by
+        the contrast test for every theme), the flowchart shapes and
+        their words, the find highlight, the error underline, the
+        "son çalışan sürüm" changes, the dimmed screen behind dialogs.
+        The Gündüz preview in Ayarlar is a bright tile in the dark
+        themes; it shows what Gündüz looks like, so it stays.
+- [x] Fix the listed problems, smallest change first:
+      - An unavailable flowchart tool is drawn half way between the
+        text color and the canvas: visible but plainly off in all
+        three themes. Mixed by hand, because an icon's tint ignores a
+        see-through color in the software renderer.
+- [x] Pictures, TEST-LISTESI, CHANGELOG and the round 32 summary.
+
+### Not tested (round 32)
+
+- Pictures come from the software renderer only. Whether the Windows
+  (wgpu) renderer also ignores a see-through icon tint was not checked,
+  so other unavailable buttons may show their icons brighter than their
+  words there; their words are dimmed either way.
+- The colors were judged on one screen, not on a school projector.
+
+### Round 32 summary
+
+**What changed:** the flowchart's undo arrow is dimmed, not hidden or
+bright, when there is nothing to undo.
+
+**Simplicity check:** nothing new to press; one icon changes shade;
+fits 1366×768 at 100 % and 125 %.
+
+**What was removed:** nothing.
+
+**Not tested (round 32):** see "Not tested (round 32)" above.
+
+**Questions:** none.
+
+**Next steps I'd suggest:**
+1. Hand-test 0.1.7 on a school PC with docs/TEST-LISTESI.md (owner).
+2. Words look-over: read every message, hint and error text in
+   locales/tr.toml once more for words a 12-year-old might not know,
+   and replace them with plainer ones.

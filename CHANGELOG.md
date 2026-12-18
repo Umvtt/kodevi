@@ -2,6 +2,9 @@
 
 ## Yayımlanmadı
 
+- **Geri al düğmesi:** Akış diyagramında geri alınacak bir şey yokken geri al
+  oku Gece temasında artık kaybolmuyor, Yüksek Kontrast'ta da açık gibi
+  görünmüyor; diğer kapalı düğmeler gibi soluk.
 - **İz tablosu:** Sütun başlıklarının altında ince bir çizgi var; satırlar
   kayarken yarım kalan satır başlıklarla karışmıyor.
 - **Boş programda ilk adım:** Yeni ve boş bir programda ilk satırda

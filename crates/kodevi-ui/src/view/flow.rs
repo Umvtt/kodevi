@@ -308,16 +308,26 @@ fn tool<'a>(
     let m = metrics();
     let p = style::palette(app.theme);
     let enabled = message.is_some();
-    let b = button(icon(
-        glyph,
-        m.icon_small,
-        color(if enabled { p.text } else { p.border }),
-    ))
-    .width(Length::Fixed(super::chrome::TARGET))
-    .height(Length::Fixed(super::chrome::TARGET))
-    .padding((super::chrome::TARGET - m.icon_small) / 2.0)
-    .style(style::icon_button(app.theme))
-    .on_press_maybe(message);
+    // An unavailable tool is dimmed like every other unavailable button:
+    // half way from the text color to the canvas, so it stays visible in
+    // Gece and still looks off in Yüksek Kontrast. Mixed by hand because
+    // an icon's tint ignores see-through colors.
+    let shade = if enabled {
+        color(p.text)
+    } else {
+        let (text, canvas) = (color(p.text), color(p.editor));
+        iced::Color::from_rgb(
+            (text.r + canvas.r) / 2.0,
+            (text.g + canvas.g) / 2.0,
+            (text.b + canvas.b) / 2.0,
+        )
+    };
+    let b = button(icon(glyph, m.icon_small, shade))
+        .width(Length::Fixed(super::chrome::TARGET))
+        .height(Length::Fixed(super::chrome::TARGET))
+        .padding((super::chrome::TARGET - m.icon_small) / 2.0)
+        .style(style::icon_button(app.theme))
+        .on_press_maybe(message);
     tip(app.theme, b, hint)
 }
 
