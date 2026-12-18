@@ -2,6 +2,9 @@
 
 ## Yayımlanmadı
 
+- **Python Rehberi:** Bir adın üzerine gelince çıkan kartta `range`,
+  `randint`, `append`, `sort` ve `==` için en sık yapılan hata da
+  yazıyor (örneğin `range`'de bitiş sayısı dahil değildir).
 - **Akış diyagramı:** Hazır kalıplar artık ne yaptıklarını tek cümleyle
   söylüyor ve ekledikten sonra neyin değiştirileceğini gösteriyor. "1'den
   n'ye kadar topla" ve "Koşul doğru oldukça tekrarla" yeni adlar.

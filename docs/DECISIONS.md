@@ -2267,3 +2267,19 @@ later starts read the fonts from Windows' memory in about 10 ms.
 - **How kept:** a test checks that each change line points at something
   the code really has; the multiply and smallest-number changes were run
   in real Python.
+
+## D-117 The Rehber hover line holds the usual trap (2026-12-18)
+
+- **What:** the hover card shows only the summary and usage (D-053). For
+  `range` the summary said "çoğunlukla for ile kullanılır", while the
+  thing students get wrong (the end number is left out) was only in the
+  panel. The same held for `randint` (both ends in), `append` and `sort`
+  (they return nothing) and `==` (one `=` assigns).
+- **Now:** those five summaries hold the trap, and their longer text
+  says something new instead of repeating it (`append` names the
+  `liste = liste.append(x)` mistake). `else` no longer mentions `for`
+  and `while ... else`, which a beginner does not need.
+- **Why not a longer hover card:** D-053 keeps the card short, so it
+  does not cover the code; one clause in the summary is enough.
+- **How kept:** a test checks that each of these summaries (and
+  `input`'s) still names its trap.

@@ -164,6 +164,23 @@ mod tests {
         }
     }
 
+    /// The hover card shows only the summary (D-053), so the usual trap of
+    /// these words is in it, not only in the panel (D-117).
+    #[test]
+    fn the_hover_summary_holds_the_usual_trap() {
+        for (word, trap) in [
+            ("range", "dahil değil"),
+            ("randint", "ikisi de dahil"),
+            ("append", "döndürmez"),
+            ("sort", "döndürmez"),
+            ("==", "tek = "),
+            ("input", "metin"),
+        ] {
+            let entry = &entries()[find(word).unwrap()];
+            assert!(entry.ozet.contains(trap), "{word}: {}", entry.ozet);
+        }
+    }
+
     /// The Rehber panel is sized for 42 characters (`GUIDE_WIDTH` in
     /// view/panels.rs), so no example has to scroll sideways.
     #[test]

@@ -3913,3 +3913,36 @@ same hard rules and conventions.
      n'ye kadar topla", follow its change line and run it.
   2. Next round: read the Rehber cards (the help guide) as a student: is
      each card short, in plain words, and does its example run?
+
+## Round 62
+
+Started on the owner's standing word (2026-12-18). Built from the round
+61 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [x] Read the 112 Python Rehberi entries as a student. Their examples
+      already run with the real Python in the tests, so none was broken.
+- [x] The hover card shows only the summary, and for `range`, `randint`,
+      `append`, `sort` and `==` the usual mistake was only in the panel.
+      Those summaries now hold it (D-117).
+- [x] `else` no longer mentions `for` and `while ... else`.
+
+### Not tested (round 62)
+
+- Only the `range` hover was seen in a picture; the other changed
+  summaries were checked by the test, not on screen.
+
+### Round 62 summary
+
+- **What changed:** the hover card names the usual trap for five words.
+- **Simplicity check:** no new field, button or setting; the card is the
+  same size.
+- **What was removed:** the `for`/`while ... else` note.
+- **Not tested:** see above.
+- **Questions:** none.
+- **Next steps:**
+  1. Owner: hand-test on Windows from docs/TEST-LISTESI.md: rest the
+     mouse on `range` and `append`.
+  2. Next round: read the Alıştırmalar list and one exercise card as a
+     student: is the task clear, and does the hint help without giving
+     the answer?
