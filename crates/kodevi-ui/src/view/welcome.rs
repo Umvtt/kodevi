@@ -389,18 +389,27 @@ fn exercises(app: &Kodevi) -> Element<'_, Message> {
             app,
             Icon::GraduationCap,
             t!("baslangic.alistirmalar-ac"),
-            t!(
-                "baslangic.cozulen",
-                cozulen = solved.to_string(),
-                toplam = all.len().to_string()
-            ),
+            // "0 tanesini çözdün" reads like a mark on the first day (D-119).
+            if solved == 0 {
+                t!("baslangic.cozulen-yok", toplam = all.len().to_string())
+            } else {
+                t!(
+                    "baslangic.cozulen",
+                    cozulen = solved.to_string(),
+                    toplam = all.len().to_string()
+                )
+            },
             Message::OpenPanel(Panel::Alistirmalar),
         ),
         wide_card(
             app,
             Icon::CircleAlert,
             t!("baslangic.hatalarim"),
-            t!("baslangic.hatalarim-aciklama").to_string(),
+            if app.notebook.is_empty() {
+                t!("baslangic.hatalarim-bos").to_string()
+            } else {
+                t!("baslangic.hatalarim-aciklama").to_string()
+            },
             Message::OpenPanel(Panel::Hatalar),
         ),
     ]

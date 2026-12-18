@@ -2,6 +2,9 @@
 
 ## Yayımlanmadı
 
+- **Başlangıç:** İlk gün Alıştırmalar kartı "0 tanesini çözdün" yerine
+  "10 kısa alıştırma, kolaydan zora" diyor; Hatalarım kartı henüz hata
+  olmadığını söylüyor.
 - **Alıştırmalar:** Girdi alan alıştırmaların kartında, girdi isterken
   yazılan sorunun kontrolde sayılmadığı yazıyor.
 - **Python Rehberi:** Bir adın üzerine gelince çıkan kartta `range`,

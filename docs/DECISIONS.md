@@ -2299,3 +2299,16 @@ later starts read the fonts from Windows' memory in about 10 ms.
 - **Also read:** the ten tasks and their hints. Each task says the
   exact output, and the hints go from a nudge to the method without
   giving the program; nothing else changed.
+
+## D-119 The start screen's Öğren cards speak to a first-day student (2026-12-18)
+
+- **What:** on a first day the Alıştırmalar card said "10 alıştırmadan
+  0 tanesini çözdün", which reads like a mark, and the Hatalarım card
+  promised "Karşılaştığın hatalar" though the page was empty.
+- **Now:** with nothing solved the card says "10 kısa alıştırma, kolaydan
+  zora."; with no errors yet, Hatalarım says "Henüz bir hatan yok. Bir
+  hata çıkınca ne anlama geldiği burada durur." Once there is one, the
+  old lines come back.
+- **Also read:** the title, the two buttons, the empty Programlarım line
+  (it names the first example card) and the example cards; nothing else
+  changed.

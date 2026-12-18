@@ -3977,3 +3977,36 @@ same hard rules and conventions.
      ver" with a question inside `input()`.
   2. Next round: read the start screen (Merhaba) as a first-time student:
      is it clear what to press first, and is anything on it not needed?
+
+## Round 64
+
+Started on the owner's standing word (2026-12-18). Built from the round
+63 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [x] Read the start screen as a first-time student. The first step is
+      clear (the empty Programlarım line names the first example).
+- [x] On day one the Alıştırmalar card said "0 tanesini çözdün" and
+      Hatalarım promised errors that were not there. Both now have a
+      first-day line (D-119).
+
+### Not tested (round 64)
+
+- Seen in pictures only: the kept `baslangic` screen (no errors yet)
+  shows the new Hatalarım line, and the screens with the start screen
+  behind a panel (Ayarlar, Hakkında, Kurtar, Güncelleme, Alıştırmalar)
+  show both first-day lines.
+- No unit test: the two lines are chosen in the view.
+
+### Round 64 summary
+
+- **What changed:** two first-day lines on the start screen.
+- **Simplicity check:** no new card, button or setting.
+- **What was removed:** nothing.
+- **Not tested:** see above.
+- **Questions:** none.
+- **Next steps:**
+  1. Owner: hand-test on Windows from docs/TEST-LISTESI.md: open Kodevi
+     on a fresh account and read the Öğren cards.
+  2. Next round: read the Ayarlar panel as a student: does each setting
+     say what it changes, and is any setting not needed?
