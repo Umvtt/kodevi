@@ -102,6 +102,7 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 - [ ] Ctrl+Shift+R ile Python Rehberi'ni aç ve fareye dokunmadan "range" yaz, Enter'a bas: ilk sonuç açılmalı.
 - [ ] Başlangıç ekranında bir programın adını değiştirirken yazı alanının çevresi diğer alanlar gibi renkli görünmeli.
 - [ ] Ctrl+Shift+M ile açılan panelin başlığı, başlangıç ekranındaki kart gibi "Hatalarım" olmalı.
+- [ ] Yeni program aç, Kod'a geç: ilk satırda soluk bir "Python kodunu buraya yaz…" yazısı olmalı ve ilk harfi yazınca kaybolmalı.
 - [ ] F11 ile Sunum modunu aç ve kapat: yazılar büyümeli, projeksiyonda okunmalı.
 - [ ] Ayarlar'da Gece, Gündüz ve Yüksek kontrast temalarını dene: her yazı okunur olmalı.
 - [ ] Ayarlar tek sayfada kaydırmadan sığmalı (1366×768): Tema, Yazı boyutu, Akış diyagramındaki sözler, Kod görünümü, Güncellemeler ve kurulu Kodevi'de Kodevi'yi kaldır. Ölçek %125'te Güncellemeleri denetle düğmesine kadar her şey kaydırmadan görünmeli; Kodevi'yi kaldır için biraz kaydırmak gerekebilir.

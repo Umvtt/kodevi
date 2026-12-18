@@ -2457,3 +2457,65 @@ from the note.
    with nothing in it yet (no programs, no errors, no exercises solved,
    empty flowchart) and make sure each says in one line what to do
    first.
+
+## Round 30
+
+Started on the owner's standing word (2026-12-18). Built from the round
+29 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [x] Empty and first-time look-over: each side panel, bottom tab and
+      dialog with nothing in it yet (no programs, no errors, no exercises
+      solved, empty flowchart, empty output and Hızlı dene) and list
+      where it does not say in one line what to do first. Rendered with
+      a throw-away test (not kept) at 1366×768. Found:
+      - A new program in Kod was a blank white page with only a line
+        number: nothing said to type code there and press Çalıştır.
+      - Rehber with no match said only that nothing was found, with no
+        next step, and the line sat 8 px left of the search field and
+        the entries.
+      - Empty Hatalarım named "Hata Yardımcısı", a name the student never
+        sees anywhere else.
+      - Fine as they are: the start screen without programs, the empty
+        flowchart (its own hint and İlk adımı ekle), Alıştırmalar with
+        none solved, Hızlı dene's first line. The output card stays
+        hidden until something runs, by design.
+- [x] Fix the listed problems, smallest change first:
+      - An empty program shows one faint line on line 1: "Python kodunu
+        buraya yaz, sonra Çalıştır'a bas." It is drawn in the interface's
+        letters, not the code font, so it does not read as code (in
+        Yüksek Kontrast the faint colour is still bright). It is not text
+        in the file and goes away with the first letter typed.
+      - Rehber's "nothing found" adds "Başka bir kelime dene: print,
+        döngü, liste." and lines up with the entries.
+      - Empty Hatalarım says "Kodevi" instead of "Hata Yardımcısı".
+- [x] Pictures, TEST-LISTESI, CHANGELOG and the round 30 summary.
+
+### Not tested (round 30)
+
+- No kept picture shows an empty program; the hint was seen in the
+  throw-away pictures in all three themes, at 100 % and 125 %, only with
+  the software renderer.
+- Whether a student tries to delete the faint hint as if it were text
+  was not tried with a person.
+
+### Round 30 summary
+
+**What changed:** a new, empty program says what to do first; the
+Rehber says what to try when nothing matches.
+
+**Simplicity check:** nothing new to press; the hint is one faint line
+that leaves with the first letter; fits 1366×768 at 100 % and 125 %.
+
+**What was removed:** the name "Hata Yardımcısı" from the empty
+Hatalarım panel.
+
+**Not tested (round 30):** see "Not tested (round 30)" above.
+
+**Questions:** none.
+
+**Next steps I'd suggest:**
+1. Hand-test 0.1.7 on a school PC with docs/TEST-LISTESI.md (owner).
+2. Small-window look-over: render every screen at 1024×640 and at
+   1280×720 at 125 %, and fix anything cut off, overlapping or
+   scrolled out of reach.

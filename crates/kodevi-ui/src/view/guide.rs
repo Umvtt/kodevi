@@ -36,11 +36,15 @@ fn list(app: &Kodevi) -> Element<'_, Message> {
         .style(style::search_field(app.theme));
     let mut rows = column![].spacing(2.0);
     if found.is_empty() {
+        // Lined up with the entries' text, which sits inside their padding.
         rows = rows.push(
-            text(t!("rehber.sonuc-yok", aranan = app.guide_query.trim()))
-                .size(m.ui_font_size)
-                .line_height(m.ui_line_height)
-                .style(style::text_color(color(p.muted_text))),
+            container(
+                text(t!("rehber.sonuc-yok", aranan = app.guide_query.trim()))
+                    .size(m.ui_font_size)
+                    .line_height(m.ui_line_height)
+                    .style(style::text_color(color(p.muted_text))),
+            )
+            .padding([0.0, m.space(2)]),
         );
     }
     for index in found {

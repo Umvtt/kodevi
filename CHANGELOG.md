@@ -2,6 +2,11 @@
 
 ## Yayımlanmadı
 
+- **Boş programda ilk adım:** Yeni ve boş bir programda ilk satırda
+  "Python kodunu buraya yaz, sonra Çalıştır'a bas." yazıyor; ilk harfle
+  birlikte kayboluyor.
+- **Rehber'de sonuç yoksa:** Python Rehberi bir şey bulamayınca başka
+  hangi kelimeleri deneyebileceğini söylüyor.
 - **Her şeyin tek bir adı:** Hata paneli her yerde "Hatalarım" diye
   geçiyor; komut listesindeki "Yeni program" ve "Aç" menüdekiyle aynı.
   Değişkenlerin türü ve akış diyagramındaki Girdi kartı, Rehber ve hata

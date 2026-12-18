@@ -23,6 +23,7 @@ pub fn view<'a>(app: &'a Kodevi, doc: &'a Document) -> Element<'a, Message> {
     let editor = CodeView::new(doc, p, app.code_size, move |action| {
         Message::Editor(id, action)
     })
+    .placeholder(t!("kod.bos"))
     .enabled(app.confirm.is_none() && app.palette.is_none())
     .matches(matches)
     .error(app.crash_range(doc));

@@ -76,7 +76,7 @@ bir-daha-gosterme = "Bu ipucunu bir daha gösterme"
 
 [hatalar]
 bos-baslik = "Hiç sorun yok"
-bos-aciklama = "Yazarken ya da çalıştırırken bir sorun çıkarsa, Hata Yardımcısı onu burada Türkçe açıklayacak."
+bos-aciklama = "Yazarken ya da çalıştırırken bir sorun çıkarsa, Kodevi onu burada Türkçe açıklayacak."
 
 [ayarlar]
 tema = "Tema"
@@ -104,6 +104,9 @@ kaplumbaga = "Renkli yıldız"
 kaplumbaga-aciklama = "turtle ile pencerede çizim yap."
 sayac = "Tıklama sayacı"
 sayac-aciklama = "tkinter ile düğmeli bir pencere."
+
+[kod]
+bos = "Python kodunu buraya yaz, sonra Çalıştır'a bas."
 
 [alt-panel]
 cikti = "Çıktı"
@@ -278,7 +281,7 @@ cik = "Sunumdan çık"
 
 [rehber]
 yer-tutucu = "Ara: print, döngü, liste…"
-sonuc-yok = "\"{aranan}\" için bir şey bulunamadı."
+sonuc-yok = "\"{aranan}\" için bir şey bulunamadı. Başka bir kelime dene: print, döngü, liste."
 tum-maddeler = "Tüm maddeler"
 ornek = "Örnek"
 cikti = "Çıktısı"

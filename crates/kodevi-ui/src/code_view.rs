@@ -96,6 +96,8 @@ pub struct CodeView<'a, Message> {
     matches: &'a [std::ops::Range<usize>],
     /// The part of a line a crash came from, underlined.
     error: Option<std::ops::Range<usize>>,
+    /// A faint line shown while the program is empty: what to do first.
+    placeholder: Option<&'a str>,
     on_action: Box<dyn Fn(Action) -> Message + 'a>,
 }
 
@@ -113,8 +115,14 @@ impl<'a, Message> CodeView<'a, Message> {
             enabled: true,
             matches: &[],
             error: None,
+            placeholder: None,
             on_action: Box::new(on_action),
         }
+    }
+
+    pub fn placeholder(mut self, placeholder: &'a str) -> Self {
+        self.placeholder = Some(placeholder);
+        self
     }
 
     pub fn error(mut self, error: Option<std::ops::Range<usize>>) -> Self {
@@ -696,6 +704,30 @@ where
                     }
                 }
                 draw_line(r, self, &content, line, y, origin.x, text_area);
+            }
+
+            // An empty program says what to do first, on its first line,
+            // in the interface's letters so it does not read as code.
+            if let Some(hint) = self.placeholder
+                && editor.len_chars() == 0
+            {
+                let x = origin.x + m.advance;
+                r.fill_text(
+                    Text {
+                        content: hint.to_string(),
+                        bounds: Size::new(f32::INFINITY, m.line_height),
+                        size: Pixels(self.font_size),
+                        line_height: core_text::LineHeight::Absolute(Pixels(m.line_height)),
+                        font: fonts::UI,
+                        align_x: core_text::Alignment::Left,
+                        align_y: alignment::Vertical::Center,
+                        shaping: Shaping::Advanced,
+                        wrapping: Wrapping::None,
+                    },
+                    Point::new(x, line_top(0) + m.line_height / 2.0),
+                    color(p.muted_text),
+                    text_area,
+                );
             }
 
             // Cursors (drawn last, on top of the text).
