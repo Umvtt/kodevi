@@ -193,10 +193,6 @@ const STARTUP_CHECK_DELAY: Duration = Duration::from_secs(3);
 /// How long a changed program waits before it saves itself.
 pub const AUTOSAVE_DELAY: Duration = Duration::from_millis(1_500);
 
-/// At most this many things that happened in a run are handled as one
-/// message (round 38).
-const RUN_EVENTS_AT_ONCE: usize = 4_096;
-
 impl Screen {
     pub const ALL: [Screen; 32] = [
         Screen::Baslangic,
@@ -3550,11 +3546,10 @@ impl Kodevi {
                 self.bottom_open = true;
                 self.bottom_tab = BottomTab::Cikti;
                 self.running = Some(ActiveRun { run });
-                // A program prints one line at a time; whatever arrived
-                // since the window last looked is handled as one message,
-                // so the window is not laid out again for every line.
-                use iced::futures::StreamExt;
-                Task::run(events.ready_chunks(RUN_EVENTS_AT_ONCE), move |events| {
+                // A program prints one line at a time; what it printed is
+                // handed over in groups (run::gathered), so the window is
+                // not laid out again for every line and stays free for keys.
+                Task::run(crate::run::gathered(events), move |events| {
                     Message::RunEvents(generation, events)
                 })
             }

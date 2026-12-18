@@ -1816,3 +1816,19 @@ later starts read the fonts from Windows' memory in about 10 ms.
   printed before `input()` still shows at once.
 - **How:** `ready_chunks` from the `futures` crate that iced already
   re-exports (`iced::futures`); no new dependency.
+
+## D-094 A run's output reaches the window about 20 times a second (2026-12-18)
+
+- **What:** a small helper thread (`run::gathered`) hands a run's events
+  to the window in groups. What is there goes at once when nothing was
+  sent in the last 50 ms; otherwise it waits until then. The order is
+  kept. This replaces the `ready_chunks` of D-093; the rest of D-093
+  stays.
+- **Why:** on the Windows runner, typing 200 keys into the code while a
+  program printed without stopping took 67 ms on average from the key to
+  the drawn code (1.5 ms with nothing running), because the window was
+  laid out again for every small group of lines and the keys waited
+  behind that. A single line, or a question before `input()`, still
+  shows at once.
+- **How:** a std thread with `futures` from iced (`iced::futures`); no
+  new dependency.

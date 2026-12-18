@@ -1,9 +1,11 @@
 //! What a run printed, for the Çıktı panel, and how the run ended.
 
 use std::collections::VecDeque;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
-use kodevi_runner::PythonError;
+use iced::futures::StreamExt;
+use iced::futures::channel::mpsc::{TryRecvError, UnboundedReceiver, unbounded};
+use kodevi_runner::{Event, PythonError};
 
 /// Lines kept from one run. Older lines are dropped so an endless
 /// `print` loop cannot fill the memory of a weak PC.
@@ -222,6 +224,52 @@ pub fn seconds(duration: Duration) -> String {
     format!("{:.2}", duration.as_secs_f64()).replace('.', ",")
 }
 
+/// While a program keeps printing, the window takes in what it printed
+/// at most this often, so it stays free for the keys (round 39).
+pub const GATHER: Duration = Duration::from_millis(50);
+
+/// At most this many events go to the window at once.
+const GATHER_MAX: usize = 4_096;
+
+/// Hands a run's events to the window in groups: what is there is sent at
+/// once if nothing was sent in the last [`GATHER`], and otherwise waits
+/// until then, so a program that prints without stopping is taken in about
+/// 20 times a second while a single line or a question still shows at once.
+/// The order is kept, and the groups end when the run's events end.
+pub fn gathered(mut events: UnboundedReceiver<Event>) -> UnboundedReceiver<Vec<Event>> {
+    let (sender, groups) = unbounded();
+    std::thread::spawn(move || {
+        // Long enough ago that the first group goes at once.
+        let mut sent: Option<Instant> = None;
+        while let Some(first) = iced::futures::executor::block_on(events.next()) {
+            let mut group = vec![first];
+            let mut ended = false;
+            loop {
+                while group.len() < GATHER_MAX {
+                    match events.try_recv() {
+                        Ok(event) => group.push(event),
+                        Err(TryRecvError::Closed) => {
+                            ended = true;
+                            break;
+                        }
+                        Err(TryRecvError::Empty) => break,
+                    }
+                }
+                let wait = sent.map_or(Duration::ZERO, |at| GATHER.saturating_sub(at.elapsed()));
+                if ended || group.len() >= GATHER_MAX || wait.is_zero() {
+                    break;
+                }
+                std::thread::sleep(wait.min(Duration::from_millis(5)));
+            }
+            sent = Some(Instant::now());
+            if sender.unbounded_send(group).is_err() || ended {
+                return;
+            }
+        }
+    });
+    groups
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -315,5 +363,53 @@ mod tests {
     fn seconds_use_a_decimal_comma() {
         assert_eq!(seconds(Duration::from_millis(420)), "0,42");
         assert_eq!(seconds(Duration::from_millis(12_345)), "12,35");
+    }
+
+    fn next_group(groups: &mut UnboundedReceiver<Vec<Event>>) -> Option<Vec<Event>> {
+        iced::futures::executor::block_on(groups.next())
+    }
+
+    fn texts(group: &[Event]) -> Vec<&str> {
+        group
+            .iter()
+            .map(|event| match event {
+                Event::Output(text) => text.as_str(),
+                _ => "?",
+            })
+            .collect()
+    }
+
+    #[test]
+    fn events_are_gathered_in_order_and_end_with_the_run() {
+        let (sender, events) = unbounded();
+        for i in 0..1000 {
+            sender.unbounded_send(Event::Output(i.to_string())).unwrap();
+        }
+        let mut groups = gathered(events);
+        // Everything that was already there comes as one group.
+        let first = next_group(&mut groups).unwrap();
+        assert_eq!(first.len(), 1000);
+        assert_eq!(texts(&first)[999], "999");
+        // A line soon after waits for the rest of the 50 ms, but comes.
+        let at = Instant::now();
+        sender.unbounded_send(Event::Output("son".into())).unwrap();
+        let second = next_group(&mut groups).unwrap();
+        assert_eq!(texts(&second), ["son"]);
+        assert!(at.elapsed() >= GATHER / 2, "{:?}", at.elapsed());
+        drop(sender);
+        assert!(next_group(&mut groups).is_none());
+    }
+
+    #[test]
+    fn a_line_after_a_quiet_moment_comes_at_once() {
+        let (sender, events) = unbounded();
+        let mut groups = gathered(events);
+        sender.unbounded_send(Event::Output("a".into())).unwrap();
+        assert_eq!(texts(&next_group(&mut groups).unwrap()), ["a"]);
+        std::thread::sleep(GATHER * 2);
+        let at = Instant::now();
+        sender.unbounded_send(Event::Output("b".into())).unwrap();
+        assert_eq!(texts(&next_group(&mut groups).unwrap()), ["b"]);
+        assert!(at.elapsed() < GATHER, "{:?}", at.elapsed());
     }
 }
