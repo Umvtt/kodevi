@@ -85,8 +85,8 @@ tema = "Tema"
 yazi-boyutu = "Kodun yazı boyutu"
 akis = "Akış diyagramındaki sözler"
 akis-ornek = "Bir adım şöyle yazılır: {kutu}"
-kod = "Kod görünümü"
 kucuk-akis = "Kodun yanında akış resmi"
+kucuk-akis-aciklama = "Kodun sağında programın şekli görünür."
 guncelleme = "Güncellemeler"
 
 [ornek]

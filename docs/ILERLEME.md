@@ -4010,3 +4010,36 @@ same hard rules and conventions.
      on a fresh account and read the Öğren cards.
   2. Next round: read the Ayarlar panel as a student: does each setting
      say what it changes, and is any setting not needed?
+
+## Round 65
+
+Started on the owner's standing word (2026-12-18). Built from the round
+64 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [x] Read Ayarlar as a student. Tema, code size and the flowchart words
+      each show their effect; the box "Kodun yanında akış resmi" did not
+      say what the picture is.
+- [x] A short line under the box says it, in place of the one-item title
+      "Kod görünümü" (D-120). The page got shorter: at 125 % on 1366×768
+      everything, "Kodevi'yi kaldır…" included, now fits.
+- [x] A line about the daily update check was tried and left out: it
+      pushed the update button off the page at 125 %.
+
+### Not tested (round 65)
+
+- Checked in pictures at 100 % and 125 %, not on a real Windows screen.
+
+### Round 65 summary
+
+- **What changed:** one line under the code-side flowchart box; one
+  title fewer.
+- **Simplicity check:** the page has less on it than before.
+- **What was removed:** the "Kod görünümü" title.
+- **Not tested:** see above.
+- **Questions:** none.
+- **Next steps:**
+  1. Owner: hand-test on Windows from docs/TEST-LISTESI.md: open Ayarlar
+     at 125 % scale.
+  2. Next round: read the ☰ menu as a student: is each item's name clear,
+     and is any item not needed?

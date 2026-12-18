@@ -122,7 +122,7 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 - [ ] `print("a" * 1000000)` çalıştır: Kodevi takılmadan satırın başını ve sonunda "…" göstermeli. `while True: print("x" * 500)` çalıştırıp birkaç saniye sonra Durdur'a bas: panel akıcı kalmalı, en üstte "En eski satırlar silindi." görünmeli.
 - [ ] `for i in range(20000): print("satır", i)` çalıştır: program bir saniye içinde bitmeli, panelin sonunda `satır 19999` görünmeli ve pencere bu sırada donmamalı.
 - [ ] `while True: print("x")` çalıştırırken kodun içine birkaç kelime yaz: harfler gecikmeden çıkmalı. Gecikme fark ediliyorsa not et (çevrimiçi Windows makinesinde tuş başına yaklaşık 65 ms ölçüldü).
-- [ ] Ayarlar tek sayfada kaydırmadan sığmalı (1366×768): Tema, Yazı boyutu, Akış diyagramındaki sözler, Kod görünümü, Güncellemeler ve kurulu Kodevi'de Kodevi'yi kaldır. Ölçek %125'te Güncellemeleri denetle düğmesine kadar her şey kaydırmadan görünmeli; Kodevi'yi kaldır için biraz kaydırmak gerekebilir.
+- [ ] Ayarlar tek sayfada kaydırmadan sığmalı (1366×768): Tema, Yazı boyutu, Akış diyagramındaki sözler, Kodun yanında akış resmi, Güncellemeler ve kurulu Kodevi'de Kodevi'yi kaldır. Ölçek %125'te Güncellemeleri denetle düğmesine kadar her şey kaydırmadan görünmeli; Kodevi'yi kaldır için biraz kaydırmak gerekebilir.
 - [ ] Yalnız klavyeyle bir kaydetme kartını doldur: Tab alanlar arasında gezmeli, Enter vurgulu düğmeye basmalı.
 
 ## Alıştırmalar
@@ -213,3 +213,4 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 - [ ] Kodda `range` yazan bir satırda farenin kelimenin üzerinde durmasını bekle: çıkan kart "bitiş sayısı diziye dahil değildir" demeli. `append` üzerinde de "bir şey döndürmez" yazmalı.
 - [ ] Alıştırmalar'dan "Selam ver"i aç: Örnekler'in altında "Girdi isterken yazdığın soru (örneğin “Adın ne?”) kontrolde sayılmaz." yazmalı. `ad = input("Adın ne? ")` ve `print("Merhaba, " + ad + "!")` yazıp Kontrol et'e bas: bütün kontroller geçmeli.
 - [ ] Kodevi'yi hiç kullanılmamış bir Windows hesabında aç: Başlangıç'ta Alıştırmalar kartı "10 kısa alıştırma, kolaydan zora." ve Hatalarım kartı "Henüz bir hatan yok." demeli. Bir alıştırma çözünce kart "10 alıştırmadan 1 tanesini çözdün." olmalı.
+- [ ] Ayarlar'ı aç: "Kodun yanında akış resmi" kutusunun altında "Kodun sağında programın şekli görünür." yazmalı. Windows ölçeği %125 iken Kodevi'yi kaldır'a kadar her şey kaydırmadan görünmeli.

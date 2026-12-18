@@ -148,7 +148,16 @@ fn settings(app: &Kodevi) -> Element<'_, Message> {
             column![group_title(t!("ayarlar.tema")), themes].spacing(m.space(2)),
             column![group_title(t!("ayarlar.yazi-boyutu")), size_row].spacing(m.space(2)),
             column![group_title(t!("ayarlar.akis")), words_row, words_sample].spacing(m.space(2)),
-            column![group_title(t!("ayarlar.kod")), small_chart].spacing(m.space(2)),
+            // The box alone did not say what the picture is; one line under
+            // it in place of a group title, so the page still fits at 125 %
+            // (D-120).
+            column![
+                small_chart,
+                text(t!("ayarlar.kucuk-akis-aciklama"))
+                    .size(m.ui_font_size - 1.0)
+                    .style(style::text_color(color(p.muted_text))),
+            ]
+            .spacing(m.space(2)),
             // On an installed Kodevi, "Kodevi'yi kaldır…" is a quiet button
             // under the update button; its question says the programs stay
             // (D-084).

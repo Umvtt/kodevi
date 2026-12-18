@@ -2,6 +2,8 @@
 
 ## Yayımlanmadı
 
+- **Ayarlar:** "Kodun yanında akış resmi" kutusunun altında ne gösterdiği
+  yazıyor; sayfa biraz kısaldı ve %125 ölçekte de kaydırmadan sığıyor.
 - **Başlangıç:** İlk gün Alıştırmalar kartı "0 tanesini çözdün" yerine
   "10 kısa alıştırma, kolaydan zora" diyor; Hatalarım kartı henüz hata
   olmadığını söylüyor.

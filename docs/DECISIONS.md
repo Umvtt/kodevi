@@ -2312,3 +2312,16 @@ later starts read the fonts from Windows' memory in about 10 ms.
 - **Also read:** the title, the two buttons, the empty Programlarım line
   (it names the first example card) and the example cards; nothing else
   changed.
+
+## D-120 One line says what the code-side flowchart is (2026-12-18)
+
+- **What:** in Ayarlar, the box "Kodun yanında akış resmi" sat under the
+  title "Kod görünümü", and nothing said what the picture is or where it
+  shows. The title held only this one box.
+- **Now:** the title is gone, and under the box a short muted line says
+  "Kodun sağında programın şekli görünür.", like the line under the
+  flowchart words. The page is a little shorter than before, so at 125 %
+  on 1366×768 even "Kodevi'yi kaldır…" shows without scrolling.
+- **Not added:** a line saying Kodevi checks for updates by itself once a
+  day. It is true (docs/AG-ISTEKLERI.md), but with it the update button
+  was cut off at 125 %, and the button works the same either way.
