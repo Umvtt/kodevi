@@ -113,6 +113,7 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 - [ ] Bir alıştırmada `for i in range(100): print(i)` yaz ve Kontrol et'e bas: Programın yazdığı kutusunda 11 satır ve "… ve 89 satır daha" görünmeli. Sonra `print("ş" * 200)` dene: satır kutunun içinde alt satıra geçmeli.
 - [ ] `print("ş" * 300)` çalıştır: Çıktı'da satır panelin içinde alt satıra geçmeli. Sonra `float(input())` çalıştırıp uzun bir kelime yaz: hata kartının başlığında kelimenin başı ve "…" görünmeli, kapat (×) düğmesinin altına girmemeli.
 - [ ] `print("a" * 1000000)` çalıştır: Kodevi takılmadan satırın başını ve sonunda "…" göstermeli. `while True: print("x" * 500)` çalıştırıp birkaç saniye sonra Durdur'a bas: panel akıcı kalmalı, en üstte "En eski satırlar silindi." görünmeli.
+- [ ] `for i in range(20000): print("satır", i)` çalıştır: program bir saniye içinde bitmeli, panelin sonunda `satır 19999` görünmeli ve pencere bu sırada donmamalı.
 - [ ] Ayarlar tek sayfada kaydırmadan sığmalı (1366×768): Tema, Yazı boyutu, Akış diyagramındaki sözler, Kod görünümü, Güncellemeler ve kurulu Kodevi'de Kodevi'yi kaldır. Ölçek %125'te Güncellemeleri denetle düğmesine kadar her şey kaydırmadan görünmeli; Kodevi'yi kaldır için biraz kaydırmak gerekebilir.
 - [ ] Yalnız klavyeyle bir kaydetme kartını doldur: Tab alanlar arasında gezmeli, Enter vurgulu düğmeye basmalı.
 

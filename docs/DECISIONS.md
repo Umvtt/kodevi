@@ -1802,3 +1802,17 @@ later starts read the fonts from Windows' memory in about 10 ms.
   stops filling the memory through one never-ending line.
 - **Not changed:** exercise checks read the whole output from the runner
   (their own limit), not from this panel.
+
+## D-093 A run's events are handled together (2026-12-18)
+
+- **What:** everything a running program sent since the window last
+  looked (printed text, the end of the run) is handled as one message,
+  at most 4,096 at a time, in the order it came.
+- **Why:** Kodevi runs Python unbuffered (`-u`), so every `print` is its
+  own piece of output and was its own message, and the window was laid
+  out again for each. On the Windows runner, a program printing 20,000
+  lines took 21.2 s in the window, with 558 layouts over 8 ms; handled
+  together it takes 0.35 s, with 8. Kept unbuffered, so a question
+  printed before `input()` still shows at once.
+- **How:** `ready_chunks` from the `futures` crate that iced already
+  re-exports (`iced::futures`); no new dependency.

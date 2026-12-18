@@ -2,6 +2,9 @@
 
 ## Yayımlanmadı
 
+- **Çok yazan programlar:** Binlerce satır yazan bir program artık
+  pencerede de hızlı bitiyor. 20.000 satır yazan bir deneme programı
+  pencerede 21 saniye yerine yarım saniyeden kısa sürdü.
 - **Çıktı paneli hızı:** Çok yazı yazan bir program artık paneli
   yavaşlatmıyor. Panel bir çalıştırmadan en fazla 60.000 harf ve bir
   satırdan en fazla 3.000 harf tutuyor; daha uzun bir satır "…" ile

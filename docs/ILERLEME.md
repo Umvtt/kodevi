@@ -2908,5 +2908,32 @@ same hard rules and conventions.
       as one message, so the window is laid out once for all of it, not
       once per printed line (at most 4,096 at once). Test
       `run_events_handled_together_keep_their_order`.
-- [ ] Measure again on the Windows runner and write the numbers into
-      PERFORMANS.md.
+- [x] Measure again on the Windows runner and write the numbers into
+      PERFORMANS.md: 0.35 s in the window, 8 layouts over 8 ms (the
+      slowest 27 ms). D-093.
+- [x] TEST-LISTESI, CHANGELOG and the round 38 summary.
+
+### Not tested (round 38)
+
+- Measured only on the GitHub Windows runner, once before and once
+  after, not on a school computer or the owner's laptop.
+- Not timed with the software renderer, or for a program that never
+  stops (only the existing Durdur check in TEST-LISTESI).
+- The runner's own artifact files could not be read from the build
+  machine; the numbers come from the job log.
+
+### Round 38 summary
+
+- **What changed:** a program that prints thousands of lines now ends
+  quickly in the window too: 20,000 lines took 21.2 s before and 0.35 s
+  now, on the online Windows test machine. The installer job measures
+  this on every push.
+- **Simplicity check:** nothing on screen changed.
+- **What was removed:** nothing.
+- **Not tested:** see above.
+- **Questions:** none.
+- **Next steps:**
+  1. Owner: hand-test on Windows from docs/TEST-LISTESI.md.
+  2. Next round: time typing in the code while a program is still
+     printing (does the window stay quick to answer keys), on the
+     Windows runner, and fix it if keys wait.
