@@ -2,7 +2,8 @@
 //! and how the run went.
 
 use iced::widget::{
-    Id, Space, button, column, container, rich_text, row, scrollable, span, text, text_input,
+    Id, Space, button, column, container, keyed_column, rich_text, row, scrollable, span, text,
+    text_input,
 };
 use iced::{Alignment, Element, Fill, Length};
 use kodevi_i18n::t;
@@ -12,6 +13,11 @@ use crate::fonts;
 use crate::icons::{Icon, icon};
 use crate::run::{Kind, Status, seconds};
 use crate::style::{self, ButtonKind, color, metrics};
+
+/// The keys of the two lines that are not the program's: "En eski
+/// satırlar silindi." above and the calm last line below.
+const DROPPED_KEY: u64 = u64::MAX - 1;
+const END_KEY: u64 = u64::MAX;
 
 pub fn input_id() -> Id {
     Id::new("kodevi-cikti-girdi")
@@ -92,13 +98,30 @@ pub fn view(app: &Kodevi) -> Option<Element<'_, Message>> {
     } else {
         m.ui_font_size + 1.0
     };
-    let mut spans: Vec<iced::advanced::text::Span<'_, (), iced::Font>> = Vec::new();
+    // One paragraph per line, each kept by its number in the run: when the
+    // program prints more, only the new lines are laid out again, not the
+    // whole panel (round 40).
+    let paragraph = |spans: Vec<iced::advanced::text::Span<'static, (), iced::Font>>| {
+        Element::from(
+            rich_text(spans)
+                .size(size)
+                .font(fonts::CODE)
+                // A very long line breaks anywhere instead of running past
+                // the panel.
+                .wrapping(text::Wrapping::WordOrGlyph)
+                .width(Fill),
+        )
+    };
+    let mut printed_lines: Vec<(u64, Element<'_, Message>)> = Vec::new();
     if output.dropped {
-        spans.push(
-            span(format!("{}\n", t!("calistir.eski-silindi")))
-                .color(color(p.muted_text))
-                .font(fonts::UI),
-        );
+        printed_lines.push((
+            DROPPED_KEY,
+            paragraph(vec![
+                span(t!("calistir.eski-silindi").to_string())
+                    .color(color(p.muted_text))
+                    .font(fonts::UI),
+            ]),
+        ));
     }
     // After a crash, Python's own error text gives way to the error's row,
     // which opens its card (the raw text is in the card).
@@ -112,20 +135,24 @@ pub fn view(app: &Kodevi) -> Option<Element<'_, Message>> {
         0
     };
     let shown = output.all_lines().count().saturating_sub(hidden);
-    let mut first = true;
-    for line in output.all_lines().take(shown) {
-        if !first {
-            spans.push(span("\n"));
+    for (key, line) in output.numbered_lines().take(shown) {
+        let mut spans: Vec<_> = line
+            .pieces
+            .iter()
+            .map(|(kind, piece)| {
+                let (tint, font) = match kind {
+                    Kind::Out => (p.text, fonts::CODE),
+                    Kind::Err => (p.error, fonts::CODE),
+                    Kind::Typed => (p.accent_text, fonts::CODE_BOLD),
+                };
+                span(piece.clone()).color(color(tint)).font(font)
+            })
+            .collect();
+        if spans.is_empty() {
+            // An empty line still takes a line's height.
+            spans.push(span(" "));
         }
-        first = false;
-        for (kind, piece) in &line.pieces {
-            let (tint, font) = match kind {
-                Kind::Out => (p.text, fonts::CODE),
-                Kind::Err => (p.error, fonts::CODE),
-                Kind::Typed => (p.accent_text, fonts::CODE_BOLD),
-            };
-            spans.push(span(piece.as_str()).color(color(tint)).font(font));
-        }
+        printed_lines.push((key, paragraph(spans)));
     }
     // A calm last line once the program is over, so it is clear nothing
     // more will come.
@@ -135,26 +162,21 @@ pub fn view(app: &Kodevi) -> Option<Element<'_, Message>> {
         _ => None,
     };
     if let Some(end) = end {
-        if !first {
-            spans.push(span("\n"));
-        }
-        spans.push(span(end).color(color(p.muted_text)).font(fonts::UI));
+        printed_lines.push((
+            END_KEY,
+            paragraph(vec![
+                span(end.to_string())
+                    .color(color(p.muted_text))
+                    .font(fonts::UI),
+            ]),
+        ));
     }
     // When the program asks a question, the answer box sits right under it,
     // big and outlined, with a Gönder button for those who don't think of
     // Enter.
     let mut lines = column![].spacing(m.space(2));
-    if !spans.is_empty() {
-        // A very long line breaks anywhere instead of running past the panel.
-        lines = lines.push(
-            container(
-                rich_text(spans)
-                    .size(size)
-                    .font(fonts::CODE)
-                    .wrapping(text::Wrapping::WordOrGlyph),
-            )
-            .width(Fill),
-        );
+    if !printed_lines.is_empty() {
+        lines = lines.push(container(keyed_column(printed_lines).width(Fill)).width(Fill));
     }
     if let Some(row) = crash_row {
         lines = lines.push(row);

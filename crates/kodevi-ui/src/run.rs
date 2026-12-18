@@ -89,6 +89,9 @@ pub struct Output {
     pub dropped: bool,
     /// Letters in [`Output::lines`].
     chars: usize,
+    /// How many lines were dropped from the start so far, so each line
+    /// keeps the same number while the panel shows it (round 40).
+    gone: u64,
     pub status: Status,
     /// The program called `input()` and waits.
     pub waiting: bool,
@@ -114,6 +117,7 @@ impl Default for Output {
             current: Line::default(),
             dropped: false,
             chars: 0,
+            gone: 0,
             status: Status::Idle,
             waiting: false,
             long_running: false,
@@ -182,6 +186,7 @@ impl Output {
                 break;
             };
             self.chars -= old.chars;
+            self.gone += 1;
             self.dropped = true;
         }
     }
@@ -191,6 +196,13 @@ impl Output {
         self.lines
             .iter()
             .chain((!self.current.is_empty()).then_some(&self.current))
+    }
+
+    /// [`Output::all_lines`] with each line's number in the run, which
+    /// stays the same when older lines are dropped and when the unfinished
+    /// line ends, so the panel lays out only the lines that changed.
+    pub fn numbered_lines(&self) -> impl Iterator<Item = (u64, &Line)> {
+        (self.gone..).zip(self.all_lines())
     }
 }
 
@@ -411,5 +423,26 @@ mod tests {
         sender.unbounded_send(Event::Output("b".into())).unwrap();
         assert_eq!(texts(&next_group(&mut groups).unwrap()), ["b"]);
         assert!(at.elapsed() < GATHER, "{:?}", at.elapsed());
+    }
+
+    #[test]
+    fn a_line_keeps_its_number_when_older_lines_go() {
+        let mut output = Output::default();
+        output.start();
+        output.push(Kind::Out, "yarim");
+        let (number, _) = output.numbered_lines().next().unwrap();
+        assert_eq!(number, 0);
+        // The unfinished line keeps its number when it ends.
+        output.push(Kind::Out, "\n");
+        assert_eq!(output.numbered_lines().next().unwrap().0, 0);
+        for i in 1..=MAX_LINES + 5 {
+            output.push(Kind::Out, &format!("{i}\n"));
+        }
+        assert!(output.dropped);
+        let (number, line) = output.numbered_lines().next().unwrap();
+        assert_eq!(line.pieces[0].1, number.to_string());
+        let (last, line) = output.numbered_lines().last().unwrap();
+        assert_eq!(last, (MAX_LINES + 5) as u64);
+        assert_eq!(line.pieces[0].1, last.to_string());
     }
 }
