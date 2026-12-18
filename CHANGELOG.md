@@ -2,6 +2,10 @@
 
 ## Yayımlanmadı
 
+- **Uzun satırlar:** Çıktı panelinde çok uzun bir satır artık panelin
+  dışına taşmıyor, alt satıra geçiyor. Hata kartında, programa yazılan çok
+  uzun bir değer (örneğin sayı yerine yazılmış uzun bir metin) ilk 40
+  harfiyle ve "…" ile gösteriliyor; tamamı "Python'un kendi mesajı"nda.
 - **Alıştırma sonucu:** Boşluksuz çok uzun bir satır artık kutunun dışına
   taşmıyor, alt satıra geçiyor. Program çok satır yazdıysa kutuda ilk 11
   satır ve "… ve 49 satır daha" gibi bir not görünüyor; kart ekranı

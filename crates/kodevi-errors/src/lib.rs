@@ -148,7 +148,11 @@ fn try_rule(compiled: &rule::Compiled, s: &mut Situation<'_>) -> Option<Card> {
         }
     }
     let mut values = built_in_values(s);
-    values.extend(s.captures.clone());
+    values.extend(
+        s.captures
+            .iter()
+            .map(|(name, value)| (name.clone(), shown_value(value))),
+    );
     if let Some(detector) = &rule.detector {
         values.extend(detect::run(detector, s)?);
     }
@@ -174,6 +178,33 @@ fn try_rule(compiled: &rule::Compiled, s: &mut Situation<'_>) -> Option<Card> {
         end_column: 0,
         path: None,
     })
+}
+
+/// The most letters of a value taken from Python's message that a card
+/// shows; the whole message stays under "Python'un kendi mesajı".
+const SHOWN_VALUE: usize = 40;
+
+/// `value` cut to [`SHOWN_VALUE`] letters with "…", keeping its quotes, so a
+/// very long input does not stretch the card's title.
+fn shown_value(value: &str) -> String {
+    let letters = value.chars().count();
+    if letters <= SHOWN_VALUE {
+        return value.to_string();
+    }
+    let quote = value
+        .chars()
+        .next()
+        .filter(|q| (*q == '\'' || *q == '"') && value.ends_with(*q));
+    match quote {
+        Some(q) => {
+            let inner: String = value.chars().skip(1).take(SHOWN_VALUE - 3).collect();
+            format!("{q}{inner}…{q}")
+        }
+        None => {
+            let start: String = value.chars().take(SHOWN_VALUE - 1).collect();
+            format!("{start}…")
+        }
+    }
 }
 
 fn built_in_values(s: &Situation<'_>) -> HashMap<String, String> {

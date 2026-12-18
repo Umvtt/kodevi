@@ -2789,3 +2789,58 @@ same hard rules and conventions.
   2. Next round: the same odd input look-over for the Çıktı panel and
      the Hata Yardımcısı cards (a very long error line, a file name with
      Turkish letters and spaces, a very long variable name).
+
+## Round 36
+
+Started on the owner's standing word (2026-12-18). Built from the round
+35 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [x] Odd input look-over for the Çıktı panel and the Hata Yardımcısı
+      cards: a very long output line, a file name with Turkish letters
+      and spaces, a very long variable name. Rendered the Çıktı and Hata
+      screens with a temporary, uncommitted change to their snapshot
+      setup: a 280-letter Turkish line with no spaces printed, the same
+      text typed where a number was asked, and the file named
+      "Ödev Çalışmam 3.py".
+- [x] List anything that reads badly or overflows. Found: the long
+      printed line ran off the right edge of the Çıktı panel; the long
+      value in the error title ran under the card's × button and off the
+      card, and the same in "Ne oldu?" and in the error row under the
+      output. The Turkish file name with spaces reads fine.
+- [x] Fix them, smallest change first. The Çıktı text breaks a long word
+      anywhere (`Wrapping::WordOrGlyph`). The Hata Yardımcısı shows a
+      value taken from Python's message cut to 40 letters with "…",
+      keeping its quotes (kodevi-errors `shown_value`); only the card's
+      words change, the message, Python'un kendi mesajı and the copied
+      report keep the whole value. The card's title, its marked texts,
+      the error row and the variable lines also wrap, for a very long
+      code line or variable. Test
+      `a_very_long_value_is_cut_on_the_card_but_kept_in_the_message`.
+- [x] TEST-LISTESI, CHANGELOG and the round 36 summary.
+
+### Not tested (round 36)
+
+- Seen only in software-rendered pictures and unit tests, not in a real
+  window on Windows.
+- A very long variable name in the card's variable list was not drawn
+  (the Hata screen's error shows no variable list); its line now wraps
+  like the rest, untried.
+- Whether wrapping a very long output line makes the Çıktı panel slow
+  with thousands of such lines was not measured.
+
+### Round 36 summary
+
+- **What changed:** long lines stay inside the Çıktı panel and the error
+  card; a very long value is shortened with "…" in the card's words.
+- **Simplicity check:** no new buttons; the card's title stays one or two
+  lines and clear of its close button.
+- **What was removed:** nothing.
+- **Not tested:** see above.
+- **Questions:** none.
+- **Next steps:**
+  1. Owner: hand-test on Windows from docs/TEST-LISTESI.md.
+  2. Next round: a speed check of the Çıktı panel. Time a program that
+     prints 5,000 long lines with the snapshot renderer and a test, and
+     if drawing slows down, keep only the last part of the output on
+     screen with a line saying how much was left out.

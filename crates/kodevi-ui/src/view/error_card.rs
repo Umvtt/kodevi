@@ -101,7 +101,8 @@ fn card<'a>(
         column![
             text(c.title.as_str())
                 .size(m.ui_font_size + 2.0)
-                .font(fonts::UI_SEMIBOLD),
+                .font(fonts::UI_SEMIBOLD)
+                .wrapping(text::Wrapping::WordOrGlyph),
             text(format!(
                 "{label} · {}",
                 t!("hata-karti.konum", dosya = c.file.as_str(), satir = c.line)
@@ -377,6 +378,7 @@ fn marked<'a>(app: &Kodevi, body: &'a str) -> Element<'a, Message> {
     rich_text(spans)
         .size(m.ui_font_size + 1.0)
         .line_height(m.ui_line_height)
+        .wrapping(text::Wrapping::WordOrGlyph)
         .width(Fill)
         .into()
 }
@@ -490,7 +492,10 @@ pub(crate) fn variable_line<'a>(
             .font(fonts::UI)
             .color(color(p.muted_text)),
     ];
-    rich_text(spans).size(m.ui_font_size).into()
+    rich_text(spans)
+        .size(m.ui_font_size)
+        .wrapping(text::Wrapping::WordOrGlyph)
+        .into()
 }
 
 /// A value's Python type in plain Turkish words; an unusual type keeps
@@ -524,7 +529,8 @@ pub(crate) fn crash_entry(app: &Kodevi) -> Option<Element<'_, Message>> {
             column![
                 text(c.title.as_str())
                     .size(m.ui_font_size)
-                    .font(fonts::UI_MEDIUM),
+                    .font(fonts::UI_MEDIUM)
+                    .wrapping(text::Wrapping::WordOrGlyph),
                 text(t!(
                     "hata-karti.konum",
                     dosya = c.file.as_str(),

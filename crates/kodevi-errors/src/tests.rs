@@ -199,3 +199,27 @@ fn frames_outside_the_students_folder_are_not_theirs() {
     assert_eq!((card.file.as_str(), card.line), ("ana.py", 3));
     assert_eq!(card.path, None);
 }
+
+#[test]
+fn a_very_long_value_is_cut_on_the_card_but_kept_in_the_message() {
+    let long = "ş".repeat(300);
+    let message = format!("could not convert string to float: '{long}'");
+    let e = error(
+        "ValueError",
+        &["ValueError", "Exception", "BaseException"],
+        &message,
+        vec![frame("odev.py", 4, "<module>", &[])],
+    );
+    let card = explain(&e, None, None);
+    assert!(card.title.chars().count() < 80, "{}", card.title);
+    assert!(card.title.contains("…'"), "{}", card.title);
+    assert_eq!(e.message, message);
+    assert_eq!(shown_value("'kısa'"), "'kısa'");
+    assert_eq!(shown_value(&"a".repeat(50)).chars().count(), SHOWN_VALUE);
+    assert_eq!(
+        shown_value(&format!("'{}'", "b".repeat(50)))
+            .chars()
+            .count(),
+        SHOWN_VALUE
+    );
+}

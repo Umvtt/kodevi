@@ -145,7 +145,16 @@ pub fn view(app: &Kodevi) -> Option<Element<'_, Message>> {
     // Enter.
     let mut lines = column![].spacing(m.space(2));
     if !spans.is_empty() {
-        lines = lines.push(container(rich_text(spans).size(size).font(fonts::CODE)).width(Fill));
+        // A very long line breaks anywhere instead of running past the panel.
+        lines = lines.push(
+            container(
+                rich_text(spans)
+                    .size(size)
+                    .font(fonts::CODE)
+                    .wrapping(text::Wrapping::WordOrGlyph),
+            )
+            .width(Fill),
+        );
     }
     if let Some(row) = crash_row {
         lines = lines.push(row);
