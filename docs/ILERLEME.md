@@ -3368,3 +3368,39 @@ same hard rules and conventions.
   2. Next round: when a sample check fails with a wrong output, point
      to the first line that differs, since a missing space or comma is
      hard to see by eye.
+
+## Round 48
+
+Started on the owner's standing word (2026-12-18). Built from the round
+47 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [x] A wrong sample output now gets one sentence that names the first
+      difference: line, text before it, expected and written character
+      (D-103).
+- [x] Missing and extra lines get their own sentence; one-line outputs
+      that differ from the start get none.
+- [x] Unit test for the difference; looked at the card with a missing
+      space in a picture made for this check (the kept `alistirma`
+      screen differs from the start, so it shows no sentence).
+
+### Not tested (round 48)
+
+- Only on self-rendered pictures and the unit test; not shown to a
+  student.
+- Characters that look alike (Turkish ı and i, two kinds of quotes) are
+  named as they are; a student may still not see the difference.
+
+### Round 48 summary
+
+- **What changed:** Kontrol et says where a wrong sample output first
+  differs.
+- **Simplicity check:** one sentence, only when it adds something.
+- **What was removed:** nothing.
+- **Not tested:** see above.
+- **Questions:** none.
+- **Next steps:**
+  1. Owner: hand-test on Windows from docs/TEST-LISTESI.md; in Selam
+     ver, leave out the comma and press Kontrol et.
+  2. Next round: look at Hızlı dene (quick try) with a student's eyes:
+     are its messages and its result clear when the answer is wrong?

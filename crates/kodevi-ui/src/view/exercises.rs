@@ -479,6 +479,13 @@ fn result(app: &Kodevi, report: &Report) -> Element<'static, Message> {
                 got_text(got),
                 color(p.error),
             ));
+            if let Some(expected) = expected
+                && !got.is_empty()
+                && let Some(difference) = exercise::first_difference(expected, got)
+                && worth_saying(&difference, expected, got)
+            {
+                c = c.push(say(difference_words(&difference)));
+            }
             if expected.is_none() {
                 c = c.push(muted(app, t!("alistirma.gizli-ipucu").to_string()));
             }
@@ -520,6 +527,56 @@ fn result(app: &Kodevi, report: &Report) -> Element<'static, Message> {
             m.radius_small,
         ))
         .into()
+}
+
+/// One line on each side, different from its start: the two boxes say it
+/// all, so no sentence is added.
+fn worth_saying(difference: &exercise::Difference, expected: &str, got: &str) -> bool {
+    let from_start =
+        matches!(difference, exercise::Difference::Line { before, .. } if before.is_empty());
+    !(from_start && !expected.contains('\n') && !got.contains('\n'))
+}
+
+/// The first difference in words: which line, after which text, and the
+/// two characters, a space or a line end named so it can be seen.
+fn difference_words(difference: &exercise::Difference) -> String {
+    match difference {
+        exercise::Difference::Line {
+            line,
+            before,
+            expected,
+            got,
+        } => {
+            // Two lines different from the start: the boxes above show it.
+            if before.is_empty() {
+                return t!("alistirma.fark-bastan", satir = line);
+            }
+            // The last few characters are enough to find the place.
+            let chars: Vec<char> = before.chars().collect();
+            let tail: String = if chars.len() > 16 {
+                let mut tail = String::from("…");
+                tail.extend(&chars[chars.len() - 15..]);
+                tail
+            } else {
+                before.clone()
+            };
+            let name = |c: &Option<char>| match c {
+                None => t!("alistirma.fark-satir-sonu").to_string(),
+                Some(' ') => t!("alistirma.fark-bosluk").to_string(),
+                Some('\t') => t!("alistirma.fark-sekme").to_string(),
+                Some(c) => format!("“{c}”"),
+            };
+            t!(
+                "alistirma.fark",
+                satir = line,
+                yazi = tail.as_str(),
+                beklenen = name(expected).as_str(),
+                yazilan = name(got).as_str()
+            )
+        }
+        exercise::Difference::Missing { line } => t!("alistirma.fark-eksik", satir = line),
+        exercise::Difference::Extra { line } => t!("alistirma.fark-fazla", satir = line),
+    }
 }
 
 /// Centers a button's content in the 40 px height its button is given.

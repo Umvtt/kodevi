@@ -2010,3 +2010,20 @@ later starts read the fonts from Windows' memory in about 10 ms.
   - Dikdörtgen: the task now says which sides give "Alan: 12 / Çevre:
     14". Rakamların toplamı: "Pozitif" became "0'dan büyük".
 - **How kept:** the check test now expects the Turkish title.
+
+## D-103 A wrong sample output says where it first differs (2026-12-18)
+
+- **What:** when a sample check fails with a wrong output, the card
+  showed Beklenen and Programın yazdığı and left the comparing to the
+  student. A missing space or comma is hard to see that way.
+  - One sentence under the boxes now names the first difference: the
+    line, the last few characters before it (at most 15, after "…"),
+    and the two characters, with a space, a tab and a line end named in
+    words ("bir boşluk", "satırın bitmesi").
+  - Output that stops early or goes on too long gets its own sentence.
+  - When both outputs are one line and differ from the start ("Çift"
+    and "Tek"), no sentence is added: the boxes already say it.
+  - Hidden checks show no expected output, so they get no sentence.
+- **How kept:** `exercise::first_difference` is a pure function with its
+  own test; the outputs are compared after the same normalizing as the
+  check itself.

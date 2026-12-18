@@ -2,6 +2,10 @@
 
 ## Yayımlanmadı
 
+- **Alıştırmalar:** Bir örneğin çıktısı tutmayınca Kodevi artık ilk
+  farkın yerini söylüyor: hangi satırda, hangi yazıdan sonra, beklenen
+  ve yazılan karakter. Eksik bir boşluk ya da virgül artık gözle
+  aranmıyor.
 - **Alıştırmalar:** Kontrol sırasında program hata verirse artık
   Python'un İngilizce hata adı yerine hata kartındaki Türkçe başlık
   görünüyor (örneğin "'dört' tam sayıya çevrilemez"). Gizli bir kontrol

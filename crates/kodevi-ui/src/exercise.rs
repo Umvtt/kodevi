@@ -349,6 +349,60 @@ pub fn normalize(output: &str) -> String {
     lines.join("\n").trim_end().to_string()
 }
 
+/// Where a wrong output first differs from the expected one, so a missing
+/// space or comma need not be found by eye (D-103).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Difference {
+    /// Line `line` (from 1) differs after `before`, its first characters
+    /// that match. `None` for a character means the line ended there.
+    Line {
+        line: usize,
+        before: String,
+        expected: Option<char>,
+        got: Option<char>,
+    },
+    /// The program stopped writing before line `line`.
+    Missing { line: usize },
+    /// The program wrote line `line`, after the expected output ended.
+    Extra { line: usize },
+}
+
+/// The first difference between two outputs, both already [`normalize`]d.
+pub fn first_difference(expected: &str, got: &str) -> Option<Difference> {
+    if expected == got {
+        return None;
+    }
+    let want: Vec<&str> = expected.split('\n').collect();
+    let have: Vec<&str> = got.split('\n').collect();
+    for (index, (w, h)) in want.iter().zip(&have).enumerate() {
+        if w == h {
+            continue;
+        }
+        let before: String = w
+            .chars()
+            .zip(h.chars())
+            .take_while(|(a, b)| a == b)
+            .map(|(a, _)| a)
+            .collect();
+        let count = before.chars().count();
+        return Some(Difference::Line {
+            line: index + 1,
+            before,
+            expected: w.chars().nth(count),
+            got: h.chars().nth(count),
+        });
+    }
+    if have.len() < want.len() {
+        Some(Difference::Missing {
+            line: have.len() + 1,
+        })
+    } else {
+        Some(Difference::Extra {
+            line: want.len() + 1,
+        })
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -384,6 +438,37 @@ mod tests {
         let unix = good.replace("\r\n", "\n");
         let windows = Exercise::parse(&unix.replace('\n', "\r\n")).unwrap();
         assert!(!windows.gorev.contains('\r'));
+    }
+
+    #[test]
+    fn the_first_difference_is_found() {
+        assert_eq!(first_difference("7", "7"), None);
+        assert_eq!(
+            first_difference("Merhaba, Deniz!", "Merhaba Deniz!"),
+            Some(Difference::Line {
+                line: 1,
+                before: "Merhaba".into(),
+                expected: Some(','),
+                got: Some(' '),
+            })
+        );
+        assert_eq!(
+            first_difference("Alan: 12\nÇevre: 14", "Alan: 12\nÇevre: 144"),
+            Some(Difference::Line {
+                line: 2,
+                before: "Çevre: 14".into(),
+                expected: None,
+                got: Some('4'),
+            })
+        );
+        assert_eq!(
+            first_difference("3\n2\n1\nBaşla!", "3\n2\n1"),
+            Some(Difference::Missing { line: 4 })
+        );
+        assert_eq!(
+            first_difference("9", "9\n9"),
+            Some(Difference::Extra { line: 2 })
+        );
     }
 
     #[test]
