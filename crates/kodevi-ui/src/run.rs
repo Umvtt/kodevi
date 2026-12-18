@@ -95,6 +95,9 @@ pub struct Output {
     pub status: Status,
     /// The program called `input()` and waits.
     pub waiting: bool,
+    /// The line (from 0) of the student's file whose `input()` it waits
+    /// on, when the runner could tell (round 57).
+    pub asking: Option<usize>,
     /// The program has worked hard for a while without printing anything
     /// ([`kodevi_runner::Event::LongRunning`]); cleared when it prints.
     pub long_running: bool,
@@ -120,6 +123,7 @@ impl Default for Output {
             gone: 0,
             status: Status::Idle,
             waiting: false,
+            asking: None,
             long_running: false,
             input: String::new(),
             error: None,

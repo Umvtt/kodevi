@@ -65,7 +65,9 @@ pub fn view<'a>(app: &'a Kodevi, doc: &'a Document) -> Element<'a, Message> {
             };
             let (zoom, pan) = doc.flow.transform();
             let stepping = app.step_here(doc);
-            let active = stepping.and_then(|step| step_node(doc, diagram, step));
+            let active = stepping
+                .and_then(|step| step_node(doc, diagram, step))
+                .or_else(|| app.asking_node(doc));
             let finished = stepping.is_some_and(|s| s.finished);
             let chart = ChartView {
                 layout,
@@ -1706,7 +1708,7 @@ struct ChartView<'a> {
     /// Kontroller: symbols with a note get a quiet badge.
     marks: &'a [kodevi_akis::check::Finding],
     /// Adım adım çalıştır: the symbol about to run, lit (Bitir once the
-    /// program ended).
+    /// program ended). Also the symbol whose `input()` the program waits on.
     active: Option<usize>,
     editable: bool,
     theme: ThemeKind,

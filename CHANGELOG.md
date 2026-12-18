@@ -2,6 +2,9 @@
 
 ## Yayımlanmadı
 
+- **Çıktı:** Program senden bir cevap beklerken, soruyu soran `input()`
+  satırı kodda ve akış diyagramında yanıyor; altta "4. satır senden bir
+  şey yazmanı bekliyor" gibi hangi satır olduğu yazıyor.
 - **Çıktı:** Program çalışırken görünen "Girişi bitir" düğmesi artık
   "Yazacaklarım bitti" diyor; üzerine gelince ne işe yaradığını söylüyor.
 - **Adım adım:** Son adımda yeni gelen ya da değeri değişen değişkenin

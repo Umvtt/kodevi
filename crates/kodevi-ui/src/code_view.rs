@@ -96,6 +96,9 @@ pub struct CodeView<'a, Message> {
     matches: &'a [std::ops::Range<usize>],
     /// The part of a line a crash came from, underlined.
     error: Option<std::ops::Range<usize>>,
+    /// The line whose `input()` the running program waits on: lit, so the
+    /// student sees which line asks.
+    asking: Option<usize>,
     /// A faint line shown while the program is empty: what to do first.
     placeholder: Option<&'a str>,
     on_action: Box<dyn Fn(Action) -> Message + 'a>,
@@ -115,6 +118,7 @@ impl<'a, Message> CodeView<'a, Message> {
             enabled: true,
             matches: &[],
             error: None,
+            asking: None,
             placeholder: None,
             on_action: Box::new(on_action),
         }
@@ -127,6 +131,11 @@ impl<'a, Message> CodeView<'a, Message> {
 
     pub fn error(mut self, error: Option<std::ops::Range<usize>>) -> Self {
         self.error = error;
+        self
+    }
+
+    pub fn asking(mut self, line: Option<usize>) -> Self {
+        self.asking = line;
         self
     }
 
@@ -529,6 +538,32 @@ where
         };
 
         renderer.with_layer(text_area, |r| {
+            // The line that asks for input: a tinted band with a bar at its
+            // start, under the current line and the selections.
+            if let Some(line) = self.asking.filter(|l| (first..last).contains(l)) {
+                let tint = color(p.accent);
+                fill(
+                    r,
+                    Rectangle {
+                        x: text_area.x,
+                        y: line_top(line),
+                        width: text_area.width,
+                        height: m.line_height,
+                    },
+                    Color { a: 0.16, ..tint },
+                );
+                fill(
+                    r,
+                    Rectangle {
+                        x: text_area.x,
+                        y: line_top(line),
+                        width: 3.0,
+                        height: m.line_height,
+                    },
+                    tint,
+                );
+            }
+
             // Current line.
             if selections.len() == 1 && primary.is_empty() && (first..last).contains(&primary_line)
             {
@@ -757,7 +792,9 @@ where
         };
         renderer.with_layer(gutter_area, |r| {
             for line in first..last {
-                let number_color = if line == primary_line {
+                let number_color = if self.asking == Some(line) {
+                    color(p.accent_text)
+                } else if line == primary_line {
                     color(p.text)
                 } else {
                     color(p.muted_text)

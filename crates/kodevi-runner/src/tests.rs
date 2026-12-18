@@ -145,9 +145,13 @@ fn input_waits_for_a_line_and_end_of_input_raises_eof() {
         "ad.py",
         "ad = input('Adın ne? ')\nprint('Merhaba ' + ad)\ninput()\n",
     );
-    let first = wait_for(&mut events, |e| *e == Event::WaitingForInput);
+    let first = wait_for(&mut events, |e| {
+        *e == Event::WaitingForInput { line: Some(1) }
+    });
     run.send_line("Ayşe").unwrap();
-    let between = wait_for(&mut events, |e| *e == Event::WaitingForInput);
+    let between = wait_for(&mut events, |e| {
+        *e == Event::WaitingForInput { line: Some(3) }
+    });
     run.end_input();
     let rest = collect(&mut events);
     let all = [first, between, rest.clone()].concat();
@@ -284,7 +288,11 @@ fn a_program_cannot_fake_a_message() {
         "import sys\nsys.stderr.write('\\x1e0123{\"t\": \"input\"}\\n')\nsys.stderr.write('uyarı\\n')\n",
     );
     let events = collect(&mut events);
-    assert!(!events.contains(&Event::WaitingForInput));
+    assert!(
+        !events
+            .iter()
+            .any(|e| matches!(e, Event::WaitingForInput { .. }))
+    );
     assert!(stderr(&events).contains("uyarı"));
     assert!(stderr(&events).contains("\u{1e}0123"));
     let _ = std::fs::remove_dir_all(dir);
@@ -331,7 +339,7 @@ fn stderr_lines_and_messages_are_split_apart() {
             Event::Stderr("uyarı: ".into()),
             Event::Stderr("dikkat\n".into()),
             Event::Stderr("önce".into()),
-            Event::WaitingForInput,
+            Event::WaitingForInput { line: None },
             Event::Stderr("son".into()),
         ]
     );
@@ -591,7 +599,7 @@ fn stepping_stops_before_every_line_with_its_variables() {
                 }
                 run.step().unwrap();
             }
-            Event::WaitingForInput => run.send_line("Deniz").unwrap(),
+            Event::WaitingForInput { .. } => run.send_line("Deniz").unwrap(),
             Event::Output(text) => printed.push_str(&text),
             other => panic!("unexpected {other:?}"),
         }

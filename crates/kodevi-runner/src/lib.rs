@@ -103,8 +103,10 @@ pub enum Event {
     Output(String),
     /// Text written to stderr that is not a wrapper message.
     Stderr(String),
-    /// The program called `input()` and waits for a line.
-    WaitingForInput,
+    /// The program called `input()` and waits for a line. `line` is the
+    /// line of the student's file that asked (counted from 1), when the
+    /// call came from that file.
+    WaitingForInput { line: Option<u32> },
     /// The program stopped on an unhandled error.
     Error(PythonError),
     /// The program has used the processor for [`Spec::busy_after`] without
@@ -736,8 +738,14 @@ fn message(json: &str) -> Option<Event> {
     struct Kind {
         t: String,
     }
+    #[derive(Deserialize)]
+    struct Input {
+        line: Option<u32>,
+    }
     match serde_json::from_str::<Kind>(json).ok()?.t.as_str() {
-        "input" => Some(Event::WaitingForInput),
+        "input" => serde_json::from_str::<Input>(json)
+            .ok()
+            .map(|input| Event::WaitingForInput { line: input.line }),
         "error" => serde_json::from_str(json).ok().map(Event::Error),
         "step" => serde_json::from_str(json).ok().map(Event::Step),
         _ => None,

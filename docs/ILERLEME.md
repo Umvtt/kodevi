@@ -3708,3 +3708,46 @@ same hard rules and conventions.
   2. Next round: when a program waits for an answer, light the
      `input()` line in the code and the flowchart, so the student sees
      which line is asking.
+
+## Round 57
+
+Started on the owner's standing word (2026-12-18). Built from the round
+56 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [x] The runner now says which line of the student's file called
+      `input()` (the nearest call from that file, so an `input()` inside
+      a function names the line in the function).
+- [x] While the program waits, that line is lit in the code (a tinted
+      band with a bar at its start, its number in the accent colour) and
+      its symbol is lit in the flowchart and in the small flowchart
+      beside the code. The line is brought into view (D-112).
+- [x] The Çıktı panel's status says "4. satır senden bir şey yazmanı
+      bekliyor" when the line is known.
+- [x] Nothing is lit once the text is edited during the run, or when the
+      line is unknown or past the end of the file.
+
+### Not tested (round 57)
+
+- The real runner sends the line (checked by the runner test with real
+  Python), and the app's handling is checked by a test, but no real
+  window was watched while a program waited.
+- The flowchart lighting was seen only in a temporary picture, not in a
+  kept screen; the kept `girdi` screen shows the code view.
+- Bringing the line into view was not seen in a picture.
+- An `input()` inside a function was not tried with real Python.
+
+### Round 57 summary
+
+- **What changed:** the line that asks for an answer is lit.
+- **Simplicity check:** no new button or setting; the same light the
+  step-by-step run uses in the flowchart.
+- **What was removed:** nothing.
+- **Not tested:** see above.
+- **Questions:** none.
+- **Next steps:**
+  1. Owner: hand-test on Windows from docs/TEST-LISTESI.md: run Not
+     hesaplama and look at line 4 while it asks.
+  2. Next round: read the Hata Yardımcısı card as a student for three
+     common first errors (a missing `:`, a wrong indent, a misspelt
+     name): does each say plainly what to change, on which line?

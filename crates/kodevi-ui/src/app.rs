@@ -1427,7 +1427,15 @@ impl Kodevi {
                 app.output.typed("85");
                 app.output.push(Kind::Out, "2. sınav notu: ");
                 app.output.waiting = true;
+                // The second `input()` asks (line 4 of the example).
+                app.output.asking = Some(3);
                 app.output.input = "9".into();
+                app.run_target = app.active_document().map(|doc| RunTarget {
+                    doc: doc.id,
+                    file: PathBuf::from("not-hesaplama.py"),
+                    revision: doc.editor.revision(),
+                    version: None,
+                });
             }
             Screen::Tanitim => {
                 // A first start: an empty program shown as a flowchart.
@@ -3757,9 +3765,11 @@ impl Kodevi {
         match event {
             Event::Output(text) => self.output.push(Kind::Out, &text),
             Event::Stderr(text) => self.output.push(Kind::Err, &text),
-            Event::WaitingForInput => {
+            Event::WaitingForInput { line } => {
                 crate::acilis::mark("program-girdi-bekliyor");
                 self.output.waiting = true;
+                self.output.asking = line.and_then(|l| (l as usize).checked_sub(1));
+                self.show_asking();
                 // The answer is typed under the output.
                 self.bottom_open = true;
                 self.bottom_tab = BottomTab::Cikti;
@@ -5436,6 +5446,71 @@ impl Kodevi {
     pub(crate) fn step_here(&self, doc: &Document) -> Option<&StepView> {
         self.step.as_ref().filter(|s| s.doc == doc.id)
     }
+
+    /// The line of `doc` whose `input()` the running program waits on,
+    /// while the text is still the one that runs.
+    pub(crate) fn asking_line(&self, doc: &Document) -> Option<usize> {
+        if !self.output.waiting {
+            return None;
+        }
+        let target = self.run_target.as_ref()?;
+        if target.doc != doc.id || target.revision != doc.editor.revision() {
+            return None;
+        }
+        self.output
+            .asking
+            .filter(|&line| line < doc.editor.len_lines())
+    }
+
+    /// Brings the line that asks for input into view, in the code or as its
+    /// symbol in the flowchart. While stepping, the step already showed it.
+    fn show_asking(&mut self) {
+        if self.step.is_some() {
+            return;
+        }
+        let Some(doc) = self.active_document() else {
+            return;
+        };
+        let Some(line) = self.asking_line(doc) else {
+            return;
+        };
+        let id = doc.id;
+        match self.mode {
+            Mode::Akis => {
+                let found = doc
+                    .flow
+                    .chart
+                    .as_ref()
+                    .and_then(|chart| chart.node_at_line(line));
+                if let Some((diagram, node)) = found
+                    && let Some(doc) = self.document_mut(id)
+                {
+                    if doc.flow.diagram != diagram {
+                        doc.flow.diagram = diagram;
+                        doc.flow.view = None;
+                    }
+                    doc.flow.reveal(node);
+                }
+            }
+            Mode::Kod => {
+                let size = self.code_size;
+                if let Some(doc) = self.document_mut(id) {
+                    doc.show_line(line, CodeMetrics::new(size));
+                }
+            }
+        }
+    }
+
+    /// The flowchart symbol of the line that asks for input, in the
+    /// diagram on show.
+    pub(crate) fn asking_node(&self, doc: &Document) -> Option<usize> {
+        if doc.flow.stale {
+            return None;
+        }
+        let line = self.asking_line(doc)?;
+        let (diagram, node) = doc.flow.chart.as_ref()?.node_at_line(line)?;
+        (diagram == doc.flow.diagram).then_some(node)
+    }
 }
 
 /// The file name an export suggests: `toplam-akis.png`, or with the
@@ -6050,12 +6125,31 @@ mod tests {
         let generation = sim.app.run_generation;
         let event = |e| Message::RunEvent(generation, e);
         let _ = sim.app.update(event(Event::Output("Adın? ".into())));
-        let _ = sim.app.update(event(Event::WaitingForInput));
+        let _ = sim
+            .app
+            .update(event(Event::WaitingForInput { line: Some(1) }));
         assert!(sim.app.output.waiting);
+        // The line that asks is lit (round 57).
+        let asking = |sim: &Simulator| {
+            let doc = sim.app.active_document().unwrap();
+            sim.app.asking_line(doc)
+        };
+        assert_eq!(asking(&sim), Some(0));
         let _ = sim.app.update(Message::RunInput("Ayşe".into()));
         let _ = sim.app.update(Message::RunInputSubmit);
         assert!(!sim.app.output.waiting);
+        assert_eq!(asking(&sim), None, "the answer ends the asking");
         assert_eq!(sim.app.output.lines.len(), 1, "the answer ends the line");
+        // A line the runner could not tell, or one past the text, lights
+        // nothing.
+        let _ = sim.app.update(event(Event::WaitingForInput { line: None }));
+        assert_eq!(asking(&sim), None);
+        let _ = sim
+            .app
+            .update(event(Event::WaitingForInput { line: Some(9) }));
+        assert_eq!(asking(&sim), None);
+        let _ = sim.app.update(Message::RunInput(String::new()));
+        let _ = sim.app.update(Message::RunInputSubmit);
         let _ = sim.app.update(event(Event::Exited(Exit {
             code: Some(0),
             elapsed: Duration::from_millis(420),

@@ -48,6 +48,7 @@ hakkinda = "Kodevi hakkında"
 [calistir]
 calisiyor = "Çalışıyor…"
 girdi-bekliyor = "Senden bir şey yazmanı bekliyor"
+girdi-bekliyor-satir = "{satir}. satır senden bir şey yazmanı bekliyor"
 bitti = "Program bitti • {sure} sn"
 bitti-satir = "Program bitti."
 hata = "Hata ile bitti • {sure} sn"

@@ -83,7 +83,7 @@ pub fn run_to_end(
                     }
                 }
             }
-            Ok(Event::WaitingForInput) => inputs_wanted += 1,
+            Ok(Event::WaitingForInput { .. }) => inputs_wanted += 1,
             Ok(Event::Error(found)) => error = Some(found),
             Ok(Event::Exited(exit)) => {
                 return Ok(finished(

@@ -2182,3 +2182,22 @@ later starts read the fonts from Windows' memory in about 10 ms.
   Showing the line needs the runner to send it (next round).
 - **How kept:** text only; the field shows only while a real program
   runs, so no kept screen has it.
+
+## D-112 The line that asks for an answer is lit (2026-12-18)
+
+- **What:** when a program waited for an answer, only the printed
+  question said what was asked. In a program with several `input()`
+  lines the student could not see which line was asking, and in the
+  flowchart nothing showed it.
+- **Now:** the runner sends the line of the student's file that called
+  `input()` (the nearest such call, so one inside a function names its
+  own line). While the program waits, that line has a tinted band and a
+  bar at its start in the code, its symbol gets the step light in the
+  flowchart and in the small flowchart, and it is brought into view. The
+  Çıktı status says "{n}. satır senden bir şey yazmanı bekliyor".
+- **Why this shape:** the same light as Adım adım, so there is one sign
+  for "this line is running now". Nothing is lit once the text changes
+  during the run, because the lines may no longer match.
+- **How kept:** the `girdi` screen (line 4 lit); a runner test checks
+  the line numbers with real Python; an app test checks when the line is
+  lit and when it is not.

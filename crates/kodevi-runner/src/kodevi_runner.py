@@ -194,7 +194,14 @@ def main():
         if prompt != "" and not checking:
             sys.stdout.write(str(prompt))
         sys.stdout.flush()
-        send("input")
+        # Which line of the student's file asked, so Kodevi can light it.
+        frame = sys._getframe(1)
+        while frame is not None and frame.f_code.co_filename != path:
+            frame = frame.f_back
+        if frame is None:
+            send("input")
+        else:
+            send("input", line=frame.f_lineno)
         line = sys.stdin.readline()
         if not line:
             raise EOFError("EOF when reading a line")

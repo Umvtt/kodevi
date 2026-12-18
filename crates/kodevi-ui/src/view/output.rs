@@ -32,9 +32,13 @@ pub fn status(app: &Kodevi) -> Option<Element<'static, Message>> {
     }
     let (label, tint) = match app.output.status {
         Status::Idle => return None,
-        Status::Running if app.output.waiting => {
-            (t!("calistir.girdi-bekliyor").to_string(), p.accent_text)
-        }
+        Status::Running if app.output.waiting => match app.output.asking {
+            Some(line) => (
+                t!("calistir.girdi-bekliyor-satir", satir = line + 1).to_string(),
+                p.accent_text,
+            ),
+            None => (t!("calistir.girdi-bekliyor").to_string(), p.accent_text),
+        },
         Status::Running => (t!("calistir.calisiyor").to_string(), p.muted_text),
         Status::Finished(time) => (t!("calistir.bitti", sure = seconds(time)), p.success),
         Status::Failed(time) => (t!("calistir.hata", sure = seconds(time)), p.error),

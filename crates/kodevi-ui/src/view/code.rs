@@ -26,7 +26,8 @@ pub fn view<'a>(app: &'a Kodevi, doc: &'a Document) -> Element<'a, Message> {
     .placeholder(t!("kod.bos"))
     .enabled(app.confirm.is_none() && app.palette.is_none())
     .matches(matches)
-    .error(app.crash_range(doc));
+    .error(app.crash_range(doc))
+    .asking(app.asking_line(doc));
     let mut parts = column![];
     let bar = crate::find::view(app);
     let has_bar = bar.is_some();
@@ -97,7 +98,10 @@ fn preview<'a>(app: &'a Kodevi, doc: &'a Document) -> Option<Element<'a, Message
         ));
     }
     let chart = doc.flow.chart.as_ref()?;
-    let line = doc.editor.line_of(doc.editor.selections().primary().head);
+    // While the program waits for an answer, the line that asks is shown.
+    let line = app
+        .asking_line(doc)
+        .unwrap_or_else(|| doc.editor.line_of(doc.editor.selections().primary().head));
     let (diagram_index, node) = match chart.node_at_line(line) {
         Some((d, n)) => (d, Some(n)),
         None => (0, None),
