@@ -2343,9 +2343,55 @@ Started on the owner's standing word (2026-12-18). Built from the round
 27 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
 same hard rules and conventions.
 
-- [ ] Keyboard look-over: go through the start screen, Kod, Akış
+- [x] Keyboard look-over: go through the start screen, Kod, Akış
       diyagramı, the side panels and the dialogs with only the Tab key,
       and list where the focused thing is not clearly marked or the
-      order does not make sense.
-- [ ] Fix the listed problems, smallest change first.
-- [ ] Pictures, TEST-LISTESI, CHANGELOG and the round 28 summary.
+      order does not make sense. Found:
+      - Buttons cannot take the keyboard in iced 0.14, so Tab only moves
+        between text fields. This was already known (D-060, D-088): the
+        button actions are in the command list (F1), and question boxes
+        answer to Enter and Esc. A button that can take the keyboard
+        would need a new widget of our own; left for later.
+      - The start screen's rename field had the plain look, without the
+        coloured ring that every other text field shows while typing.
+      - The Python Rehberi could not be used without the mouse: opening
+        it with Ctrl+Shift+R left the keyboard in the code, and Enter in
+        its search field did nothing.
+      - All other text fields (find and replace, Satıra git, the command
+        list, Hızlı dene, the answer field, the flowchart's forms, the
+        top-bar rename) have the ring and do something on Enter.
+- [x] Fix the listed problems, smallest change first: the rename field
+      has the same ring as the others; opening the Rehber puts the
+      keyboard in its search field, and Enter opens the first match. A
+      test drives this with keys only.
+- [x] Pictures, TEST-LISTESI, CHANGELOG and the round 28 summary.
+
+### Not tested (round 28)
+
+- Only with the simulated keyboard in the tests and self-rendered
+  pictures. Whether the Rehber's search field really gets the keyboard
+  in a real window on Windows was not tried by hand.
+- No picture shows the start screen while a name is being changed, so
+  the rename field's new ring was not seen in a picture; it uses the
+  same look as the other fields, which were.
+
+### Round 28 summary
+
+**What changed:** the Python Rehberi works from the keyboard (Ctrl+Shift+R,
+type, Enter), and the start screen's rename field shows the same
+coloured ring as every other field.
+
+**Simplicity check:** nothing new to press; same number of things on
+each screen; fits 1366×768 at 100 % and 125 %.
+
+**What was removed:** nothing.
+
+**Not tested (round 28):** see "Not tested (round 28)" above.
+
+**Questions:** none.
+
+**Next steps I'd suggest:**
+1. Hand-test 0.1.7 on a school PC with docs/TEST-LISTESI.md (owner).
+2. Wording look-over: read every button, title and message on the start
+   screen, Kod, Akış diyagramı, the side panels and the dialogs, and
+   shorten anything long or technical so a 12-year-old understands it.

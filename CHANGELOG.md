@@ -2,6 +2,11 @@
 
 ## Yayımlanmadı
 
+- **Klavyeyle Python Rehberi:** Ctrl+Shift+R ile açılan Python Rehberi
+  artık hemen aramaya hazır; Enter ilk sonucu açıyor.
+- **Ad değiştirirken belli olan alan:** Başlangıç ekranında bir programın
+  adını değiştirirken yazı alanı artık diğer alanlar gibi renkli bir
+  çerçeveyle gösteriliyor.
 - **Görünür işaret kutuları:** Boş işaret kutularının kenarı artık her
   temada, özellikle Yüksek Kontrast'ta, açıkça görünüyor.
 - **Yakınlaştırma düğmelerinin üstüne taşmayan diyagram:** Akış

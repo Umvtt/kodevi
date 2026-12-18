@@ -25,13 +25,15 @@ pub fn view(app: &Kodevi) -> Element<'_, Message> {
 fn list(app: &Kodevi) -> Element<'_, Message> {
     let m = metrics();
     let p = style::palette(app.theme);
+    let found = search(&app.guide_query);
+    // Enter opens the first match, so the guide works from the keyboard.
     let field = text_input(t!("rehber.yer-tutucu"), &app.guide_query)
         .id(input_id())
         .on_input(Message::GuideQuery)
+        .on_submit_maybe(found.first().map(|&first| Message::GuideShow(first)))
         .size(m.ui_font_size)
         .padding([m.space(1) + 2.0, m.space(2)])
         .style(style::search_field(app.theme));
-    let found = search(&app.guide_query);
     let mut rows = column![].spacing(2.0);
     if found.is_empty() {
         rows = rows.push(

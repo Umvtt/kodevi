@@ -1953,6 +1953,11 @@ impl Kodevi {
                 } else {
                     Some(panel)
                 };
+                // The Rehber opens ready to search, so it works without the
+                // mouse (Enter then opens the first match).
+                if self.panel == Some(Panel::Rehber) && self.guide_entry.is_none() {
+                    return iced::widget::operation::focus(crate::view::guide::input_id());
+                }
             }
             Message::OpenExample(index) => {
                 if let Some(doc) = self.documents.iter().find(|d| d.example == Some(index)) {
@@ -6838,6 +6843,30 @@ mod tests {
         assert!(app.presenting.is_none());
         assert_eq!(app.code_size, normal);
         assert_eq!(app.panel, Some(Panel::Rehber));
+    }
+
+    #[test]
+    fn the_rehber_opens_ready_to_search_and_enter_shows_the_first_match() {
+        use crate::snapshot::simulator::Simulator;
+        use iced::keyboard::{Key, Modifiers, key};
+
+        let mut sim = Simulator::new(Kodevi::new(ThemeKind::Gece));
+        sim.ctrl("n");
+        sim.kod_modu();
+        let id = sim.app.documents[0].id;
+        sim.key(
+            Key::Character("r".into()),
+            Modifiers::CTRL | Modifiers::SHIFT,
+            None,
+        );
+        assert_eq!(sim.app.panel, Some(Panel::Rehber));
+        // Typing goes to the search field, not to the code.
+        sim.type_text("range");
+        assert_eq!(sim.app.guide_query, "range");
+        assert_eq!(sim.app.document(id).unwrap().editor.rope().to_string(), "");
+        sim.key(Key::Named(key::Named::Enter), Modifiers::empty(), None);
+        let first = crate::guide::search("range")[0];
+        assert_eq!(sim.app.guide_entry, Some(first));
     }
 
     #[test]

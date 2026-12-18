@@ -211,6 +211,8 @@ fn programs(app: &Kodevi, columns: usize) -> Element<'_, Message> {
                     .size(m.ui_font_size + 1.0)
                     .padding(m.space(2))
                     .width(Fill)
+                    // Like every other text field: a clear ring while typing.
+                    .style(style::search_field(app.theme))
                     .into(),
                 None => button(
                     text(program.name.as_str())
