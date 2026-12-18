@@ -79,9 +79,13 @@ fn start(app: &Kodevi, wide: bool) -> Element<'_, Message> {
         text(t!("baslangic.baslik"))
             .size(m.title_font_size + 6.0)
             .font(fonts::UI_SEMIBOLD),
-        text(t!("baslangic.alt-baslik"))
-            .size(m.ui_font_size + 2.0)
-            .style(style::text_color(color(p.muted_text))),
+        text(if app.home.is_empty() {
+            t!("baslangic.alt-baslik-ilk")
+        } else {
+            t!("baslangic.alt-baslik")
+        })
+        .size(m.ui_font_size + 2.0)
+        .style(style::text_color(color(p.muted_text))),
     ]
     .spacing(m.space(1))
     .width(Fill);

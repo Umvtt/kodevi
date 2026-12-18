@@ -3523,3 +3523,39 @@ same hard rules and conventions.
      student: is it clear what to press first, and do the example cards
      say what each one teaches?
 
+## Round 52
+
+Started on the owner's standing word (2026-12-18). Built from the round
+51 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [x] Read the start page as a first-time student, in a picture made
+      with no programs. The first line asked to continue where they
+      left off, and nothing pointed to the examples (D-107).
+- [x] With no programs, the first line and the empty Programlarım text
+      point to the examples and name the first one to open.
+- [x] Every example card line now says what the example teaches, in one
+      short form; the titles already say what the programs do.
+- [x] Looked at the empty start page and the kept `baslangic` screen.
+
+### Not tested (round 52)
+
+- Only on self-rendered pictures; not shown to a student.
+- The empty-page text is one long line at 1366×768; at other sizes it
+  wraps, which I did not look at.
+
+### Round 52 summary
+
+- **What changed:** a first-time student is told where to start, and the
+  example cards say what each one teaches.
+- **Simplicity check:** text only; no new button or badge.
+- **What was removed:** "kaldığın yerden devam et" for students with
+  nothing to continue.
+- **Not tested:** see above.
+- **Questions:** none.
+- **Next steps:**
+  1. Owner: hand-test on Windows from docs/TEST-LISTESI.md with a new
+     Windows user, so Programlarım is empty.
+  2. Next round: read the Ayarlar (settings) panel as a student: is
+     every setting clear, and does each one show its effect right away?
+

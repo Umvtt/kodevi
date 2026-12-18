@@ -42,6 +42,7 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 ## Başlangıç
 
 - [ ] Logoya bas: Başlangıç açılmalı; Programlarım'da kaydettiğin programlar en yenisi başta, küçük akış resimleriyle görünmeli.
+- [ ] Hiç programı olmayan yeni bir Windows kullanıcısıyla Kodevi'yi aç: "Merhaba!" altında örneklerle başlaman söylenmeli, Programlarım'da ilk açılacak örnek yazmalı; örnek kartlarının altında ne öğrettikleri yazmalı.
 - [ ] Bir programın kalemine bas, yeni ad yaz, Enter: Belgeler\Kodevi içindeki dosyanın adı da değişmeli.
 - [ ] Bir programın çöp kutusuna bas: önce soru çıkmalı; Vazgeç programı bırakmalı, Sil listeden kaldırmalı.
 - [ ] Alıştırmalar kartı alıştırma listesini, Hatalarım kartı Hata Defteri'ni açmalı.

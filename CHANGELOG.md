@@ -2,6 +2,10 @@
 
 ## Yayımlanmadı
 
+- **Başlangıç:** Henüz programı olmayan öğrenciye "kaldığın yerden devam
+  et" yerine örneklerle başlaması söyleniyor ve ilk açılacak örnek
+  gösteriliyor. Örnek kartlarının altındaki satır artık her örneğin ne
+  öğrettiğini aynı biçimde söylüyor.
 - **Komut listesi (F1):** En uygun komut artık en üstte: "ara" önce
   Dosyada bul'u, "geri" önce Geri al'ı gösteriyor. Türkçe harfsiz yazmak
   da işe yarıyor ("calistir"). "başlat", "kayıt", "koyu", "yakınlaştır",

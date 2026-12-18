@@ -2097,3 +2097,19 @@ later starts read the fonts from Windows' memory in about 10 ms.
   added, renamed or removed. With nothing typed the list is unchanged.
 - **How kept:** a test checks the first result for ten Turkish words.
 
+## D-107 The start page speaks to a first-time student (2026-12-18)
+
+- **What:** on a first start, with no programs yet, the start page said
+  "Yeni bir program yaz ya da kaldığın yerden devam et", though there is
+  nothing to go back to, and nothing pointed to the examples.
+  - With no programs, the line under "Merhaba!" now says to write a new
+    program or start with one of the examples below.
+  - The empty Programlarım text now names the first example to open and
+    run, then says where programs are kept.
+- The example cards mixed what a program does ("Ortalama ve harf notu
+  bul.") with what it teaches ("İç içe iki döngü."). The title already
+  says what it does, so every card line now names what it teaches, in
+  the same short form ("input, if, elif ve else ile karar verme.").
+- **How kept:** text only; the kept `baslangic` screen (with programs)
+  shows the new card lines.
+
