@@ -2414,6 +2414,10 @@ impl Kodevi {
                 if self.palette.is_some() {
                     return self.update_inner(Message::PaletteClose);
                 }
+                if self.menu {
+                    self.menu = false;
+                    return Task::none();
+                }
                 if self.bar.take().is_some() {
                     return crate::code_view::focus_editor();
                 }
@@ -2423,6 +2427,11 @@ impl Kodevi {
                     return self.update_inner(Message::TogglePresentation);
                 }
                 if self.mode == Mode::Akis && self.active_document().is_some() {
+                    // The save card and a Hazır kalıp close first, like
+                    // their Vazgeç; the form under a kalıp stays open.
+                    if self.flow.export.take().is_some() || self.flow.template.take().is_some() {
+                        return Task::none();
+                    }
                     if self.flow.form.take().is_some() {
                         self.flow.ask_delete = false;
                         if matches!(self.flow.pick, Pick::Slot(_)) {
@@ -5432,6 +5441,25 @@ mod tests {
         assert!(app.notice.as_ref().is_some_and(|n| n.error));
         assert!(app.documents.is_empty());
         std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn escape_closes_the_menu_and_the_flowchart_cards() {
+        use crate::snapshot::simulator::Simulator;
+        use iced::keyboard::{Key, Modifiers, key};
+
+        let mut sim = Simulator::new(Kodevi::new(ThemeKind::Gece));
+        let esc =
+            |sim: &mut Simulator| sim.key(Key::Named(key::Named::Escape), Modifiers::empty(), None);
+        let _ = sim.app.update(Message::OpenExample(0));
+        let _ = sim.app.update(Message::Menu(true));
+        esc(&mut sim);
+        assert!(!sim.app.menu, "Esc closes the ☰ menu");
+
+        let _ = sim.app.update(Message::Flow(FlowMessage::ExportOpen));
+        assert!(sim.app.flow.export.is_some());
+        esc(&mut sim);
+        assert!(sim.app.flow.export.is_none(), "Esc closes the save card");
     }
 
     #[test]

@@ -2688,3 +2688,55 @@ same hard rules and conventions.
   2. Next round: a keyboard look-over. Try every screen with only the
      keyboard (Tab, Enter, Esc, the shortcuts in F1) and fix any place
      where a key does nothing or does something surprising.
+
+## Round 34
+
+Started on the owner's standing word (2026-12-18). Built from the round
+33 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [x] Keyboard look-over: list every shortcut and what Enter and Esc do
+      on each screen. Read `shortcut`, `escape` and the Escape and
+      ConfirmEnter handlers in app.rs. Every question box (also the
+      tour and Hakkında) answers Enter and Esc; the palette, find bar,
+      Satıra git, rename fields, Sunum and the flowchart form close with
+      Esc; F1, F3, F5, F10, F11 and the Ctrl shortcuts match by Latin
+      letter, so Turkish Q and F keyboards work the same.
+- [x] Find keys that do nothing or something surprising. Found: Esc did
+      nothing on the ☰ menu, and in the flowchart Esc dropped the picked
+      symbol but left the save card (Resim / PDF olarak kaydet) open.
+      With a Hazır kalıp open, Esc closed the whole chooser instead of
+      going back to the list, unlike its Vazgeç.
+- [x] Fix them, smallest change first. Esc now closes the ☰ menu (after
+      the palette, before the find bar), and in the flowchart it closes
+      the save card or the kalıp first, the same as their Vazgeç. Test
+      `escape_closes_the_menu_and_the_flowchart_cards`. Left as it is on
+      purpose: Esc does not close a side panel (Ayarlar, Hatalarım,
+      Rehber, Alıştırmalar), because Esc in the code is also used to drop
+      extra cursors and a panel vanishing then would surprise more.
+- [x] TEST-LISTESI, CHANGELOG and the round 34 summary.
+
+### Not tested (round 34)
+
+- The keys were checked with the app's key simulator in tests, not on a
+  real Windows keyboard. Whether Windows sends Esc to Kodevi while the ☰
+  menu is open was not checked by hand.
+- Buttons can't take the keyboard focus in iced 0.14, so moving between
+  buttons with Tab is still not possible; that is a limit of the
+  library, not changed here.
+
+### Round 34 summary
+
+- **What changed:** Esc closes the ☰ menu and the flowchart save card;
+  with a Hazır kalıp open it goes back to the list.
+- **Simplicity check:** no new buttons; one more way out for a key
+  students already press to "get out".
+- **What was removed:** nothing.
+- **Not tested:** see above.
+- **Questions:** none.
+- **Next steps:**
+  1. Owner: hand-test on Windows from docs/TEST-LISTESI.md.
+  2. Next round: an empty and odd input look-over. Run each example and
+     exercise check with empty input, a very long line and Turkish
+     letters, and make sure every message Kodevi shows still reads well
+     and nothing overflows its card.

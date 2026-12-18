@@ -2,6 +2,9 @@
 
 ## Yayımlanmadı
 
+- **Esc tuşu:** ☰ menüsünü ve akış diyagramının kaydetme kartını artık Esc
+  kapatıyor. Hazır kalıplardan birine bakarken Esc, Vazgeç gibi listeye
+  geri döndürüyor.
 - **Daha sade sözler:** Komut listesinde "Akış diyagramını dışa aktar"
   artık "Akış diyagramını resim ya da PDF olarak kaydet" diyor. Faktöriyel
   örneğinin açıklaması ve iki hata kartı "özyineleme" ve "kodlama" yerine
