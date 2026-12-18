@@ -2636,3 +2636,55 @@ fits 1366×768 at 100 % and 125 %.
 2. Words look-over: read every message, hint and error text in
    locales/tr.toml once more for words a 12-year-old might not know,
    and replace them with plainer ones.
+
+## Round 33
+
+Started on the owner's standing word (2026-12-18). Built from the round
+32 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [x] Words look-over: read every message, hint and error text in
+      locales/tr.toml once more and list words a 12-year-old might not
+      know. Also read the error card rules (rules/) for the same words.
+      Found: "dışa aktar" (command list), "özyineleme" (Faktöriyel
+      example), "Özyinelemeli" first in the RecursionError card and
+      "kodlama" in the generic UnicodeDecodeError card. Kept on purpose:
+      school words (girinti, değişken, fonksiyon, parametre, metot,
+      modül), file format names (PNG, PDF, SVG, each with a plain line
+      under it), "panoya kopyala" (Windows' own words) and the rare
+      generic cards about bytes and weak references, which a beginner
+      almost never meets.
+- [x] Replace them with plainer words, smallest change first.
+      komut.disa-aktar is now "Akış diyagramını resim ya da PDF olarak
+      kaydet" (the command list still finds it by "dışa aktar");
+      ornek.faktoriyel-aciklama is "Döngüyle ve kendini çağıran
+      fonksiyonla." (kept to two lines like the other example cards);
+      RecursionError puts "Kendini çağıran" first and
+      "özyinelemeli" in brackets, like the specific rule already did;
+      UnicodeDecodeError says "biçim" like the specific UTF-8 rule.
+- [x] TEST-LISTESI, CHANGELOG and the round 33 summary.
+
+### Not tested (round 33)
+
+- The new words were only seen in the software-rendered pictures and
+  the automatic tests, not in a real window on Windows.
+- Whether a 12-year-old really finds the new words plainer: only the
+  owner or a student can tell.
+
+### Round 33 summary
+
+- **What changed:** four texts use plainer words (command list entry,
+  Faktöriyel example line, two error cards). The command list also
+  answers to "dışa aktar", so the old word still finds it.
+- **Simplicity check:** no new buttons or screens; the texts are shorter
+  or say what happens ("resim ya da PDF olarak kaydet") instead of a
+  technical verb.
+- **What was removed:** the words "dışa aktar" (from what the student
+  reads), "özyineleme" as a first word, and "kodlama" from one card.
+- **Not tested:** see above.
+- **Questions:** none.
+- **Next steps:**
+  1. Owner: hand-test on Windows from docs/TEST-LISTESI.md.
+  2. Next round: a keyboard look-over. Try every screen with only the
+     keyboard (Tab, Enter, Esc, the shortcuts in F1) and fix any place
+     where a key does nothing or does something surprising.

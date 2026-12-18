@@ -219,7 +219,7 @@ pub fn commands(app: &Kodevi) -> Vec<Entry> {
                 entry(
                     t!("komut.disa-aktar"),
                     "",
-                    "png pdf svg resim kaydet ödev",
+                    "png pdf svg resim kaydet ödev dışa aktar",
                     Message::Flow(FlowMessage::ExportOpen),
                 ),
                 entry(

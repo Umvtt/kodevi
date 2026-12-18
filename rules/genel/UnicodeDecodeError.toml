@@ -5,6 +5,6 @@ generic = true
 exception = "UnicodeDecodeError"
 title = "Dosyadaki harfler okunamadı"
 ne_oldu = "{satir}. satırda bir dosya okunurken bazı karakterler çözülemedi."
-neden = "Dosya, okunduğu kodlamadan farklı bir kodlamayla kaydedilmiş; Türkçe harfler buna en sık yol açar."
+neden = "Dosya, Python'un okumaya çalıştığı biçimden başka bir biçimde kaydedilmiş; buna en sık Türkçe harfler yol açar."
 ne_yapmali = ["Dosyayı `open(ad, encoding=\"utf-8\")` ile aç.", "Olmazsa `encoding=\"cp1254\"` (Windows Türkçe) dene."]
 ornek = "veri = 'şeker'.encode('utf-8')\nprint(veri.decode('ascii'))\n"

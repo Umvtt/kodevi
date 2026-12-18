@@ -2,6 +2,10 @@
 
 ## Yayımlanmadı
 
+- **Daha sade sözler:** Komut listesinde "Akış diyagramını dışa aktar"
+  artık "Akış diyagramını resim ya da PDF olarak kaydet" diyor. Faktöriyel
+  örneğinin açıklaması ve iki hata kartı "özyineleme" ve "kodlama" yerine
+  günlük sözler kullanıyor.
 - **Geri al düğmesi:** Akış diyagramında geri alınacak bir şey yokken geri al
   oku Gece temasında artık kaybolmuyor, Yüksek Kontrast'ta da açık gibi
   görünmüyor; diğer kapalı düğmeler gibi soluk.
