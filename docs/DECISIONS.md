@@ -2812,3 +2812,12 @@ later starts read the fonts from Windows' memory in about 10 ms.
   code that can't be read say "Python kodun bir satırını okuyamıyor",
   like the general card "Python bu satırı okuyamadı". "Yazım hatası" is
   left only where it means a misspelt name (and the Bul box's pattern).
+
+## D-155 The guide finds loop entries by everyday words (2026-12-19)
+
+- **Found while searching the Rehber as a student:** phrases like "kaç
+  kere", "sonsuz döngü", "atla" or "listeyi dolaş" found nothing, and
+  "kaç kez" found `count`.
+- **Now:** `for`, `while`, `range`, `continue`, `type` and `print` have
+  those phrases in `aranan`; a test keeps each finding its entry first.
+  `while` also says what to do when the loop never ends: press Durdur.

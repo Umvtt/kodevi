@@ -5228,3 +5228,38 @@ same hard rules and conventions.
      Hatalarım after a few mistakes and read the group names.
   2. Next round: read the Rehber (the guide) as a student looking up
      `while` and `range`, and fix what is unclear.
+
+## Round 100
+
+Started on the owner's standing word (2026-12-19). Built from the round
+99 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [x] Read the Rehber's `for`, `while`, `range` and `break` entries as a
+      student. Clear, with examples and their output.
+- [x] Searched the guide with 48 everyday phrases. Most found the right
+      entry; these found nothing or the wrong one: "kaç kere", "kaç kez"
+      (gave `count`), "1'den 10'a", "sonsuz döngü", "döngü bitmiyor",
+      "tekrar et", "atla", "sıradakine geç", "listeyi dolaş", "metin mi
+      sayı mı", "yan yana yaz". Each now finds its entry first (D-155).
+- [x] `while` said a loop with no way out never ends, but not what to do
+      then. It now adds "öyle olursa Durdur'a bas."
+
+### Not tested (round 100)
+
+- Checked with a search test and a preview picture of the `while` entry,
+  not in a real window.
+
+### Round 100 summary
+
+- **What changed:** more everyday search words in the guide; one added
+  sentence for `while`.
+- **Simplicity check:** words only; nothing added to the screen.
+- **What was removed:** nothing.
+- **Not tested:** see above.
+- **Questions:** none.
+- **Next steps:**
+  1. Owner: hand-test on Windows from docs/TEST-LISTESI.md: search the
+     Rehber for "kaç kere" and "sonsuz döngü".
+  2. Next round: read the Adım adım (step by step) view as a student
+     going through a loop, and fix what is unclear.

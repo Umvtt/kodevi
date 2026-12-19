@@ -279,4 +279,21 @@ mod tests {
         }
         assert!(problems.is_empty(), "{}", problems.join("\n"));
     }
+
+    /// Everyday words a student types for loops find the right entry
+    /// first (D-155).
+    #[test]
+    fn everyday_loop_words_find_their_entry() {
+        let first = |q: &str| search(q).first().map(|&i| entries()[i].ad.as_str());
+        assert_eq!(first("kaç kere"), Some("range"));
+        assert_eq!(first("kaç kez"), Some("range"));
+        assert_eq!(first("1'den 10'a"), Some("range"));
+        assert_eq!(first("sonsuz döngü"), Some("while"));
+        assert_eq!(first("döngü bitmiyor"), Some("while"));
+        assert_eq!(first("atla"), Some("continue"));
+        assert_eq!(first("listeyi dolaş"), Some("for"));
+        assert_eq!(first("metin mi sayı mı"), Some("type"));
+        assert_eq!(first("yan yana yaz"), Some("print"));
+        assert!(search("tekrar et").len() >= 2);
+    }
 }

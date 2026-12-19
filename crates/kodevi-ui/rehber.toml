@@ -65,7 +65,7 @@ Tek
 
 [[madde]]
 ad = "for"
-aranan = ["döngü", "tekrarla", "her biri"]
+aranan = ["döngü", "tekrarla", "her biri", "tekrar et", "her eleman", "listeyi dolaş"]
 tur = "anahtar kelime"
 kullanim = "for eleman in dizi:"
 ozet = "Bir dizinin her elemanı için aynı satırları tekrarlar."
@@ -82,11 +82,11 @@ armut
 
 [[madde]]
 ad = "while"
-aranan = ["döngü", "tekrarla", "sürece"]
+aranan = ["döngü", "tekrarla", "sürece", "sonsuz döngü", "döngü bitmiyor", "tekrar et"]
 tur = "anahtar kelime"
 kullanim = "while koşul:"
 ozet = "Koşul doğru olduğu sürece tekrarlar."
-aciklama = "Koşulu bir gün yanlış yapacak bir satır olmazsa döngü hiç bitmez."
+aciklama = "Koşulu bir gün yanlış yapacak bir satır olmazsa döngü hiç bitmez; öyle olursa Durdur'a bas."
 ornek = '''
 sayac = 3
 while sayac > 0:
@@ -121,6 +121,7 @@ cikti = '''
 
 [[madde]]
 ad = "continue"
+aranan = ["atla", "sıradakine geç", "bu turu geç"]
 tur = "anahtar kelime"
 kullanim = "continue"
 ozet = "Bu turu bırakıp döngünün sonraki turuna geçer."
@@ -563,7 +564,7 @@ cikti = '''
 
 [[madde]]
 ad = "print"
-aranan = ["yazdır", "ekrana yaz", "göster", "çıktı"]
+aranan = ["yazdır", "ekrana yaz", "göster", "çıktı", "yan yana yaz", "alt satıra geç"]
 tur = "fonksiyon"
 kullanim = "print(değer, ...)"
 ozet = "Ekrana yazı ya da değer yazar."
@@ -747,7 +748,7 @@ cikti = '''
 
 [[madde]]
 ad = "range"
-aranan = ["aralık", "sayı dizisi"]
+aranan = ["aralık", "sayı dizisi", "kaç kez", "kaç kere", "1'den 10'a kadar"]
 tur = "fonksiyon"
 kullanim = "range(başlangıç, bitiş, adım)"
 ozet = "Sayı dizisi üretir; bitiş sayısı diziye dahil değildir."
@@ -765,6 +766,7 @@ cikti = '''
 
 [[madde]]
 ad = "type"
+aranan = ["türü ne", "metin mi sayı mı"]
 tur = "fonksiyon"
 kullanim = "type(değer)"
 ozet = "Bir değerin türünü söyler."

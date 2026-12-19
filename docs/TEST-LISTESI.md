@@ -248,3 +248,4 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 - [ ] Bir programda `if` yerine `If` yaz ve çalıştır: kart "'If' değil, 'if'" demeli; Düzelt'e bas, satır `if` olmalı.
 - [ ] `Print("Merhaba")` yaz ve çalıştır: kart "'Print' değil, 'print'" demeli; Düzelt'e bas, satır `print("Merhaba")` olmalı.
 - [ ] Birkaç hata yaptıktan sonra Hatalarım'ı aç: gruplar "Python'un okuyamadığı satırlar" ve "Program çalışırken çıkan hatalar" olmalı.
+- [ ] Rehber'de "kaç kere" ve "sonsuz döngü" ara: ilk sonuç sırayla range ve while olmalı; while maddesi Durdur'u anmalı.

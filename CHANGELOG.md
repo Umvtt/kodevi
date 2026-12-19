@@ -2,6 +2,9 @@
 
 ## Yayımlanmadı
 
+- **Rehber:** "kaç kere", "sonsuz döngü", "atla" gibi gündelik sözlerle
+  arayınca doğru madde çıkıyor; `while` maddesi döngü bitmezse Durdur'a
+  basmayı söylüyor.
 - **Hata Defteri:** Gruplar "Python'un okuyamadığı satırlar" ve "Program
   çalışırken çıkan hatalar" diye adlandırıldı; "yazım hatası" artık
   yalnızca yanlış yazılmış bir ad için kullanılıyor.
