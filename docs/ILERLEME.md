@@ -4167,3 +4167,33 @@ same hard rules and conventions.
   2. Next round: read the "Son çalışan sürüme dön" (go back to the last
      version that ran) dialog as a student: is it clear what it restores
      and that nothing is lost?
+
+## Round 70
+
+Started on the owner's standing word (2026-12-19). Built from the round
+69 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [x] Read "Son çalışan sürüme dön" as a student: it names the file,
+      when it last ran without an error, how many lines change, and that
+      Ctrl+Z undoes it.
+- [x] The red "-" and green "+" lines were not explained. The text now
+      says red lines go and green lines come back (D-125).
+
+### Not tested (round 70)
+
+- Seen in the `son-calisan` picture only.
+
+### Round 70 summary
+
+- **What changed:** half a sentence in one dialog.
+- **Simplicity check:** nothing added to the dialog's layout.
+- **What was removed:** nothing.
+- **Not tested:** see above.
+- **Questions:** none.
+- **Next steps:**
+  1. Owner: hand-test on Windows from docs/TEST-LISTESI.md: break a line
+     and go back to the last version that ran.
+  2. Next round: read the Tüm komutlar (F1) list as a student: does each
+     command's name say what it does, and are the most useful ones easy
+     to find?

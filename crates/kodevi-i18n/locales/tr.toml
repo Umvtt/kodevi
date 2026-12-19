@@ -301,7 +301,7 @@ daha-fazla = "Örnek ve daha fazlası Python Rehberi'nde (☰ menüsünde)."
 
 [surum]
 baslik = "Son çalışan sürüme dön"
-metin = "{ad} en son {zaman} hatasız çalıştı. O sürüme dönersen {sayi} satır değişir. Fikrini değiştirirsen Ctrl+Z ile geri alabilirsin."
+metin = "{ad} en son {zaman} hatasız çalıştı. O sürüme dönersen {sayi} satır değişir: kırmızı (-) satırlar gider, yeşil (+) satırlar gelir. Fikrini değiştirirsen Ctrl+Z ile geri alabilirsin."
 uygula = "O sürüme dön"
 yok = "Bu dosyanın hatasız çalışmış eski bir sürümü yok. Dosya her çalıştığında Kodevi son 20 sürümü saklar."
 donuldu = "Son çalışan sürüme dönüldü. Geri almak için Ctrl+Z."

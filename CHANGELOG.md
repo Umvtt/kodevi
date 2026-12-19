@@ -2,6 +2,8 @@
 
 ## Yayımlanmadı
 
+- **Son çalışan sürüme dön:** Pencere, kırmızı (-) satırların gideceğini
+  ve yeşil (+) satırların geleceğini söylüyor.
 - **İz tablosu:** Tablonun üstünde, her sıranın o satır çalışmadan
   önceki değerleri gösterdiği yazıyor.
 - **Adım adım:** Kod görünümünde de kart "Şimdi çalışacak:" ile sıradaki

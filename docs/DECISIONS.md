@@ -2372,3 +2372,15 @@ later starts read the fonts from Windows' memory in about 10 ms.
   çalışmadan hemen önceki değerleri gösterir; yeni olanlar renkli." The
   table itself is unchanged, so it still matches the step card, which
   shows the same moment.
+
+## D-125 Son çalışan sürüme dön says what red and green mean (2026-12-19)
+
+- **What:** the dialog shows the change as red lines with "-" and green
+  lines with "+", the way programmers read a diff. A student could not
+  tell whether red was the old version or the one on screen.
+- **Now:** the text says it: "kırmızı (-) satırlar gider, yeşil (+)
+  satırlar gelir." The signs are named too, so the line works for a
+  student who cannot tell the colours apart.
+- **Also read:** it names the file, says when it last ran without an
+  error, how many lines change, and that Ctrl+Z undoes it; nothing else
+  changed.
