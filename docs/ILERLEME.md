@@ -5296,3 +5296,12 @@ same hard rules and conventions.
      faktoriyel.py, press Adım adım, give 5 and step through the loop.
   2. Next round: read the İz tablosu (the trace table) as a student
      after a loop, and fix what is unclear.
+
+## The finish line (from round 102)
+
+The owner asked for a finish line (2026-12-19). It is in
+docs/BITIS-CIZGISI.md (D-157). From round 102 on, each round closes
+items from that list and updates its count; the "next step 2" of each
+round names the items it will take. At the start: 31 of 85 items met
+(36 %). The round 101 next step 2 (İz tablosu) is covered by the
+`iz-tablosu` screen item.

@@ -2831,3 +2831,17 @@ later starts read the fonts from Windows' memory in about 10 ms.
   6 · bu satır 3. kez". It counts the line, not the loop, so a function
   called twice keeps counting; the words say "bu satır", which stays
   true either way.
+
+## D-157 A finish line: docs/BITIS-CIZGISI.md (2026-12-19)
+
+- **Asked by the owner:** a real finish line, "absolutely polished", with
+  no time limit.
+- **Now:** docs/BITIS-CIZGISI.md lists what that means item by item:
+  every screen, what a student does start to end, errors and safety,
+  speed, themes, small windows, installer and updates, docs, and the
+  owner's part. An item is met only with named evidence. Its share of
+  met items is the progress (36 % at the start: 31 of 85).
+- **How rounds run from here:** each round closes items from the list
+  and updates it. Items are added only for real gaps found while
+  working. When every item in sections 1 to 8 is met, the rounds stop
+  and the owner is told. Section 9 is the owner's.

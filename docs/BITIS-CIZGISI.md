@@ -1,0 +1,207 @@
+# Finish line (Bitiş çizgisi)
+
+The owner asked for a real finish line: Kodevi is done when it is
+"absolutely polished". This file says what that means, item by item. Each
+round closes items here; the share of items met is the progress.
+
+**Progress: 31 of 85 items met (36 %).** Claude's part: 31 of 81.
+The owner's part: 0 of 4.
+
+How the list is kept:
+
+- An item is met only with evidence: a test or CI job by name, a round in
+  docs/ILERLEME.md, or pictures looked at after the item's last change.
+  "Should work" is not evidence.
+- A change to a screen after its item is met reopens the item until its
+  pictures are looked at again.
+- New items are added only for real gaps found while working, and the
+  totals above are updated with them. Nothing is added to pad the list.
+- Items in section 9 are the owner's: only a person with a real Windows
+  PC can close them.
+- When every item in sections 1 to 8 is met, the rounds stop and the
+  owner is told.
+
+## 1. Every screen (33 items)
+
+Met when both hold: (a) the screen was read as a student in a round and
+nothing unclear was left; (b) after its last change it was looked at in
+pictures at 1366×768 at 100 % in Gündüz, Gece and Yüksek kontrast, and at
+125 % in Gündüz, with nothing cut off, overlapping or out of line.
+
+- [ ] Başlangıç (`baslangic`)
+- [ ] Kod (`kod`)
+- [ ] Ayarlar (`ayarlar`)
+- [ ] Akış diyagramı (`akis`)
+- [ ] Akış: adım ekle (`akis-ekle`)
+- [ ] Akış: diyagramı kaydet (`akis-kaydet`)
+- [ ] Akış: adım adım (`akis-adim`)
+- [ ] Kod: adım adım (`kod-adim`)
+- [ ] Akış: adım adım, hata (`akis-adim-hata`)
+- [ ] Akış: boş program (`akis-bos`)
+- [ ] Girdi (`girdi`)
+- [ ] İz tablosu (`iz-tablosu`)
+- [ ] Hızlı dene (`hizli-dene`)
+- [ ] Akış: kontrol notu (`akis-kontrol`)
+- [ ] Akış: hazır kalıp (`akis-kalip`)
+- [ ] Güncelleme (`guncelleme`)
+- [ ] Kurtarma (`kurtar`)
+- [ ] ☰ menü (`menu`)
+- [ ] Komutlar, F1 (`komutlar`)
+- [ ] Bul ve değiştir (`bul`)
+- [ ] Çıktı (`cikti`)
+- [ ] Hata kartı (`hata`)
+- [ ] Hata Defteri (`hata-defteri`)
+- [ ] Düzelt (`duzelt`)
+- [ ] Son çalışan sürüme dön (`son-calisan`)
+- [ ] Rehber (`rehber`)
+- [ ] Rehber kartı (`rehber-kart`)
+- [ ] Alıştırmalar (`alistirmalar`)
+- [ ] Alıştırma (`alistirma`)
+- [ ] Alıştırma, akış (`alistirma-akis`)
+- [ ] Sunum modu (`sunum`)
+- [ ] Kodevi hakkında (`hakkinda`)
+- [ ] Tanıtım (`tanitim`)
+
+## 2. What a student does, start to end (18 items)
+
+Met when tests drive every step of it and they pass in CI.
+
+- [x] First start: tour, Başlangıç, open an example, run it
+      (`the_tour_has_three_steps_and_is_shown_until_finished_or_skipped`,
+      `f5_runs_the_file_and_the_output_panel_follows_the_run`, installer
+      job `Test-Window`).
+- [x] Write a program in Kod, run it, answer `input()`, read the output
+      (`typing_in_a_new_file`, installer job `Test-Running`).
+- [x] Build a program from the flowchart, with shapes and a ready pattern
+      (`a_flowchart_step_becomes_code_and_the_modes_stay_in_step`,
+      `a_template_is_added_in_one_step_and_undone_in_one`).
+- [x] Make a mistake, read the card, press Düzelt, run again
+      (`a_crash_opens_the_error_card_on_its_line`,
+      `duzelt_previews_the_fix_and_one_undo_takes_it_back`).
+- [x] Go step by step and read the İz tablosu
+      (`a_real_program_runs_one_line_per_f10`,
+      `stepping_lights_each_symbol_and_ends_on_bitir`,
+      `iz_tablosu_gets_a_row_per_step_and_starts_over_with_each_run`).
+- [x] Solve an exercise and go on later
+      (`an_exercise_opens_and_kontrol_et_marks_it_solved`,
+      `an_exercise_goes_on_from_its_saved_program`).
+- [x] Programlarım: saved by itself, rename, delete, undo the delete,
+      back after a restart (`programs_save_themselves_into_programlarim`,
+      `baslangic_lists_renames_and_deletes_programs`,
+      `settings_open_files_and_recent_files_come_back`).
+- [x] Save the flowchart for homework: PNG, PDF, SVG, clipboard
+      (`kopyala_draws_the_picture_and_puts_it_on_the_clipboard`,
+      `a_flowchart_is_saved_as_a_pdf_with_the_students_details`, CI job
+      "Exported PDFs").
+- [x] Find, replace and go to a line (`find_replace_and_go_to_line`).
+- [x] Show a program to the class in Sunum modu
+      (`presentation_mode_is_one_key_and_leaves_the_settings_alone`).
+- [x] Kodevi closed suddenly: the work comes back
+      (`unsaved_work_comes_back_after_a_crash`).
+- [x] Open a `.kdv` file from Explorer; nothing runs by itself
+      (`a_file_from_the_command_line_opens_after_the_last_session_and_runs_nothing`,
+      installer job `Test-KdvKeys`).
+- [x] Try one line in Hızlı dene
+      (`hizli_dene_runs_one_line_and_keeps_a_short_history`).
+- [x] Look something up in the Rehber
+      (`the_rehber_opens_ready_to_search_and_enter_shows_the_first_match`,
+      `everyday_loop_words_find_their_entry`).
+- [x] A loop that never ends: Durdur stops it and everything it started
+      (`stop_ends_an_endless_loop`,
+      `stop_and_the_end_of_a_run_also_end_what_the_program_started`).
+- [ ] A program that asks with `input()` inside a function: runs, steps
+      and shows its card right, checked with real Python.
+- [ ] The turtle example (`kaplumbaga-yildiz.py`) opens its window, draws
+      and closes with Durdur, checked in a real window.
+- [ ] The tkinter example (`tiklama-sayaci.py`) opens its window and
+      closes with Durdur, checked in a real window.
+
+## 3. Errors and safety (7 items)
+
+- [x] Every rule's example gives its own card with real Python (CI,
+      `cargo xtask check`).
+- [x] Every program in `tests/hata-corpus` gets its expected card, and
+      every Düzelt fix takes its error away
+      (`every_crash_in_the_corpus_gets_its_rule`,
+      `every_fix_removes_its_error`).
+- [x] Common typing slips get their own card, not the general one
+      (round 97: 24 slips tried with real Python).
+- [x] Risky code (deleting files) gets a warning before it runs
+      (`risky_code_gets_an_ipucu_before_it_runs`).
+- [ ] Kodevi's own problems read in plain Turkish and lose no work: no
+      Python found, a program that can't be saved (read-only or full
+      disk), a file deleted or changed outside Kodevi.
+- [ ] If Kodevi itself fails, the student sees a Turkish note and their
+      work comes back on the next start.
+- [ ] Every message a student can see is Turkish: no English text from
+      Kodevi or its parts reaches the screen.
+
+## 4. Speed (7 items)
+
+Budgets from docs/PERFORMANS.md, measured on GitHub's Windows runner.
+
+- [x] Kodevi's own work per key in a 5,000-line program stays under
+      16 ms (installer job, round 22).
+- [ ] Every key reaches the screen within 16 ms in the real window with
+      the graphics card renderer (round 25: 4 to 8 of 200 keys took
+      17–42 ms, just after a save).
+- [ ] Typing stays within 16 ms while a program prints fast (round 40:
+      37–82 ms).
+- [ ] The first start after the computer starts takes under 2 s (round
+      42: 1.73 s with the software renderer, about 4 s with the graphics
+      card renderer).
+- [x] Later starts take under 2 s (0.19–0.32 s).
+- [x] Moving around a 200-symbol flowchart stays at 30 frames a second or
+      more (22–26 ms a whole frame in software).
+- [x] A 5,000-symbol program's flowchart is ready within 250 ms
+      (`a_5000_symbol_program_charts_in_time`).
+
+## 5. Themes and seeing (3 items)
+
+- [x] Every colour pair in all three themes has enough contrast
+      (`every_theme_has_enough_contrast`).
+- [ ] The largest code size (Ctrl++ to the top) cuts no text in Kod,
+      Akış diyagramı, the error card and the step card.
+- [ ] Every screen can be used with the keyboard alone: Tab reaches each
+      button, Esc closes each card, F1 lists every command.
+
+## 6. Small windows (2 items)
+
+- [ ] At the smallest window (800×500) every screen still works: nothing
+      needed is out of reach.
+- [ ] At 1366×768 and 150 % every screen still works.
+
+## 7. Installer and updates (6 items)
+
+- [x] Installs without admin rights and adds the Start menu entries
+      (installer job).
+- [x] Updates from the previous version by itself when the window
+      closes (installer job, steps 3 to 5).
+- [ ] The update keeps the settings and the student's programs, checked
+      by the installer job.
+- [x] Uninstalling removes Kodevi and the `.kdv` file type (installer
+      job, `Test-KdvKeys`).
+- [ ] Uninstalling leaves the student's own programs in Belgeler\Kodevi,
+      checked by the installer job.
+- [x] The update check says plainly when it can't reach the internet or
+      the school network blocks it (round 94).
+
+## 8. Docs (5 items)
+
+- [ ] README (Turkish part) matches the app as it is today: features,
+      pictures, install steps.
+- [ ] README (English part) matches the Turkish part.
+- [x] CHANGELOG lists every change since 0.1.7 under "Yayımlanmadı".
+- [x] docs/TEST-LISTESI.md has a hand test for every change.
+- [x] docs/OKUL-BILGISAYARLARI.md tells a school how to install Kodevi.
+
+## 9. The owner's part (4 items)
+
+- [ ] Go through docs/TEST-LISTESI.md on a real Windows PC.
+- [ ] Try Kodevi on a real school computer and write down the start time
+      and memory.
+- [ ] Decide on memory: about 100 MB with the graphics card renderer is
+      over the 80 MB budget (D-089 keeps it; with the software renderer
+      it is 31 MB).
+- [ ] Decide whether to sign the installer, so Windows does not warn
+      "Windows protected your PC" on school computers.
