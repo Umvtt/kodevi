@@ -2731,3 +2731,13 @@ later starts read the fonts from Windows' memory in about 10 ms.
 - **Now:** step 2 adds that programs stay in Programlarım on Başlangıç;
   step 3 adds that F1 finds every command, this tour too; the last step
   shows Geri and Başla only. Esc still closes the tour on any step.
+
+## D-148 Sunum modu keeps Adım adım, with a bigger step card (2026-12-19)
+
+- **Found while reading Sunum modu as a teacher:** the top bar swapped
+  Adım adım for "Sunumdan çık", so stepping through a program in front
+  of the class needed F10, which nothing on screen named. The step
+  card's next line and values stayed at the small interface size.
+- **Now:** Sunum modu shows "Sunumdan çık", Adım adım and Çalıştır; the
+  bar fits at 1366×768 and at 125%. In Sunum modu the step card's code
+  box and its variable lines are 18 px (the output is 20 px, D-054).

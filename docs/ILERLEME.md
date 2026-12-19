@@ -4973,3 +4973,40 @@ same hard rules and conventions.
      tour with F1 and go through it.
   2. Next round: read Sunum modu (F11) as a teacher showing a program to
      the class, and fix what is unclear.
+
+## Round 93
+
+Started on the owner's standing word (2026-12-19). Built from the round
+92 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [x] Read Sunum modu (F11) as a teacher showing a program to the class:
+      big code, big output, Sunumdan çık and Çalıştır in the top bar.
+- [x] The Adım adım button was gone in Sunum modu (Sunumdan çık took its
+      place), though stepping through a program is what a teacher most
+      often shows; only F10 still worked. Adım adım now stays beside
+      Sunumdan çık; the bar fits at 125% (D-148).
+- [x] The step card's "Şimdi çalışacak" line and its values stayed at the
+      normal small size. In Sunum modu they are now 18 px (D-148).
+
+### Not tested (round 93)
+
+- Checked with 100% and 125% pictures made from a temporary scene, not
+  on a classroom projector. At 125% the step card scrolls to show all
+  the values.
+
+### Round 93 summary
+
+- **What changed:** Adım adım in Sunum modu; bigger step-card code and
+  values there.
+- **Simplicity check:** no new button: the same Adım adım as outside
+  Sunum modu.
+- **What was removed:** nothing.
+- **Not tested:** see above.
+- **Questions:** none.
+- **Next steps:**
+  1. Owner: hand-test on Windows from docs/TEST-LISTESI.md: press F11,
+     then Adım adım, and read the card from a few metres away.
+  2. Next round: read the update notes (Güncellemeler) as a student when
+     a new version is found, downloading and ready, and fix what is
+     unclear.

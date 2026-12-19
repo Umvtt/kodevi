@@ -472,7 +472,6 @@ pub(crate) fn variable_line<'a>(
     v: &'a kodevi_runner::Variable,
     changed: bool,
 ) -> Element<'a, Message> {
-    let m = metrics();
     let p = style::palette(app.theme);
     let kind = kind_words(&v.kind, v.length);
     let mut spans: Vec<iced::advanced::text::Span<'a, (), iced::Font>> = vec![
@@ -499,7 +498,7 @@ pub(crate) fn variable_line<'a>(
         );
     }
     rich_text(spans)
-        .size(m.ui_font_size)
+        .size(super::flow::presenting_size(app))
         .wrapping(text::Wrapping::WordOrGlyph)
         .into()
 }

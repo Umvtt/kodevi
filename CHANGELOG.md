@@ -2,6 +2,8 @@
 
 ## Yayımlanmadı
 
+- **Sunum modu:** Adım adım düğmesi artık Sunum modunda da var; adım
+  kartındaki kod ve değerler orada daha büyük.
 - **Tanıtım:** Programların Programlarım'da durduğunu ve tanıtımın F1 ile
   yeniden açılabileceğini söylüyor; son adımda yalnızca Geri ve Başla
   var.

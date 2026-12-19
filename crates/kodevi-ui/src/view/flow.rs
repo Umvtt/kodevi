@@ -1069,13 +1069,25 @@ fn node_info<'a>(app: &'a Kodevi, node: &'a Node) -> Element<'a, Message> {
     parts.into()
 }
 
+/// In Sunum modu the step card's code and values are read from the back
+/// of the class, so they grow like the output (D-148).
+pub(crate) fn presenting_size(app: &Kodevi) -> f32 {
+    if app.presenting.is_some() {
+        PRESENTING_CARD_SIZE
+    } else {
+        metrics().ui_font_size
+    }
+}
+
+const PRESENTING_CARD_SIZE: f32 = 18.0;
+
 fn code_box<'a>(app: &Kodevi, code: &str) -> Element<'a, Message> {
     let m = metrics();
     let p = style::palette(app.theme);
     container(
         text(code.to_string())
             .font(fonts::CODE)
-            .size(m.ui_font_size)
+            .size(presenting_size(app))
             .style(style::text_color(color(p.text))),
     )
     .width(Fill)

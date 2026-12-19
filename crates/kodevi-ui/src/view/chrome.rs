@@ -235,20 +235,21 @@ pub fn top_bar(app: &Kodevi) -> Element<'_, Message> {
             ButtonKind::Secondary,
             Message::TogglePresentation,
         ));
-    } else {
-        bar = bar.push(floating_tip(
-            app,
-            bar_button(
-                app,
-                Icon::StepForward,
-                t!("ust.adim-adim"),
-                ButtonKind::Secondary,
-                Message::Step,
-            ),
-            t!("ust.adim-adim-ipucu"),
-            tooltip::Position::Bottom,
-        ));
     }
+    // Adım adım stays in Sunum modu too: stepping through a program is
+    // what a teacher most often shows the class (D-148).
+    bar = bar.push(floating_tip(
+        app,
+        bar_button(
+            app,
+            Icon::StepForward,
+            t!("ust.adim-adim"),
+            ButtonKind::Secondary,
+            Message::Step,
+        ),
+        t!("ust.adim-adim-ipucu"),
+        tooltip::Position::Bottom,
+    ));
     let (glyph, label, hint, message) = if app.running.is_some() {
         (
             Icon::Square,
