@@ -10,6 +10,7 @@ defter = "Bir dosyan Python'un bir modülüyle aynı adı taşıyor"
 defter_ipucu = "Dosyalarına `random.py` ya da `math.py` gibi Python'un bir modülünün adını verme."
 ne_oldu = "{satir}. satırda `{modul}.{ad}` kullandın ama Python kendi `{modul}` modülü yerine senin `{dosya_adi}` dosyanı açtı."
 neden = "Programının klasöründe `{dosya_adi}` adında bir dosya var. `import {modul}` önce kendi klasörüne bakar, bu yüzden Python'un modülüne hiç ulaşamaz."
+defter_neden = "Programının klasöründe Python'un bir modülüyle aynı adı taşıyan bir dosya var. `import` önce kendi klasörüne baktığı için Python'un modülüne ulaşamaz."
 ne_yapmali = [
     "`{dosya_adi}` dosyasının adını değiştir, örneğin `benim_{dosya_adi}`.",
     "Klasörde `__pycache__` varsa onu da silebilirsin.",

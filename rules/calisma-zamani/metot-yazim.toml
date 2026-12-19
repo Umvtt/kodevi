@@ -10,6 +10,7 @@ defter = "Bir metodun adı yanlış yazılmış"
 defter_ipucu = "Metodun adını Python Rehberi'nden kontrol et; harfi harfine aynı yazılmalı."
 ne_oldu = "{satir}. satırda `{tur}` türündeki bir değerin `{ad}` metodunu kullandın ama böyle bir metot yok."
 neden = "Büyük olasılıkla yazım hatası: `{tur}` türünün `{oneri}` adında bir metodu var."
+defter_neden = "Büyük olasılıkla yazım hatası: bu türün buna çok benzeyen bir metodu var."
 ne_yapmali = [
     "`{ad}` yerine `{oneri}` yaz.",
 ]

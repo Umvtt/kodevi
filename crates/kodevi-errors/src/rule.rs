@@ -76,6 +76,10 @@ pub struct Rule {
     /// placeholder: plain words that fit any error of this kind (D-131).
     #[serde(default)]
     pub defter_ipucu: Option<String>,
+    /// The "Neden oldu?" Hata Defteri shows, when `neden` has a
+    /// placeholder: the same reason in plain words (D-132).
+    #[serde(default)]
+    pub defter_neden: Option<String>,
     pub ne_oldu: String,
     pub neden: String,
     pub ne_yapmali: Vec<String>,

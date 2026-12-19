@@ -2473,3 +2473,16 @@ later starts read the fonts from Windows' memory in about 10 ms.
   miss it (docs/KURAL-YAZMA.md). The error card itself is unchanged.
 - **Not changed yet:** "Neden oldu?" still shows the rule's `neden` with
   "…" where a name was; a later round may give it the same treatment.
+
+## D-132 Hata Defteri's "Neden oldu?" reads without gaps too (2026-12-19)
+
+- **What:** after D-131 the notebook's tips were plain, but "Neden oldu?"
+  still showed the rule's `neden` with "…" where the student's name or
+  number had been, for 18 rules ("'…' başka programlama dillerinde
+  kullanılır. Python'da bunun karşılığı '…'.").
+- **Now:** those rules have `defter_neden`, the same reason in plain
+  words with an everyday example where it helps (`null` → `None`, `3,5`
+  → `3.5`). The rule check requires it whenever `neden` has a
+  placeholder (docs/KURAL-YAZMA.md).
+- **How kept:** the notebook test now checks that every rule's name,
+  reason and tip read without "…" or a placeholder.

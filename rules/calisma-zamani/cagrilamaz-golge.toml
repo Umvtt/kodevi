@@ -10,6 +10,7 @@ defter = "Bir fonksiyonun adına başka bir değer verildi"
 defter_ipucu = "Değişkenlerine `print`, `len` ya da `input` gibi Python'un kendi fonksiyonlarının adını verme."
 ne_oldu = "{satir}. satırda `{ad}(...)` fonksiyonunu çağırdın ama programında `{ad}` adına bir değer atanmış."
 neden = "`{ad} = ...` yazınca Python'un kendi `{ad}` fonksiyonunun üzerine yazdın; artık o ad senin değişkenini gösteriyor."
+defter_neden = "Bir değişkene `print` ya da `len` gibi Python'un bir fonksiyonunun adını verince o ad artık senin değişkenini gösterir ve fonksiyon çağrılamaz."
 ne_yapmali = [
     "Değişkenine başka bir ad ver, örneğin `{ad}_degeri`.",
     "Değişikliği yaptıktan sonra programı yeniden çalıştır.",

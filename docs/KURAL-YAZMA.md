@@ -49,6 +49,7 @@ ornek = "int('on beş')\n"
 | `title` | Kartın kısa başlığı. |
 | `defter` | Başlıkta `{yer_tutucu}` varsa gerekli. Hata Defteri kod saklamaz, o yüzden başlık yerine bu ad görünür: yer tutucusuz, kısa bir ad (ör. "Bir ad henüz tanımlanmadı"). |
 | `defter_ipucu` | `ne_yapmali`'nın ilk adımında `{yer_tutucu}` varsa gerekli. Hata Defteri'nde "Ne yapabilirsin?" altında görünür: bu tür her hataya uyan, yer tutucusuz tek bir adım (ör. "Değişkeni kullandığın satırdan önce ona bir değer ver, örneğin `toplam = 0`."). |
+| `defter_neden` | `neden`'de `{yer_tutucu}` varsa gerekli. Hata Defteri'nde "Neden oldu?" altında görünür: aynı nedeni yer tutucusuz anlatan kısa bir metin. |
 | `ne_oldu` | Bir iki cümle: ne oldu? |
 | `neden` | En olası sebep, sade bir dille. |
 | `ne_yapmali` | Somut adımlar, bir liste. |

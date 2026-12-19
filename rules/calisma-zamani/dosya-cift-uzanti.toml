@@ -10,6 +10,7 @@ defter = "Dosya adının sonunda iki uzantı var"
 defter_ipucu = "Dosyanın adı `notlar.txt.txt` gibi iki uzantıyla bitiyorsa birini sil."
 ne_oldu = "{satir}. satırda `{yol}` dosyasını açmaya çalıştın ama klasördeki dosyanın gerçek adı `{gercek_ad}`."
 neden = "Windows dosya uzantılarını gizleyebilir. Dosyaya `{yol}` adını verirken sonuna bir uzantı daha eklenmiş."
+defter_neden = "Windows dosya uzantılarını gizleyebilir; dosyaya ad verirken sonuna bir uzantı daha eklenmiş olabilir, örneğin `notlar.txt.txt`."
 ne_yapmali = [
     "Dosyanın adını `{yol}` olarak değiştir.",
     "Ya da kodda `{gercek_ad}` yaz.",

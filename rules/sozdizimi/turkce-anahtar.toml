@@ -10,6 +10,7 @@ defter = "Python Türkçe bir komutu bilmiyor"
 defter_ipucu = "Python'un İngilizce kelimelerini yaz, örneğin `eğer` yerine `if`."
 ne_oldu = "{satir}. satır '{ad}' ile başlıyor."
 neden = "Python'un kelimeleri İngilizcedir. '{ad}' yerine Python '{dogru}' kelimesini kullanır."
+defter_neden = "Python'un kelimeleri İngilizcedir; Türkçe bir kelimeyi bilmez."
 ne_yapmali = ["'{ad}' yerine '{dogru}' yaz."]
 yanlis = "eğer yas > 18:"
 dogru = "if yas > 18:"

@@ -2,6 +2,8 @@
 
 ## Yayımlanmadı
 
+- **Hata Defteri:** "Neden oldu?" artık "…" boşlukları olmadan, her hata
+  türü için açık bir cümleyle anlatıyor.
 - **Hata Defteri:** "Ne yapabilirsin?" artık her hata türü için asıl
   çözümü söylüyor; önceden bazılarında yan bir not ya da hiçbir şey
   yoktu.

@@ -10,6 +10,7 @@ defter = "Liste boş"
 defter_ipucu = "Listeden eleman almadan önce boş olup olmadığını kontrol et: `if liste:`."
 ne_oldu = "{satir}. satırda `{liste}` içinden bir eleman almaya çalıştın ama `{liste}` boş."
 neden = "Boş bir listede hiç eleman yoktur; `{liste}[0]` bile yoktur."
+defter_neden = "Boş bir listede hiç eleman yoktur; ilk eleman bile yoktur."
 ne_yapmali = [
     "Elemanları gerçekten eklediğinden emin ol (`{liste}.append(...)`).",
     "Eleman almadan önce boş olup olmadığını kontrol et: `if {liste}:`.",

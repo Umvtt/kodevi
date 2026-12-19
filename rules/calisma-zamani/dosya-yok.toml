@@ -9,6 +9,7 @@ title = "'{yol}' dosyası bulunamadı"
 defter = "Açılacak dosya bulunamadı"
 ne_oldu = "{satir}. satırda `{yol}` dosyasını açmaya çalıştın ama böyle bir dosya yok."
 neden = "Python dosyayı programının klasöründe arar: {klasor}"
+defter_neden = "Python dosyayı programının bulunduğu klasörde arar; dosya orada değilse ya da adı farklıysa bulamaz."
 ne_yapmali = [
     "Dosyanın bu klasörde olduğundan emin ol.",
     "Adın yazımını ve uzantısını (`.txt`, `.csv`) kontrol et.",

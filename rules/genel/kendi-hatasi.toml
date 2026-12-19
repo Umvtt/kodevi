@@ -5,6 +5,7 @@ title = "Program kendi hatasını fırlattı: {hata}"
 defter = "Program kendi hatasını fırlattı"
 ne_oldu = "Programın kendi tanımladığı {hata} hatası fırlatıldı ve yakalanmadı."
 neden = "Kodda `raise {hata}(...)` ile bu hata bilerek fırlatılıyor. Mesajı: \"{mesaj}\""
+defter_neden = "Kodda bir `raise` satırı bu hatayı bilerek fırlatıyor; mesajını yazan da kodun kendisi."
 ne_yapmali = [
     "Hatanın fırlatıldığı satıra bak: hangi durumda fırlatılıyor?",
     "Bu durum beklenen bir şeyse, çağıran kodda `try:` ve `except {hata}:` ile yakala.",

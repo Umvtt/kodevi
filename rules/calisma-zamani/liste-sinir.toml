@@ -10,6 +10,7 @@ defter = "Listede olmayan bir numara istendi"
 defter_ipucu = "Bir listenin numaraları 0'dan başlar ve eleman sayısının bir eksiğinde biter."
 ne_oldu = "{satir}. satırda `{liste}` içinden {istenen} numaralı elemanı istedin ama `{liste}` içinde {uzunluk} eleman var."
 neden = "Sayma 0'dan başlar: {uzunluk} elemanlı bir listede numaralar 0 ile {son} arasındadır. Son eleman `{liste}[{son}]` ya da `{liste}[-1]`."
+defter_neden = "Sayma 0'dan başlar: 5 elemanlı bir listede numaralar 0 ile 4 arasındadır. Son elemana `liste[-1]` ile de ulaşılır."
 ne_yapmali = [
     "Numarayı 0 ile {son} arasında tut.",
     "Döngüde `range(len({liste}))` kullan; `range(len({liste}) + 1)` bir fazla döner.",

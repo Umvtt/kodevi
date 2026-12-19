@@ -4392,3 +4392,33 @@ same hard rules and conventions.
   2. Next round: give "Neden oldu?" in Hata Defteri the same treatment:
      find the rules whose `neden` shows "…" there and say it in plain
      words.
+
+## Round 77
+
+Started on the owner's standing word (2026-12-19). Built from the round
+76 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [x] Found the 18 rules whose `neden` showed "…" in Hata Defteri.
+- [x] Each now has a plain `defter_neden`, and the rule check requires
+      one when `neden` has a placeholder (D-132).
+- [x] The notebook test now checks every rule's name, reason and tip.
+
+### Not tested (round 77)
+
+- The 18 reasons were read in their files and checked by the test; none
+  of them is in a kept screen, so none was seen on screen.
+
+### Round 77 summary
+
+- **What changed:** 18 notebook reasons and one rule field.
+- **Simplicity check:** the page looks the same.
+- **What was removed:** the "…" gaps.
+- **Not tested:** see above.
+- **Questions:** none.
+- **Next steps:**
+  1. Owner: hand-test on Windows from docs/TEST-LISTESI.md: run
+     `x = null` and open it in Hatalarım.
+  2. Next round: read the example programs (Örnekler) as a student: does
+     each one's first comment say what it does, and does it run without
+     surprises?

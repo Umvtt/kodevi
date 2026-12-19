@@ -253,7 +253,10 @@ pub fn lesson(rule: &str) -> Option<Lesson> {
     };
     Some(Lesson {
         title: rule.defter.clone().unwrap_or_else(|| title(&rule.title)),
-        neden: without_placeholders(&rule.neden),
+        neden: rule
+            .defter_neden
+            .clone()
+            .unwrap_or_else(|| without_placeholders(&rule.neden)),
         tip: rule
             .defter_ipucu
             .as_ref()
@@ -271,12 +274,20 @@ mod tests {
     fn every_notebook_name_reads_without_gaps() {
         let (rules, _) = kodevi_errors::rule::all();
         for rule in rules.iter() {
-            let name = lesson(&rule.rule.id).unwrap().title;
-            assert!(
-                !name.contains('…') && !name.contains('{'),
-                "{}: {name}",
-                rule.rule.id
-            );
+            let lesson = lesson(&rule.rule.id).unwrap();
+            // The reason and the tip read without gaps too (D-131, D-132).
+            let texts = [
+                Some(&lesson.title),
+                Some(&lesson.neden),
+                lesson.tip.as_ref(),
+            ];
+            for text in texts.into_iter().flatten() {
+                assert!(
+                    !text.contains('…') && !has_placeholders(text),
+                    "{}: {text}",
+                    rule.rule.id
+                );
+            }
         }
         assert_eq!(
             lesson("calisma-zamani/isim-tanimsiz").unwrap().title,

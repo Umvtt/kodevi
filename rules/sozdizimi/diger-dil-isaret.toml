@@ -10,6 +10,7 @@ defter = "Başka bir dilin işareti kullanıldı"
 defter_ipucu = "Python'un yazışını kullan, örneğin `&&` yerine `and`, `||` yerine `or`."
 ne_oldu = "{satir}. satırda `{isaret}` yazdın."
 neden = "`{isaret}` başka programlama dillerinde kullanılır. Python'da bunun karşılığı `{dogru}`."
+defter_neden = "Başka programlama dillerindeki bazı işaretler Python'da kelimeyle yazılır, örneğin `&&` yerine `and`."
 ne_yapmali = ["`{isaret}` yerine `{dogru}` yaz."]
 yanlis = "if x > 0 && x < 10:"
 dogru = "if x > 0 and x < 10:"

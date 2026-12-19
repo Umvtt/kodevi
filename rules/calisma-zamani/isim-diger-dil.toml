@@ -10,6 +10,7 @@ defter = "Başka bir programlama dilinden bir kelime"
 defter_ipucu = "Python'daki karşılığını yaz, örneğin `null` yerine `None`, `true` yerine `True`."
 ne_oldu = "{satir}. satırda '{ad}' yazdın ama Python'da böyle bir ad yok."
 neden = "'{ad}' başka programlama dillerinde kullanılır. Python'da bunun karşılığı '{dogru}'."
+defter_neden = "Başka programlama dillerindeki bazı kelimeler Python'da farklı yazılır, örneğin `null` Python'da `None`'dır."
 ne_yapmali = ["'{ad}' yerine '{dogru}' kullan."]
 yanlis = "x = null"
 dogru = "x = None"

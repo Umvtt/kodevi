@@ -8,6 +8,7 @@ defter = "Bu türden bir değer sayıya çevrilemez"
 defter_ipucu = "`int(...)` yalnızca bir sayıyı ya da rakamlardan oluşan bir metni çevirir; bir listenin elemanlarını tek tek çevir."
 ne_oldu = "{satir}. satırda `{f}(...)` fonksiyonuna `{tur}` türünde bir değer verdin."
 neden = "`{f}()` metni ya da sayıyı çevirebilir. `None` genellikle `return` yazılmamış bir fonksiyondan gelir; bir listeyi ise eleman eleman çevirmek gerekir."
+defter_neden = "`int()` ve `float()` yalnızca bir metni ya da sayıyı çevirebilir. `None` genellikle `return` yazılmamış bir fonksiyondan gelir; bir listeyi ise eleman eleman çevirmek gerekir."
 ne_yapmali = [
     "Adım adım çalıştır ve Değişkenler listesinde `{f}`'a giden değere bak.",
     "Bir listenin elemanlarını çevirmek için: `[int(x) for x in liste]`.",

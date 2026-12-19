@@ -9,6 +9,7 @@ defter = "print parantezle yazılır"
 defter_ipucu = "Python 3'te `print` parantezle yazılır: `print(\"merhaba\")`."
 ne_oldu = "{satir}. satırda `{ad}` kelimesinden sonra parantez açmadın."
 neden = "Python 3'te `{ad}` bir fonksiyondur, yazdıracağın şey parantezin içine yazılır. Eski kitaplarda parantezsiz hâli geçebilir."
+defter_neden = "Python 3'te `print` bir fonksiyondur, yazdıracağın şey parantezin içine yazılır. Eski kitaplarda parantezsiz hâli geçebilir."
 ne_yapmali = ["Yazdıracağın şeyi parantez içine al: `{ad}(...)`."]
 yanlis = "print \"Merhaba\""
 dogru = "print(\"Merhaba\")"

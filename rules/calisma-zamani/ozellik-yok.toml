@@ -7,6 +7,7 @@ title = "'{tur}' türünde '{ad}' yok"
 defter = "Bir değerde olmayan bir özellik kullanıldı"
 ne_oldu = "{satir}. satırda `{tur}` türündeki bir değerin `.{ad}` özelliğini ya da metodunu kullandın ama böyle bir şey yok."
 neden = "Her türün kendi metotları vardır: örneğin `append` listelerde vardır, metinlerde yoktur. Kendi sınıfınsa, `self.{ad}` hiç atanmamış olabilir."
+defter_neden = "Her türün kendi metotları vardır: örneğin `append` listelerde vardır, metinlerde yoktur. Kendi sınıfınsa, o özellik `self` ile hiç atanmamış olabilir."
 ne_yapmali = [
     "Adım adım çalıştır ve Değişkenler listesinde değerin türüne bak; düşündüğün tür mü?",
     "Kendi sınıfınsa `__init__` içinde `self.{ad} = ...` yazdığından emin ol.",

@@ -99,6 +99,15 @@ fn check_rule(compiled: &Compiled) -> Vec<String> {
         .ne_yapmali
         .first()
         .is_some_and(|step| !rule::placeholders(step).is_empty());
+    match &rule.defter_neden {
+        Some(text) if text.trim().is_empty() || !rule::placeholders(text).is_empty() => {
+            problems.push("defter_neden must be plain words, with no {placeholder}".into());
+        }
+        None if !rule::placeholders(&rule.neden).is_empty() => {
+            problems.push("a neden with a {placeholder} needs a defter_neden".into());
+        }
+        _ => {}
+    }
     match &rule.defter_ipucu {
         Some(tip) if tip.trim().is_empty() || !rule::placeholders(tip).is_empty() => {
             problems.push("defter_ipucu must be plain words, with no {placeholder}".into());

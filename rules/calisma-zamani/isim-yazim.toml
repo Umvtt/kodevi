@@ -10,6 +10,7 @@ defter = "Bir ad yanlış yazılmış"
 defter_ipucu = "Adı, ona ilk değer verdiğin satırdaki gibi harfi harfine aynı yaz."
 ne_oldu = "{satir}. satırda '{ad}' adını kullandın ama bu ad tanımlı değil."
 neden = "Büyük olasılıkla yazım hatası: buna çok benzeyen '{oneri}' adı var."
+defter_neden = "Büyük olasılıkla yazım hatası: programda buna çok benzeyen bir ad var."
 ne_yapmali = ["Bunu mu demek istedin: '{oneri}'? {satir}. satırda yazımı düzelt."]
 yanlis = "toplam = 0\nprint(toplm)"
 dogru = "toplam = 0\nprint(toplam)"

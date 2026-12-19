@@ -10,6 +10,7 @@ defter = "Python Türkçe bir kelimeyi bilmiyor"
 defter_ipucu = "Python'un İngilizce kelimesini yaz, örneğin `yazdır` yerine `print`."
 ne_oldu = "{satir}. satırda '{ad}' yazdın. Python bunu bir değişken adı sandı ama böyle bir değişken yok."
 neden = "Python'un kelimeleri İngilizcedir. '{ad}' yerine Python '{dogru}' kelimesini kullanır."
+defter_neden = "Python'un kelimeleri İngilizcedir; Türkçe bir kelimeyi bilmez."
 ne_yapmali = ["'{ad}' yerine '{dogru}' yaz."]
 yanlis = "yazdır(\"Merhaba\")"
 dogru = "print(\"Merhaba\")"
