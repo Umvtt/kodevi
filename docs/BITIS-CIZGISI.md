@@ -4,7 +4,7 @@ The owner asked for a real finish line: Kodevi is done when it is
 "absolutely polished". This file says what that means, item by item. Each
 round closes items here; the share of items met is the progress.
 
-**Progress: 76 of 85 items met (89 %).** Claude's part: 76 of 81.
+**Progress: 78 of 85 items met (91 %).** Claude's part: 78 of 81.
 The owner's part: 0 of 4.
 
 How the list is kept:
@@ -207,12 +207,14 @@ Budgets from docs/PERFORMANS.md, measured on GitHub's Windows runner.
       (installer job).
 - [x] Updates from the previous version by itself when the window
       closes (installer job, steps 3 to 5).
-- [ ] The update keeps the settings and the student's programs, checked
-      by the installer job.
+- [x] The update keeps the settings and the student's programs, checked
+      by the installer job: a theme and code size chosen in ayarlar.toml
+      and a program in Belgeler\Kodevi are still there after the update
+      (round 107).
 - [x] Uninstalling removes Kodevi and the `.kdv` file type (installer
       job, `Test-KdvKeys`).
-- [ ] Uninstalling leaves the student's own programs in Belgeler\Kodevi,
-      checked by the installer job.
+- [x] Uninstalling leaves the student's own programs in Belgeler\Kodevi,
+      checked by the installer job (round 107).
 - [x] The update check says plainly when it can't reach the internet or
       the school network blocks it (round 94).
 

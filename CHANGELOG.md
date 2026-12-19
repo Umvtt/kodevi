@@ -2,6 +2,9 @@
 
 ## Yayımlanmadı
 
+- **Denetimler:** Kurulum denetimi artık güncellemenin temanı, yazı
+  boyutunu ve programlarını koruduğunu, kaldırmanın da programlarını
+  Belgeler\Kodevi'de bıraktığını sınıyor.
 - **Küçük pencere:** Üst çubuk en küçük pencerede de sığıyor; Çalıştır ve
   ☰ her zaman görünüyor, Adım adım dar pencerede simge olarak duruyor.
   ☰ menüsü sığmazsa kayıyor. Adım adım kartı açılınca sıradaki şekil

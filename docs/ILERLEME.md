@@ -5536,3 +5536,34 @@ stays 0.1.7, same hard rules and conventions.
   2. Next round: section 7 (the installer job checks that an update
      keeps settings and programs, and that uninstalling keeps the
      programs).
+
+## Round 107
+
+Started on the owner's standing word (2026-12-19). Built from the round
+106 next step 2 (finish line, section 7). No release, version stays
+0.1.7, same hard rules and conventions.
+
+- [x] The installer job (packaging/e2e-update-test.ps1) now chooses the
+      Gece theme and code size 18 in ayarlar.toml and puts a program in
+      Belgeler\Kodevi before the update. After the update it checks the
+      theme, the code size and the program, byte for byte; after
+      uninstalling it checks the program is still there, then removes it.
+
+### Not tested (round 107)
+
+- Only on GitHub's Windows runner; a real school PC's update was not seen.
+
+### Round 107 summary
+
+- **What changed:** the installer job checks that updates and
+  uninstalling keep the student's work.
+- **Simplicity check:** no change to the app.
+- **What was removed:** nothing.
+- **Not tested:** see above.
+- **Questions:** none.
+- **Finish line:** 78 of 85 items met (91 %), up from 76.
+- **Next steps:**
+  1. Owner: hand-test on Windows from docs/TEST-LISTESI.md.
+  2. Next round: section 4, the three speed items (keys with the
+     graphics card renderer, typing while a program prints, the first
+     start after the computer starts).

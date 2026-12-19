@@ -16,8 +16,11 @@
      4. Starts the installed A *window* with that folder as its update feed.
         It must download B in the background; closing the window (like the
         student clicking X) must apply B.
-     5. B must report itself as installed and up to date.
-     6. Uninstalls Kodevi.
+        Before that, a theme and code size are chosen in ayarlar.toml and
+        a program is put in Belgeler\Kodevi.
+     5. B must report itself as installed and up to date, with the chosen
+        theme, code size and the program kept.
+     6. Uninstalls Kodevi; the program in Belgeler\Kodevi must stay.
 
     The Setup.exe and Portable.zip of version A are copied to
     target/e2e/artifacts for CI to upload.
@@ -1035,6 +1038,33 @@ try {
     Set-WorkspaceVersion $versionB
     Build-And-Pack $versionB
 
+    # A student's choices and a program of theirs, from before the update
+    # (round 107): the update must keep both, and uninstalling must keep
+    # the program.
+    Write-Step "Settings and a program from before the update"
+    Stop-Kodevi
+    $settings = Join-Path $install 'ayarlar.toml'
+    $before = if (Test-Path $settings) { [IO.File]::ReadAllText($settings) } else { '' }
+    $rest = ($before -split "`r?`n" | Where-Object { $_ -notmatch '^\s*(tema|kod-boyutu)\s*=' }) -join "`n"
+    $utf8 = New-Object System.Text.UTF8Encoding($false)
+    [IO.File]::WriteAllText($settings, "tema = `"gece`"`nkod-boyutu = 18.0`n$rest", $utf8)
+    $programs = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Kodevi'
+    New-Item -ItemType Directory -Force -Path $programs | Out-Null
+    $kept = Join-Path $programs 'guncellemede-kalan.kdv'
+    $keptText = "# Guncellemede ve kaldirmada kalmali.`nprint('merhaba')`n"
+    [IO.File]::WriteAllText($kept, $keptText, $utf8)
+    $keepSettings = {
+        param([string]$when)
+        $text = [IO.File]::ReadAllText($settings)
+        Assert ($text -match '(?m)^tema\s*=\s*"gece"') "the chosen theme is kept $when"
+        Assert ($text -match '(?m)^kod-boyutu\s*=\s*18(\.0)?\s*$') "the chosen code size is kept $when"
+    }
+    $keepProgram = {
+        param([string]$when)
+        Assert (Test-Path -LiteralPath $kept) "the student's program is still in Belgeler\Kodevi $when"
+        Assert ([IO.File]::ReadAllText($kept) -eq $keptText) "the student's program is unchanged $when"
+    }
+
     # 4 ------------------------------------------------------------------
     Write-Step "The window downloads $versionB and applies it when closed"
     # A fresh check is due: forget the time of the last check.
@@ -1116,6 +1146,8 @@ try {
     Assert ($result.Code -eq $UP_TO_DATE) "$versionB is up to date"
     Assert (Test-Path -LiteralPath $uninstaller) "the uninstall entry is still there after the update"
     Test-KdvKeys $true 'after the update'
+    & $keepSettings 'after the update'
+    & $keepProgram 'after the update'
 
     # 6 ------------------------------------------------------------------
     Write-Step 'Uninstall'
@@ -1125,6 +1157,8 @@ try {
     Assert (-not (Test-Path $shortcut)) 'the Start menu shortcut is removed'
     Assert (-not (Test-Path -LiteralPath $uninstaller)) 'the uninstall entry is removed'
     Test-KdvKeys $false 'after uninstalling'
+    & $keepProgram 'after uninstalling'
+    Remove-Item -LiteralPath $kept -ErrorAction SilentlyContinue
 
     Write-Host ''
     Write-Host "End-to-end update test passed: $versionA -> $versionB" -ForegroundColor Green
