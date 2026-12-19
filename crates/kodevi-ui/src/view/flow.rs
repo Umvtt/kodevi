@@ -628,30 +628,32 @@ pub(crate) fn step_card<'a>(
     } else {
         c = c.push(muted(app, t!("adim.calisiyor")).width(Fill));
     }
-    // The main button gets its own row, so no label ever wraps in the side card.
-    c = c.push(
-        button_with(
-            Icon::StepForward,
-            t!("adim.sonraki"),
-            ButtonKind::Primary,
-            step.waiting.then_some(Message::Step),
-        )
-        .width(Fill),
-    );
+    // One row of buttons: the main one with its words, the other two as
+    // 40 px icons with their names on hover, so on a short window (1366×768
+    // at 125 %) the values below still show without scrolling (D-158).
+    let small = |glyph: Icon, hint: &'a str, message: Option<Message>| {
+        let glyph: Element<'a, Message> = icon(glyph, m.icon_small + 2.0, color(p.text)).into();
+        let press: Element<'a, Message> = super::chrome::square_button(glyph)
+            .style(style::button(app.theme, ButtonKind::Secondary))
+            .on_press_maybe(message)
+            .into();
+        super::chrome::floating_tip(app, press, hint, tooltip::Position::Top)
+    };
     c = c.push(
         row![
             button_with(
+                Icon::StepForward,
+                t!("adim.sonraki"),
+                ButtonKind::Primary,
+                step.waiting.then_some(Message::Step),
+            )
+            .width(Fill),
+            small(
                 Icon::FastForward,
                 t!("adim.sonuna-kadar"),
-                ButtonKind::Secondary,
                 step.waiting.then_some(Message::StepContinue)
             ),
-            button_with(
-                Icon::Square,
-                t!("adim.durdur"),
-                ButtonKind::Secondary,
-                Some(Message::Stop)
-            ),
+            small(Icon::Square, t!("adim.durdur"), Some(Message::Stop)),
         ]
         .spacing(m.space(2)),
     );

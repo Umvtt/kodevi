@@ -239,7 +239,7 @@ fn marked(app: &Kodevi, body: String) -> Element<'static, Message> {
         .filter(|(_, piece)| !piece.is_empty())
         .map(|(i, piece)| {
             if i % 2 == 1 {
-                span(piece.to_string())
+                span(super::error_card::unbroken(piece))
                     .font(fonts::CODE)
                     .color(color(p.accent_text))
             } else {

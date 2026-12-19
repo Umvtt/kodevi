@@ -4,7 +4,7 @@ The owner asked for a real finish line: Kodevi is done when it is
 "absolutely polished". This file says what that means, item by item. Each
 round closes items here; the share of items met is the progress.
 
-**Progress: 31 of 85 items met (36 %).** Claude's part: 31 of 81.
+**Progress: 48 of 85 items met (56 %).** Claude's part: 48 of 81.
 The owner's part: 0 of 4.
 
 How the list is kept:
@@ -28,39 +28,41 @@ nothing unclear was left; (b) after its last change it was looked at in
 pictures at 1366×768 at 100 % in Gündüz, Gece and Yüksek kontrast, and at
 125 % in Gündüz, with nothing cut off, overlapping or out of line.
 
-- [ ] Başlangıç (`baslangic`)
-- [ ] Kod (`kod`)
-- [ ] Ayarlar (`ayarlar`)
-- [ ] Akış diyagramı (`akis`)
+- [x] Başlangıç (`baslangic`): read in rounds 43 and 89; pictures round 102.
+- [x] Kod (`kod`): read in round 97; pictures round 102.
+- [x] Ayarlar (`ayarlar`): read in rounds 53, 65 and 88; pictures round 102.
+- [x] Akış diyagramı (`akis`): read in rounds 83 and 87; pictures round 102.
 - [ ] Akış: adım ekle (`akis-ekle`)
 - [ ] Akış: diyagramı kaydet (`akis-kaydet`)
-- [ ] Akış: adım adım (`akis-adim`)
-- [ ] Kod: adım adım (`kod-adim`)
+- [ ] Akış: adım adım (`akis-adim`): at 125 % the last value is half
+      under the fold (round 102).
+- [x] Kod: adım adım (`kod-adim`): read in rounds 55, 68 and 101; pictures round 102.
 - [ ] Akış: adım adım, hata (`akis-adim-hata`)
 - [ ] Akış: boş program (`akis-bos`)
-- [ ] Girdi (`girdi`)
-- [ ] İz tablosu (`iz-tablosu`)
-- [ ] Hızlı dene (`hizli-dene`)
+- [x] Girdi (`girdi`): read in round 56; pictures round 102.
+- [x] İz tablosu (`iz-tablosu`): read in round 69; pictures round 102.
+- [x] Hızlı dene (`hizli-dene`): read in rounds 67 and 85; pictures round 102.
 - [ ] Akış: kontrol notu (`akis-kontrol`)
 - [ ] Akış: hazır kalıp (`akis-kalip`)
-- [ ] Güncelleme (`guncelleme`)
+- [x] Güncelleme (`guncelleme`): read in rounds 75 and 94; pictures round 102.
 - [ ] Kurtarma (`kurtar`)
 - [ ] ☰ menü (`menu`)
 - [ ] Komutlar, F1 (`komutlar`)
-- [ ] Bul ve değiştir (`bul`)
-- [ ] Çıktı (`cikti`)
-- [ ] Hata kartı (`hata`)
-- [ ] Hata Defteri (`hata-defteri`)
-- [ ] Düzelt (`duzelt`)
+- [x] Bul ve değiştir (`bul`): read in rounds 72 and 91; pictures round 102.
+- [x] Çıktı (`cikti`): read in rounds 56 and 86; pictures round 102.
+- [ ] Hata kartı (`hata`): at 125 % "Ne yapmalısın?" is below the fold
+      when the card opens under the line (round 102).
+- [x] Hata Defteri (`hata-defteri`): read in rounds 54, 76, 82 and 99; pictures round 102.
+- [x] Düzelt (`duzelt`): read in rounds 97 and 98; pictures round 102.
 - [ ] Son çalışan sürüme dön (`son-calisan`)
-- [ ] Rehber (`rehber`)
+- [x] Rehber (`rehber`): read in rounds 43, 50, 62 and 100; pictures round 102.
 - [ ] Rehber kartı (`rehber-kart`)
-- [ ] Alıştırmalar (`alistirmalar`)
+- [x] Alıştırmalar (`alistirmalar`): read in round 96; pictures round 102.
 - [ ] Alıştırma (`alistirma`)
 - [ ] Alıştırma, akış (`alistirma-akis`)
-- [ ] Sunum modu (`sunum`)
+- [x] Sunum modu (`sunum`): read in round 93; pictures round 102.
 - [ ] Kodevi hakkında (`hakkinda`)
-- [ ] Tanıtım (`tanitim`)
+- [x] Tanıtım (`tanitim`): read in round 92; pictures round 102.
 
 ## 2. What a student does, start to end (18 items)
 

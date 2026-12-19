@@ -2845,3 +2845,14 @@ later starts read the fonts from Windows' memory in about 10 ms.
   and updates it. Items are added only for real gaps found while
   working. When every item in sections 1 to 8 is met, the rounds stop
   and the owner is told. Section 9 is the owner's.
+
+## D-158 Short code stays whole; the step buttons share a row (2026-12-19)
+
+- **Found in the round 102 picture pass:** short code in help text broke
+  at its spaces ("`toplam`" / "`= 0`"), and at 1366×768 and 125 % the
+  step card's two rows of buttons pushed the values out of sight.
+- **Now:** code between backticks of up to 24 letters gets no-break
+  spaces (error card and Hata Defteri). The step card has one row of
+  buttons: "Sonraki adım" keeps its words (the main act, also F10);
+  "Sonuna kadar" and "Durdur" are 40 px icon buttons with their names
+  on hover, as the card's × already is (D-088).

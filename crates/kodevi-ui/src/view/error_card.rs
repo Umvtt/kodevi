@@ -359,6 +359,19 @@ fn m_space(steps: u16) -> f32 {
     metrics().space(steps)
 }
 
+/// The longest piece of code between backticks kept on one line: a short
+/// one like `toplam = 0` breaking at its spaces reads as two (D-158).
+const UNBROKEN_CODE: usize = 24;
+
+/// `code` with no-break spaces when it is short enough to keep whole.
+pub(crate) fn unbroken(code: &str) -> String {
+    if code.chars().count() <= UNBROKEN_CODE {
+        code.replace(' ', "\u{a0}")
+    } else {
+        code.to_string()
+    }
+}
+
 /// Text with `code` between backticks set in the code font.
 fn marked<'a>(app: &Kodevi, body: &'a str) -> Element<'a, Message> {
     let m = metrics();
@@ -369,7 +382,9 @@ fn marked<'a>(app: &Kodevi, body: &'a str) -> Element<'a, Message> {
         .filter(|(_, piece)| !piece.is_empty())
         .map(|(i, piece)| {
             if i % 2 == 1 {
-                span(piece).font(fonts::CODE).color(color(p.accent_text))
+                span(unbroken(piece))
+                    .font(fonts::CODE)
+                    .color(color(p.accent_text))
             } else {
                 span(piece).font(fonts::UI).color(color(p.text))
             }

@@ -2,6 +2,9 @@
 
 ## Yayımlanmadı
 
+- **Adım adım:** Kartın düğmeleri tek sırada; küçük ekranda da değişkenler
+  kaydırmadan görünüyor. Kısa kod parçaları (`toplam = 0`) satır sonunda
+  bölünmüyor.
 - **Adım adım:** Döngüde aynı satıra yeniden gelince kart "bu satır 3. kez"
   diye kaçıncı kez olduğunu söylüyor.
 - **Rehber:** "kaç kere", "sonsuz döngü", "atla" gibi gündelik sözlerle

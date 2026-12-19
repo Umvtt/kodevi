@@ -5305,3 +5305,49 @@ items from that list and updates its count; the "next step 2" of each
 round names the items it will take. At the start: 31 of 85 items met
 (36 %). The round 101 next step 2 (İz tablosu) is covered by the
 `iz-tablosu` screen item.
+
+## Round 102
+
+Started on the owner's standing word (2026-12-19). Built from the finish
+line (docs/BITIS-CIZGISI.md, section 1). No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [x] Looked at 20 screens in four pictures each: 1366×768 at 100 % in
+      Gündüz, Gece and Yüksek kontrast, and at 125 % in Gündüz.
+- [x] Short code in the help text broke at its spaces ("örneğin `toplam`"
+      on one line, "`= 0`" on the next). Code of up to 24 letters now
+      stays on one line, in the error card and the Hata Defteri (D-158).
+- [x] At 125 % the step card in Kod, Akış and İz tablosu showed almost
+      none of the values, the part a student watches. Its three buttons
+      now share one row: "Sonraki adım" with its words, "Sonuna kadar"
+      and "Durdur" as 40 px icons with their names on hover (D-158). In
+      Kod and İz tablosu all three values now show at 125 %; in Akış the
+      last one is half under the fold.
+- [x] 17 screens meet the finish line now (each read as a student in an
+      earlier round, named in the list). Still open from this look: the
+      error card (at 125 % "Ne yapmalısın?" is below the fold) and Akış
+      adım adım (see above).
+
+### Not tested (round 102)
+
+- Pictures only, not a real window. The hover names of the two icon
+  buttons were not seen in a picture.
+
+### Round 102 summary
+
+- **What changed:** short code keeps together; the step card's buttons
+  share one row.
+- **Simplicity check:** two button labels moved to hover names; nothing
+  added.
+- **What was removed:** the second row of step buttons.
+- **Not tested:** see above.
+- **Questions:** none.
+- **Finish line:** 48 of 85 items met (56 %), up from 31.
+- **Next steps:**
+  1. Owner: hand-test on Windows from docs/TEST-LISTESI.md: step through
+     a loop at 125 % and point at the two small buttons.
+  2. Next round: the error card at 125 % and Akış adım adım, then the
+     pictures of the screens not looked at yet (akis-ekle, akis-kaydet,
+     akis-adim-hata, akis-bos, akis-kontrol, akis-kalip, kurtar, menu,
+     komutlar, son-calisan, rehber-kart, alistirma, alistirma-akis,
+     hakkinda).
