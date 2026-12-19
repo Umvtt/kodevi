@@ -226,3 +226,4 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 - [ ] Yeni bir sürüm çıktığında bir programa bir şey yaz ve hemen "Yeniden başlat ve güncelle"ye bas: Kodevi yeni sürümle açılmalı, "düzgün kapanmadı" penceresi çıkmamalı ve yazdığın programda durmalı.
 - [ ] `print(toplam)` yazıp çalıştır, sonra Hatalarım'ı aç ve "Bir ad henüz tanımlanmadı"ya bas: "Ne yapabilirsin?" altında "Değişkeni kullandığın satırdan önce ona bir değer ver" yazmalı.
 - [ ] `x = null` yazıp çalıştır, sonra Hatalarım'da "Başka bir programlama dilinden bir kelime"ye bas: "Neden oldu?" altında "…" olmamalı, "`null` Python'da `None`'dır" yazmalı.
+- [ ] Faktöriyel örneğini çalıştır ve 2000 yaz: "Sayı yazılamayacak kadar uzun" kartı çıkmalı. 1200 yazınca kart "Fonksiyon kendini çok fazla kez çağırdı" demeli. Aynı örneği Adım adım ile 2000 için birkaç döngü turu ilerlet: Kodevi takılmamalı.

@@ -4422,3 +4422,39 @@ same hard rules and conventions.
   2. Next round: read the example programs (Örnekler) as a student: does
      each one's first comment say what it does, and does it run without
      surprises?
+
+## Round 78
+
+Started on the owner's standing word (2026-12-19). Built from the round
+77 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [x] Read and ran the eight examples as a student. Their first comments
+      say what they do, and normal inputs give normal results.
+- [x] Faktöriyel with 2000: the number is too long to print. At the top
+      of a program this broke the wrapper's error report (no card at
+      all) and would break Adım adım; inside a function it got the
+      general ValueError card. Both fixed, with a new rule (D-133).
+- [x] Faktöriyel with 1200: the recursion card said the function never
+      stops; it now says a big number can need too many calls.
+
+### Not tested (round 78)
+
+- Checked with the real Python 3.13 here (runner test, corpus, rule
+  example), not with the bundled Python on Windows.
+- Adım adım with a very long number was not stepped through in a real
+  window; the same function makes its variable list.
+
+### Round 78 summary
+
+- **What changed:** the wrapper lists long numbers by length; one new
+  rule; one rule's title and text.
+- **Simplicity check:** no new button or setting.
+- **What was removed:** nothing.
+- **Not tested:** see above.
+- **Questions:** none.
+- **Next steps:**
+  1. Owner: hand-test on Windows from docs/TEST-LISTESI.md: type 2000
+     and 1200 into the Faktöriyel example.
+  2. Next round: try the other examples with unusual input as a student
+     (letters, an empty line, a negative number) and read each card.

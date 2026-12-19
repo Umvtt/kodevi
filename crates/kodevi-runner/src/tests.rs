@@ -222,6 +222,26 @@ fn deep_recursion_sends_only_the_first_and_last_frames() {
     assert!(found.text.len() < 5000, "{}", found.text.len());
 }
 
+/// A number too long to print still gives an error report, with the
+/// number shown by its length (D-133).
+#[test]
+fn a_very_long_number_does_not_break_the_error_report() {
+    let dir = folder("uzun-sayi");
+    let code = "sonuc = 10 ** 5000\nprint(sonuc)\n";
+    let (_run, mut events) = start_in(&dir, "uzun.py", code);
+    let events = collect(&mut events);
+    let found = error(&events);
+    assert_eq!(found.kind, "ValueError");
+    let frame = found.frames.last().unwrap();
+    let sonuc = frame
+        .variables
+        .iter()
+        .find(|v| v.name == "sonuc")
+        .expect("sonuc is listed");
+    assert_eq!(sonuc.value, "yaklaşık 5001 basamaklı bir sayı");
+    let _ = std::fs::remove_dir_all(dir);
+}
+
 #[test]
 fn an_error_carries_variables_columns_and_its_chain() {
     let dir = folder("degiskenler");

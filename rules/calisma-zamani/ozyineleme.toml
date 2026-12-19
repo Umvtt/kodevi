@@ -3,12 +3,13 @@ kind = "runtime"
 severity = "hata"
 exception = "RecursionError"
 message_regex = "maximum recursion depth exceeded.*"
-title = "Fonksiyon kendini durmadan çağırıyor"
+title = "Fonksiyon kendini çok fazla kez çağırdı"
 ne_oldu = "{satir}. satırdaki fonksiyon kendini çağırdı, o da kendini çağırdı... Python bin kadar çağrıdan sonra durdu."
-neden = "Kendini çağıran (özyinelemeli) bir fonksiyonun bir durma koşulu olmalı. Koşul hiç sağlanmıyorsa çağrılar sonsuza dek sürer."
+neden = "Kendini çağıran (özyinelemeli) bir fonksiyonun bir durma koşulu olmalı. Koşul hiç sağlanmıyorsa çağrılar sonsuza dek sürer; koşul doğru olsa bile çok büyük bir sayı bin çağrıyı aşabilir."
 ne_yapmali = [
     "Fonksiyonun başına bir durma koşulu ekle: `if n == 0: return ...`.",
     "Her çağrıda değerin durma koşuluna yaklaştığından emin ol (örneğin `n - 1`).",
+    "Durma koşulu doğruysa sayı çok büyük olabilir: daha küçük bir sayıyla dene ya da fonksiyonu bir döngüyle yaz.",
 ]
 yanlis = "def geri_say(n):\n    print(n)\n    geri_say(n - 1)"
 dogru = "def geri_say(n):\n    if n == 0:\n        return\n    print(n)\n    geri_say(n - 1)"

@@ -2486,3 +2486,28 @@ later starts read the fonts from Windows' memory in about 10 ms.
   placeholder (docs/KURAL-YAZMA.md).
 - **How kept:** the notebook test now checks that every rule's name,
   reason and tip read without "…" or a placeholder.
+
+## D-133 Very long numbers: no broken report, and a card that explains (2026-12-19)
+
+- **Found while reading the examples:** typing 2000 into the Faktöriyel
+  example makes a number with 5,736 digits. Python (3.11 and later)
+  refuses to turn a whole number of more than 4,300 digits into text.
+  - When such a number was a variable at the top of the program, the
+    wrapper itself failed while listing the variables for the error
+    card (`repr` raised the same ValueError), so Kodevi got no error at
+    all. Adım adım would fail the same way on the next step.
+  - Inside a function the error reached Kodevi, but only the general
+    "Değer uygun değil" card answered it, with an `int("abc")` example.
+  - Typing 1200 gave "Fonksiyon kendini durmadan çağırıyor", though the
+    function does stop: it just needs more than a thousand calls.
+- **Now:**
+  - The wrapper shows a whole number longer than about 200 digits as
+    "yaklaşık N basamaklı bir sayı" (its digits were cut at 200 anyway).
+  - A new rule, `calisma-zamani/sayi-cok-uzun`, says the sum is right but
+    too long to print, to try a smaller number, and how to lift the
+    limit (`sys.set_int_max_str_digits(0)`).
+  - `calisma-zamani/ozyineleme` is titled "Fonksiyon kendini çok fazla
+    kez çağırdı" and says a correct stopping rule can still need too
+    many calls for a big number.
+- **How kept:** a runner test with `10 ** 5000`, a corpus program, and
+  the rule's own example.

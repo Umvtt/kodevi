@@ -55,6 +55,11 @@ def short(text, limit=VALUE_LIMIT):
 
 def safe_repr(value, depth=0):
     kind = type(value)
+    # A very long whole number: its digits would be cut at VALUE_LIMIT
+    # anyway, and past 4300 digits repr() raises ValueError, which used to
+    # break the error report and Adım adım (D-133).
+    if kind is int and value.bit_length() > 660:
+        return "yaklaşık %d basamaklı bir sayı" % (int(value.bit_length() * 0.30103) + 1)
     if kind in SCALARS:
         return repr(value)
     if kind in TEXTS:

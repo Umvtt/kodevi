@@ -2,6 +2,11 @@
 
 ## Yayımlanmadı
 
+- **Hata Yardımcısı:** Yazdırılamayacak kadar uzun bir sayı için yeni bir
+  kart var; çok derin özyineleme kartı, durma koşulu doğru olsa da büyük
+  sayıların bin çağrıyı aşabileceğini söylüyor.
+- **Çalıştırma:** Çok uzun bir tam sayı değişkeni artık hata kartını ve
+  Adım adım'ı bozmuyor; "yaklaşık N basamaklı bir sayı" olarak görünüyor.
 - **Hata Defteri:** "Neden oldu?" artık "…" boşlukları olmadan, her hata
   türü için açık bir cümleyle anlatıyor.
 - **Hata Defteri:** "Ne yapabilirsin?" artık her hata türü için asıl
