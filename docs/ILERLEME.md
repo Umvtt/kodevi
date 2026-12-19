@@ -5010,3 +5010,37 @@ same hard rules and conventions.
   2. Next round: read the update notes (Güncellemeler) as a student when
      a new version is found, downloading and ready, and fix what is
      unclear.
+
+## Round 94
+
+Started on the owner's standing word (2026-12-19). Built from the round
+93 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [x] Read the update words on Ayarlar and the "Yeni sürüm hazır" card
+      as a student. Checking, up to date, ready and could-not-apply read
+      clearly (D-130 already says programs are saved first).
+- [x] "Şu an güncelleme denetlenemedi" gave no likely reason. It now adds
+      "internet yok ya da okul ağı izin vermiyor olabilir" (D-149).
+- [x] A copy not installed with the installer (the portable zip) said
+      only that updates work with the installer. It now adds where the
+      new version can be downloaded: the page in Kodevi hakkında (D-149).
+
+### Not tested (round 94)
+
+- Checked with 125% pictures of Ayarlar made from a temporary scene, not
+  on a school network or a portable copy.
+
+### Round 94 summary
+
+- **What changed:** two update sentences.
+- **Simplicity check:** no new button or setting.
+- **What was removed:** nothing.
+- **Not tested:** see above.
+- **Questions:** none.
+- **Next steps:**
+  1. Owner: hand-test on Windows from docs/TEST-LISTESI.md: turn the
+     internet off and press "Güncellemeleri denetle".
+  2. Next round: read the "düzgün kapanmadı" recovery window and the
+     "Son çalışan sürüme dön" preview as a student, and fix what is
+     unclear.

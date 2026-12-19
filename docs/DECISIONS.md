@@ -2741,3 +2741,14 @@ later starts read the fonts from Windows' memory in about 10 ms.
 - **Now:** Sunum modu shows "Sunumdan çık", Adım adım and Çalıştır; the
   bar fits at 1366×768 and at 125%. In Sunum modu the step card's code
   box and its variable lines are 18 px (the output is 20 px, D-054).
+
+## D-149 Update notes: a likely reason, and what a portable copy can do (2026-12-19)
+
+- **Found while reading Ayarlar's update words as a student:** a failed
+  check said only that it failed and would be tried again; a copy not
+  installed with the installer said updates do not work, but not how to
+  get a new version.
+- **Now:** the failed note adds that there may be no internet or that
+  the school network may not allow it. The portable note adds that the
+  new version can be downloaded from the page shown in "Kodevi
+  hakkında" (the repository address). No new network request.
