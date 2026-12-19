@@ -2351,3 +2351,12 @@ later starts read the fonts from Windows' memory in about 10 ms.
   `x = 5; x`. Pressing it puts it in the box; nothing runs by itself.
 - **How kept:** `quick::tip`'s test now expects this tip, and
   `lone_assignment` has its own cases.
+
+## D-123 Adım adım says what runs next in Kod mode too (2026-12-19)
+
+- **What:** in Akış mode the step card shows "Şimdi çalışacak:" with the
+  lit symbol's text (D-045). In Kod mode it showed nothing there, because
+  Kod mode keeps no flowchart. A student looking at the lit `sonuc *= i`
+  and `sonuc = 6` could not tell whether that line had run already.
+- **Now:** when no symbol is known, the card shows the line itself,
+  without its indentation. Akış mode is unchanged.

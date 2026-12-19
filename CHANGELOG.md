@@ -2,6 +2,8 @@
 
 ## Yayımlanmadı
 
+- **Adım adım:** Kod görünümünde de kart "Şimdi çalışacak:" ile sıradaki
+  satırı gösteriyor; renkli satırın henüz çalışmadığı anlaşılıyor.
 - **Hızlı dene:** `x = 5` gibi tek bir atamanın altında, değişkenin sonraki
   satırda bilinmeyeceği ve `x = 5; x` gibi denenecek bir satır yazıyor.
 - **☰ menü:** Alıştırmalar artık menüde; Hızlı dene "tek satır Python"

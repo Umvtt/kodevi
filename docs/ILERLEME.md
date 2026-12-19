@@ -4108,3 +4108,32 @@ same hard rules and conventions.
      in Hızlı dene.
   2. Next round: read the Adım adım (step-by-step) card as a student: is
      it clear what each button does and what the variable table shows?
+
+## Round 68
+
+Started on the owner's standing word (2026-12-19). Built from the round
+67 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [x] Read the Adım adım card as a student in Akış and Kod mode. The
+      buttons, "yeni değer" and the variables read well.
+- [x] In Kod mode the card did not say that the lit line is about to
+      run; with `sonuc = 6` beside `sonuc *= i` that was a guess. The card
+      now shows "Şimdi çalışacak:" with the line, as in Akış (D-123).
+
+### Not tested (round 68)
+
+- Seen in the `kod-adim` picture; no unit test checks the card's text.
+
+### Round 68 summary
+
+- **What changed:** one line of the step card in Kod mode.
+- **Simplicity check:** the two modes now show the same card.
+- **What was removed:** nothing.
+- **Not tested:** see above.
+- **Questions:** none.
+- **Next steps:**
+  1. Owner: hand-test on Windows from docs/TEST-LISTESI.md: step the
+     factorial example in Kod mode.
+  2. Next round: read the iz tablosu (Tabloyu göster) as a student: do
+     its columns and rows say what changed at each step?

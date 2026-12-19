@@ -584,6 +584,13 @@ pub(crate) fn step_card<'a>(
         .map(|node| match app.words {
             Words::Turkish => node.turkish.clone(),
             Words::Python => node.python.clone(),
+        })
+        // Kod mode keeps no chart; the line itself says the same, so the
+        // student need not guess whether the lit line ran already (D-123).
+        .or_else(|| {
+            (step.line < doc.editor.len_lines())
+                .then(|| String::from(doc.editor.line(step.line)).trim().to_string())
+                .filter(|line| !line.is_empty())
         });
     if step.waiting {
         if let Some(next) = next {
