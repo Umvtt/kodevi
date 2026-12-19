@@ -380,7 +380,7 @@ pub fn menu(app: &Kodevi) -> Option<Element<'_, Message>> {
     items.push(item(
         Icon::GraduationCap,
         t!("menu.alistirmalar"),
-        "",
+        "Ctrl+Shift+L",
         Message::TogglePanel(Panel::Alistirmalar),
     ));
     items.push(line());

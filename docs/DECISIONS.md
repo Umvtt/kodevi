@@ -2384,3 +2384,20 @@ later starts read the fonts from Windows' memory in about 10 ms.
 - **Also read:** it names the file, says when it last ran without an
   error, how many lines change, and that Ctrl+Z undoes it; nothing else
   changed.
+
+## D-126 F1 can close Kodevi; its names match the menu and Ayarlar (2026-12-19)
+
+- **Kodevi'yi kapat** is now in the F1 list (Alt F4; found with "çık",
+  "kapat"). It does what the window's × does: saves, and asks only about
+  what cannot be saved. Earlier rounds noted the list had no way to quit.
+- **Names:** "Akışta Python satırlarını göster" and "Akışta Türkçe
+  açıklamaları göster" are now "Akış diyagramında Python sözlerini
+  kullan" and "… Türkçe sözleri kullan", like Ayarlar's "Akış
+  diyagramındaki sözler".
+- **Hızlı dene keeps its short name in F1.** "(tek satır Python)" made
+  it the first match for "satır", ahead of Satıra git and the line
+  commands; the ☰ menu keeps the longer name (D-121).
+- **☰ menu:** Alıştırmalar now shows its key, Ctrl+Shift+L, like the
+  other items.
+- **How kept:** an app test finds the command by typing "çık" and checks
+  it asks before closing with an unsaved change.

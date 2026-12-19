@@ -312,6 +312,14 @@ pub fn commands(app: &Kodevi) -> Vec<Entry> {
             Message::CheckUpdates,
         ));
     }
+    // Same as the window's ×: saves, and asks only about what cannot be
+    // saved (D-126).
+    list.push(entry(
+        t!("komut.kapat"),
+        "Alt F4",
+        "çık çıkış kapat bitir pencere",
+        Message::CloseRequested(iced::window::Id::unique()),
+    ));
     list
 }
 

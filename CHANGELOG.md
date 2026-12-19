@@ -2,6 +2,9 @@
 
 ## Yayımlanmadı
 
+- **Tüm komutlar (F1):** "Kodevi'yi kapat" eklendi; akış sözleri komutları
+  Ayarlar'daki adlarla aynı. ☰ menüde Alıştırmalar'ın kısayolu
+  (Ctrl+Shift+L) görünüyor.
 - **Son çalışan sürüme dön:** Pencere, kırmızı (-) satırların gideceğini
   ve yeşil (+) satırların geleceğini söylüyor.
 - **İz tablosu:** Tablonun üstünde, her sıranın o satır çalışmadan

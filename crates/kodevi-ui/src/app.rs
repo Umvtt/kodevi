@@ -7059,6 +7059,22 @@ mod tests {
         assert!(app.confirm.is_none());
     }
 
+    /// F1 has "Kodevi'yi kapat", which goes the way of the window's ×.
+    #[test]
+    fn the_command_list_can_close_kodevi() {
+        let mut app = Kodevi::new(ThemeKind::Gece);
+        let _ = app.update(Message::NewFile);
+        let id = app.documents[0].id;
+        let _ = app.update(Message::Editor(id, Action::Type("x".into())));
+        let close = crate::palette::filtered(&app, "çık")
+            .into_iter()
+            .next()
+            .expect("a command for çık");
+        assert_eq!(close.label, t!("komut.kapat"));
+        let _ = app.update(close.message);
+        assert_eq!(app.confirm, Some(Confirm::Quit));
+    }
+
     /// The real widget tree, driven by keyboard and mouse events.
     #[test]
     fn keyboard_and_mouse_reach_the_editor() {

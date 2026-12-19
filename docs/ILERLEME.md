@@ -4197,3 +4197,38 @@ same hard rules and conventions.
   2. Next round: read the Tüm komutlar (F1) list as a student: does each
      command's name say what it does, and are the most useful ones easy
      to find?
+
+## Round 71
+
+Started on the owner's standing word (2026-12-19). Built from the round
+70 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [x] Read the F1 list as a student. Most names say what they do, and
+      the search words find them in Turkish.
+- [x] There was no way to close Kodevi from it (an open item since
+      earlier rounds). "Kodevi'yi kapat" is added and goes the way of
+      the window's × (D-126).
+- [x] The two flowchart-words commands now use Ayarlar's words.
+- [x] The ☰ menu's Alıştırmalar (added in round 66) now shows its
+      Ctrl+Shift+L key.
+- [x] Tried "Hızlı dene (tek satır Python)" in F1 too and took it back:
+      it pushed the line commands down for "satır".
+
+### Not tested (round 71)
+
+- Closing from F1 was checked by an app test and the `komutlar` and
+  `menu` pictures, not in a real window.
+
+### Round 71 summary
+
+- **What changed:** one new command, two renamed, one key shown.
+- **Simplicity check:** no new button; F1 gained one row.
+- **What was removed:** nothing.
+- **Not tested:** see above.
+- **Questions:** none.
+- **Next steps:**
+  1. Owner: hand-test on Windows from docs/TEST-LISTESI.md: close
+     Kodevi from F1 with an unsaved change.
+  2. Next round: read the Bul (Ctrl+F) and Bul ve değiştir bars as a
+     student: are the buttons and the count clear?

@@ -219,3 +219,4 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 - [ ] Faktöriyel örneğini Kod görünümünde Adım adım ile başlat: sağdaki kartta "Şimdi çalışacak:" ve renkli satırın kodu yazmalı; Sonraki adım'a basınca ikisi birlikte değişmeli.
 - [ ] 1'den n'ye toplam örneğini Adım adım ile başlat, birkaç adım ilerle ve Tabloyu göster'e bas: tablonun üstünde "o satır çalışmadan hemen önceki değerleri gösterir" yazmalı.
 - [ ] Bir programı hatasız çalıştır, sonra bir satırı boz ve F1'den "Son çalışan sürüme dön"ü seç: pencerede "kırmızı (-) satırlar gider, yeşil (+) satırlar gelir" yazmalı.
+- [ ] F1'e bas ve "çık" yaz: "Kodevi'yi kapat" çıkmalı. Kaydedilmemiş bir değişiklik varken seçince Kodevi sormalı; yoksa kapanmalı.
