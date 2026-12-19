@@ -92,6 +92,21 @@ pub(crate) fn loose_matches(
     Some((1 + loose.count(), first))
 }
 
+/// Whether a search that found nothing finds something once Aa and ab
+/// are off, so "Sonuç yok" can say which button hides it (D-146).
+fn found_without_options(doc: &crate::document::Document, find: &FindBar) -> bool {
+    if !(find.query.case_sensitive || find.query.whole_word) || find.stale || find.invalid {
+        return false;
+    }
+    let loose = Query {
+        case_sensitive: false,
+        whole_word: false,
+        ..find.query.clone()
+    };
+    kodevi_editor::search::find_all(&doc.editor.rope().to_string(), &loose, 1)
+        .is_ok_and(|found| !found.is_empty())
+}
+
 pub fn view(app: &Kodevi) -> Option<Element<'_, Message>> {
     let bar = app.bar.as_ref()?;
     let doc = app.active_document()?;
@@ -133,6 +148,16 @@ pub fn view(app: &Kodevi) -> Option<Element<'_, Message>> {
                 .padding(crate::view::chrome::field_padding())
                 .width(Length::Fixed(160.0))
                 .style(style::search_field(app.theme)),
+            // Past the last line the cursor stops at the last one: say so
+            // before Enter (D-146).
+            small(
+                value
+                    .parse::<usize>()
+                    .ok()
+                    .filter(|&line| line > doc.editor.len_lines())
+                    .map(|_| t!("bul.satir-fazla", sayi = doc.editor.len_lines()))
+                    .unwrap_or_default()
+            ),
             Space::new().width(Fill),
             close,
         ]
@@ -164,7 +189,11 @@ pub fn view(app: &Kodevi) -> Option<Element<'_, Message>> {
             } else if find.query.text.is_empty() {
                 String::new()
             } else if find.matches.is_empty() {
-                t!("bul.sonuc-yok").to_string()
+                if found_without_options(doc, find) {
+                    t!("bul.sonuc-yok-secenek").to_string()
+                } else {
+                    t!("bul.sonuc-yok").to_string()
+                }
             } else {
                 match find.matches.iter().position(|r| *r == primary) {
                     Some(i) => t!("bul.kacinci", sira = i + 1, toplam = find.matches.len()),
@@ -264,4 +293,27 @@ pub fn view(app: &Kodevi) -> Option<Element<'_, Message>> {
             .style(style::surface(color(p.panel), None, 0.0))
             .into(),
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn no_result_says_when_aa_or_ab_hides_it() {
+        let doc = crate::document::Document::new(1, "t.py".into(), "Toplam = 5\nprint(Toplam)\n");
+        let bar = |text: &str, case_sensitive: bool, whole_word: bool| FindBar {
+            query: Query {
+                text: text.into(),
+                case_sensitive,
+                whole_word,
+                ..Query::default()
+            },
+            ..FindBar::default()
+        };
+        assert!(found_without_options(&doc, &bar("toplam", true, false)));
+        assert!(found_without_options(&doc, &bar("Topl", false, true)));
+        assert!(!found_without_options(&doc, &bar("toplam", false, false)));
+        assert!(!found_without_options(&doc, &bar("çarpım", true, true)));
+    }
 }

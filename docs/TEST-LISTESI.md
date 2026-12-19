@@ -239,3 +239,4 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 - [ ] Ayarlar'da + düğmesine durana kadar bas: en büyük boyutta + soluklaşmalı ve basılamamalı. Altta "İlk boyutuna dön (Ctrl+0)" çıkmalı; basınca kod ilk boyutuna dönmeli ve bağlantı kaybolmalı.
 - [ ] Başlangıç'ta Programlarım'dan bir programı sil: çıkan notta "Geri al" olmalı; basınca program listeye geri gelmeli ve içi aynı olmalı.
 - [ ] Akış diyagramını Resim olarak kaydet: çıkan notta "Klasörde göster" olmalı; basınca Dosya Gezgini o klasörde, dosya seçili açılmalı. Adında boşluk olan bir klasörde de dene.
+- [ ] Bir programda Ctrl+F'ye bas, Aa'yı aç ve programda küçük harfle yazılmış bir kelimeyi büyük harfle ara: "Sonuç yok; Aa ve ab kapalıyken var" demeli. Ctrl+G'ye bas ve 999 yaz: "Programda N satır var; son satıra gidilir." çıkmalı.

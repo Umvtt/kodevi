@@ -2,6 +2,9 @@
 
 ## Yayımlanmadı
 
+- **Bul:** Aa ya da ab açıkken hiçbir şey bulunmazsa ama onlar kapalıyken
+  bulunacaksa bu söyleniyor; Satıra git'te son satırdan büyük bir sayı
+  için kısa bir not çıkıyor.
 - **Kaydet:** Akış diyagramı ya da kodun resmi kaydedildikten sonra
   çıkan notta "Klasörde göster" düğmesi var; dosyanın klasörü açılır.
 - **Programlarım:** Bir program silindikten sonra çıkan notta "Geri al"

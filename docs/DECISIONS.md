@@ -2707,3 +2707,17 @@ later starts read the fonts from Windows' memory in about 10 ms.
   page (about.rs). If it fails, a note says the folder could not open.
 - **Also:** a note's button sits under its words, so a long file name
   keeps the width.
+
+## D-146 Find: say when Aa or ab hides a match; go-to-line past the end (2026-12-19)
+
+- **Found while using the find bar as a student:** with "Büyük/küçük
+  harfe dikkat et" (Aa) or "Yalnızca tam kelimeler" (ab) on, a search
+  that matched only without them said just "Sonuç yok", while the word
+  was on screen. In go-to-line, a number past the last line silently
+  went to the last line.
+- **Now:** when nothing is found and Aa or ab is on, Kodevi searches once
+  more with both off (at most one match); if that finds something the
+  note reads "Sonuç yok; Aa ve ab kapalıyken var". In go-to-line, a
+  number past the end shows "Programda N satır var; son satıra
+  gidilir." beside the box.
+- **How kept:** a unit test for the second search.

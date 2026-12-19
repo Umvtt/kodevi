@@ -4902,3 +4902,39 @@ same hard rules and conventions.
      flowchart as PNG, then press "Klasörde göster".
   2. Next round: read the find bar (Ctrl+F) and go-to-line (Ctrl+G) as a
      student, and fix what is unclear.
+
+## Round 91
+
+Started on the owner's standing word (2026-12-19). Built from the round
+90 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [x] Read the find bar (Ctrl+F, Ctrl+H) and go-to-line (Ctrl+G) as a
+      student with a match, no match and a line past the end. The
+      buttons' tips, the count and the replace note read clearly.
+- [x] With Aa (or ab) on, "Sayi" in a file that has only "sayi" said
+      "Sonuç yok", though the student can see the word. It now says
+      "Sonuç yok; Aa ve ab kapalıyken var" when turning them off would
+      find it (D-146).
+- [x] Typing 50 in a 17-line program went to the last line with no word.
+      A short line beside the box now says "Programda 17 satır var; son
+      satıra gidilir." (D-146).
+
+### Not tested (round 91)
+
+- Checked with a unit test and 125% pictures made from a temporary
+  scene, not by typing in a real window. At 125% the find note takes
+  two short lines.
+
+### Round 91 summary
+
+- **What changed:** one "Sonuç yok" variant, one go-to-line note.
+- **Simplicity check:** no new button or setting.
+- **What was removed:** nothing.
+- **Not tested:** see above.
+- **Questions:** none.
+- **Next steps:**
+  1. Owner: hand-test on Windows from docs/TEST-LISTESI.md: search with
+     Aa on for a word written in lower case, and go to line 999.
+  2. Next round: read the first-start tour (Tanıtım) as a brand-new
+     student, and fix what is unclear.
