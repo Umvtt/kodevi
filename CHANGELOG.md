@@ -2,6 +2,8 @@
 
 ## Yayımlanmadı
 
+- **Pencereler:** Soru soran pencerelerde "İptal" yerine, uygulamanın her
+  yerindeki gibi "Vazgeç" yazıyor.
 - **Güncellemeler:** Denetlenemediğinde olası nedeni (internet ya da okul
   ağı) söylüyor; kurulumsuz kopyada yeni sürümün nereden indirileceğini
   gösteriyor.

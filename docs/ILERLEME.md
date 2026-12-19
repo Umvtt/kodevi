@@ -5044,3 +5044,34 @@ same hard rules and conventions.
   2. Next round: read the "düzgün kapanmadı" recovery window and the
      "Son çalışan sürüme dön" preview as a student, and fix what is
      unclear.
+
+## Round 95
+
+Started on the owner's standing word (2026-12-19). Built from the round
+94 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [x] Read the "Kaydedilmemiş çalışman kurtarıldı" window and the "Son
+      çalışan sürüme dön" preview as a student. Both say what happens,
+      what is kept and how to take it back (D-129, D-125).
+- [x] The windows that ask before something (Son çalışan sürüme dön,
+      Kodevi'yi kaldır, a file changed on disk, …) said "İptal", while
+      forms, the notebook and deleting a program said "Vazgeç" for the
+      same act. All say "Vazgeç" now, as in D-091 (D-150).
+
+### Not tested (round 95)
+
+- Checked with the snapshot pictures, not in a real window.
+
+### Round 95 summary
+
+- **What changed:** one word in the asking windows.
+- **Simplicity check:** no new button or setting.
+- **What was removed:** the word "İptal".
+- **Not tested:** see above.
+- **Questions:** none.
+- **Next steps:**
+  1. Owner: hand-test on Windows from docs/TEST-LISTESI.md: open "Son
+     çalışan sürüme dön" and close it with Vazgeç.
+  2. Next round: read the exercise list (Alıştırmalar) as a student who
+     has solved some, and fix what is unclear.

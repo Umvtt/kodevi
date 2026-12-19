@@ -331,9 +331,9 @@ kaydet-baslik = "Değişiklikler kaydedilsin mi?"
 kaydet-metin = "{ad} dosyasında kaydedilmemiş değişiklikler var. Kaydetmezsen bu değişiklikler kaybolur."
 kaydet = "Kaydet"
 kaydetme = "Kaydetme"
-iptal = "İptal"
+iptal = "Vazgeç"
 cikis-baslik = "Bazı programlar kaydedilemedi"
-cikis-metin = "Şu programlardaki son değişiklikler kaydedilemedi: {adlar}. Şimdi kapatırsan bu değişiklikler kaybolur. Yeniden denemek için İptal'e bas."
+cikis-metin = "Şu programlardaki son değişiklikler kaydedilemedi: {adlar}. Şimdi kapatırsan bu değişiklikler kaybolur. Yeniden denemek için Vazgeç'e bas."
 cikis = "Kaydetmeden kapat"
 
 [kaldir]

@@ -2752,3 +2752,13 @@ later starts read the fonts from Windows' memory in about 10 ms.
   the school network may not allow it. The portable note adds that the
   new version can be downloaded from the page shown in "Kodevi
   hakkında" (the repository address). No new network request.
+
+## D-150 "Vazgeç" everywhere for "do not do it" (2026-12-19)
+
+- **Found while reading the asking windows as a student:** the windows
+  that ask before an act said "İptal", while the flowchart forms, Hata
+  Defteri, deleting a program and the find bar's go-to said "Vazgeç" for
+  the same thing.
+- **Now:** `onay.iptal` reads "Vazgeç", and the "Bazı programlar
+  kaydedilemedi" text says "Yeniden denemek için Vazgeç'e bas." One word
+  for one act, as in D-091.

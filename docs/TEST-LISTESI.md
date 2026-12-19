@@ -243,3 +243,4 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 - [ ] F1'e bas, "Kısa tanıtımı göster"i seç ve üç adımı da oku: ikinci adım Programlarım'ı, üçüncü adım F1'i anmalı; son adımda Geç olmamalı, Esc yine kapatmalı.
 - [ ] Bir örneği aç, F11'e bas: üst çubukta Sunumdan çık, Adım adım ve Çalıştır olmalı. Adım adım'a bas: kartta "Şimdi çalışacak" satırı ve değişkenler normalden büyük görünmeli.
 - [ ] İnterneti kapat, Ayarlar'da "Güncellemeleri denetle"ye bas: not internet ya da okul ağını anmalı.
+- [ ] Bir programda hata çıkmadan önceki bir sürüm varken "Son çalışan sürüme dön"ü aç: düğmeler "O sürüme dön" ve "Vazgeç" olmalı.
