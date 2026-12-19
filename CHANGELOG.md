@@ -2,6 +2,8 @@
 
 ## Yayımlanmadı
 
+- **Kaydet:** Akış diyagramı ya da kodun resmi kaydedildikten sonra
+  çıkan notta "Klasörde göster" düğmesi var; dosyanın klasörü açılır.
 - **Programlarım:** Bir program silindikten sonra çıkan notta "Geri al"
   düğmesi var; program eski yerine geri gelir.
 - **Ayarlar:** Yazı boyutu düğmeleri en küçük ve en büyük boyutta

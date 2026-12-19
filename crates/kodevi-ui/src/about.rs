@@ -39,6 +39,29 @@ pub fn open(path: &Path) -> std::io::Result<()> {
         .map(|_| ())
 }
 
+/// Opens the folder of a file the student just saved, with the file
+/// picked where the file manager can do that (D-145).
+pub fn reveal(path: &Path) -> std::io::Result<()> {
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        // Explorer reads `/select,"…"` itself, so the path goes in its
+        // own quotes (a Windows path holds no `"`), not Rust's.
+        std::process::Command::new("explorer")
+            .raw_arg(format!("/select,\"{}\"", path.display()))
+            .spawn()
+            .map(|_| ())
+    }
+    #[cfg(not(windows))]
+    {
+        let folder = path.parent().unwrap_or(path);
+        std::process::Command::new("xdg-open")
+            .arg(folder)
+            .spawn()
+            .map(|_| ())
+    }
+}
+
 /// Each bundled work and its license, in the file's order, in Turkish: the
 /// notes in brackets are left out and the few English words translated.
 pub fn credits() -> Vec<(String, String)> {

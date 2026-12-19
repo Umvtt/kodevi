@@ -4865,3 +4865,40 @@ same hard rules and conventions.
      program from Programlarım, then press Geri al.
   2. Next round: read the export (Kaydet: PNG, PDF, SVG) dialog as a
      student who hands in a flowchart, and fix what is unclear.
+
+## Round 90
+
+Started on the owner's standing word (2026-12-19). Built from the round
+89 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [x] Read the "Diyagramı kaydet" panel as a student handing in a
+      flowchart: Resim, PDF and SVG each say what they are for, and the
+      name fields and the privacy line read clearly.
+- [x] After saving, the note said only "Akış diyagramı kaydedildi:
+      toplam-1-n-akis.png". A student who clicked through the save
+      window quickly could not find the file to attach it. The note (and
+      the one for "Kodu resim olarak kaydet") now has a "Klasörde
+      göster" button that opens the folder with the file picked (D-145).
+- [x] Notes with a button now put the button under the words, so a long
+      file name keeps the note's whole width (also "Geri al", D-144).
+
+### Not tested (round 90)
+
+- Opening the folder was not tried: there is no window here. On Windows
+  it runs `explorer /select,"…"`; elsewhere it opens the folder.
+- The note was checked with a 125% picture made from a temporary scene.
+
+### Round 90 summary
+
+- **What changed:** "Klasörde göster" on the saved-file notes; the note's
+  button moved under its words.
+- **Simplicity check:** no new screen or setting.
+- **What was removed:** nothing.
+- **Not tested:** see above.
+- **Questions:** none.
+- **Next steps:**
+  1. Owner: hand-test on Windows from docs/TEST-LISTESI.md: save a
+     flowchart as PNG, then press "Klasörde göster".
+  2. Next round: read the find bar (Ctrl+F) and go-to-line (Ctrl+G) as a
+     student, and fix what is unclear.

@@ -6,7 +6,7 @@ use iced::widget::{
 use iced::{Alignment, Color, Element, Fill, Length};
 use kodevi_i18n::t;
 
-use crate::app::{Confirm, Kodevi, Message, TOUR_STEPS};
+use crate::app::{Confirm, Kodevi, Message, NoticeAction, TOUR_STEPS};
 use crate::document::Document;
 use crate::fonts;
 use crate::icons::{Icon, icon};
@@ -407,22 +407,31 @@ pub fn notice(app: &Kodevi) -> Option<Element<'_, Message>> {
     } else {
         (Icon::CircleCheck, color(p.info))
     };
-    let mut line: iced::widget::Row<'_, Message> = row![
-        icon(glyph, m.icon_small + 2.0, tint),
+    let mut body: iced::widget::Column<'_, Message> = column![
         text(notice.text.as_str())
             .size(m.ui_font_size)
             .line_height(m.ui_line_height)
             .width(Fill),
     ]
-    .spacing(m.space(3))
-    .align_y(Alignment::Start);
-    // A deleted program can come back from here (D-144).
-    if notice.undo {
-        line = line.push(
-            super::chrome::text_button(app, t!("baslangic.geri-al"), ButtonKind::Secondary)
-                .on_press(Message::UndoDelete),
-        );
+    .spacing(m.space(2));
+    // A deleted program can come back from here (D-144), and a saved
+    // file can be found (D-145). The button sits under the words, so a
+    // long file name keeps the whole width.
+    if let Some(action) = &notice.action {
+        let (label, message) = match action {
+            NoticeAction::Undo => (t!("baslangic.geri-al"), Message::UndoDelete),
+            NoticeAction::Reveal(path) => (
+                t!("bildirim.klasorde-goster"),
+                Message::RevealFile(path.clone()),
+            ),
+        };
+        body = body
+            .push(super::chrome::text_button(app, label, ButtonKind::Secondary).on_press(message));
     }
+    let mut line: iced::widget::Row<'_, Message> =
+        row![icon(glyph, m.icon_small + 2.0, tint), body]
+            .spacing(m.space(3))
+            .align_y(Alignment::Start);
     let close: Element<'_, Message> = tooltip(
         button(container(icon(Icon::Close, m.icon_small, color(p.muted_text))).center(Fill))
             .width(Length::Fixed(super::chrome::TARGET))

@@ -347,6 +347,8 @@ baslamadi = "Kaldırma başlatılamadı: {hata}"
 
 [bildirim]
 kapat = "Kapat"
+klasorde-goster = "Klasörde göster"
+gosterilemedi = "Klasör açılamadı: {hata}"
 
 [guncelleme]
 hazir-baslik = "Yeni sürüm hazır"

@@ -150,8 +150,17 @@ pub enum UpdateState {
 pub struct Notice {
     pub text: String,
     pub error: bool,
-    /// Shows "Geri al" for the program just deleted (D-144).
-    pub undo: bool,
+    /// A button on the note, if any.
+    pub action: Option<NoticeAction>,
+}
+
+/// What a note's button does.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum NoticeAction {
+    /// "Geri al" for the program just deleted (D-144).
+    Undo,
+    /// "Klasörde göster" for a file just saved (D-145).
+    Reveal(PathBuf),
 }
 
 /// A question that must be answered before Kodevi goes on.
@@ -775,6 +784,8 @@ pub enum Message {
     DismissNotice,
     /// "Geri al" on the notice of a deleted program.
     UndoDelete,
+    /// "Klasörde göster" on the notice of a saved file.
+    RevealFile(PathBuf),
     /// Esc: closes the question box, or else the find bar.
     Escape,
     /// Ctrl+F (false) or Ctrl+H (true).
@@ -1964,7 +1975,7 @@ impl Kodevi {
                 self.recent.retain(|p| *p != path);
                 self.deleted = Some((target, path));
                 self.notice = Some(Notice {
-                    undo: true,
+                    action: Some(NoticeAction::Undo),
                     ..Notice::info(t!("baslangic.silindi", ad = name))
                 });
             }
@@ -2556,6 +2567,15 @@ impl Kodevi {
             }
             Message::DismissNotice => self.notice = None,
             Message::UndoDelete => return self.undo_delete(),
+            Message::RevealFile(path) => {
+                self.notice = None;
+                if let Err(error) = crate::about::reveal(&path) {
+                    self.notice = Some(Notice::error(t!(
+                        "bildirim.gosterilemedi",
+                        hata = error.to_string()
+                    )));
+                }
+            }
             Message::Escape if self.menu => self.menu = false,
             Message::Escape if self.rename.is_some() => self.rename = None,
             Message::Escape if self.home_rename.is_some() => self.home_rename = None,
@@ -2929,9 +2949,10 @@ impl Kodevi {
             }
             Message::CodeImageSaved(result) => {
                 self.notice = Some(match result {
-                    Ok(path) => {
-                        Notice::info(t!("kod-resmi.kaydedildi", ad = files::display_name(&path)))
-                    }
+                    Ok(path) => Notice {
+                        action: Some(NoticeAction::Reveal(path.clone())),
+                        ..Notice::info(t!("kod-resmi.kaydedildi", ad = files::display_name(&path)))
+                    },
                     Err(reason) => Notice::error(t!("kod-resmi.olmadi", neden = reason)),
                 });
             }
@@ -4735,7 +4756,7 @@ impl Notice {
         Self {
             text: text.into(),
             error: true,
-            undo: false,
+            action: None,
         }
     }
 
@@ -4743,7 +4764,7 @@ impl Notice {
         Self {
             text: text.into(),
             error: false,
-            undo: false,
+            action: None,
         }
     }
 }
@@ -5187,10 +5208,10 @@ impl Kodevi {
             FlowMessage::Exported(result) => match result {
                 Ok(path) => {
                     self.flow.export = None;
-                    self.notice = Some(Notice::info(t!(
-                        "disa-aktar.kaydedildi",
-                        ad = files::display_name(&path)
-                    )));
+                    self.notice = Some(Notice {
+                        action: Some(NoticeAction::Reveal(path.clone())),
+                        ..Notice::info(t!("disa-aktar.kaydedildi", ad = files::display_name(&path)))
+                    });
                 }
                 Err(reason) => {
                     if let Some(form) = &mut self.flow.export {
@@ -6678,7 +6699,12 @@ mod tests {
         assert_eq!(names, ["Programım 1"]);
 
         // "Geri al" on the note puts it back (D-144).
-        assert!(sim.app.notice.as_ref().is_some_and(|n| n.undo));
+        assert!(
+            sim.app
+                .notice
+                .as_ref()
+                .is_some_and(|n| n.action == Some(NoticeAction::Undo))
+        );
         sim.apply(Message::UndoDelete);
         assert!(folder.join("Tahmin oyunu.kdv").exists());
         assert!(
@@ -6687,7 +6713,12 @@ mod tests {
                 .join("Tahmin oyunu.kdv")
                 .exists()
         );
-        assert!(sim.app.notice.as_ref().is_some_and(|n| !n.error && !n.undo));
+        assert!(
+            sim.app
+                .notice
+                .as_ref()
+                .is_some_and(|n| !n.error && n.action.is_none())
+        );
         let mut names: Vec<&str> = sim.app.home.iter().map(|p| p.name.as_str()).collect();
         names.sort_unstable();
         assert_eq!(names, ["Programım 1", "Tahmin oyunu"]);

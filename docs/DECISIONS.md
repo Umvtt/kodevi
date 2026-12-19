@@ -2692,3 +2692,18 @@ later starts read the fonts from Windows' memory in about 10 ms.
   will offer this.
 - **How kept:** the Programlarım simulator test deletes a program, then
   presses Geri al and checks the file and the list.
+
+## D-145 "Klasörde göster" after saving a picture or a PDF (2026-12-19)
+
+- **Found while saving a flowchart as a student:** the note after saving
+  named only the file. A student who clicked through the system save
+  window could not tell where it went, and so could not attach it to
+  homework.
+- **Now:** the notes "Akış diyagramı kaydedildi: …" and "Kodun resmi
+  kaydedildi: …" have a "Klasörde göster" button. On Windows it starts
+  Explorer with the file picked (`explorer /select,"<yol>"`, the path in
+  Explorer's own quotes); elsewhere it opens the folder with `xdg-open`.
+  It runs only when the student presses it, like opening the license
+  page (about.rs). If it fails, a note says the folder could not open.
+- **Also:** a note's button sits under its words, so a long file name
+  keeps the width.
