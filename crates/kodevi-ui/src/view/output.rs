@@ -222,7 +222,11 @@ pub fn view(app: &Kodevi) -> Option<Element<'_, Message>> {
 
     let mut content = column![printed];
     if output.long_running {
-        content = content.push(long_running(app));
+        content = content.push(long_running(app, t!("calistir.uzun-suredir")));
+    } else if output.dropped && output.status == Status::Running && !output.waiting {
+        // An endless loop that prints never goes quiet, so say it here
+        // once the lines pass the panel's limit (D-141).
+        content = content.push(long_running(app, t!("calistir.cok-satir")));
     }
     if app.running.is_some() && !output.waiting {
         // Typing ahead, before the program asks.
@@ -255,9 +259,9 @@ pub fn view(app: &Kodevi) -> Option<Element<'_, Message>> {
     Some(content.into())
 }
 
-/// "Program uzun süredir çalışıyor…" with a Durdur button, above the
-/// input line.
-fn long_running(app: &Kodevi) -> Element<'_, Message> {
+/// "Program uzun süredir çalışıyor…" (or the many-lines note) with a
+/// Durdur button, above the input line.
+fn long_running<'a>(app: &'a Kodevi, words: &'static str) -> Element<'a, Message> {
     let m = metrics();
     let p = style::palette(app.theme);
     let stop = button(
@@ -274,9 +278,7 @@ fn long_running(app: &Kodevi) -> Element<'_, Message> {
     container(
         row![
             icon(Icon::CircleAlert, m.icon_small + 2.0, color(p.warning)),
-            text(t!("calistir.uzun-suredir"))
-                .size(m.ui_font_size)
-                .width(Fill),
+            text(words).size(m.ui_font_size).width(Fill),
             stop,
         ]
         .spacing(m.space(3))

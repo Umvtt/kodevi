@@ -2,6 +2,9 @@
 
 ## Yayımlanmadı
 
+- **Çıktı:** Durmadan yazan bir program bin satırı geçince, bir döngünün
+  bitmiyor olabileceğini söyleyen bir not ve Durdur düğmesi çıkıyor;
+  silinen eski satırlar için yazı daha açık.
 - **Hızlı dene:** "eğer", "için" gibi Türkçe kelimeler artık dosyadaki gibi
   adıyla açıklanıyor; 3,5 + 1 gibi virgüllü bir sayı ve 0.1 + 0.2'nin
   uzun sonucu için kısa bir ipucu çıkıyor.

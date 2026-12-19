@@ -4722,3 +4722,41 @@ same hard rules and conventions.
   2. Next round: read the Çıktı panel as a student during a long run
      (a loop that prints a lot, a program waiting for input, a stop),
      and fix what is unclear.
+
+## Round 86
+
+Started on the owner's standing word (2026-12-19). Built from the round
+85 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [x] Read the Çıktı panel's words for a run that waits for input, one
+      that stops, one that runs out of memory and one that runs long.
+      They read clearly.
+- [x] A loop that prints forever never went quiet, so the "uzun süredir
+      çalışıyor" note with its Durdur button never came. Now, while a
+      program runs and has printed more than the panel keeps (a thousand
+      lines), the same kind of note says it may be an endless loop, with
+      Durdur beside it (D-141).
+- [x] "En eski satırlar silindi." could read as if the program deleted
+      something. It now says the oldest lines are not shown because the
+      output grew long (D-141).
+
+### Not tested (round 86)
+
+- Checked with a picture made from a temporary scene at 125%, not with
+  a real endless loop in a real window.
+
+### Round 86 summary
+
+- **What changed:** one note while a program prints a lot, one line
+  reworded.
+- **Simplicity check:** no new button or setting; the note reuses the
+  long-run note and its Durdur button.
+- **What was removed:** nothing.
+- **Not tested:** see above.
+- **Questions:** none.
+- **Next steps:**
+  1. Owner: hand-test on Windows from docs/TEST-LISTESI.md: run
+     `while True: print(1)` and look at the bottom of Çıktı.
+  2. Next round: read the step-by-step flowchart view (Adım adım in
+     Akış) as a student with a loop and an if, and fix what is unclear.

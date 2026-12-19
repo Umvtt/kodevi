@@ -57,6 +57,7 @@ durduruldu = "Durduruldu"
 durduruldu-satir = "Program durduruldu."
 bellek = "Bellek sınırı aşıldı"
 uzun-suredir = "Program uzun süredir çalışıyor ama hiçbir şey yazmadı. Sonsuz döngüde olabilir."
+cok-satir = "Program bin satırdan fazla yazdı ve hâlâ çalışıyor. Bir döngü hiç bitmiyor olabilir."
 bellek-aciklama = "Program 1 GB'tan fazla bellek kullandığı için durduruldu. Bir döngü bir listeye durmadan eleman ekliyor olabilir mi?"
 baslamadi = "Program başlatılamadı: {hata}"
 python-yok = "Python bulunamadı, bu yüzden program çalıştırılamadı. Kodevi'yi yeniden kurmayı dene."
@@ -65,7 +66,7 @@ girdi-yer-tutucu-bekliyor = "Cevabını buraya yaz, sonra Enter'a ya da Gönder'
 girisi-bitir = "Yazacaklarım bitti"
 girisi-bitir-ipucu = "Program sen yazdıkça okuyorsa, artık yazacak başka bir şeyin olmadığını ona söyler."
 gonder = "Gönder"
-eski-silindi = "En eski satırlar silindi."
+eski-silindi = "Çıktı çok uzadığı için en eski satırlar burada gösterilmiyor."
 
 [ipucu]
 baslik = "İpucu"

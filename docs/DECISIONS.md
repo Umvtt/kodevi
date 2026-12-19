@@ -2634,3 +2634,21 @@ later starts read the fonts from Windows' memory in about 10 ms.
     after the point gets a tip and `round(…, 2)`.
 - **How kept:** unit tests for both tips and one with the real runner
   for `eğer`.
+
+## D-141 Çıktı: a note for a program that prints without end (2026-12-19)
+
+- **Found while reading Çıktı during long runs:** the "Program uzun
+  süredir çalışıyor ama hiçbir şey yazmadı" note comes only when a
+  program uses the processor without printing. A loop that prints
+  forever, a common beginner mistake, kept the student watching numbers
+  scroll with no word. And the line shown when old lines were dropped,
+  "En eski satırlar silindi.", could read as if the program had deleted
+  something.
+- **Now:** while a program runs, does not wait for input and has printed
+  more lines than the panel keeps (1000), the note "Program bin satırdan
+  fazla yazdı ve hâlâ çalışıyor. Bir döngü hiç bitmiyor olabilir." shows
+  above the input line with the same Durdur button. It goes when the
+  program ends. The dropped-lines line now reads "Çıktı çok uzadığı için
+  en eski satırlar burada gösterilmiyor."
+- **Cost:** a correct program that prints more than a thousand lines
+  shows the note until it ends; it is only a note.

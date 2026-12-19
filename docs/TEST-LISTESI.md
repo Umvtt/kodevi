@@ -234,3 +234,4 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 - [ ] Akış diyagramında bir + düğmesine bas, Karar seç ve koşula `sayi = 0` yaz, Ekle'ye bas: eklenmemeli, "iki eşittir yaz" demeli. Sonra `sayi > 0 ve sayi < 10` dene: "“ve” yerine “and”" demeli.
 - [ ] ☰ menüsünden Python Rehberi'ni aç ve "atama" ara: "=" maddesi çıkmalı. Sonra input maddesini aç: Çıktısı "Adın ne? Deniz" ve altında "Merhaba Deniz" olmalı.
 - [ ] Hızlı dene'ye `3,5 + 1` yaz: altında ondalık noktayı anlatan ipucu ve `3.5 + 1` çıkmalı. `0.1 + 0.2` yaz: `round(0.1 + 0.2, 2)` önerilmeli. `eğer 3 > 2: print(1)` yaz: "Python 'eğer' kelimesini bilmiyor" demeli.
+- [ ] `while True: print(1)` yazıp çalıştır: birkaç saniye içinde Çıktı'nın altında "bir döngü hiç bitmiyor olabilir" notu ve Durdur düğmesi çıkmalı; Durdur'a basınca program durmalı.
