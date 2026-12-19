@@ -12,5 +12,8 @@ def faktoriyel_ozyineli(n):
     return n * faktoriyel_ozyineli(n - 1)
 
 sayi = int(input("Faktöriyeli alınacak sayı: "))
-print("Döngüyle:", faktoriyel_dongu(sayi))
-print("Özyinelemeyle:", faktoriyel_ozyineli(sayi))
+if sayi < 0:
+    print("Negatif sayıların faktöriyeli yoktur.")
+else:
+    print("Döngüyle:", faktoriyel_dongu(sayi))
+    print("Özyinelemeyle:", faktoriyel_ozyineli(sayi))

@@ -1,0 +1,15 @@
+id = "calisma-zamani/float-donusum-bos"
+kind = "runtime"
+severity = "hata"
+exception = "ValueError"
+priority = 20
+message_regex = "could not convert string to float: ''"
+title = "Boş bir metin sayıya çevrilemez"
+defter = "Boş bir metin ondalıklı sayıya çevrilemedi"
+ne_oldu = "{satir}. satırda boş bir metni `float(...)` ile sayıya çevirmeye çalıştın."
+neden = "Büyük olasılıkla bir soru sorulduğunda hiçbir şey yazmadan Enter'a basıldı."
+ne_yapmali = [
+    "Programı yeniden çalıştır ve sorulduğunda bir sayı yaz, örneğin `90` ya da `3.5`.",
+    "Girdiyi çevirmeden önce boş olup olmadığını kontrol edebilirsin: `if metin != \"\":`.",
+]
+ornek = "float('')\n"

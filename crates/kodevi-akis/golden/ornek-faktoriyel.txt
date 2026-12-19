@@ -1,19 +1,35 @@
 # ornek-faktoriyel: placed flowchart, Türkçe words. Written by the golden test; see crates/kodevi-akis/src/golden.rs.
-== Ana program (452 x 436)
-box 0 Terminal at 98,24 size 100x36: Başla
-box 1 Io at 40,94 size 216x72: Oku: sayi (tam sayı) (note: "Faktöriyeli alınacak ↵ sayı: ")
-box 2 Io at 36,200 size 224x54: Yaz: "Döngüyle:", ↵ faktoriyel_dongu(sayi)
-box 3 Io at 24,288 size 248x54: Yaz: "Özyinelemeyle:", ↵ faktoriyel_ozyineli(sayi)
-box 4 Terminal at 98,376 size 100x36: Bitir
-wire arrow 148,60 148,94
-wire arrow 148,166 148,200
-wire arrow 148,254 148,288
-wire 148,342 148,376
-slot 0 at 148,77
-slot 1 at 148,183
-slot 2 at 148,271
-slot 3 at 148,359
-note 0 right at 224,24 size 204x62: Bir sayının ↵ faktöriyelini hem ↵ döngüyle hem de kendini…
+== Ana program (564 x 578)
+box 0 Terminal at 90,24 size 100x36: Başla
+box 1 Io at 32,94 size 216x72: Oku: sayi (tam sayı) (note: "Faktöriyeli alınacak ↵ sayı: ")
+box 2 Decision at 63,200 size 154x60: sayi < 0 ?
+box 3 Io at 24,294 size 232x54: Yaz: "Negatif sayıların ↵ faktöriyeli yoktur."
+box 4 Io at 304,294 size 224x54: Yaz: "Döngüyle:", ↵ faktoriyel_dongu(sayi)
+box 5 Io at 292,382 size 248x54: Yaz: "Özyinelemeyle:", ↵ faktoriyel_ozyineli(sayi)
+box 6 Terminal at 90,518 size 100x36: Bitir
+wire arrow 140,60 140,94
+wire arrow 140,166 140,200
+wire 217,230 416,230 416,260
+wire 140,382 140,484
+wire 416,470 416,484 140,484
+wire arrow 140,260 140,294
+wire 140,348 140,382
+wire arrow 416,260 416,294
+wire arrow 416,348 416,382
+wire 416,436 416,470
+wire 140,484 140,518
+label Hayır at 223,212
+label Evet at 152,261
+slot 5 at 140,77
+slot 6 at 140,183
+slot 0 at 140,277
+slot 1 at 140,365
+slot 2 at 416,277
+slot 3 at 416,365
+slot 4 at 416,453
+slot 7 at 140,501
+dot 140,484
+note 0 right at 216,24 size 204x62: Bir sayının ↵ faktöriyelini hem ↵ döngüyle hem de kendini…
 == faktoriyel_dongu(n) (314 x 490)
 box 0 Terminal at 24,24 size 244x36: Başla: faktoriyel_dongu(n)
 box 1 Process at 86,94 size 120x38: sonuc ← 1

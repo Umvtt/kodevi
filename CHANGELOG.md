@@ -2,6 +2,10 @@
 
 ## Yayımlanmadı
 
+- **Hata Yardımcısı:** Ondalık sayı beklenirken hiçbir şey yazmadan
+  Enter'a basınca artık "Boş bir metin sayıya çevrilemez" kartı çıkıyor.
+- **Örnekler:** Faktöriyel örneği negatif bir sayı için 1 yerine
+  "Negatif sayıların faktöriyeli yoktur." yazıyor.
 - **Hata Yardımcısı:** Yazdırılamayacak kadar uzun bir sayı için yeni bir
   kart var; çok derin özyineleme kartı, durma koşulu doğru olsa da büyük
   sayıların bin çağrıyı aşabileceğini söylüyor.

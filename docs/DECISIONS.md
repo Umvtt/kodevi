@@ -2511,3 +2511,21 @@ later starts read the fonts from Windows' memory in about 10 ms.
     many calls for a big number.
 - **How kept:** a runner test with `10 ** 5000`, a corpus program, and
   the rule's own example.
+
+## D-134 Unusual input in the examples: an empty line and a negative number (2026-12-19)
+
+- **Found while trying the examples with unusual input:**
+  - Pressing Enter with nothing typed in Not hesaplama gave the general
+    `float` card, titled "'' sayıya çevrilemez" and saying the text has
+    letters or spaces. The `int` version of the same mistake already
+    had its own card.
+  - Typing -3 into Faktöriyel printed 1 for both ways, which is wrong.
+- **Now:**
+  - A new rule, `calisma-zamani/float-donusum-bos`, titled "Boş bir metin
+    sayıya çevrilemez", says Enter was probably pressed with nothing
+    typed, like the `int` rule.
+  - The Faktöriyel example prints "Negatif sayıların faktöriyeli yoktur."
+    for a negative number. The two functions are unchanged, so the
+    Adım adım screens and line numbers stay the same.
+- **How kept:** a corpus program with an empty input, the rule's own
+  example, and the flowchart golden file for the example.

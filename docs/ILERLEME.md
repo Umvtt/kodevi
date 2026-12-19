@@ -4458,3 +4458,43 @@ same hard rules and conventions.
      and 1200 into the Faktöriyel example.
   2. Next round: try the other examples with unusual input as a student
      (letters, an empty line, a negative number) and read each card.
+
+## Round 79
+
+Started on the owner's standing word (2026-12-19). Built from the round
+78 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [x] Ran the five examples that ask for input with letters ("on",
+      "doksan", "elli", "yedi"), an empty line, a decimal ("3.5", "7.0",
+      "85,5") and a negative number, and read each card with the real
+      Python 3.13.
+- [x] An empty line in Not hesaplama (it uses `float`) got the card
+      "'' sayıya çevrilemez", which said the text has letters or spaces.
+      A new rule answers it like the `int` one already did (D-134).
+- [x] Faktöriyel with -3 printed 1 for both ways. The example now says
+      negative numbers have no factorial (D-134).
+- [x] The other cards read right: letters and decimals for `int`, the
+      comma for `float`, and closed input for Sayı tahmin. 1'den n'ye
+      toplam with -5 prints 0, which is the true sum of nothing.
+
+### Not tested (round 79)
+
+- Checked with the real Python 3.13 here (corpus, rule example, a
+  one-off probe), not with the bundled Python on Windows.
+
+### Round 79 summary
+
+- **What changed:** one new rule; the Faktöriyel example checks for a
+  negative number.
+- **Simplicity check:** no new button or setting; the example grew by
+  three short lines.
+- **What was removed:** nothing.
+- **Not tested:** see above.
+- **Questions:** none.
+- **Next steps:**
+  1. Owner: hand-test on Windows from docs/TEST-LISTESI.md: press Enter
+     without a number in Not hesaplama, and type -3 into Faktöriyel.
+  2. Next round: read the exercise checker's messages as a student
+     (wrong output, an extra space, a missing line) and fix what is
+     unclear.

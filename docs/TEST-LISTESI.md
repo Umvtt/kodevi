@@ -227,3 +227,4 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 - [ ] `print(toplam)` yazıp çalıştır, sonra Hatalarım'ı aç ve "Bir ad henüz tanımlanmadı"ya bas: "Ne yapabilirsin?" altında "Değişkeni kullandığın satırdan önce ona bir değer ver" yazmalı.
 - [ ] `x = null` yazıp çalıştır, sonra Hatalarım'da "Başka bir programlama dilinden bir kelime"ye bas: "Neden oldu?" altında "…" olmamalı, "`null` Python'da `None`'dır" yazmalı.
 - [ ] Faktöriyel örneğini çalıştır ve 2000 yaz: "Sayı yazılamayacak kadar uzun" kartı çıkmalı. 1200 yazınca kart "Fonksiyon kendini çok fazla kez çağırdı" demeli. Aynı örneği Adım adım ile 2000 için birkaç döngü turu ilerlet: Kodevi takılmamalı.
+- [ ] Not hesaplama örneğini çalıştır ve ilk soruda hiçbir şey yazmadan Enter'a bas: "Boş bir metin sayıya çevrilemez" kartı çıkmalı. Faktöriyel örneğinde -3 yaz: "Negatif sayıların faktöriyeli yoktur." yazmalı.
