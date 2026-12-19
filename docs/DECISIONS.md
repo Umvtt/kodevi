@@ -2666,3 +2666,16 @@ later starts read the fonts from Windows' memory in about 10 ms.
   kalmadıysa döngü bitecek." Other steps keep "Şimdi çalışacak:".
 - **How decided:** in Akış by the symbol's shape, in Kod by the line's
   first word (`if`, `elif`, `while`, `for`).
+
+## D-143 Ayarlar: size buttons turn off at their limits, and a way back (2026-12-19)
+
+- **Found while trying the largest code size on Ayarlar:** at the
+  largest size + still looked pressable but changed nothing, and the
+  same for − at the smallest. A student who went too far had no way on
+  the page back to the first size; only Ctrl+0 did that, and nothing
+  said so.
+- **Now:** − turns off at the smallest size and + at the largest. When
+  the size differs from the first one, a small "İlk boyutuna dön
+  (Ctrl+0)" link under the size row sets it back.
+- **Cost:** with the link shown, the page is one line taller at 125%
+  and scrolls to "Kodevi'yi kaldır" (it fits without the link, D-083).

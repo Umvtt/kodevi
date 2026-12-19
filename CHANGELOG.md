@@ -2,6 +2,9 @@
 
 ## Yayımlanmadı
 
+- **Ayarlar:** Yazı boyutu düğmeleri en küçük ve en büyük boyutta
+  kapanıyor; boyut değiştiyse "İlk boyutuna dön (Ctrl+0)" bağlantısı
+  çıkıyor.
 - **Adım adım:** Bir koşulda ve bir döngünün başında kart artık "Şimdi
   bakılacak koşul" ya da "Şimdi döngünün başı" diyor ve sonra hangi
   yoldan gidileceğini bir satırla anlatıyor.

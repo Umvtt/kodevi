@@ -4794,3 +4794,40 @@ same hard rules and conventions.
      through Faktöriyel to the for line and to an if.
   2. Next round: read the Ayarlar page's font size and theme choices as
      a student on a small screen, and fix what is unclear.
+
+## Round 88
+
+Started on the owner's standing word (2026-12-19). Built from the round
+87 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [x] Read Ayarlar at 125% as a student and pressed + until the code
+      size stopped growing. The theme, flowchart words, small chart and
+      update choices read clearly.
+- [x] At the largest (and smallest) size the + (−) button still looked
+      pressable but did nothing. It now turns off at its limit (D-143).
+- [x] Once the size was changed, Ayarlar had no way back to the first
+      size (only Ctrl+0, which the page did not mention). An "İlk
+      boyutuna dön (Ctrl+0)" link now shows under the size row, only
+      when the size differs from the first one (D-143).
+
+### Not tested (round 88)
+
+- Checked with a picture made from a temporary scene at 125%, not by
+  clicking in a real window.
+- With the link shown, Ayarlar at 125% is one line taller and
+  "Kodevi'yi kaldır" moves below the fold; the page scrolls.
+
+### Round 88 summary
+
+- **What changed:** the size buttons turn off at their limits; one link.
+- **Simplicity check:** no new setting; the link shows only after a
+  change.
+- **What was removed:** nothing.
+- **Not tested:** see above.
+- **Questions:** none.
+- **Next steps:**
+  1. Owner: hand-test on Windows from docs/TEST-LISTESI.md: press +
+     in Ayarlar until it turns off, then press "İlk boyutuna dön".
+  2. Next round: read the welcome page's Programlarım cards as a student
+     with many programs (names, delete, rename), and fix what is unclear.

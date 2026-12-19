@@ -88,13 +88,15 @@ fn settings(app: &Kodevi) -> Element<'_, Message> {
         .map(|kind| theme_choice(app, kind)))
     .spacing(m.space(1));
 
-    let size_button = |glyph: &'static str, change: SizeChange| {
+    // At the smallest and the largest size the button is off, so a press
+    // that changes nothing does not look broken (D-143).
+    let size_button = |glyph: &'static str, change: SizeChange, can: bool| {
         button(container(text(glyph).size(m.ui_font_size + 3.0).font(fonts::CODE)).center(Fill))
             .width(target)
             .height(target)
             .padding(0)
             .style(style::button(app.theme, ButtonKind::Secondary))
-            .on_press(Message::CodeSize(change))
+            .on_press_maybe(can.then_some(Message::CodeSize(change)))
     };
     // Between − and + sits a short line of code at the chosen size, so the
     // buttons show their effect here even when no program is open (D-108).
@@ -107,12 +109,28 @@ fn settings(app: &Kodevi) -> Element<'_, Message> {
             m.radius_small,
         ));
     let size_row = row![
-        size_button("−", SizeChange::Smaller),
+        size_button("−", SizeChange::Smaller, app.code_size > m.code_font_min),
         size_sample,
-        size_button("+", SizeChange::Larger),
+        size_button("+", SizeChange::Larger, app.code_size < m.code_font_max),
     ]
     .spacing(m.space(2))
     .align_y(Alignment::Center);
+    // A way back to the first size, only once it was changed (D-143).
+    let size_reset = (app.code_size != m.code_font_size).then(|| {
+        button(
+            text(t!("ayarlar.yazi-boyutu-ilk"))
+                .size(m.ui_font_size - 1.0)
+                .style(style::text_color(color(p.accent_text))),
+        )
+        .padding([0.0, 0.0])
+        .style(style::button(app.theme, ButtonKind::Ghost))
+        .on_press(Message::CodeSize(SizeChange::Reset))
+    });
+    let mut size_group =
+        column![group_title(t!("ayarlar.yazi-boyutu")), size_row].spacing(m.space(2));
+    if let Some(reset) = size_reset {
+        size_group = size_group.push(reset);
+    }
 
     // The chosen one gets the same accent edge as the chosen theme, so the
     // page has no filled button of its own (D-083).
@@ -146,7 +164,7 @@ fn settings(app: &Kodevi) -> Element<'_, Message> {
     scrollable(
         column![
             column![group_title(t!("ayarlar.tema")), themes].spacing(m.space(2)),
-            column![group_title(t!("ayarlar.yazi-boyutu")), size_row].spacing(m.space(2)),
+            size_group,
             column![group_title(t!("ayarlar.akis")), words_row, words_sample].spacing(m.space(2)),
             // The box alone did not say what the picture is; one line under
             // it in place of a group title, so the page still fits at 125 %

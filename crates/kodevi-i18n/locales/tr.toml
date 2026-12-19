@@ -85,6 +85,7 @@ bos-aciklama = "Yazarken ya da çalıştırırken bir sorun çıkarsa, Kodevi on
 [ayarlar]
 tema = "Tema"
 yazi-boyutu = "Kodun yazı boyutu"
+yazi-boyutu-ilk = "İlk boyutuna dön (Ctrl+0)"
 akis = "Akış diyagramındaki sözler"
 akis-ornek = "Bir adım şöyle yazılır: {kutu}"
 kucuk-akis = "Kodun yanında akış resmi"

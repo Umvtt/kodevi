@@ -236,3 +236,4 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 - [ ] Hızlı dene'ye `3,5 + 1` yaz: altında ondalık noktayı anlatan ipucu ve `3.5 + 1` çıkmalı. `0.1 + 0.2` yaz: `round(0.1 + 0.2, 2)` önerilmeli. `eğer 3 > 2: print(1)` yaz: "Python 'eğer' kelimesini bilmiyor" demeli.
 - [ ] `while True: print(1)` yazıp çalıştır: birkaç saniye içinde Çıktı'nın altında "bir döngü hiç bitmiyor olabilir" notu ve Durdur düğmesi çıkmalı; Durdur'a basınca program durmalı.
 - [ ] Faktöriyel örneğini Adım adım ile çalıştır ve for satırına gel: kart "Şimdi döngünün başı" demeli. Bir if satırına gelen bir programda kart "Şimdi bakılacak koşul" ve altında Evet/Hayır yolunu anlatan satırı göstermeli.
+- [ ] Ayarlar'da + düğmesine durana kadar bas: en büyük boyutta + soluklaşmalı ve basılamamalı. Altta "İlk boyutuna dön (Ctrl+0)" çıkmalı; basınca kod ilk boyutuna dönmeli ve bağlantı kaybolmalı.
