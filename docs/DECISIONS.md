@@ -2441,3 +2441,20 @@ later starts read the fonts from Windows' memory in about 10 ms.
   words the text already uses. What the buttons do is unchanged.
 - **Also read:** "Değişiklikler kaydedilsin mi?" and "Bazı programlar
   kaydedilemedi" already say what is lost; unchanged.
+
+## D-130 "Yeniden başlat ve güncelle" saves the programs first (2026-12-19)
+
+- **What:** the button wrote only the recovery copies before closing
+  (D-029), not the programs themselves. The new version would then open
+  with "Kodevi geçen sefer düzgün kapanmadı (elektrik kesilmiş…)", which
+  is wrong and frightening after an update the student chose. The note
+  also did not say whether unsaved work was safe, and Ayarlar said only
+  "Güncelleme hazır".
+- **Now:** the button saves changed programs the way closing the window
+  does (Programlarım saves itself, D-076) and saves the settings, then
+  writes the recovery copies for anything that could not be saved, then
+  restarts. The note says "programların önce kaydedilir", and Ayarlar
+  says "Kodevi 0.2.0 hazır" with the version.
+- **How kept:** the Programlarım autosave app test now presses the button
+  and reads the file back. The update itself is still covered by the
+  Windows installer job.

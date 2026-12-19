@@ -2,6 +2,9 @@
 
 ## Yayımlanmadı
 
+- **Güncelleme:** "Yeniden başlat ve güncelle" önce programları kaydediyor,
+  böylece yeni sürüm "düzgün kapanmadı" penceresiyle açılmıyor. Ayarlar
+  hazır olan sürümün numarasını söylüyor.
 - **Kurtarılan çalışma:** Pencere, silmenin yalnızca kurtarılan son
   hâlleri sildiğini ve "Sonra karar ver"in bir dahaki açılışta yeniden
   soracağını söylüyor; düğmenin adı "Son hâlleri sil".

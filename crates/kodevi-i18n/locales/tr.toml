@@ -346,10 +346,10 @@ kapat = "Kapat"
 
 [guncelleme]
 hazir-baslik = "Yeni sürüm hazır"
-hazir-metin = "Kodevi {surum} indirildi. Şimdi yeniden başlatıp güncelleyebilirsin. İstersen Kodevi'yi kapattığında kendiliğinden güncellenir."
+hazir-metin = "Kodevi {surum} indirildi. Şimdi yeniden başlatıp güncelleyebilirsin; programların önce kaydedilir. İstersen Kodevi'yi kapattığında kendiliğinden güncellenir."
 yeniden-baslat = "Yeniden başlat ve güncelle"
 sonra = "Sonra"
-durum-hazir = "Güncelleme hazır"
+durum-hazir = "Kodevi {surum} hazır"
 durum-denetleniyor = "Denetleniyor…"
 denetle = "Güncellemeleri denetle"
 guncel = "Kodevi güncel."

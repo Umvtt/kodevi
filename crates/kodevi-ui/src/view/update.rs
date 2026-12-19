@@ -130,9 +130,10 @@ pub fn settings_group(app: &Kodevi) -> Element<'_, Message> {
         UpdateState::Ready { .. } if app.update_apply_failed => {
             Some((t!("guncelleme.uygulanamadi").to_string(), p.warning))
         }
-        UpdateState::Ready { .. } => {
-            Some((t!("guncelleme.durum-hazir").to_string(), p.accent_text))
-        }
+        UpdateState::Ready { version } => Some((
+            t!("guncelleme.durum-hazir", surum = version.as_str()),
+            p.accent_text,
+        )),
     };
     if let Some((words, tint)) = status {
         group = group.push(line(words, color(tint)));

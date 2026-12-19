@@ -4327,3 +4327,36 @@ same hard rules and conventions.
      from Task Manager with unsaved work and open it again.
   2. Next round: read the update messages (the corner note and the
      Ayarlar lines) as a student: is it clear what happens and when?
+
+## Round 75
+
+Started on the owner's standing word (2026-12-19). Built from the round
+74 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [x] Read the update note and the Ayarlar update lines as a student.
+- [x] "Yeniden başlat ve güncelle" wrote only the recovery copies, so
+      the new version would greet the student with "Kodevi geçen sefer
+      düzgün kapanmadı". It now saves the programs and settings first,
+      and the note says so (D-130).
+- [x] Ayarlar now names the version that is ready.
+
+### Not tested (round 75)
+
+- The save before restarting is checked by an app test; a real update
+  with unsaved work on Windows was not tried (it is on TEST-LISTESI).
+
+### Round 75 summary
+
+- **What changed:** the restart button saves first; two texts.
+- **Simplicity check:** no new button or setting.
+- **What was removed:** nothing.
+- **Not tested:** see above.
+- **Questions:** none.
+- **Next steps:**
+  1. Owner: hand-test on Windows from docs/TEST-LISTESI.md when the next
+     version is out: type something and press "Yeniden başlat ve
+     güncelle".
+  2. Next round: read the Hata Defteri (Hatalarım) page as a student: do
+     its groups and lines help, and can a student find the error they
+     just had?

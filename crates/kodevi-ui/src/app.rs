@@ -2968,7 +2968,13 @@ impl Kodevi {
             Message::HideUpdatePrompt => self.update_prompt = false,
             Message::RestartToUpdate => {
                 // On success this closes Kodevi and starts the new version;
-                // unsaved work must be on disk before that.
+                // unsaved work must be on disk before that. Programs are
+                // saved as on a normal close, so the new version does not
+                // open with "Kodevi geçen sefer düzgün kapanmadı" (D-130).
+                if self.autosave {
+                    self.save_all_now();
+                }
+                self.sync_state();
                 if let Some(session) = &self.recovery {
                     session.write_now();
                 }
@@ -6688,6 +6694,14 @@ mod tests {
             Some(&saved)
         );
         assert_eq!(std::fs::read_to_string(&saved).unwrap(), "print(2)");
+
+        // "Yeniden başlat ve güncelle" saves too (D-130).
+        sim.app.autosave = false;
+        sim.ctrl("a");
+        sim.type_text("print(4)");
+        sim.app.autosave = true;
+        let _ = sim.app.update(Message::RestartToUpdate);
+        assert_eq!(std::fs::read_to_string(&saved).unwrap(), "print(4)");
 
         // Closing Kodevi saves what changed and asks nothing.
         sim.app.autosave = false;
