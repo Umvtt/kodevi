@@ -474,14 +474,7 @@ pub(crate) fn variable_line<'a>(
 ) -> Element<'a, Message> {
     let m = metrics();
     let p = style::palette(app.theme);
-    let kind = match v.length {
-        Some(length) => t!(
-            "hata-karti.uzunluklu",
-            tur = kind_name(&v.kind),
-            uzunluk = length
-        ),
-        None => kind_name(&v.kind).to_string(),
-    };
+    let kind = kind_words(&v.kind, v.length);
     let mut spans: Vec<iced::advanced::text::Span<'a, (), iced::Font>> = vec![
         span(v.name.as_str())
             .font(fonts::CODE_BOLD)
@@ -496,15 +489,37 @@ pub(crate) fn variable_line<'a>(
     ];
     if changed {
         spans.push(
-            span(format!(" · {}", t!("adim.yeni-deger")))
-                .font(fonts::UI_MEDIUM)
-                .color(color(p.accent_text)),
+            // No-break spaces keep "· yeni değer" on one line.
+            span(format!(
+                " ·\u{a0}{}",
+                t!("adim.yeni-deger").replace(' ', "\u{a0}")
+            ))
+            .font(fonts::UI_MEDIUM)
+            .color(color(p.accent_text)),
         );
     }
     rich_text(spans)
         .size(m.ui_font_size)
         .wrapping(text::Wrapping::WordOrGlyph)
         .into()
+}
+
+/// The type beside a value, with its length: a text counts characters,
+/// a list or a dictionary counts items.
+pub(crate) fn kind_words(kind: &str, length: Option<u64>) -> String {
+    match length {
+        Some(length) if kind == "str" => t!(
+            "hata-karti.uzunluklu-metin",
+            tur = kind_name(kind),
+            uzunluk = length
+        ),
+        Some(length) => t!(
+            "hata-karti.uzunluklu",
+            tur = kind_name(kind),
+            uzunluk = length
+        ),
+        None => kind_name(kind).to_string(),
+    }
 }
 
 /// A value's Python type in plain Turkish words; an unusual type keeps
@@ -520,6 +535,7 @@ pub(crate) fn kind_name(kind: &str) -> &str {
         "dict" => t!("tur.dict"),
         "set" => t!("tur.set"),
         "NoneType" => t!("tur.none"),
+        "range" => t!("tur.range"),
         "function" => t!("tur.function"),
         other => other,
     }
@@ -588,4 +604,17 @@ pub fn report(c: &Card, error: &PythonError) -> String {
         error.text.trim_end()
     ));
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_text_counts_characters_and_a_list_items() {
+        assert_eq!(kind_words("str", Some(5)), "metin, 5 karakter");
+        assert_eq!(kind_words("list", Some(3)), "liste, 3 eleman");
+        assert_eq!(kind_words("range", Some(4)), "sayı aralığı, 4 eleman");
+        assert_eq!(kind_words("int", None), "tam sayı");
+    }
 }

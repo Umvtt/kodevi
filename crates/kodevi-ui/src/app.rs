@@ -501,9 +501,11 @@ fn changed_names(
     after
         .iter()
         .filter(|v| {
-            !before
-                .iter()
-                .any(|b| b.name == v.name && b.value == v.value && b.kind == v.kind)
+            // The length too: an item added to a long list falls past
+            // the shown items, so only the length tells it changed.
+            !before.iter().any(|b| {
+                b.name == v.name && b.value == v.value && b.kind == v.kind && b.length == v.length
+            })
         })
         .map(|v| v.name.clone())
         .collect()
@@ -8294,6 +8296,14 @@ mod tests {
         let after = [v("n", "5"), v("i", "4"), v("sonuc", "6")];
         assert_eq!(changed_names(&before, &after), ["i", "sonuc"]);
         assert!(changed_names(&after, &after).is_empty());
+        // An item added past the shown ones changes only the length.
+        let list = |length: u64| kodevi_runner::Variable {
+            name: "sayilar".into(),
+            kind: "list".into(),
+            value: "[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, …]".into(),
+            length: Some(length),
+        };
+        assert_eq!(changed_names(&[list(11)], &[list(12)]), ["sayilar"]);
     }
 
     #[test]

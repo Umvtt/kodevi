@@ -2548,3 +2548,18 @@ later starts read the fonts from Windows' memory in about 10 ms.
     or other mark gets no such line.
 - **How kept:** unit tests for `first_difference` and for the two
   sentences.
+
+## D-136 Adım adım variables: characters for text, and a longer list is new (2026-12-19)
+
+- **Found while stepping a program with a text and a list:**
+  - The length of a text read "metin, 5 eleman"; a student counts the
+    letters of a text, not its items.
+  - A `range` showed its Python name "range" as its type.
+  - A list of more than ten items shows only the first ten. Appending
+    one more changed nothing shown, so the list was not marked
+    "yeni değer", though it changed.
+- **Now:** a text reads "metin, 5 karakter"; a range reads "sayı
+  aralığı"; a variable whose length changed is marked new; and
+  "· yeni değer" wraps as one piece. The same line is used on the error
+  card's variable list.
+- **How kept:** unit tests for the type words and the changed names.

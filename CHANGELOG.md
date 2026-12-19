@@ -2,6 +2,9 @@
 
 ## Yayımlanmadı
 
+- **Adım adım:** Bir metnin uzunluğu artık "karakter" olarak yazıyor,
+  range "sayı aralığı" olarak görünüyor; uzun bir listeye eleman
+  eklenince liste "yeni değer" olarak işaretleniyor.
 - **Alıştırmalar:** Kontrol, yalnızca büyük/küçük harf farkı olduğunda
   bunu söylüyor; print'in parçalar arasına koyduğu boşluk yüzünden
   geçmeyen bir cevapta nedenini ve + ile nasıl birleştirileceğini

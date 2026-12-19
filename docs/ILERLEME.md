@@ -4535,3 +4535,39 @@ same hard rules and conventions.
      exercise with a wrong capital letter, and with print("…", ad, "!").
   2. Next round: read the step-by-step screen (Adım adım) with a list
      and a text variable as a student, and fix what is unclear.
+
+## Round 81
+
+Started on the owner's standing word (2026-12-19). Built from the round
+80 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [x] Read the Adım adım variable list with a text, a list and a range,
+      as a student.
+- [x] A text's length said "metin, 5 eleman"; it now says "metin, 5
+      karakter". A range showed its English name; it now reads "sayı
+      aralığı" (D-136).
+- [x] An item appended to a list longer than ten items changed only the
+      hidden tail, so the list was not marked "yeni değer". The length
+      now counts as a change (D-136).
+- [x] "· yeni değer" broke across two lines on a long row; it now
+      moves to the next line as one piece.
+
+### Not tested (round 81)
+
+- Checked with unit tests and pictures made from a temporary scene, not
+  by stepping a real program in a real window.
+
+### Round 81 summary
+
+- **What changed:** two words in the variable list, and one more way a
+  value counts as changed.
+- **Simplicity check:** no new button or setting.
+- **What was removed:** nothing.
+- **Not tested:** see above.
+- **Questions:** none.
+- **Next steps:**
+  1. Owner: hand-test on Windows from docs/TEST-LISTESI.md: step
+     through a program with a text and a long list.
+  2. Next round: read the Hatalarım notebook as a student after a few
+     different errors, and fix what is unclear.

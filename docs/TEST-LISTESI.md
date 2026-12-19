@@ -229,3 +229,4 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 - [ ] Faktöriyel örneğini çalıştır ve 2000 yaz: "Sayı yazılamayacak kadar uzun" kartı çıkmalı. 1200 yazınca kart "Fonksiyon kendini çok fazla kez çağırdı" demeli. Aynı örneği Adım adım ile 2000 için birkaç döngü turu ilerlet: Kodevi takılmamalı.
 - [ ] Not hesaplama örneğini çalıştır ve ilk soruda hiçbir şey yazmadan Enter'a bas: "Boş bir metin sayıya çevrilemez" kartı çıkmalı. Faktöriyel örneğinde -3 yaz: "Negatif sayıların faktöriyeli yoktur." yazmalı.
 - [ ] "Selam ver" alıştırmasında çıktıyı küçük harfle yaz ve Kontrol et: mesaj "yalnızca büyük ve küçük harfler farklı" demeli. Sonra print("Merhaba,", ad, "!") yaz: altında print'in boşluğunu anlatan gri bir satır çıkmalı.
+- [ ] `ad = "Deniz"` ve `sayilar = list(range(12))` yazıp ardından `sayilar.append(99)` ekle, Adım adım ile ilerle: ad "metin, 5 karakter" demeli; append satırından sonra sayilar "yeni değer" olarak işaretlenmeli.
