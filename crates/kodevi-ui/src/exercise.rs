@@ -361,6 +361,8 @@ pub enum Difference {
         expected: Option<char>,
         got: Option<char>,
     },
+    /// Line `line` differs only in upper and lower case letters.
+    Case { line: usize },
     /// The program stopped writing before line `line`.
     Missing { line: usize },
     /// The program wrote line `line`, after the expected output ended.
@@ -377,6 +379,9 @@ pub fn first_difference(expected: &str, got: &str) -> Option<Difference> {
     for (index, (w, h)) in want.iter().zip(&have).enumerate() {
         if w == h {
             continue;
+        }
+        if fold_case(w) == fold_case(h) {
+            return Some(Difference::Case { line: index + 1 });
         }
         let before: String = w
             .chars()
@@ -401,6 +406,18 @@ pub fn first_difference(expected: &str, got: &str) -> Option<Difference> {
             line: want.len() + 1,
         })
     }
+}
+
+/// A line in lower case for comparing, with the Turkish dotted and dotless
+/// I kept apart: "İ" is "i" and "I" is "ı".
+fn fold_case(line: &str) -> String {
+    line.chars()
+        .flat_map(|c| match c {
+            'İ' => vec!['i'],
+            'I' => vec!['ı'],
+            c => c.to_lowercase().collect(),
+        })
+        .collect()
 }
 
 #[cfg(test)]
@@ -461,6 +478,15 @@ mod tests {
                 got: Some('4'),
             })
         );
+        assert_eq!(
+            first_difference("Toplam: 7\nİyi günler", "Toplam: 7\niyi GÜNLER"),
+            Some(Difference::Case { line: 2 })
+        );
+        // Not only case: I and İ are different letters in Turkish.
+        assert!(matches!(
+            first_difference("İstanbul", "Istanbul"),
+            Some(Difference::Line { line: 1, .. })
+        ));
         assert_eq!(
             first_difference("3\n2\n1\nBaşla!", "3\n2\n1"),
             Some(Difference::Missing { line: 4 })

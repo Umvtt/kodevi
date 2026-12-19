@@ -4498,3 +4498,40 @@ same hard rules and conventions.
   2. Next round: read the exercise checker's messages as a student
      (wrong output, an extra space, a missing line) and fix what is
      unclear.
+
+## Round 80
+
+Started on the owner's standing word (2026-12-19). Built from the round
+79 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [x] Read the checker's messages for a wrong output, an extra space,
+      a missing line, an extra line, a never-ending loop and an error.
+      Most already said where and what (D-103).
+- [x] A wrong capital letter ("merhaba" for "Merhaba") only said the
+      line differs from its start. It now says only the upper and lower
+      case letters differ (D-135). The Turkish I and İ count as
+      different letters, not as a case difference.
+- [x] `print("Merhaba,", ad, "!")` gives "Merhaba, Deniz !". The
+      message named the space but not why. A grey line under it now
+      says print puts a space between its parts and how to join them
+      with + (D-135).
+
+### Not tested (round 80)
+
+- The new lines were checked by unit tests and a 125% picture made
+  with a temporary scene, not by a real check in a real window.
+
+### Round 80 summary
+
+- **What changed:** two new sentences in the checker's message.
+- **Simplicity check:** no new button or setting; the tip shows only
+  for that one kind of difference.
+- **What was removed:** nothing.
+- **Not tested:** see above.
+- **Questions:** none.
+- **Next steps:**
+  1. Owner: hand-test on Windows from docs/TEST-LISTESI.md: answer an
+     exercise with a wrong capital letter, and with print("…", ad, "!").
+  2. Next round: read the step-by-step screen (Adım adım) with a list
+     and a text variable as a student, and fix what is unclear.

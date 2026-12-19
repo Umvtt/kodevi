@@ -2,6 +2,10 @@
 
 ## Yayımlanmadı
 
+- **Alıştırmalar:** Kontrol, yalnızca büyük/küçük harf farkı olduğunda
+  bunu söylüyor; print'in parçalar arasına koyduğu boşluk yüzünden
+  geçmeyen bir cevapta nedenini ve + ile nasıl birleştirileceğini
+  gösteriyor.
 - **Hata Yardımcısı:** Ondalık sayı beklenirken hiçbir şey yazmadan
   Enter'a basınca artık "Boş bir metin sayıya çevrilemez" kartı çıkıyor.
 - **Örnekler:** Faktöriyel örneği negatif bir sayı için 1 yerine

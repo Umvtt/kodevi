@@ -490,6 +490,9 @@ fn result(app: &Kodevi, report: &Report) -> Element<'static, Message> {
                 && worth_saying(&difference, expected, got)
             {
                 c = c.push(say(difference_words(&difference)));
+                if let Some(tip) = difference_tip(&difference) {
+                    c = c.push(muted(app, tip));
+                }
             }
             if expected.is_none() {
                 c = c.push(muted(app, t!("alistirma.gizli-ipucu").to_string()));
@@ -579,9 +582,28 @@ fn difference_words(difference: &exercise::Difference) -> String {
                 yazilan = name(got).as_str()
             )
         }
+        exercise::Difference::Case { line } => t!("alistirma.fark-harf", satir = line),
         exercise::Difference::Missing { line } => t!("alistirma.fark-eksik", satir = line),
         exercise::Difference::Extra { line } => t!("alistirma.fark-fazla", satir = line),
     }
+}
+
+/// A likely cause under the difference: a space where a mark was expected,
+/// right after a word, is usually print's own space between its parts.
+fn difference_tip(difference: &exercise::Difference) -> Option<String> {
+    let exercise::Difference::Line {
+        before,
+        expected,
+        got,
+        ..
+    } = difference
+    else {
+        return None;
+    };
+    let print_space = *got == Some(' ')
+        && matches!(expected, Some('!' | '?' | '.'))
+        && before.chars().last().is_some_and(|c| !c.is_whitespace());
+    print_space.then(|| t!("alistirma.fark-print-bosluk").to_string())
 }
 
 /// Centers a button's content in the 40 px height its button is given.
@@ -608,5 +630,20 @@ mod tests {
         assert_eq!(lines.len(), BOX_LINES);
         assert_eq!(lines[BOX_LINES - 2], "11");
         assert!(lines[BOX_LINES - 1].contains("49"), "{cut}");
+    }
+
+    #[test]
+    fn the_difference_names_case_and_print_spaces() {
+        let difference =
+            |expected: &str, got: &str| exercise::first_difference(expected, got).unwrap();
+        let case = difference_words(&difference("Merhaba Deniz", "merhaba deniz"));
+        assert!(case.contains("büyük ve küçük harfler"), "{case}");
+        let space = difference_tip(&difference("Merhaba, Deniz!", "Merhaba, Deniz !"));
+        assert!(space.is_some_and(|tip| tip.contains("+ ile birleştir")));
+        // A missing comma is not print's space.
+        assert_eq!(
+            difference_tip(&difference("Merhaba, Deniz!", "Merhaba Deniz!")),
+            None
+        );
     }
 }

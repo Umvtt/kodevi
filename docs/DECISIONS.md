@@ -2529,3 +2529,22 @@ later starts read the fonts from Windows' memory in about 10 ms.
     Adım adım screens and line numbers stay the same.
 - **How kept:** a corpus program with an empty input, the rule's own
   example, and the flowchart golden file for the example.
+
+## D-135 Exercise checker: name a case difference and print's own space (2026-12-19)
+
+- **Found while handing in wrong answers as a student:**
+  - "merhaba deniz" for "Merhaba Deniz" was told only as a difference
+    from the start of the line, so the student compares the two boxes
+    letter by letter.
+  - `print("Merhaba,", ad, "!")` writes "Merhaba, Deniz !". The message
+    named the extra space, but a beginner rarely knows print adds it.
+- **Now:**
+  - When a line differs only in upper and lower case, the message says
+    so. "İ" folds to "i" and "I" to "ı", so a Turkish I/İ mix-up is still
+    told as a letter difference.
+  - When the program wrote a space where "!", "?" or "." was expected,
+    right after a word, a grey line under the message says print puts a
+    space between its parts and shows `print(ad + '!')`. A missing comma
+    or other mark gets no such line.
+- **How kept:** unit tests for `first_difference` and for the two
+  sentences.
