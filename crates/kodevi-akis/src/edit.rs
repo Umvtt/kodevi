@@ -74,6 +74,11 @@ pub enum Invalid {
     Empty(Field),
     /// Brackets or quotes are not closed in the named field.
     Unbalanced(Field),
+    /// A condition compares with one `=`, which gives a value (D-138).
+    SingleEquals(Field),
+    /// A condition joins with a Turkish word: `ve`, `veya` or `değil`,
+    /// given with its Python word (D-138).
+    TurkishWord(Field, &'static str, &'static str),
 }
 
 /// The fields of the forms.
@@ -131,7 +136,9 @@ impl Step {
                 }
             }
             Step::Assign { var, value } => name(var, Field::Var).and(expr(value, Field::Value)),
-            Step::If { cond } | Step::While { cond } => expr(cond, Field::Cond),
+            Step::If { cond } | Step::While { cond } => {
+                expr(cond, Field::Cond).and_then(|()| condition(cond, Field::Cond))
+            }
             Step::Count { var, from, to } => name(var, Field::Var)
                 .and(expr(from, Field::From))
                 .and(expr(to, Field::To)),
@@ -515,6 +522,44 @@ fn is_targets(text: &str) -> bool {
 }
 
 /// Brackets closed in order and no string left open.
+/// The two slips a beginner makes in a condition, outside strings: one
+/// `=` for "is equal", and the Turkish `ve`, `veya` or `değil` for
+/// `and`, `or` or `not`.
+fn condition(text: &str, field: Field) -> Result<(), Invalid> {
+    let chars: Vec<(usize, char)> = text.char_indices().collect();
+    let mut single = false;
+    walk(text, |i, c, depth| {
+        if c == '=' && depth == 0 {
+            let at = chars.iter().position(|&(j, _)| j == i).unwrap_or(0);
+            let before = at.checked_sub(1).map(|k| chars[k].1);
+            let after = chars.get(at + 1).map(|&(_, c)| c);
+            if !matches!(before, Some('=' | '!' | '<' | '>' | ':')) && after != Some('=') {
+                single = true;
+                return false;
+            }
+        }
+        true
+    });
+    if single {
+        return Err(Invalid::SingleEquals(field));
+    }
+    for (is_string, piece) in segments(text) {
+        if is_string {
+            continue;
+        }
+        for word in piece.split(|c: char| !(c.is_alphanumeric() || c == '_')) {
+            let (turkish, python) = match word {
+                "ve" => ("ve", "and"),
+                "veya" => ("veya", "or"),
+                "değil" => ("değil", "not"),
+                _ => continue,
+            };
+            return Err(Invalid::TurkishWord(field, turkish, python));
+        }
+    }
+    Ok(())
+}
+
 fn balanced(text: &str) -> bool {
     let mut stack = Vec::new();
     let mut ok = true;
@@ -740,6 +785,30 @@ mod tests {
             cond: "(a > b".into(),
         };
         assert_eq!(bad.check(), Err(Invalid::Unbalanced(Field::Cond)));
+        let bad = Step::If {
+            cond: "sayi = 0".into(),
+        };
+        assert_eq!(bad.check(), Err(Invalid::SingleEquals(Field::Cond)));
+        let bad = Step::While {
+            cond: "sayi > 0 ve sayi < 10".into(),
+        };
+        assert_eq!(
+            bad.check(),
+            Err(Invalid::TurkishWord(Field::Cond, "ve", "and"))
+        );
+        // Comparisons, a keyword inside brackets and Turkish in a text
+        // are all fine.
+        for cond in [
+            "sayi == 0",
+            "a != b and a <= b or a >= c",
+            "max(a, key=len) > 0",
+            "ad == 've veya değil = '",
+            "vergi > 0",
+            "n := len(liste)",
+        ] {
+            let ok = Step::If { cond: cond.into() };
+            assert_eq!(ok.check(), Ok(()), "{cond}");
+        }
         let bad = Step::Output {
             words: String::new(),
             value: "'yarım".into(),

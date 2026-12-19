@@ -2577,3 +2577,21 @@ later starts read the fonts from Windows' memory in about 10 ms.
 - **How kept:** a corpus test runs each pair with real Python: "Yanlış"
   must get that same rule's card and "Doğru" must run without an error.
   Other rules' examples show only the key lines and are not run.
+
+## D-138 The condition box catches one = and Turkish ve/veya/değil (2026-12-19)
+
+- **Found while adding steps to a flowchart as a beginner:** the Karar
+  and Döngü (koşulla) forms took `sayi = 0` and `sayi > 0 ve sayi < 10`.
+  Both are not Python, so the code broke and the diagram showed the last
+  good version under "Kodda bir yazım hatası var", far from the form
+  where the slip was made.
+- **Now:** before adding, the form checks a condition outside strings:
+  - a lone `=` at the top level (not `==`, `!=`, `<=`, `>=`, `:=` and not
+    a keyword inside brackets) gets "eşit mi diye bakmak için iki
+    eşittir yaz, örneğin sayi == 0. Tek = bir değişkene değer verir.";
+  - the words `ve`, `veya` and `değil` get "Python “ve” yerine “and”
+    kelimesini anlar." (and `or`, `not`).
+- **Cost:** a variable named exactly `ve`, `veya` or `değil` can't be
+  used in a condition from the form; the Kod view still takes it.
+- **How kept:** unit tests in `kodevi-akis` with both slips and with
+  conditions that must still pass.

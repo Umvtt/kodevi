@@ -2,6 +2,9 @@
 
 ## Yayımlanmadı
 
+- **Akış diyagramı:** Karar ve Döngü formunda koşula tek = ya da "ve",
+  "veya", "değil" yazılınca, adım eklenmeden önce ne yazılması gerektiği
+  söyleniyor (==, and, or, not).
 - **Hata Defteri:** En sık görülen sekiz hata türü (tanımlanmamış ad,
   sayıya çevrilemeyen metin, boş liste, sözlükte olmayan anahtar gibi)
   artık kısa bir "Yanlış" ve "Doğru" örneği gösteriyor; hata kartında da.

@@ -466,6 +466,8 @@ hatayi-ac = "Hatayı açıkla"
 hata-ad = "{alan}: geçerli bir değişken adı değil. Harfle başlasın; boşluk ve işaret olmasın."
 hata-bos = "{alan} boş olamaz."
 hata-parantez = "{alan}: bir parantez ya da tırnak kapanmamış."
+hata-tek-esittir = "{alan}: eşit mi diye bakmak için iki eşittir yaz, örneğin sayi == 0. Tek = bir değişkene değer verir."
+hata-turkce-kelime = "{alan}: Python “{kelime}” yerine “{python}” kelimesini anlar."
 
 [akis.sekil]
 baslabitir = "Başla / Bitir"

@@ -1581,6 +1581,13 @@ fn invalid_words(invalid: Invalid) -> String {
         Invalid::Name(f) => t!("akis.hata-ad", alan = name(f)),
         Invalid::Empty(f) => t!("akis.hata-bos", alan = name(f)),
         Invalid::Unbalanced(f) => t!("akis.hata-parantez", alan = name(f)),
+        Invalid::SingleEquals(f) => t!("akis.hata-tek-esittir", alan = name(f)),
+        Invalid::TurkishWord(f, turkish, python) => t!(
+            "akis.hata-turkce-kelime",
+            alan = name(f),
+            kelime = turkish,
+            python = python
+        ),
     }
 }
 

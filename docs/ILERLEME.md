@@ -4609,3 +4609,35 @@ same hard rules and conventions.
      `print(sonuc)` and run it, then open the entry in Hatalarım.
   2. Next round: read the flowchart editor's add (+) menu as a student
      who has never seen a flowchart, and fix what is unclear.
+
+## Round 83
+
+Started on the owner's standing word (2026-12-19). Built from the round
+82 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [x] Read the + menu and each new-step form as a student who has never
+      drawn a flowchart. The shape names, their one-line descriptions
+      and the field hints read clearly.
+- [x] A condition written with one `=` (`n = 0`) or with a Turkish word
+      (`n > 0 ve n < 100`) was accepted, then broke the code, and the
+      diagram fell back to "Kodda bir yazım hatası var". The Karar and
+      Döngü forms now say what to write instead before adding (D-138).
+
+### Not tested (round 83)
+
+- Checked with unit tests and a 125% picture made from a temporary
+  scene, not by typing in a real window.
+
+### Round 83 summary
+
+- **What changed:** two new messages under the condition box.
+- **Simplicity check:** no new button or setting.
+- **What was removed:** nothing.
+- **Not tested:** see above.
+- **Questions:** none.
+- **Next steps:**
+  1. Owner: hand-test on Windows from docs/TEST-LISTESI.md: add a Karar
+     with `sayi = 0`, then with `sayi > 0 ve sayi < 10`.
+  2. Next round: read the Kod view's hover help (rehber) for the words a
+     beginner uses first (print, input, if, for, while) as a student.
