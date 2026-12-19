@@ -244,3 +244,4 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 - [ ] Bir örneği aç, F11'e bas: üst çubukta Sunumdan çık, Adım adım ve Çalıştır olmalı. Adım adım'a bas: kartta "Şimdi çalışacak" satırı ve değişkenler normalden büyük görünmeli.
 - [ ] İnterneti kapat, Ayarlar'da "Güncellemeleri denetle"ye bas: not internet ya da okul ağını anmalı.
 - [ ] Bir programda hata çıkmadan önceki bir sürüm varken "Son çalışan sürüme dön"ü aç: düğmeler "O sürüme dön" ve "Vazgeç" olmalı.
+- [ ] İlk alıştırmayı çöz ve Alıştırmalar listesine dön: ikinci alıştırmada "Sıradaki" yazmalı, üstte "… tanesini çözdün." olmalı.

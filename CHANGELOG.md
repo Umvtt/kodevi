@@ -2,6 +2,8 @@
 
 ## Yayımlanmadı
 
+- **Alıştırmalar:** Listede çözülmemiş ilk alıştırma "Sıradaki" diye
+  işaretli; sayım Başlangıç'taki gibi "çözdün" diyor.
 - **Pencereler:** Soru soran pencerelerde "İptal" yerine, uygulamanın her
   yerindeki gibi "Vazgeç" yazıyor.
 - **Güncellemeler:** Denetlenemediğinde olası nedeni (internet ya da okul

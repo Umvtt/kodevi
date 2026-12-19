@@ -708,9 +708,10 @@ temizlendi = "Hata Defteri temizlendi."
 
 [alistirma]
 giris = "Bir alıştırma seç. Görev bu kartta durur, cevabını yandaki programa yazarsın."
-ilerleme = "{toplam} alıştırmadan {tamam} tanesi tamam."
+ilerleme = "{toplam} alıştırmadan {tamam} tanesini çözdün."
 seviye = "Seviye {seviye}"
 tamam = "Tamamlandı"
+siradaki = "Sıradaki"
 geri = "Tüm alıştırmalar"
 ornekler = "Örnekler"
 girdi = "Girdi"

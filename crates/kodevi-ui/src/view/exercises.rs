@@ -60,6 +60,12 @@ fn list(app: &Kodevi) -> Element<'_, Message> {
         ),
     ]
     .spacing(m.space(1));
+    // The first unsolved one, easiest first, is marked "Sıradaki" so a
+    // student who comes back knows where to go on (D-151).
+    let next = all
+        .iter()
+        .find(|e| !app.solved.contains(&e.id))
+        .map(|e| e.id.clone());
     let mut level = 0;
     for exercise in all {
         if exercise.seviye != level {
@@ -87,6 +93,12 @@ fn list(app: &Kodevi) -> Element<'_, Message> {
                 text(t!("alistirma.tamam"))
                     .size(m.ui_font_size - 1.0)
                     .style(style::text_color(color(p.success))),
+            );
+        } else if next.as_deref() == Some(exercise.id.as_str()) {
+            label = label.push(
+                text(t!("alistirma.siradaki"))
+                    .size(m.ui_font_size - 1.0)
+                    .style(style::text_color(color(p.accent_text))),
             );
         }
         c = c.push(

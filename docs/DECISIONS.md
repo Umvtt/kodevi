@@ -2762,3 +2762,13 @@ later starts read the fonts from Windows' memory in about 10 ms.
 - **Now:** `onay.iptal` reads "Vazgeç", and the "Bazı programlar
   kaydedilemedi" text says "Yeniden denemek için Vazgeç'e bas." One word
   for one act, as in D-091.
+
+## D-151 Alıştırmalar: a "Sıradaki" mark, and one word for solved (2026-12-19)
+
+- **Found while reading the list as a student coming back:** solved
+  exercises are marked, but nothing said which to try next, and the
+  count said "tanesi tamam" on the list but "tanesini çözdün" on the
+  start page.
+- **Now:** the first unsolved exercise in the list's order (easiest
+  first) shows "Sıradaki" in the accent colour; the list's count reads
+  "{toplam} alıştırmadan {tamam} tanesini çözdün." like the start page.

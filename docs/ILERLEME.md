@@ -5075,3 +5075,35 @@ same hard rules and conventions.
      çalışan sürüme dön" and close it with Vazgeç.
   2. Next round: read the exercise list (Alıştırmalar) as a student who
      has solved some, and fix what is unclear.
+
+## Round 96
+
+Started on the owner's standing word (2026-12-19). Built from the round
+95 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [x] Read the Alıştırmalar list as a student who solved three and comes
+      back the next day. Levels and "Tamamlandı" marks read clearly.
+- [x] Nothing pointed at where to go on. The first unsolved exercise,
+      easiest first, is now marked "Sıradaki" (D-151).
+- [x] The list said "10 alıştırmadan 3 tanesi tamam." while the start
+      page said "… 3 tanesini çözdün." Both say "çözdün" now (D-151).
+
+### Not tested (round 96)
+
+- Checked with the snapshot pictures and a 125% picture, not in a real
+  window.
+
+### Round 96 summary
+
+- **What changed:** a "Sıradaki" mark; one count sentence.
+- **Simplicity check:** no new button or setting.
+- **What was removed:** nothing.
+- **Not tested:** see above.
+- **Questions:** none.
+- **Next steps:**
+  1. Owner: hand-test on Windows from docs/TEST-LISTESI.md: solve the
+     first exercise and look at the list.
+  2. Next round: read the Kod view's line-end hints (the small notes
+     beside a wrong line while typing) as a student, and fix what is
+     unclear.
