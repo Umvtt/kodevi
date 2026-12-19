@@ -2901,3 +2901,19 @@ later starts read the fonts from Windows' memory in about 10 ms.
   enough. F1 lists "Hatayı düzelt" (or "Düzeltmeyi uygula" with the
   preview open) while a fix is ready, and "Alıştırmayı kontrol et" in an
   exercise. No new shortcut key: F1 and a few letters reach both.
+
+## D-162 The top bar, the ☰ menu and the flowchart in a small window (2026-12-19)
+
+- **Found at 800×500 (and in Sunum modu up to about 1,250 px):** the top
+  bar was wider than the window, so Çalıştır was cut and ☰ could not be
+  reached; the ☰ menu ran past the bottom; when the step card opened,
+  the narrower flowchart could hide the lit step.
+- **Now:** below 1,000 px (1,260 px in Sunum modu) the bar drops the
+  "Örnek"/"Kaydedildi" word and shows Adım adım (and Sunumdan çık) as
+  icons with their names on pointing. Program names over 22 letters are
+  cut with "…". The ☰ menu scrolls when it doesn't fit. When the
+  flowchart changes size, the symbol last brought into view is brought
+  back into view, unless the student has moved the chart since.
+- **Why icons, not a second row:** a second row would take height from
+  the code in the smallest window; the icons keep the bar one row, and
+  F10 and the F1 list still name the action.

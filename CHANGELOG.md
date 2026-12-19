@@ -2,6 +2,10 @@
 
 ## Yayımlanmadı
 
+- **Küçük pencere:** Üst çubuk en küçük pencerede de sığıyor; Çalıştır ve
+  ☰ her zaman görünüyor, Adım adım dar pencerede simge olarak duruyor.
+  ☰ menüsü sığmazsa kayıyor. Adım adım kartı açılınca sıradaki şekil
+  diyagramda görünür kalıyor.
 - **Kurtarma:** Kodevi beklenmedik bir sorunla kapanırsa bir sonraki
   açılışta bunu Türkçe söylüyor ve programlarının yerinde olduğunu
   yazıyor.

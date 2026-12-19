@@ -12,7 +12,7 @@ açıklar, kodunu akış diyagramına dönüştürür.
 
 ![Kodevi'nin ekranları: Başlangıç, boş bir akış programı, adım ekleme, adım adım çalıştırma, kod, programın soru sorması, hata kartı ve Düzelt](docs/ekran-goruntuleri/kodevi-tanitim.gif)
 
-> **Durum:** Kodevi yapım aşamasında (sürüm 0.1.6). Kodevi kendini
+> **Durum:** Kodevi yapım aşamasında (sürüm 0.1.7). Kodevi kendini
 > güncellediği için yeni özellikler kurulu sürüme kendiliğinden gelir.
 
 ## Neler yapabilir?
@@ -25,22 +25,34 @@ açıklar, kodunu akış diyagramına dönüştürür.
   klasöründe `.kdv` dosyası olarak saklanır; kaydetmeyi unutman sorun
   olmaz. Başlangıç ekranında hepsini küçük resimleriyle görürsün.
 - **Adım adım çalıştır (F10):** Program her satırda durur; sıradaki şekil
-  yanar, değişkenleri aynı kartta Türkçe türleriyle görürsün.
+  yanar, değişkenleri aynı kartta Türkçe türleriyle görürsün. İz tablosu
+  her adımdaki değerleri bir tabloda gösterir; tabloyu kopyalayıp
+  ödevine yapıştırabilirsin.
 - **Sade ekran:** Üstte yalnızca birkaç büyük düğme var. Program bir şey
   sorduğunda cevap kutusu sorunun hemen altında çıkar.
 - **Hata Yardımcısı:** Python'un İngilizce hataları yerine ne olduğunu,
   neden olduğunu ve ne yapman gerektiğini Türkçe anlatan bir kart. Kesin
   düzeltmesi olan yazım hatalarında **Düzelt** düğmesi. İnternetsiz ve
   yapay zekâsız çalışır.
+- **Hata Defteri:** Karşılaştığın hata türleri açıklamalarıyla bir
+  defterde toplanır. Defter yalnızca senin bilgisayarında kalır.
+- **Alıştırmalar:** Kolaydan zora 10 alıştırma. Görevi okursun, cevabını
+  programa yazarsın ya da akış diyagramıyla kurarsın. **Kontrol et**
+  programını girdilerle dener ve ilk farkı Türkçe gösterir.
+- **Hızlı dene:** Tek satır Python yazıp sonucunu hemen gör:
+  `2 + 3 * 4` ya da `'merhaba'.upper()` gibi.
 - **Diyagramı kaydet:** Diyagramı PNG, A4 PDF ya da SVG olarak kaydet;
   istersen adın, sınıfın ve tarihle. Ya da panoya kopyalayıp Word'e
-  yapıştır.
+  yapıştır. Kodun kendisini de resim olarak kaydedebilir ya da
+  kopyalayabilirsin.
 - **Python Rehberi:** İnternetsiz, örnekli kısa bir Python başvuru
   kitapçığı.
 - **Güvenli çalıştırma:** Kodevi kendi Python'u ile gelir. Program ayrı ve
   sınırlı bir süreçte çalışır; Durdur her şeyi kapatır, dosya silen kod
   çalışmadan önce uyarır.
-- **Kaybolmaz:** Kurtarma kopyaları ve "Son çalışan sürüme dön".
+- **Kaybolmaz:** Kurtarma kopyaları ve "Son çalışan sürüme dön". Kodevi
+  beklenmedik biçimde kapanırsa kaydedilmemiş çalışman bir sonraki
+  açılışta geri gelir.
 - **Sınıf için:** Sunum modu (F11), yüksek kontrastlı tema, büyütülebilen
   yazı ve klavyeyle kullanım (F1 komut listesi).
 - **Hafif:** 2 çekirdekli, 4 GB belleği olan okul bilgisayarlarında akıcı
@@ -101,17 +113,20 @@ MIT. Kullanılan yazı tipleri ve simgelerin lisansları için
 
 Kodevi ("code house") is a free, open-source, fully Turkish code editor for
 Windows, written in Rust, for students on very weak school PCs. It explains
-Python errors in friendly Turkish, and turn code into flowcharts and back.
+Python errors in friendly Turkish, and turns code into flowcharts and back.
 
-**Status:** in development (0.1.6). Features: a
-flowchart drawn from the code (and code written from the flowchart),
-programs saved by themselves as `.kdv` files in Documents\Kodevi, a calm
-screen with a few big buttons,
+**Status:** in development (0.1.7). Features: a flowchart drawn from the
+code (and code written from the flowchart), programs saved by themselves as
+`.kdv` files in Documents\Kodevi, a calm screen with a few big buttons,
 step-by-step running with the current step lit, an error helper that
-explains Python errors in Turkish with one-click fixes, flowchart export
-(PNG, A4 PDF, SVG), an offline Python guide, a bundled Python run in a
-separate limited process, recovery copies, presentation mode, a high
-contrast theme and keyboard use. No telemetry. Build with `cargo run --release -p kodevi-app`.
+explains Python errors in Turkish with one-click fixes, an error notebook
+kept only on the student's PC, 10 exercises checked against sample inputs
+(solved in code or as a flowchart), a one-line "try it" box, a trace table
+of every step, flowchart export (PNG, A4 PDF, SVG), code saved as a picture,
+an offline Python guide, a bundled Python run in a separate limited process,
+recovery copies (unsaved work comes back after a crash), presentation mode,
+a high contrast theme and keyboard use. No telemetry.
+Build with `cargo run --release -p kodevi-app`.
 Code, comments and commit messages are in English; everything the student sees
 is in Turkish. Design and architecture decisions are in
 [docs/DECISIONS.md](docs/DECISIONS.md). Contributing:

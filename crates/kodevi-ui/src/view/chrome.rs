@@ -114,14 +114,19 @@ pub(crate) fn bar_button<'a>(
         .into()
 }
 
-/// The one bar at the top:
-/// logo · program name · [Akış diyagramı | Kod] · Adım adım · Çalıştır · ☰
-pub fn top_bar(app: &Kodevi) -> Element<'_, Message> {
-    let m = metrics();
-    let p = style::palette(app.theme);
+/// Below this width (in logical pixels) the bar drops the quiet
+/// "Örnek"/"Kaydedildi" word and shows Adım adım as its icon alone, so
+/// Çalıştır and ☰ stay in view down to the smallest window, 800×500
+/// (D-162).
+const COMPACT_BAR: f32 = 940.0;
+/// A longer program name is cut with "…" in the bar; a click shows it
+/// whole, ready to rename (D-162).
+const NAME_CHARS: usize = 22;
 
+fn logo(app: &Kodevi) -> Element<'_, Message> {
+    let m = metrics();
     // The logo is the way home: Başlangıç.
-    let logo = floating_tip(
+    floating_tip(
         app,
         button(
             svg(svg::Handle::from_memory(LOGO_SVG))
@@ -133,8 +138,13 @@ pub fn top_bar(app: &Kodevi) -> Element<'_, Message> {
         .on_press(Message::ShowWelcome),
         t!("ust.baslangic-ipucu"),
         tooltip::Position::Bottom,
-    );
-    let menu = floating_tip(
+    )
+}
+
+fn menu_button(app: &Kodevi) -> Element<'_, Message> {
+    let m = metrics();
+    let p = style::palette(app.theme);
+    floating_tip(
         app,
         button(container(icon(Icon::Menu, m.icon_large + 4.0, color(p.text))).center(Fill))
             .width(Length::Fixed(TARGET + m.space(2)))
@@ -144,28 +154,70 @@ pub fn top_bar(app: &Kodevi) -> Element<'_, Message> {
             .on_press(Message::Menu(!app.menu)),
         t!("menu.ipucu"),
         tooltip::Position::Bottom,
-    );
-    let frame = |bar| {
-        container(bar)
-            .height(Length::Fixed(TARGET + m.space(4)))
-            .align_y(Alignment::Center)
-            .padding([0.0, m.space(3)])
-            .into()
-    };
+    )
+}
 
-    let mut bar = row![logo].spacing(m.space(3)).align_y(Alignment::Center);
-    let Some(doc) = app.active_document() else {
+fn frame<'a>(bar: impl Into<Element<'a, Message>>) -> Element<'a, Message> {
+    let m = metrics();
+    container(bar)
+        .height(Length::Fixed(TARGET + m.space(4)))
+        .align_y(Alignment::Center)
+        .padding([0.0, m.space(3)])
+        .into()
+}
+
+fn short_name(name: &str) -> String {
+    if name.chars().count() <= NAME_CHARS {
+        name.to_owned()
+    } else {
+        let mut cut: String = name.chars().take(NAME_CHARS - 1).collect();
+        cut.push('…');
+        cut
+    }
+}
+
+/// The one bar at the top:
+/// logo · program name · [Akış diyagramı | Kod] · Adım adım · Çalıştır · ☰
+pub fn top_bar(app: &Kodevi) -> Element<'_, Message> {
+    let m = metrics();
+    if app.active_document().is_none() {
         // Başlangıç: the app's name and the menu.
-        bar = bar
-            .push(
-                text("Kodevi")
-                    .size(m.ui_font_size + 5.0)
-                    .font(fonts::UI_SEMIBOLD),
-            )
-            .push(Space::new().width(Fill))
-            .push(menu);
+        let bar = row![
+            logo(app),
+            text("Kodevi")
+                .size(m.ui_font_size + 5.0)
+                .font(fonts::UI_SEMIBOLD),
+            Space::new().width(Fill),
+            menu_button(app),
+        ]
+        .spacing(m.space(3))
+        .align_y(Alignment::Center);
         return frame(bar);
+    }
+    frame(iced::widget::responsive(move |size| {
+        {
+            // Sunum modu's bigger words and its Sunumdan çık need more room.
+            let room = if app.presenting.is_some() {
+                COMPACT_BAR + 260.0
+            } else {
+                COMPACT_BAR
+            };
+            program_bar(app, size.width < room)
+        }
+    }))
+}
+
+fn program_bar(app: &Kodevi, compact: bool) -> Element<'_, Message> {
+    let m = metrics();
+    let p = style::palette(app.theme);
+    let Some(doc) = app.active_document() else {
+        return Space::new().into();
     };
+    let menu = menu_button(app);
+    let mut bar = row![logo(app)]
+        .spacing(m.space(3))
+        .align_y(Alignment::Center)
+        .height(Fill);
 
     // The program's name; a click renames it.
     let name: Element<'_, Message> = match &app.rename {
@@ -182,7 +234,7 @@ pub fn top_bar(app: &Kodevi) -> Element<'_, Message> {
             app,
             button(
                 container(
-                    text(crate::programs::stem(&doc.name))
+                    text(short_name(&crate::programs::stem(&doc.name)))
                         .size(m.ui_font_size + 3.0)
                         .font(fonts::UI_SEMIBOLD)
                         .wrapping(text::Wrapping::None),
@@ -219,35 +271,60 @@ pub fn top_bar(app: &Kodevi) -> Element<'_, Message> {
             .style(style::text_color(c))
             .wrapping(text::Wrapping::None)
     };
-    bar = bar.push(stack![
-        word(longest, iced::Color::TRANSPARENT),
-        word(state, color(p.muted_text)),
-    ]);
+    if !compact {
+        bar = bar.push(stack![
+            word(longest, iced::Color::TRANSPARENT),
+            word(state, color(p.muted_text)),
+        ]);
+    }
     bar = bar.push(Space::new().width(Fill));
     bar = bar.push(super::flow::mode_switch(app));
     bar = bar.push(Space::new().width(Fill));
 
     if app.presenting.is_some() {
-        bar = bar.push(bar_button(
-            app,
-            Icon::Close,
-            t!("sunum.cik"),
-            ButtonKind::Secondary,
-            Message::TogglePresentation,
-        ));
+        bar = bar.push(if compact {
+            floating_tip(
+                app,
+                square_button(icon(Icon::Close, m.icon_large, color(p.text)))
+                    .style(style::button(app.theme, ButtonKind::Secondary))
+                    .on_press(Message::TogglePresentation),
+                t!("sunum.cik"),
+                tooltip::Position::Bottom,
+            )
+        } else {
+            bar_button(
+                app,
+                Icon::Close,
+                t!("sunum.cik"),
+                ButtonKind::Secondary,
+                Message::TogglePresentation,
+            )
+        });
     }
     // Adım adım stays in Sunum modu too: stepping through a program is
     // what a teacher most often shows the class (D-148).
-    bar = bar.push(floating_tip(
-        app,
+    let step: Element<'_, Message> = if compact {
+        square_button(icon(Icon::StepForward, m.icon_large, color(p.text)))
+            .style(style::button(app.theme, ButtonKind::Secondary))
+            .on_press(Message::Step)
+            .into()
+    } else {
         bar_button(
             app,
             Icon::StepForward,
             t!("ust.adim-adim"),
             ButtonKind::Secondary,
             Message::Step,
-        ),
-        t!("ust.adim-adim-ipucu"),
+        )
+    };
+    bar = bar.push(floating_tip(
+        app,
+        step,
+        if compact {
+            t!("ust.adim-adim")
+        } else {
+            t!("ust.adim-adim-ipucu")
+        },
         tooltip::Position::Bottom,
     ));
     let (glyph, label, hint, message) = if app.running.is_some() {
@@ -274,7 +351,7 @@ pub fn top_bar(app: &Kodevi) -> Element<'_, Message> {
     if app.presenting.is_none() {
         bar = bar.push(menu);
     }
-    frame(bar)
+    bar.into()
 }
 
 /// The ☰ menu, over everything, under its button. A click beside it
@@ -404,10 +481,18 @@ pub fn menu(app: &Kodevi) -> Option<Element<'_, Message>> {
         Message::AboutOpen,
     ));
 
-    let card = container(column(items).spacing(2))
-        .width(Length::Fixed(MENU_WIDTH))
-        .padding(m.space(2))
-        .style(style::floating(app.theme));
+    // In a short window (800×500) the list scrolls, so Komutlar and
+    // Kodevi hakkında stay reachable (D-162).
+    let card = container(
+        iced::widget::scrollable(column(items).spacing(2))
+            .direction(iced::widget::scrollable::Direction::Vertical(
+                iced::widget::scrollable::Scrollbar::new().spacing(m.space(1)),
+            ))
+            .height(Length::Shrink),
+    )
+    .width(Length::Fixed(MENU_WIDTH))
+    .padding(m.space(2))
+    .style(style::floating(app.theme));
     let placed = container(opaque(card))
         .width(Fill)
         .height(Fill)
@@ -415,7 +500,8 @@ pub fn menu(app: &Kodevi) -> Option<Element<'_, Message>> {
         .padding(
             iced::Padding::ZERO
                 .top(TARGET + m.space(4))
-                .right(m.space(3)),
+                .right(m.space(3))
+                .bottom(m.space(3)),
         );
     Some(mouse_area(placed).on_press(Message::Menu(false)).into())
 }
@@ -487,4 +573,23 @@ pub fn output_card(app: &Kodevi) -> Option<Element<'_, Message>> {
         ))
         .into(),
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_long_program_name_is_cut_in_the_bar() {
+        assert_eq!(short_name("faktoriyel.py"), "faktoriyel.py");
+        let long = "ikinci-dereceden-denklem-cozucu";
+        let cut = short_name(long);
+        assert_eq!(cut.chars().count(), NAME_CHARS);
+        assert!(cut.ends_with('…') && long.starts_with(cut.trim_end_matches('…')));
+        // Turkish letters count as one each.
+        assert_eq!(
+            short_name("çğıöşüçğıöşüçğıöşüçğıö"),
+            "çğıöşüçğıöşüçğıöşüçğıö"
+        );
+    }
 }

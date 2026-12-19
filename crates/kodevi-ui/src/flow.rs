@@ -89,6 +89,10 @@ pub struct FlowDoc {
     pub view: Option<(f32, Vector)>,
     /// The canvas size, as last reported.
     pub size: Size,
+    /// The symbol last brought into view, until the student moves the
+    /// view: when the canvas changes size (a card opens beside it, the
+    /// window shrinks), it is brought into view again (D-162).
+    revealed: Option<usize>,
 }
 
 /// The notes on every diagram of a chart.
@@ -181,6 +185,25 @@ impl FlowDoc {
         self.view.unwrap_or_else(|| self.fit())
     }
 
+    /// A new canvas size: the symbol last brought into view stays in view.
+    pub fn resized(&mut self, size: Size) {
+        if size == self.size {
+            return;
+        }
+        self.size = size;
+        if self.view.is_some()
+            && let Some(node) = self.revealed
+        {
+            self.reveal(node);
+        }
+    }
+
+    /// The student moved or zoomed the view: leave it where they put it.
+    pub fn placed(&mut self, zoom: f32, pan: Vector) {
+        self.view = Some((zoom, pan));
+        self.revealed = None;
+    }
+
     /// Zooms by `factor` around `at` (a point on the canvas).
     pub fn zoom_at(&mut self, factor: f32, at: Point) {
         let (zoom, pan) = self.transform();
@@ -192,6 +215,7 @@ impl FlowDoc {
 
     /// Scrolls so that a node is in view, without moving if it already is.
     pub fn reveal(&mut self, node: usize) {
+        self.revealed = Some(node);
         let Some((_, l)) = self.current() else { return };
         let Some(b) = l.boxes.iter().find(|b| b.node == node) else {
             return;

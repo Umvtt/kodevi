@@ -5488,3 +5488,51 @@ stays 0.1.7, same hard rules and conventions.
      type "düzelt" while an error card is open.
   2. Next round: section 6 (800×500 window, 150 %) and section 8
      (README).
+
+## Round 106
+
+Started on the owner's standing word (2026-12-19). Built from the round
+105 next step 2 (finish line, sections 6 and 8). No release, version
+stays 0.1.7, same hard rules and conventions.
+
+- [x] README: the Turkish part said 0.1.6 and left out Alıştırmalar, the
+      Hata Defteri, Hızlı dene, the İz tablosu and saving the code as a
+      picture. Both parts now say 0.1.7 and list them.
+- [x] Drew all 33 screens at the smallest window, 800×500. Three
+      problems:
+      - The top bar ran off the right edge: Çalıştır was cut and ☰ was
+        out of reach. Below 1,000 px the bar now drops the quiet
+        "Örnek"/"Kaydedildi" word and shows Adım adım as its icon (the
+        name shows on pointing). In Sunum modu the same happens below
+        1,260 px, and Sunumdan çık becomes an ✕. A program name over 22
+        letters is cut with "…" in the bar; a click shows it whole.
+      - When the step card opened beside the flowchart, the chart got
+        narrower but stayed where it was, so the lit step could end up
+        out of view. Now, when the chart changes size, the symbol last
+        brought into view is brought into view again, unless the student
+        has moved the chart since.
+      - The ☰ menu's last items (Tüm komutlar, Kodevi hakkında) were
+        below the window. The menu now scrolls when it doesn't fit.
+- [x] Drew all 33 screens at 1366×768 and 150 %: they work with the
+      changes above.
+
+### Not tested (round 106)
+
+- Checked in pictures only; a real 800×500 window on Windows was not used.
+
+### Round 106 summary
+
+- **What changed:** the top bar fits small windows; the lit step stays
+  in view; the ☰ menu scrolls; README up to date.
+- **Simplicity check:** no new screen or button.
+- **What was removed:** at small widths, the "Örnek"/"Kaydedildi" word
+  and Adım adım's label.
+- **Not tested:** see above.
+- **Questions:** none.
+- **Finish line:** 76 of 85 items met (89 %), up from 72.
+- **Next steps:**
+  1. Owner: hand-test on Windows from docs/TEST-LISTESI.md: make the
+     window as small as it goes and press Adım adım.
+  2. Next round: section 7 (the installer job checks that an update
+     keeps settings and programs, and that uninstalling keeps the
+     programs).

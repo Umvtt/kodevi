@@ -4,7 +4,7 @@ The owner asked for a real finish line: Kodevi is done when it is
 "absolutely polished". This file says what that means, item by item. Each
 round closes items here; the share of items met is the progress.
 
-**Progress: 72 of 85 items met (84 %).** Claude's part: 72 of 81.
+**Progress: 76 of 85 items met (89 %).** Claude's part: 76 of 81.
 The owner's part: 0 of 4.
 
 How the list is kept:
@@ -191,9 +191,15 @@ Budgets from docs/PERFORMANS.md, measured on GitHub's Windows runner.
 
 ## 6. Small windows (2 items)
 
-- [ ] At the smallest window (800×500) every screen still works: nothing
-      needed is out of reach.
-- [ ] At 1366×768 and 150 % every screen still works.
+- [x] At the smallest window (800×500) every screen still works: nothing
+      needed is out of reach. All 33 screens drawn at 800×500: the top
+      bar now fits (Adım adım as an icon, long names cut with "…"), the
+      ☰ menu scrolls, the lit step stays in view; long cards scroll
+      (`a_long_program_name_is_cut_in_the_bar`,
+      `the_shown_symbol_stays_in_view_when_the_chart_gets_smaller`;
+      round 106).
+- [x] At 1366×768 and 150 % every screen still works (all 33 screens
+      drawn at 150 %, round 106).
 
 ## 7. Installer and updates (6 items)
 
@@ -212,9 +218,10 @@ Budgets from docs/PERFORMANS.md, measured on GitHub's Windows runner.
 
 ## 8. Docs (5 items)
 
-- [ ] README (Turkish part) matches the app as it is today: features,
-      pictures, install steps.
-- [ ] README (English part) matches the Turkish part.
+- [x] README (Turkish part) matches the app as it is today: features,
+      pictures, install steps (round 106: 0.1.7, Alıştırmalar, Hata
+      Defteri, Hızlı dene, İz tablosu, the code picture).
+- [x] README (English part) matches the Turkish part (round 106).
 - [x] CHANGELOG lists every change since 0.1.7 under "Yayımlanmadı".
 - [x] docs/TEST-LISTESI.md has a hand test for every change.
 - [x] docs/OKUL-BILGISAYARLARI.md tells a school how to install Kodevi.

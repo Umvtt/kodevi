@@ -4935,12 +4935,12 @@ impl Kodevi {
             }
             FlowMessage::View(zoom, pan) => {
                 if let Some(doc) = self.active_document_mut() {
-                    doc.flow.view = Some((zoom, pan));
+                    doc.flow.placed(zoom, pan);
                 }
             }
             FlowMessage::Resized(size) => {
                 if let Some(doc) = self.active_document_mut() {
-                    doc.flow.size = size;
+                    doc.flow.resized(size);
                 }
             }
             FlowMessage::ZoomIn | FlowMessage::ZoomOut => {
@@ -7123,6 +7123,50 @@ mod tests {
         let _ = sim.app.update(Message::Run);
         assert!(sim.app.risk_tip.is_none());
         sim.app.running = None;
+    }
+
+    /// When a card opens beside the flowchart or the window gets smaller,
+    /// the symbol last brought into view stays in view (D-162).
+    #[test]
+    fn the_shown_symbol_stays_in_view_when_the_chart_gets_smaller() {
+        let mut app = Kodevi::for_screen(ThemeKind::Gece, Screen::Akis);
+        let in_view = |app: &Kodevi, node: usize| {
+            let doc = app.active_document().unwrap();
+            let (_, layout) = doc.flow.current().unwrap();
+            let b = layout.boxes.iter().find(|b| b.node == node).unwrap();
+            let (zoom, pan) = doc.flow.transform();
+            let (w, h) = (doc.flow.size.width, doc.flow.size.height);
+            let (x, y) = (pan.x + b.x * zoom, pan.y + b.y * zoom);
+            x >= 0.0 && y >= 0.0 && x + b.w * zoom <= w && y + b.h * zoom <= h
+        };
+        let node = {
+            let doc = app.active_document().unwrap();
+            let (_, layout) = doc.flow.current().unwrap();
+            layout
+                .boxes
+                .iter()
+                .max_by(|a, b| (a.x + a.w).total_cmp(&(b.x + b.w)))
+                .unwrap()
+                .node
+        };
+        app.active_document_mut().unwrap().flow.reveal(node);
+        assert!(in_view(&app, node));
+        let _ = app.update(Message::Flow(FlowMessage::Resized(iced::Size::new(
+            300.0, 220.0,
+        ))));
+        assert!(
+            in_view(&app, node),
+            "still in view after the chart got smaller"
+        );
+        // Once the student moves the view, a new size leaves it alone.
+        let _ = app.update(Message::Flow(FlowMessage::View(
+            1.0,
+            iced::Vector::new(5000.0, 0.0),
+        )));
+        let _ = app.update(Message::Flow(FlowMessage::Resized(iced::Size::new(
+            280.0, 220.0,
+        ))));
+        assert_eq!(app.active_document().unwrap().flow.transform().1.x, 5000.0);
     }
 
     /// The error card's Düzelt and an exercise's Kontrol et are in the F1
