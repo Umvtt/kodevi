@@ -7059,6 +7059,30 @@ mod tests {
         assert!(app.confirm.is_none());
     }
 
+    /// Replace warns when some matches are written differently (D-127).
+    #[test]
+    fn replace_names_matches_written_another_way() {
+        let mut app = Kodevi::new(ThemeKind::Gece);
+        let _ = app.update(Message::NewFile);
+        let id = app.documents[0].id;
+        let _ = app.update(Message::Editor(
+            id,
+            Action::Type("sayi = 1\nprint(\"sayı\", sayi)".into()),
+        ));
+        let _ = app.update(Message::FindOpen(true));
+        let _ = app.update(Message::FindQuery("sayi".into()));
+        let loose = |app: &Kodevi| {
+            let Some(crate::find::Bar::Find(find)) = &app.bar else {
+                panic!("no find bar");
+            };
+            crate::find::loose_matches(app.active_document().unwrap(), find)
+        };
+        assert_eq!(loose(&app), Some((1, "sayı".to_string())));
+        // With Aa on, only the exact word matches, so there is no warning.
+        let _ = app.update(Message::FindToggle(crate::find::FindOption::CaseSensitive));
+        assert_eq!(loose(&app), None);
+    }
+
     /// F1 has "Kodevi'yi kapat", which goes the way of the window's ×.
     #[test]
     fn the_command_list_can_close_kodevi() {

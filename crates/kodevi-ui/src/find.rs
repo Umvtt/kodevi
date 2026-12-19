@@ -67,6 +67,31 @@ pub fn focus_input() -> Task<Message> {
     ])
 }
 
+/// How many of the fresh matches are not written exactly as typed (they
+/// matched only because I, İ and ı fold to i, or by case), with the first
+/// such text. `None` when there are none, or the option that turns the
+/// folding off is on.
+pub(crate) fn loose_matches(
+    doc: &crate::document::Document,
+    find: &FindBar,
+) -> Option<(usize, String)> {
+    if find.query.case_sensitive || find.query.regex || find.stale || find.replaced.is_some() {
+        return None;
+    }
+    if find.computed_for != Some((doc.id, doc.editor.revision())) || find.matches.len() > 1_000 {
+        return None;
+    }
+    let rope = doc.editor.rope();
+    let mut loose = find
+        .matches
+        .iter()
+        .filter(|r| r.end <= rope.len_chars())
+        .map(|r| rope.slice(r.clone()))
+        .filter(|found| *found != find.query.text.as_str());
+    let first = loose.next()?.to_string();
+    Some((1 + loose.count(), first))
+}
+
 pub fn view(app: &Kodevi) -> Option<Element<'_, Message>> {
     let bar = app.bar.as_ref()?;
     let doc = app.active_document()?;
@@ -219,9 +244,14 @@ pub fn view(app: &Kodevi) -> Option<Element<'_, Message>> {
                 ]
                 .spacing(m.space(1))
                 .align_y(Alignment::Center);
-                iced::widget::column![find_row, replace_row]
-                    .spacing(m.space(1))
-                    .into()
+                let mut rows = iced::widget::column![find_row, replace_row].spacing(m.space(1));
+                // Without Aa, "sayi" also finds "sayı" in a comment or a
+                // string; say so before Tümünü değiştir changes those too
+                // (D-127).
+                if let Some((count, example)) = loose_matches(doc, find) {
+                    rows = rows.push(small(t!("bul.farkli-yazim", sayi = count, ornek = example)));
+                }
+                rows.into()
             } else {
                 find_row.into()
             }

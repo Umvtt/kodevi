@@ -2401,3 +2401,18 @@ later starts read the fonts from Windows' memory in about 10 ms.
   other items.
 - **How kept:** an app test finds the command by typing "çık" and checks
   it asks before closing with an unsaved change.
+
+## D-127 Bul ve değiştir warns about matches written another way (2026-12-19)
+
+- **What:** without Aa the search folds I, İ and ı to i (D-028), so
+  "sayi" also finds "sayı" in a comment or a string. That helps finding,
+  but a student who renames `sayi` to `n` with Tümünü değiştir also turns
+  "Bir sayı yaz" into "Bir n yaz", and the bar said nothing about it.
+- **Now:** while the replace row is open, a small line under it says how
+  many matches are written differently, with the first one, and that Aa
+  limits it to the exact text: "3 sonuç farklı yazılmış (örneğin “sayı”)
+  ve onlar da değişir. Yalnızca tam aynısı için Aa'yı aç."
+- **Kept:** the folding itself (D-028), Ctrl+Z after Tümünü değiştir.
+- **Limits:** counted only on fresh matches and up to 1,000 of them, so
+  big files do not slow typing.
+- **How kept:** an app test checks the count and that Aa removes it.

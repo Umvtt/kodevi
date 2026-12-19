@@ -182,6 +182,7 @@ gecersiz = "Düzenli ifadede bir yazım hatası var"
 degistir = "Değiştir"
 tumunu-degistir = "Tümünü değiştir"
 degistirildi = "{sayi} yer değişti"
+farkli-yazim = "{sayi} sonuç farklı yazılmış (örneğin “{ornek}”) ve onlar da değişir. Yalnızca tam aynısı için Aa'yı aç."
 satira-git = "Satıra git"
 satir-ipucu = "1 ile {sayi} arası"
 

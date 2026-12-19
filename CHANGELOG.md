@@ -2,6 +2,9 @@
 
 ## Yayımlanmadı
 
+- **Bul ve değiştir:** Bulunanlardan bazıları farklı yazılmışsa (örneğin
+  "sayi" ararken "sayı"), değiştirme satırının altında kaç tane olduğu ve
+  Aa ile yalnızca tam aynısının seçilebileceği yazıyor.
 - **Tüm komutlar (F1):** "Kodevi'yi kapat" eklendi; akış sözleri komutları
   Ayarlar'daki adlarla aynı. ☰ menüde Alıştırmalar'ın kısayolu
   (Ctrl+Shift+L) görünüyor.

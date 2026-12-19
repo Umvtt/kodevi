@@ -4232,3 +4232,36 @@ same hard rules and conventions.
      Kodevi from F1 with an unsaved change.
   2. Next round: read the Bul (Ctrl+F) and Bul ve değiştir bars as a
      student: are the buttons and the count clear?
+
+## Round 72
+
+Started on the owner's standing word (2026-12-19). Built from the round
+71 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [x] Read Bul and Bul ve değiştir as a student: the count, the arrows,
+      the three toggles (with their tips) and the buttons are clear.
+- [x] Without Aa, "sayi" also matched "sayı" in a comment and in two
+      strings, and Tümünü değiştir would have changed them too with no
+      word. A line under the replace row now says so (D-127).
+
+### Not tested (round 72)
+
+- Seen in the `bul` picture and checked by an app test; not tried in a
+  real window.
+
+### Round 72 summary
+
+- **What changed:** one warning line under Bul ve değiştir, only when
+  it applies.
+- **Simplicity check:** no new button; the line is gone when nothing is
+  written differently.
+- **What was removed:** nothing.
+- **Not tested:** see above.
+- **Questions:** none.
+- **Next steps:**
+  1. Owner: hand-test on Windows from docs/TEST-LISTESI.md: find "sayi"
+     with Ctrl+H in the prime example.
+  2. Next round: read the "Kodu resim olarak kaydet" and "Resim ya da
+     PDF olarak kaydet" windows as a student: is it clear what is saved
+     and where?
