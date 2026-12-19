@@ -546,6 +546,17 @@ pub struct StepView {
     /// The program stopped with an error at `line`; `variables` hold the
     /// values just before that line ran.
     pub crashed: bool,
+    /// How many times each line (from 0) has been stopped at so far in
+    /// this run, so the card can say "bu satır 3. kez" in a loop (D-156).
+    pub visits: std::collections::BTreeMap<usize, u32>,
+}
+
+impl StepView {
+    /// How many times the run has stopped at `line` so far, this time
+    /// included; 0 when not known.
+    pub fn visit(&self) -> u32 {
+        self.visits.get(&self.line).copied().unwrap_or(0)
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -1586,6 +1597,8 @@ impl Kodevi {
                     waiting: true,
                     finished: false,
                     crashed: false,
+                    // Line 6 ran for i = 2 and i = 3 already.
+                    visits: [(5, 2), (4, 3)].into_iter().collect(),
                 });
                 let _ = app.stepped(Step {
                     line: 6,
@@ -1632,6 +1645,7 @@ impl Kodevi {
                     waiting: true,
                     finished: false,
                     crashed: false,
+                    visits: std::collections::BTreeMap::new(),
                 });
                 let _ = app.stepped(Step {
                     line: 4,
@@ -3773,6 +3787,13 @@ impl Kodevi {
             .filter(|before| count > 1 && before.function == step.function)
             .map(|before| changed_names(&before.variables, &step.variables))
             .unwrap_or_default();
+        let mut visits = self
+            .step
+            .as_ref()
+            .filter(|_| count > 1)
+            .map(|before| before.visits.clone())
+            .unwrap_or_default();
+        *visits.entry(line).or_insert(0) += 1;
         self.step = Some(StepView {
             doc: target.doc,
             line,
@@ -3783,6 +3804,7 @@ impl Kodevi {
             waiting: true,
             finished: false,
             crashed: false,
+            visits,
         });
         self.output.long_running = false;
         if self.active_document().map(|d| d.id) != Some(target.doc) {
@@ -5506,6 +5528,7 @@ impl Kodevi {
             waiting: false,
             finished: false,
             crashed: true,
+            visits: std::collections::BTreeMap::new(),
         })
     }
 
@@ -5687,6 +5710,26 @@ fn copy_in_background(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Going round a loop step by step, the card counts how many times
+    /// the run came to the line it stopped at (D-156).
+    #[test]
+    fn a_step_counts_the_times_its_line_comes_round() {
+        use kodevi_runner::Step;
+        let mut app = Kodevi::for_screen(ThemeKind::Gece, Screen::KodAdim);
+        assert_eq!(app.step.as_ref().map(StepView::visit), Some(3));
+        let step = |line: u32| Step {
+            line,
+            function: "faktoriyel_dongu".into(),
+            variables: Vec::new(),
+        };
+        let _ = app.stepped(step(5));
+        assert_eq!(app.step.as_ref().map(StepView::visit), Some(4));
+        let _ = app.stepped(step(6));
+        assert_eq!(app.step.as_ref().map(StepView::visit), Some(4));
+        let _ = app.stepped(step(7));
+        assert_eq!(app.step.as_ref().map(StepView::visit), Some(1));
+    }
 
     #[test]
     fn tabs_open_once_and_closing_the_last_brings_back_welcome() {

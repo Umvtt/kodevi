@@ -5263,3 +5263,36 @@ same hard rules and conventions.
      Rehber for "kaç kere" and "sonsuz döngü".
   2. Next round: read the Adım adım (step by step) view as a student
      going through a loop, and fix what is unclear.
+
+## Round 101
+
+Started on the owner's standing word (2026-12-19). Built from the round
+100 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [x] Went through the `for` loop of faktoriyel.py in Adım adım as a
+      student. The card says what runs next, what a loop head means and
+      which values changed.
+- [x] Inside the loop, "12. adım · satır 6" did not say which time round
+      the loop this was; a student has to count. The card now adds "bu
+      satır 3. kez" when the run comes to a line again (D-156). The first
+      time it says nothing more, as before.
+
+### Not tested (round 101)
+
+- Checked with a test of the count and the snapshot pictures at 100%
+  and 125%, not in a real window or with a real step-by-step run.
+
+### Round 101 summary
+
+- **What changed:** the step card counts how many times its line came
+  round.
+- **Simplicity check:** a few words on an existing line; no new button.
+- **What was removed:** nothing.
+- **Not tested:** see above.
+- **Questions:** none.
+- **Next steps:**
+  1. Owner: hand-test on Windows from docs/TEST-LISTESI.md: open
+     faktoriyel.py, press Adım adım, give 5 and step through the loop.
+  2. Next round: read the İz tablosu (the trace table) as a student
+     after a loop, and fix what is unclear.

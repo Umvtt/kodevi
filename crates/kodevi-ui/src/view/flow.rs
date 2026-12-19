@@ -567,10 +567,18 @@ pub(crate) fn step_card<'a>(
         );
         return c.into();
     }
-    c = c.push(muted(
-        app,
-        t!("adim.konum", adim = step.count, satir = step.line + 1),
-    ));
+    // In a loop, which time this line comes round (D-156).
+    let place = if step.visit() > 1 {
+        t!(
+            "adim.konum-kez",
+            adim = step.count,
+            satir = step.line + 1,
+            kez = step.visit()
+        )
+    } else {
+        t!("adim.konum", adim = step.count, satir = step.line + 1)
+    };
+    c = c.push(muted(app, place));
     if step.function != "<module>" {
         c = c.push(muted(app, t!("adim.fonksiyonda", ad = step.function.as_str())).width(Fill));
     }

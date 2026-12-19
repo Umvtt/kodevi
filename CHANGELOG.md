@@ -2,6 +2,8 @@
 
 ## Yayımlanmadı
 
+- **Adım adım:** Döngüde aynı satıra yeniden gelince kart "bu satır 3. kez"
+  diye kaçıncı kez olduğunu söylüyor.
 - **Rehber:** "kaç kere", "sonsuz döngü", "atla" gibi gündelik sözlerle
   arayınca doğru madde çıkıyor; `while` maddesi döngü bitmezse Durdur'a
   basmayı söylüyor.

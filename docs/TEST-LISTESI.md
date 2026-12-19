@@ -249,3 +249,4 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 - [ ] `Print("Merhaba")` yaz ve çalıştır: kart "'Print' değil, 'print'" demeli; Düzelt'e bas, satır `print("Merhaba")` olmalı.
 - [ ] Birkaç hata yaptıktan sonra Hatalarım'ı aç: gruplar "Python'un okuyamadığı satırlar" ve "Program çalışırken çıkan hatalar" olmalı.
 - [ ] Rehber'de "kaç kere" ve "sonsuz döngü" ara: ilk sonuç sırayla range ve while olmalı; while maddesi Durdur'u anmalı.
+- [ ] faktoriyel.py'yi aç, Adım adım'a bas, 5 yaz ve döngüde ilerle: satır 6'ya ikinci gelişte kart "bu satır 2. kez" demeli.

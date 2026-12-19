@@ -2821,3 +2821,13 @@ later starts read the fonts from Windows' memory in about 10 ms.
 - **Now:** `for`, `while`, `range`, `continue`, `type` and `print` have
   those phrases in `aranan`; a test keeps each finding its entry first.
   `while` also says what to do when the loop never ends: press Durdur.
+
+## D-156 The step card says which time a line comes round (2026-12-19)
+
+- **Found while stepping through a loop as a student:** the card said
+  "12. adım · satır 6", but not which turn of the loop this was.
+- **Now:** the step view counts, for this run, how many times it stopped
+  at each line. From the second time on the card reads "12. adım · satır
+  6 · bu satır 3. kez". It counts the line, not the loop, so a function
+  called twice keeps counting; the words say "bu satır", which stays
+  true either way.
