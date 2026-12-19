@@ -2613,3 +2613,24 @@ later starts read the fonts from Windows' memory in about 10 ms.
     given to the name on the left; `==` is for "eşit mi". `==` lists it
     as related.
 - **How kept:** the existing test that runs every example.
+
+## D-140 Hızlı dene: the typed line's own slip, the decimal comma and float rounding (2026-12-19)
+
+- **Found while trying a beginner's slips in Hızlı dene:**
+  - `eğer 3 > 2: print(1)` got "Python bu satırı okuyamadı", though the
+    same line in a file gets "Python 'eğer' kelimesini bilmiyor". The
+    error's frames still held the small script that compiles the typed
+    line, so the rules read that script's line instead.
+  - `3,5 + 1` printed `(3, 6)` with no word: in Turkish 3,5 is three and
+    a half, in Python it is two numbers.
+  - `0.1 + 0.2` printed `0.30000000000000004`, which looks like a bug.
+- **Now:**
+  - Before explaining, Hızlı dene keeps only the frames of the typed line
+    (`<hizli-dene>`), so a syntax error falls back to its own line number
+    and the rules read the typed line.
+  - A printed tuple from a line with a comma between two digits (outside
+    strings) gets a tip and the same line with points (`3.5 + 1`).
+  - A single expression whose value is a decimal with 12 or more digits
+    after the point gets a tip and `round(…, 2)`.
+- **How kept:** unit tests for both tips and one with the real runner
+  for `eğer`.

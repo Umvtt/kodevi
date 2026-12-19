@@ -141,12 +141,21 @@ pub fn judge(code: &str, finished: &Finished) -> Outcome {
     match &finished.error {
         Some(error) => Outcome::Error {
             output,
-            title: kodevi_errors::explain(error, None, Some(code)).title,
+            title: kodevi_errors::explain(&own_frames(error), None, Some(code)).title,
             kind: error.kind.clone(),
             unknown: unknown_name(&error.kind, &error.message),
         },
         None => Outcome::Printed(output),
     }
+}
+
+/// The error with only the typed line's own frames: a syntax error then
+/// points at the typed line, not at the script that compiles it, so the
+/// rules that read the line (`eğer` for `if`) find it (D-140).
+fn own_frames(error: &kodevi_runner::PythonError) -> kodevi_runner::PythonError {
+    let mut error = error.clone();
+    error.frames.retain(|frame| frame.file == "<hizli-dene>");
+    error
 }
 
 /// The name in a `NameError`'s message: `name 'x' is not defined`.
@@ -234,8 +243,80 @@ pub fn tip(history: &VecDeque<Entry>, index: usize) -> Option<Tip> {
                 line: format!("list({code})"),
             })
         }
+        // `3,5 + 1` is two numbers, (3, 6): the Turkish decimal comma
+        // (D-140).
+        Outcome::Printed(output) if output.starts_with('(') && !code.contains('\n') => Some(Tip {
+            words: kodevi_i18n::t!("hizli.virgul").to_string(),
+            line: decimal_points(code)?,
+        }),
+        // 0.1 + 0.2 shows 0.30000000000000004 (D-140).
+        Outcome::Printed(output) if long_decimal(output) && is_expression(code) => Some(Tip {
+            words: kodevi_i18n::t!("hizli.ondalik").to_string(),
+            line: format!("round({code}, 2)"),
+        }),
         _ => None,
     }
+}
+
+/// `code` with each comma between two digits, outside strings, made a
+/// decimal point; `None` when there is none.
+fn decimal_points(code: &str) -> Option<String> {
+    let chars: Vec<char> = code.chars().collect();
+    let mut quote: Option<char> = None;
+    let mut changed = false;
+    let mut out = String::new();
+    for (i, &c) in chars.iter().enumerate() {
+        match quote {
+            Some(q) if c == q => quote = None,
+            Some(_) => {}
+            None if c == '"' || c == '\'' => quote = Some(c),
+            None if c == ','
+                && i > 0
+                && chars[i - 1].is_ascii_digit()
+                && chars.get(i + 1).is_some_and(char::is_ascii_digit) =>
+            {
+                out.push('.');
+                changed = true;
+                continue;
+            }
+            None => {}
+        }
+        out.push(c);
+    }
+    changed.then_some(out)
+}
+
+/// A decimal number with a long tail of digits, as float sums leave.
+fn long_decimal(output: &str) -> bool {
+    let number = output.strip_prefix('-').unwrap_or(output);
+    let Some((whole, part)) = number.split_once('.') else {
+        return false;
+    };
+    !whole.is_empty()
+        && whole.chars().all(|c| c.is_ascii_digit())
+        && part.len() >= 12
+        && part.chars().all(|c| c.is_ascii_digit())
+}
+
+/// One expression: no `;`, no new line and no `=` that gives a value.
+fn is_expression(code: &str) -> bool {
+    !code.contains(['\n', ';']) && lone_assignment(code).is_none() && !defines_anything(code)
+}
+
+/// Whether `code` starts with a statement word or print, or gives a
+/// value with `=`.
+fn defines_anything(code: &str) -> bool {
+    let first = code.split_whitespace().next().unwrap_or("");
+    if ["for", "while", "if", "def", "import", "from"].contains(&first)
+        || code.starts_with("print(")
+    {
+        return true;
+    }
+    let chars: Vec<char> = code.chars().collect();
+    chars.iter().enumerate().any(|(i, &c)| {
+        let before = i.checked_sub(1).map(|k| chars[k]);
+        c == '=' && !matches!(before, Some('=' | '!' | '<' | '>')) && chars.get(i + 1) != Some(&'=')
+    })
 }
 
 /// Whether `code` gives `name` a value: `name = …`, `a, name = …`,
@@ -366,6 +447,20 @@ mod tests {
         assert_eq!(line(4).as_deref(), Some("'a'.upper()"));
         assert_eq!(line(5).as_deref(), Some("list(range(5))"));
         assert_eq!(line(6), None);
+        let more: VecDeque<Entry> = [
+            entry("3,5 + 1", printed("(3, 6)")),
+            entry("0.1 + 0.2", printed("0.30000000000000004")),
+            entry("print(0.1 + 0.2)", printed("0.30000000000000004")),
+            entry("'3,5', 1", printed("('3,5', 1)")),
+            entry("7 / 2", printed("3.5")),
+        ]
+        .into();
+        let more_line = |index: usize| tip(&more, index).map(|t| t.line);
+        assert_eq!(more_line(0).as_deref(), Some("3.5 + 1"));
+        assert_eq!(more_line(1).as_deref(), Some("round(0.1 + 0.2, 2)"));
+        assert_eq!(more_line(2), None);
+        assert_eq!(more_line(3), None);
+        assert_eq!(more_line(4), None);
         assert_eq!(line(0).as_deref(), Some("x = 5; x"));
         assert_eq!(lone_assignment("toplam += 1"), None);
         assert_eq!(lone_assignment("a, b = 1, 2"), None);
@@ -434,5 +529,23 @@ mod tests {
         assert_eq!(plain("for i in range(2): print(i)").unwrap(), "0\n1\n");
         assert_eq!(plain("x = 1\nprint(x)").unwrap(), "1\n");
         assert_eq!(plain("None").unwrap(), "");
+    }
+
+    /// A syntax error names the typed line's own slip, as in a file
+    /// (D-140). Skipped without Python.
+    #[test]
+    fn a_turkish_keyword_is_named_here_too() {
+        let Some(python) = kodevi_errors::check::python() else {
+            return;
+        };
+        let folder = std::env::temp_dir().join(format!("kodevi-hizli-tr-{}", std::process::id()));
+        std::fs::create_dir_all(&folder).unwrap();
+        let wrapper = kodevi_runner::write_wrapper(&folder.join(".kodevi")).unwrap();
+        let file = folder.join("t.py");
+        match run("eğer 3 > 2: print(1)", &python, &wrapper, &file) {
+            Outcome::Error { title, .. } => assert!(title.contains("'eğer'"), "{title}"),
+            other => panic!("{other:?}"),
+        }
+        let _ = std::fs::remove_dir_all(&folder);
     }
 }

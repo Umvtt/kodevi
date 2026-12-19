@@ -136,6 +136,8 @@ yalnizca-bu-satir = "'{ad}' yalnızca bu satırda vardı; sonraki satır onu bil
 unutur = "Hızlı dene her satırı ayrı çalıştırır, önceki satırdaki '{ad}' burada bilinmiyor. İkisini aynı satırda ; ile yaz:"
 parantez = "Bu, fonksiyonun kendisi. Çalıştırmak için sonuna () ekle:"
 range = "range sayıları tek tek göstermez. Görmek için list() içine al:"
+virgul = "Python'da ondalık sayılar noktayla yazılır; virgül iki ayrı sayı yapar (3,5 demek 3 ve 5). Şunu dene:"
+ondalik = "Bilgisayar ondalık sayıları tam saklayamaz, bu yüzden sonda küçük bir fark kalır. Yuvarlamak için:"
 
 [tema]
 gece = "Gece"

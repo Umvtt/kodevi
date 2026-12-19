@@ -4678,3 +4678,47 @@ same hard rules and conventions.
   2. Next round: read the Hızlı dene (one-line try) answers for the
      slips a beginner makes there (a whole if, print without
      parentheses, a Turkish word) and fix what is unclear.
+
+## Round 85
+
+Started on the owner's standing word (2026-12-19). Built from the round
+84 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [x] Tried a beginner's slips in Hızlı dene with the real runner and
+      read each answer: print without brackets, a missing colon, an open
+      quote, `Print`, `yazdır`, a number plus a text and `x == 5` already
+      got the same clear titles as in a file.
+- [x] `eğer 3 > 2: print(1)` and `için …` got only "Python bu satırı
+      okuyamadı". The rules that read the line looked at the script that
+      compiles the typed line, not at the line itself. Hızlı dene now
+      keeps only the typed line's own frames, so these name the Turkish
+      word as in a file (D-140).
+- [x] `3,5 + 1` printed `(3, 6)` with no word, though the student meant
+      3.5. A tip now says Python writes decimals with a point and offers
+      `3.5 + 1` (D-140).
+- [x] `0.1 + 0.2` printed `0.30000000000000004`. A tip now says the
+      small difference is normal and offers `round(0.1 + 0.2, 2)`
+      (D-140).
+- [x] A one-line `if … else …` still gets the general title; it is rare
+      in one line and left as it is.
+
+### Not tested (round 85)
+
+- Checked with unit tests, the real runner with Python 3.13 here and a
+  125% picture made from a temporary scene, not in a real window.
+
+### Round 85 summary
+
+- **What changed:** syntax errors in Hızlı dene read the typed line; two
+  new tips.
+- **Simplicity check:** no new button or setting.
+- **What was removed:** nothing.
+- **Not tested:** see above.
+- **Questions:** none.
+- **Next steps:**
+  1. Owner: hand-test on Windows from docs/TEST-LISTESI.md: type
+     `3,5 + 1`, `0.1 + 0.2` and `eğer 3 > 2: print(1)` into Hızlı dene.
+  2. Next round: read the Çıktı panel as a student during a long run
+     (a loop that prints a lot, a program waiting for input, a stop),
+     and fix what is unclear.

@@ -233,3 +233,4 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 - [ ] `print(sonuc)` yazıp çalıştır: kartın altında "Yanlış" ve "Doğru" örnekleri olmalı. Sonra Hatalarım'ı aç ve "Bir ad henüz tanımlanmadı"ya bas: aynı örnekler orada da görünmeli.
 - [ ] Akış diyagramında bir + düğmesine bas, Karar seç ve koşula `sayi = 0` yaz, Ekle'ye bas: eklenmemeli, "iki eşittir yaz" demeli. Sonra `sayi > 0 ve sayi < 10` dene: "“ve” yerine “and”" demeli.
 - [ ] ☰ menüsünden Python Rehberi'ni aç ve "atama" ara: "=" maddesi çıkmalı. Sonra input maddesini aç: Çıktısı "Adın ne? Deniz" ve altında "Merhaba Deniz" olmalı.
+- [ ] Hızlı dene'ye `3,5 + 1` yaz: altında ondalık noktayı anlatan ipucu ve `3.5 + 1` çıkmalı. `0.1 + 0.2` yaz: `round(0.1 + 0.2, 2)` önerilmeli. `eğer 3 > 2: print(1)` yaz: "Python 'eğer' kelimesini bilmiyor" demeli.

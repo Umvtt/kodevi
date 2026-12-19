@@ -2,6 +2,9 @@
 
 ## Yayımlanmadı
 
+- **Hızlı dene:** "eğer", "için" gibi Türkçe kelimeler artık dosyadaki gibi
+  adıyla açıklanıyor; 3,5 + 1 gibi virgüllü bir sayı ve 0.1 + 0.2'nin
+  uzun sonucu için kısa bir ipucu çıkıyor.
 - **Python Rehberi:** input örneğinin çıktısı artık klavyeden yazılanı da
   Çıktı panelindeki gibi gösteriyor; = (atama) için yeni bir madde var.
 - **Akış diyagramı:** Karar ve Döngü formunda koşula tek = ya da "ve",
