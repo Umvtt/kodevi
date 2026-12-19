@@ -264,7 +264,12 @@ mod tests {
             let _ = std::fs::remove_dir_all(&dir);
             let stdout = String::from_utf8_lossy(&out.stdout).replace("\r\n", "\n");
             let stderr = String::from_utf8_lossy(&out.stderr);
-            let expected = expected.replace("\r\n", "\n");
+            // The entry shows each typed line after its question, as the
+            // Çıktı panel does; Python's own output has none of them.
+            let mut expected = expected.replace("\r\n", "\n");
+            for line in input.lines() {
+                expected = expected.replacen(&format!("{line}\n"), "", 1);
+            }
             if !out.status.success() || !stderr.is_empty() || stdout != expected {
                 problems.push(format!(
                     "{}: printed {stdout:?}, expected {expected:?} {stderr}",

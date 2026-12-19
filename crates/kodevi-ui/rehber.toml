@@ -2,6 +2,8 @@
 # Her madde: ad, tur, kullanim, ozet, aciklama, ornek; isteğe bağlı
 # girdi (örneğe verilen klavye girdisi), cikti (örneğin yazdığı), ilgili ve
 # aranan (öğrencinin aramada yazabileceği Türkçe sözler).
+# cikti, Çıktı panelindeki gibi klavyeden yazılanı da gösterir: girdinin
+# her satırı, sorudan sonra kendi satırında.
 # Testler her örneği çalıştırıp çıktısını karşılaştırır.
 
 [[madde]]
@@ -590,7 +592,8 @@ print("Merhaba", ad)
 girdi = "Deniz\n"
 ilgili = ["int", "float", "print"]
 cikti = '''
-Adın ne? Merhaba Deniz
+Adın ne? Deniz
+Merhaba Deniz
 '''
 
 [[madde]]
@@ -1711,6 +1714,23 @@ cikti = '''
 '''
 
 [[madde]]
+ad = "="
+aranan = ["atama", "değer ver", "eşittir"]
+tur = "işleç"
+kullanim = "ad = değer"
+ozet = "Sağdaki değeri soldaki değişkene verir."
+aciklama = "Matematikteki eşittir gibi değildir: önce sağ taraf hesaplanır, sonra sonuç sola yazılır. Eşit mi diye bakmak için == kullanılır."
+ornek = '''
+toplam = 5
+toplam = toplam + 1
+print(toplam)
+'''
+ilgili = ["==", "+="]
+cikti = '''
+6
+'''
+
+[[madde]]
 ad = "=="
 aranan = ["eşit mi", "karşılaştır"]
 tur = "işleç"
@@ -1721,7 +1741,7 @@ ornek = '''
 print(3 == 3)
 print("a" == "A")
 '''
-ilgili = ["!=", "if"]
+ilgili = ["=", "!=", "if"]
 cikti = '''
 True
 False

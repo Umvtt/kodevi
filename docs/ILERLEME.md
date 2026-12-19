@@ -4641,3 +4641,40 @@ same hard rules and conventions.
      with `sayi = 0`, then with `sayi > 0 ve sayi < 10`.
   2. Next round: read the Kod view's hover help (rehber) for the words a
      beginner uses first (print, input, if, for, while) as a student.
+
+## Round 84
+
+Started on the owner's standing word (2026-12-19). Built from the round
+83 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [x] Read the Python Rehberi entries a beginner meets first (print,
+      input, if, elif, else, for, while, range, int, float, str, len,
+      ==, %) as a student. Most read clearly.
+- [x] input's "Çıktısı" read "Adın ne? Merhaba Deniz", without the typed
+      answer, so it did not match what the Çıktı panel shows. It now
+      reads "Adın ne? Deniz" then "Merhaba Deniz"; the test takes the
+      typed lines out before comparing with Python's output (D-139).
+- [x] There was no entry for `=` itself, the first sign a beginner
+      writes. A new entry says it gives the right side's value to the
+      name on the left, is not the maths equals sign, and points to ==.
+      Searching "atama" or "değer ver" finds it (D-139).
+
+### Not tested (round 84)
+
+- Checked with the guide tests (each example run with real Python 3.13)
+  and pictures made from a temporary scene, not in a real window.
+
+### Round 84 summary
+
+- **What changed:** one entry's output, one new entry.
+- **Simplicity check:** no new button or setting.
+- **What was removed:** nothing.
+- **Not tested:** see above.
+- **Questions:** none.
+- **Next steps:**
+  1. Owner: hand-test on Windows from docs/TEST-LISTESI.md: open
+     Python Rehberi and search "atama", then open input.
+  2. Next round: read the Hızlı dene (one-line try) answers for the
+     slips a beginner makes there (a whole if, print without
+     parentheses, a Turkish word) and fix what is unclear.

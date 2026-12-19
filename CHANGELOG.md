@@ -2,6 +2,8 @@
 
 ## Yayımlanmadı
 
+- **Python Rehberi:** input örneğinin çıktısı artık klavyeden yazılanı da
+  Çıktı panelindeki gibi gösteriyor; = (atama) için yeni bir madde var.
 - **Akış diyagramı:** Karar ve Döngü formunda koşula tek = ya da "ve",
   "veya", "değil" yazılınca, adım eklenmeden önce ne yazılması gerektiği
   söyleniyor (==, and, or, not).

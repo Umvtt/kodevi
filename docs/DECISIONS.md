@@ -2595,3 +2595,21 @@ later starts read the fonts from Windows' memory in about 10 ms.
   used in a condition from the form; the Kod view still takes it.
 - **How kept:** unit tests in `kodevi-akis` with both slips and with
   conditions that must still pass.
+
+## D-139 Python Rehberi: input shows the typed answer, and = has an entry (2026-12-19)
+
+- **Found while reading the first entries as a student:**
+  - input's output was shown as Python writes it to the screen,
+    "Adın ne? Merhaba Deniz", with "Klavyeden yazılan: Deniz" above. In
+    Kodevi's own Çıktı panel the typed answer stands after the question,
+    so the two did not look alike.
+  - `=` had no entry, though it is the first sign a beginner writes and
+    is often read as the maths equals sign.
+- **Now:**
+  - An entry's `cikti` shows each typed line after its question, as the
+    Çıktı panel does. The example test removes those lines (each once)
+    before comparing with Python's real output.
+  - A new `=` entry (işleç): the right side is worked out first, then
+    given to the name on the left; `==` is for "eşit mi". `==` lists it
+    as related.
+- **How kept:** the existing test that runs every example.
