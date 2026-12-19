@@ -2917,3 +2917,20 @@ later starts read the fonts from Windows' memory in about 10 ms.
 - **Why icons, not a second row:** a second row would take height from
   the code in the smallest window; the icons keep the bar one row, and
   F10 and the F1 list still name the action.
+
+## D-163 While the student types, a run's output waits up to a second (2026-12-19)
+
+- **Found:** on GitHub's Windows runner, typing while a program printed
+  as fast as it could took about 60 ms a key (37 ms with the software
+  renderer); Kodevi itself got each key 30–90 ms after it was sent, while
+  none of its own steps took that long. The window was busy putting the
+  Çıktı panel on the screen about 20 times a second (D-094), and each key
+  waited behind that.
+- **Now:** when a key came into the code in the last 0.3 s, the thread
+  that gathers a run's output (`run::gathered`) holds it, and hands it
+  over at most once a second. When typing stops, the panel catches up
+  within 0.3 s. Nothing is dropped; the program itself is not slowed.
+- **Cost:** while the student types during a fast-printing run, Çıktı
+  moves once a second instead of 20 times. A question before `input()`
+  can come up to a second late if the student is typing in the code at
+  that moment.

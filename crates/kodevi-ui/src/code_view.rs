@@ -57,6 +57,17 @@ pub enum Action {
     Hover(Option<(usize, Point)>),
 }
 
+impl Action {
+    /// A key into the code: typing, pasting, cutting or a key command
+    /// (arrows, Enter, Backspace…), not the mouse.
+    pub fn is_edit(&self) -> bool {
+        matches!(
+            self,
+            Action::Command(_) | Action::Type(_) | Action::Paste(_) | Action::Cut
+        )
+    }
+}
+
 /// How long the mouse rests on a word before its Rehber card shows.
 pub const HOVER_DELAY: std::time::Duration = std::time::Duration::from_millis(600);
 

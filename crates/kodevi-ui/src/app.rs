@@ -500,6 +500,9 @@ pub struct Kodevi {
     pub(crate) export_prefs: ExportPrefs,
     /// The run being started (or going) stops before every line.
     pub(crate) stepping: bool,
+    /// When the student last typed into the code, for a run's output
+    /// thread (D-163).
+    typing: crate::run::Typing,
     /// Adım adım çalıştır: where the program is.
     pub(crate) step: Option<StepView>,
     /// İz tablosu of the last run step by step.
@@ -1164,6 +1167,7 @@ impl Kodevi {
             flow: FlowUi::default(),
             export_prefs: ExportPrefs::default(),
             stepping: false,
+            typing: crate::run::Typing::default(),
             step: None,
             trace: crate::trace::Trace::default(),
             programs: None,
@@ -2227,6 +2231,9 @@ impl Kodevi {
             }
             Message::Editor(id, action) => {
                 self.hover = None;
+                if action.is_edit() {
+                    self.typing.typed();
+                }
                 if matches!(action, Action::Type(_)) {
                     crate::acilis::key_typed();
                 }
@@ -3746,9 +3753,10 @@ impl Kodevi {
                 // A program prints one line at a time; what it printed is
                 // handed over in groups (run::gathered), so the window is
                 // not laid out again for every line and stays free for keys.
-                Task::run(crate::run::gathered(events), move |events| {
-                    Message::RunEvents(generation, events)
-                })
+                Task::run(
+                    crate::run::gathered(events, self.typing.clone()),
+                    move |events| Message::RunEvents(generation, events),
+                )
             }
             Err(e) => {
                 self.cannot_run(t!("calistir.baslamadi", hata = crate::reason::io(&e)).to_string());

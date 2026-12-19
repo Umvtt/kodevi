@@ -1,6 +1,8 @@
 //! What a run printed, for the Çıktı panel, and how the run ended.
 
 use std::collections::VecDeque;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, Instant};
 
 use iced::futures::StreamExt;
@@ -247,12 +249,55 @@ pub const GATHER: Duration = Duration::from_millis(50);
 /// At most this many events go to the window at once.
 const GATHER_MAX: usize = 4_096;
 
+/// While the student types (a key in the last [`TYPING`]), the window
+/// takes in what a run printed at most this often, so a busy Çıktı panel
+/// does not keep the keys waiting (round 108, D-163).
+pub const HOLD: Duration = Duration::from_millis(1_000);
+/// A key this recent counts as typing.
+pub const TYPING: Duration = Duration::from_millis(300);
+/// At most this many events go at once after a hold.
+const HOLD_MAX: usize = 65_536;
+
+/// When the student last typed into the code, shared with the thread
+/// that gathers a run's output.
+#[derive(Debug, Clone)]
+pub struct Typing(Arc<(Instant, AtomicU64)>);
+
+impl Default for Typing {
+    fn default() -> Self {
+        Self(Arc::new((Instant::now(), AtomicU64::new(0))))
+    }
+}
+
+impl Typing {
+    /// A key was typed now.
+    pub fn typed(&self) {
+        let (start, at) = &*self.0;
+        let ms = u64::try_from(start.elapsed().as_millis()).unwrap_or(u64::MAX);
+        at.store(ms.saturating_add(1), Ordering::Relaxed);
+    }
+
+    /// Whether a key came within [`TYPING`].
+    pub fn now(&self) -> bool {
+        let (start, at) = &*self.0;
+        let last = at.load(Ordering::Relaxed);
+        last != 0 && {
+            let ms = u64::try_from(start.elapsed().as_millis()).unwrap_or(u64::MAX);
+            ms.saturating_add(1).saturating_sub(last) < TYPING.as_millis() as u64
+        }
+    }
+}
+
 /// Hands a run's events to the window in groups: what is there is sent at
 /// once if nothing was sent in the last [`GATHER`], and otherwise waits
 /// until then, so a program that prints without stopping is taken in about
 /// 20 times a second while a single line or a question still shows at once.
 /// The order is kept, and the groups end when the run's events end.
-pub fn gathered(mut events: UnboundedReceiver<Event>) -> UnboundedReceiver<Vec<Event>> {
+/// While the student types, groups wait up to [`HOLD`] (D-163).
+pub fn gathered(
+    mut events: UnboundedReceiver<Event>,
+    typing: Typing,
+) -> UnboundedReceiver<Vec<Event>> {
     let (sender, groups) = unbounded();
     std::thread::spawn(move || {
         // Long enough ago that the first group goes at once.
@@ -261,7 +306,10 @@ pub fn gathered(mut events: UnboundedReceiver<Event>) -> UnboundedReceiver<Vec<E
             let mut group = vec![first];
             let mut ended = false;
             loop {
-                while group.len() < GATHER_MAX {
+                let since = sent.map(|at| at.elapsed());
+                let hold = since.is_some_and(|since| since < HOLD) && typing.now();
+                let max = if hold { HOLD_MAX } else { GATHER_MAX };
+                while group.len() < max {
                     match events.try_recv() {
                         Ok(event) => group.push(event),
                         Err(TryRecvError::Closed) => {
@@ -271,11 +319,11 @@ pub fn gathered(mut events: UnboundedReceiver<Event>) -> UnboundedReceiver<Vec<E
                         Err(TryRecvError::Empty) => break,
                     }
                 }
-                let wait = sent.map_or(Duration::ZERO, |at| GATHER.saturating_sub(at.elapsed()));
-                if ended || group.len() >= GATHER_MAX || wait.is_zero() {
+                let wait = since.map_or(Duration::ZERO, |since| GATHER.saturating_sub(since));
+                if ended || group.len() >= max || (wait.is_zero() && !hold) {
                     break;
                 }
-                std::thread::sleep(wait.min(Duration::from_millis(5)));
+                std::thread::sleep(Duration::from_millis(5));
             }
             sent = Some(Instant::now());
             if sender.unbounded_send(group).is_err() || ended {
@@ -401,7 +449,7 @@ mod tests {
         for i in 0..1000 {
             sender.unbounded_send(Event::Output(i.to_string())).unwrap();
         }
-        let mut groups = gathered(events);
+        let mut groups = gathered(events, Typing::default());
         // Everything that was already there comes as one group.
         let first = next_group(&mut groups).unwrap();
         assert_eq!(first.len(), 1000);
@@ -417,9 +465,38 @@ mod tests {
     }
 
     #[test]
+    fn output_waits_while_the_student_types() {
+        let (sender, events) = unbounded();
+        let typing = Typing::default();
+        let mut groups = gathered(events, typing.clone());
+        sender.unbounded_send(Event::Output("a".into())).unwrap();
+        assert_eq!(texts(&next_group(&mut groups).unwrap()), ["a"]);
+        // A key now and then: the next line waits, but no longer than HOLD.
+        let at = Instant::now();
+        sender.unbounded_send(Event::Output("b".into())).unwrap();
+        let keys = std::thread::spawn(move || {
+            while at.elapsed() < HOLD * 2 {
+                typing.typed();
+                std::thread::sleep(Duration::from_millis(60));
+            }
+        });
+        assert_eq!(texts(&next_group(&mut groups).unwrap()), ["b"]);
+        let waited = at.elapsed();
+        assert!(waited >= HOLD / 2, "{waited:?}");
+        assert!(waited < HOLD * 2, "{waited:?}");
+        keys.join().unwrap();
+        // Typing stopped: a line comes as before.
+        std::thread::sleep(TYPING + GATHER);
+        let at = Instant::now();
+        sender.unbounded_send(Event::Output("c".into())).unwrap();
+        assert_eq!(texts(&next_group(&mut groups).unwrap()), ["c"]);
+        assert!(at.elapsed() < GATHER, "{:?}", at.elapsed());
+    }
+
+    #[test]
     fn a_line_after_a_quiet_moment_comes_at_once() {
         let (sender, events) = unbounded();
-        let mut groups = gathered(events);
+        let mut groups = gathered(events, Typing::default());
         sender.unbounded_send(Event::Output("a".into())).unwrap();
         assert_eq!(texts(&next_group(&mut groups).unwrap()), ["a"]);
         std::thread::sleep(GATHER * 2);

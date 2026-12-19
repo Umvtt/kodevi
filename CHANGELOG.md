@@ -2,6 +2,9 @@
 
 ## Yayımlanmadı
 
+- **Hız:** Program çok hızlı yazı yazarken kodu düzenlemek daha akıcı:
+  sen yazarken Çıktı en fazla saniyede bir yenileniyor, durunca hemen
+  yetişiyor. Hiçbir satır kaybolmuyor.
 - **Denetimler:** Kurulum denetimi artık güncellemenin temanı, yazı
   boyutunu ve programlarını koruduğunu, kaldırmanın da programlarını
   Belgeler\Kodevi'de bıraktığını sınıyor.
