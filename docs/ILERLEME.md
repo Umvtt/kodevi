@@ -5446,3 +5446,45 @@ stays 0.1.7, same hard rules and conventions.
      program into a folder you then delete, and read the note.
   2. Next round: section 3's last item (a Turkish note when Kodevi
      itself fails) and section 5 (the largest code size, keyboard only).
+
+## Round 105
+
+Started on the owner's standing word (2026-12-19). Built from the round
+104 next step 2 (finish line, sections 3 and 5). No release, version
+stays 0.1.7, same hard rules and conventions.
+
+- [x] If Kodevi itself fails: unsaved work was already written at once
+      and offered back on the next start. When nothing was unsaved, the
+      next start said nothing at all, so the student could not tell what
+      happened. Kodevi now leaves a small mark when it fails, and the
+      next start reads it and says in one Turkish line that Kodevi closed
+      unexpectedly and that the programs are where they were (D-161).
+- [x] The largest code size (Ctrl++ to the top), at 100 % and 125 %:
+      looked at Kod, Akış diyagramı, the error card, the step card,
+      Düzelt and Çıktı. Nothing overlaps; long lines scroll sideways and
+      long cards scroll, with their buttons in view. No change needed.
+- [x] Keyboard only: every main action already had a key, except the
+      error card's Düzelt and an exercise's Kontrol et. Both are now in
+      the F1 command list (with Düzelt, the list offers "Düzeltmeyi
+      uygula" once the preview is open). Tab does not stop on plain
+      buttons in iced 0.14; the finish-line item now says what works.
+
+### Not tested (round 105)
+
+- A real crash on Windows was not made; the mark is tested with a panic
+  in a test.
+
+### Round 105 summary
+
+- **What changed:** a Turkish note on the start after Kodevi failed;
+  Düzelt and Kontrol et in the F1 list.
+- **Simplicity check:** no new screen or button.
+- **What was removed:** nothing.
+- **Not tested:** see above.
+- **Questions:** none.
+- **Finish line:** 72 of 85 items met (84 %), up from 69.
+- **Next steps:**
+  1. Owner: hand-test on Windows from docs/TEST-LISTESI.md: press F1,
+     type "düzelt" while an error card is open.
+  2. Next round: section 6 (800×500 window, 150 %) and section 8
+     (README).

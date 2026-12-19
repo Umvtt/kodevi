@@ -2887,3 +2887,17 @@ later starts read the fonts from Windows' memory in about 10 ms.
   beklenmedik bir sorun oldu" text. The uninstaller's failure points to
   Windows' Uygulamalar list. Python's own error message is not changed:
   it stays behind the card's "Python'un kendi mesajı".
+
+## D-161 A note after Kodevi fails, and Düzelt and Kontrol et in F1 (2026-12-19)
+
+- **Found:** when Kodevi failed with no unsaved work, the next start
+  showed nothing, so the student did not know what had happened.
+  The error card's Düzelt and an exercise's Kontrol et had no key.
+- **Now:** on a failure Kodevi writes an empty mark file next to the
+  recovery folder before anything else. The next start removes it and,
+  when no work waits to come back, shows "Kodevi geçen sefer beklenmedik
+  bir sorunla kapandı. Kaydedilmemiş bir çalışma kalmamıştı; programların
+  yerinde." When work does wait, the existing recovery question says
+  enough. F1 lists "Hatayı düzelt" (or "Düzeltmeyi uygula" with the
+  preview open) while a fix is ready, and "Alıştırmayı kontrol et" in an
+  exercise. No new shortcut key: F1 and a few letters reach both.

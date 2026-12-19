@@ -253,3 +253,4 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 - [ ] Ekranı 1366×768 ve %125 yap, faktoriyel.py'de Adım adım ile döngüye gir: değişkenler kaydırmadan görünmeli; küçük iki düğmenin üstüne gelince "Sonuna kadar" ve "Durdur" yazmalı.
 - [ ] Ekranı 1366×768 ve %125 yap, not-hesaplama.py'yi çalıştırıp ikinci nota "doksan" yaz: hata kartında "Ne yapmalısın?" kaydırmadan görünmeli, hatalı satır editörün üst kısmına gelmeli.
 - [ ] Masaüstünde bir klasöre bir `.py` dosyası koy, Kodevi'de aç ve bir satır yaz. Gezgin'de o klasörü sil, sonra Kodevi'de Ctrl+S'ye bas: not Türkçe olmalı ("dosya ya da klasör bulunamadı"), yazdığın satır editörde kalmalı.
+- [ ] Düzelt düğmesi olan bir hata kartı açıkken F1'e bas ve "düzelt" yaz: "Hatayı düzelt" çıkmalı, Enter önizlemeyi açmalı; yeniden F1, "düzelt", Enter düzeltmeyi uygulamalı. Bir alıştırmada F1 ve "kontrol" de "Alıştırmayı kontrol et"i bulmalı.

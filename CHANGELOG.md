@@ -2,6 +2,11 @@
 
 ## Yayımlanmadı
 
+- **Kurtarma:** Kodevi beklenmedik bir sorunla kapanırsa bir sonraki
+  açılışta bunu Türkçe söylüyor ve programlarının yerinde olduğunu
+  yazıyor.
+- **Komutlar:** F1 listesinde hata kartının Düzelt'i ve alıştırmanın
+  Kontrol et'i de var; ikisi de klavyeden yapılabiliyor.
 - **Bildirimler:** Bir dosya kaydedilemediğinde, silinemediğinde ya da
   program başlatılamadığında neden, Windows'un İngilizce sözleri yerine
   Türkçe yazıyor ("diskte yer kalmadı", "dosya başka bir programda açık").

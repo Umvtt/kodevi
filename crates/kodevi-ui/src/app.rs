@@ -959,7 +959,13 @@ impl Kodevi {
         if let Some(root) = recovery::data_folder() {
             tasks.push(app.restore_state(&root));
             // Look before starting this window's own session.
+            let failed = recovery::failed_last_time(&root);
             let found = recovery::find(&root);
+            // Kodevi itself failed last time: say so once. With copies to
+            // recover, their window tells the rest (D-161).
+            if failed && found.is_empty() {
+                app.notice = Some(Notice::info(t!("kurtarma.beklenmedik")));
+            }
             if let Ok(session) = Recovery::start(&root) {
                 session.guard_panics();
                 app.recovery = Some(session);
@@ -7117,6 +7123,35 @@ mod tests {
         let _ = sim.app.update(Message::Run);
         assert!(sim.app.risk_tip.is_none());
         sim.app.running = None;
+    }
+
+    /// The error card's Düzelt and an exercise's Kontrol et are in the F1
+    /// list too, so neither needs the mouse (D-161).
+    #[test]
+    fn duzelt_and_kontrol_et_are_in_the_command_list() {
+        let mut app = Kodevi::for_screen(ThemeKind::Gece, Screen::Duzelt);
+        let first = |app: &Kodevi, q: &str| {
+            crate::palette::filtered(app, q)
+                .first()
+                .map(|e| (e.label.to_string(), e.message.clone()))
+        };
+        // The preview is open: the command applies it.
+        let (label, message) = first(&app, "düzelt").expect("a command");
+        assert_eq!(label, t!("komut.duzelt-uygula"));
+        let _ = app.update(Message::CrashFixCancel);
+        let (label, message_preview) = first(&app, "düzelt").expect("a command");
+        assert_eq!(label, t!("komut.duzelt"));
+        let _ = app.update(message_preview);
+        let _ = app.update(message);
+        let doc = app.active_document().unwrap();
+        assert!(doc.editor.rope().to_string().contains("if not_ >= 50:"));
+
+        let exercise = Kodevi::for_screen(ThemeKind::Gece, Screen::Alistirma);
+        assert!(first(&exercise, "kontrol").is_some_and(|(l, _)| l == t!("komut.kontrol-et")));
+        assert!(
+            first(&Kodevi::new(ThemeKind::Gece), "kontrol")
+                .is_none_or(|(l, _)| l != t!("komut.kontrol-et"))
+        );
     }
 
     #[test]

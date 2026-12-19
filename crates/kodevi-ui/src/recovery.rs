@@ -37,6 +37,9 @@ const FOLDER: &str = "kurtarma";
 const LOCK: &str = "oturum.kilit";
 const EXTENSION: &str = "kurtarma";
 const MAGIC: &str = "kodevi-kurtarma 1";
+/// Left in the recovery folder when Kodevi itself fails, so the next start
+/// can say so (D-161). It holds nothing but its name.
+const CRASH_MARK: &str = "beklenmedik-kapanis";
 const SEPARATOR: &str = "\n---\n";
 
 /// What is needed to reopen a file as it was.
@@ -178,6 +181,9 @@ impl Recovery {
         let Some(sender) = self.sender.clone() else {
             return;
         };
+        if let (Some(parent), Ok(mut mark)) = (self.folder.parent(), CRASH_MARK_PATH.lock()) {
+            *mark = Some(parent.join(CRASH_MARK));
+        }
         let slot = PANIC_SENDER.get_or_init(|| Mutex::new(None));
         if let Ok(mut slot) = slot.lock() {
             *slot = Some((self.serial, sender));
@@ -240,8 +246,15 @@ impl Drop for Recovery {
 type PanicSlot = Mutex<Option<(u64, Sender<Job>)>>;
 
 static PANIC_SENDER: OnceLock<PanicSlot> = OnceLock::new();
+/// Where the crash mark goes: the recovery folder of this Kodevi's data.
+static CRASH_MARK_PATH: Mutex<Option<PathBuf>> = Mutex::new(None);
 
 fn write_before_panic() {
+    if let Ok(mark) = CRASH_MARK_PATH.try_lock()
+        && let Some(mark) = mark.as_ref()
+    {
+        let _ = fs::write(mark, b"");
+    }
     let sender = PANIC_SENDER
         .get()
         .and_then(|slot| slot.try_lock().ok())
@@ -377,6 +390,13 @@ pub fn find(root: &Path) -> Found {
         found.folders.push(folder);
     }
     found
+}
+
+/// Whether Kodevi itself failed last time (a crash mark under `root`). The
+/// mark is removed, so it is told once.
+pub fn failed_last_time(root: &Path) -> bool {
+    let mark = root.join(FOLDER).join(CRASH_MARK);
+    mark.exists() && fs::remove_file(&mark).is_ok()
 }
 
 /// Deletes the copies the student chose not to restore.
@@ -633,6 +653,9 @@ pub(crate) mod tests {
         assert!(caught.is_err());
         let back = decode(&fs::read(&file).unwrap()).unwrap();
         assert_eq!(back.text, "kaybolmasin");
+        // The next start is told once that Kodevi itself failed (D-161).
+        assert!(failed_last_time(&root));
+        assert!(!failed_last_time(&root));
         session.finish();
         let _ = fs::remove_dir_all(root);
     }

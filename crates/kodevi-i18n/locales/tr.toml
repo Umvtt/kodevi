@@ -244,6 +244,9 @@ kucult = "Kodu küçült"
 boyut-sifirla = "Kod boyutunu sıfırla"
 tema = "Temayı değiştir"
 ayarlar = "Ayarlar"
+duzelt = "Hatayı düzelt (hata kartındaki Düzelt)"
+duzelt-uygula = "Düzeltmeyi uygula"
+kontrol-et = "Alıştırmayı kontrol et"
 
 [disk]
 baslik = "{ad} başka bir programda değişti"
@@ -319,6 +322,7 @@ saat-once = "{sayi} saat önce"
 gun-once = "{sayi} gün önce"
 
 [kurtarma]
+beklenmedik = "Kodevi geçen sefer beklenmedik bir sorunla kapandı. Kaydedilmemiş bir çalışma kalmamıştı; programların yerinde."
 baslik = "Kaydedilmemiş çalışman kurtarıldı"
 metin = "Kodevi geçen sefer düzgün kapanmadı (elektrik kesilmiş ya da bilgisayar kapanmış olabilir). Kaydedilmemiş {sayi} dosyanın son hâli duruyor: {adlar}. Silersen yalnızca bu son hâller gider, dosyaların kaydedilmiş hâli kalır. Sonra karar verirsen bir dahaki açılışta yeniden sorulur."
 geri-getir = "Geri getir"

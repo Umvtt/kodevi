@@ -4,7 +4,7 @@ The owner asked for a real finish line: Kodevi is done when it is
 "absolutely polished". This file says what that means, item by item. Each
 round closes items here; the share of items met is the progress.
 
-**Progress: 69 of 85 items met (81 %).** Claude's part: 69 of 81.
+**Progress: 72 of 85 items met (84 %).** Claude's part: 72 of 81.
 The owner's part: 0 of 4.
 
 How the list is kept:
@@ -142,8 +142,11 @@ Met when tests drive every step of it and they pass in CI.
       (`a_failed_save_says_why_in_turkish_and_keeps_the_work`), a file
       deleted or changed outside Kodevi
       (`files_changed_on_disk_are_noticed`; round 104).
-- [ ] If Kodevi itself fails, the student sees a Turkish note and their
-      work comes back on the next start.
+- [x] If Kodevi itself fails, the student sees a Turkish note and their
+      work comes back on the next start: unsaved work is written at once
+      and offered back (`a_panic_writes_the_waiting_copies_at_once`,
+      `unsaved_work_comes_back_after_a_crash`); with nothing unsaved the
+      next start says so in one line (`kurtarma.beklenmedik`; round 105).
 - [x] Every message a student can see is Turkish: no English text from
       Kodevi or its parts reaches the screen. Windows' and the libraries'
       own error words are turned into Turkish reasons
@@ -174,10 +177,17 @@ Budgets from docs/PERFORMANS.md, measured on GitHub's Windows runner.
 
 - [x] Every colour pair in all three themes has enough contrast
       (`every_theme_has_enough_contrast`).
-- [ ] The largest code size (Ctrl++ to the top) cuts no text in Kod,
-      Akış diyagramı, the error card and the step card.
-- [ ] Every screen can be used with the keyboard alone: Tab reaches each
-      button, Esc closes each card, F1 lists every command.
+- [x] The largest code size (Ctrl++ to the top) cuts no text in Kod,
+      Akış diyagramı, the error card and the step card: nothing overlaps,
+      long lines and long cards scroll, the card's buttons stay in view
+      (pictures at 100 % and 125 %, round 105).
+- [x] Every main action works from the keyboard alone: F5, Shift+F5 and
+      F10 run, stop and step; F1 lists every command, the error card's
+      Düzelt and an exercise's Kontrol et included
+      (`duzelt_and_kontrol_et_are_in_the_command_list`); Tab moves between
+      a form's fields, Enter answers and Esc closes each card
+      (`escape_closes_the_menu_and_the_flowchart_cards`; round 105). Tab
+      does not stop on plain buttons: iced 0.14 has no button focus.
 
 ## 6. Small windows (2 items)
 

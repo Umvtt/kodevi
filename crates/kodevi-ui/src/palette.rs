@@ -304,6 +304,34 @@ pub fn commands(app: &Kodevi) -> Vec<Entry> {
             Message::TogglePanel(Panel::Ayarlar),
         ),
     ]);
+    // The two buttons a card offers only now and then: reachable from the
+    // keyboard too (D-161).
+    if app.crash_fix_ready() {
+        let previewing = app.crash.as_ref().is_some_and(|c| c.fix_open);
+        list.push(if previewing {
+            entry(
+                t!("komut.duzelt-uygula"),
+                "",
+                "hata düzelt onar uygula evet",
+                Message::CrashFixApply,
+            )
+        } else {
+            entry(
+                t!("komut.duzelt"),
+                "",
+                "hata düzelt onar kart öneri",
+                Message::CrashFixPreview,
+            )
+        });
+    }
+    if app.exercise.is_some() {
+        list.push(entry(
+            t!("komut.kontrol-et"),
+            "",
+            "alıştırma ödev denetle cevap test",
+            Message::ExerciseCheck,
+        ));
+    }
     if app.can_update() {
         list.push(entry(
             t!("komut.guncelleme"),
