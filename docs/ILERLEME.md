@@ -4077,3 +4077,34 @@ same hard rules and conventions.
      Alıştırmalar from ☰ with a program open.
   2. Next round: read the Hızlı dene tab as a student: is it clear what
      to type and what comes back?
+
+## Round 67
+
+Started on the owner's standing word (2026-12-18). Built from the round
+66 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [x] Read Hızlı dene as a student: the empty-box text, results, errors
+      and the three tips of D-104 are clear.
+- [x] After `x = 5` nothing said that the next line forgets x; the
+      student found out from an error. A tip now shows right under the
+      assignment, with `x = 5; x` to try (D-122).
+
+### Not tested (round 67)
+
+- Seen in the `hizli-dene` picture and checked by the unit test; the
+  suggested line was not pressed in a real window.
+
+### Round 67 summary
+
+- **What changed:** one more Hızlı dene tip.
+- **Simplicity check:** no new button or setting; the tip looks like the
+  others.
+- **What was removed:** nothing.
+- **Not tested:** see above.
+- **Questions:** none.
+- **Next steps:**
+  1. Owner: hand-test on Windows from docs/TEST-LISTESI.md: type `x = 5`
+     in Hızlı dene.
+  2. Next round: read the Adım adım (step-by-step) card as a student: is
+     it clear what each button does and what the variable table shows?

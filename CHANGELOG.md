@@ -2,6 +2,8 @@
 
 ## Yayımlanmadı
 
+- **Hızlı dene:** `x = 5` gibi tek bir atamanın altında, değişkenin sonraki
+  satırda bilinmeyeceği ve `x = 5; x` gibi denenecek bir satır yazıyor.
 - **☰ menü:** Alıştırmalar artık menüde; Hızlı dene "tek satır Python"
   olduğunu söylüyor; Kodevi hakkında uyarı işareti yerine "i" simgesiyle.
 - **Ayarlar:** "Kodun yanında akış resmi" kutusunun altında ne gösterdiği

@@ -2339,3 +2339,15 @@ later starts read the fonts from Windows' memory in about 10 ms.
 - **Not added:** a plain "Kaydet". Programs save themselves ("Kaydedildi"
   in the top bar), and Ctrl+S still works for those who press it.
 - **Size:** the menu with a program open still fits at 125 % on 1366×768.
+
+## D-122 Hızlı dene warns right after a lone `x = 5` (2026-12-19)
+
+- **What:** after `x = 5` Hızlı dene said only "Bitti, bir şey yazmadı."
+  The student learned that each line runs on its own only on the next
+  line, from a NameError (D-104's tip then explained it).
+- **Now:** under a line that only gives one name a value (`x = 5`, not
+  `x += 1`, `a, b = …` or a line with `;`), the same muted tip as D-104
+  says the name was there only on that line, with a line to try:
+  `x = 5; x`. Pressing it puts it in the box; nothing runs by itself.
+- **How kept:** `quick::tip`'s test now expects this tip, and
+  `lone_assignment` has its own cases.

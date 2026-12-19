@@ -214,6 +214,15 @@ pub fn tip(history: &VecDeque<Entry>, index: usize) -> Option<Tip> {
                 line: format!("{code}()"),
             })
         }
+        // A lone `x = 5` is forgotten before the next line; say so before
+        // the student meets the NameError (D-122).
+        Outcome::Printed(output) if output.is_empty() => {
+            let name = lone_assignment(code)?;
+            Some(Tip {
+                words: kodevi_i18n::t!("hizli.yalnizca-bu-satir", ad = name).to_string(),
+                line: format!("{code}; {name}"),
+            })
+        }
         // range(5) shows itself, not its numbers.
         Outcome::Printed(output)
             if output.starts_with("range(")
@@ -266,6 +275,20 @@ fn defines(code: &str, name: &str) -> bool {
         };
         listed(left, name)
     })
+}
+
+/// The name a one-statement line like `x = 5` gives a value to; not for
+/// `x += 1`, `a, b = …`, or a line with `;` or a line break.
+fn lone_assignment(code: &str) -> Option<&str> {
+    if code.contains([';', '\n']) {
+        return None;
+    }
+    let (raw, _) = code.split_once('=')?;
+    if raw.trim_end().ends_with(['+', '-', '*', '/', '%']) {
+        return None;
+    }
+    let name = assigned_part(code)?.trim();
+    is_name(name).then_some(name)
 }
 
 /// The part before the first `=` that assigns (not `==`, `<=`, `>=`, `!=`),
@@ -343,7 +366,13 @@ mod tests {
         assert_eq!(line(4).as_deref(), Some("'a'.upper()"));
         assert_eq!(line(5).as_deref(), Some("list(range(5))"));
         assert_eq!(line(6), None);
-        assert_eq!(line(0), None);
+        assert_eq!(line(0).as_deref(), Some("x = 5; x"));
+        assert_eq!(lone_assignment("toplam += 1"), None);
+        assert_eq!(lone_assignment("a, b = 1, 2"), None);
+        assert_eq!(lone_assignment("x = 5; y = 2"), None);
+        assert_eq!(lone_assignment("x == 5"), None);
+        assert_eq!(lone_assignment("print(x = 5)"), None);
+        assert_eq!(lone_assignment("sayı = 3"), Some("sayı"));
 
         assert!(defines("a, b = 1, 2", "b"));
         assert!(defines("toplam += 1", "toplam"));
