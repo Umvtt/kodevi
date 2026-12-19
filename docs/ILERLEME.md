@@ -5107,3 +5107,46 @@ same hard rules and conventions.
   2. Next round: read the Kod view's line-end hints (the small notes
      beside a wrong line while typing) as a student, and fix what is
      unclear.
+
+## Round 97
+
+Started on the owner's standing word (2026-12-19). Built from the round
+96 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [x] Looked for the "line-end hints while typing" the round 96 step
+      named. Kod has none by design: a mistake shows after Çalıştır,
+      on the error card and its Düzelt fix. So this round read those
+      instead, for the slips a student makes while typing.
+- [x] Ran 24 common slips with real Python (missing `:`, `=` in a
+      condition, `print "x"`, `eğer`, open quote or bracket, indents,
+      `else if`, `&&`, `Print`, a misspelt name, text + number, ...).
+      22 got a clear card, most with a Düzelt fix.
+- [x] `If x > 3:` (a capital keyword) got only the general card. It now
+      has its own card "'If' değil, 'if'" and a Düzelt fix that writes
+      the word in small letters (D-152).
+- [x] `else:` with no `if` right above it (no `if` at all, or a line
+      between the `if` block and `else`) got only the general card. It
+      now has its own card that says what `else` and `elif` need (D-152).
+      No Düzelt: the right fix depends on what the student meant.
+
+### Not tested (round 97)
+
+- The new cards were checked with real Python in the test corpus and
+  their texts read in the test output, not in a real window. No screen
+  layout changed.
+
+### Round 97 summary
+
+- **What changed:** two new error cards, one new Düzelt fix.
+- **Simplicity check:** no new button or setting; two fewer "Python bu
+  satırı okuyamadı" cards.
+- **What was removed:** nothing.
+- **Not tested:** see above.
+- **Questions:** none.
+- **Next steps:**
+  1. Owner: hand-test on Windows from docs/TEST-LISTESI.md: write
+     `If` in place of `if`, run, and press Düzelt.
+  2. Next round: try the misspelt-name cards (`Print`, `isimm`) and see
+     whether a Düzelt fix is safe there too, since the card already
+     names the one right word.

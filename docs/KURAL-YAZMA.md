@@ -111,6 +111,8 @@ atlanır: yanlış bir ipucu, genel karttan daha kötüdür.
 | `else_if` | (yok) | Satır `else if` ile başlıyorsa uyar. |
 | `kosul_satiri` | (yok) | Hatalı satır `if`, `elif` ya da `while` ise uyar. |
 | `rakamla_ad` | `ad` | Satır `1inci` gibi rakamla başlayan bir adla başlıyorsa adı. |
+| `buyuk_anahtar` | `ad`, `dogru` | Satır `If`, `Else` gibi büyük harfle yazılmış bir Python kelimesiyle başlıyorsa kelime ve küçük harfli hâli. |
+| `else_yalniz` | `ad` | Hatalı satır `else` ya da `elif` ile başlıyorsa (`else if` hariç) kelime. |
 
 Sözdizimi hatalarında henüz bir satır çalışmadığı için `{fonksiyon}`, `{kod}`
 ve `{ifade}` yoktur; `{satir}`, `{mesaj}` ve `{hata}` vardır.

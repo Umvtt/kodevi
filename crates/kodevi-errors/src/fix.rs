@@ -38,6 +38,7 @@ pub fn fix(card: &Card, source: &str) -> Option<Fix> {
         "sozdizimi/diger-dil-isaret" => python_signs(line),
         "sozdizimi/turkce-anahtar" => python_keyword(line),
         "sozdizimi/def-parantez" => def_parens(line),
+        "sozdizimi/anahtar-buyuk-harf" => lower_keyword(line),
         _ => None,
     }?;
     (after != line).then(|| Fix {
@@ -490,6 +491,17 @@ fn python_keyword(line: &str) -> Option<String> {
     Some(format!("{}{right}{rest}", indent(line)))
 }
 
+/// `If x > 5:` → `if x > 5:`
+fn lower_keyword(line: &str) -> Option<String> {
+    let word = first_word(line);
+    let right = word.to_lowercase();
+    if word == right || !crate::detect::LINE_KEYWORDS.contains(&right.as_str()) {
+        return None;
+    }
+    let rest = &line.trim_start()[word.len()..];
+    Some(format!("{}{right}{rest}", indent(line)))
+}
+
 /// `def selam:` → `def selam():`
 fn def_parens(line: &str) -> Option<String> {
     let (code, rest) = code_and_comment(line)?;
@@ -654,6 +666,13 @@ mod tests {
             Some("if x > 1:")
         );
         assert_eq!(fixed("sozdizimi/turkce-anahtar", "yaz x\n", 1, 0), None);
+        let r = "sozdizimi/anahtar-buyuk-harf";
+        assert_eq!(fixed(r, "If x > 1:\n", 1, 0).as_deref(), Some("if x > 1:"));
+        assert_eq!(
+            fixed(r, "    ELSE:  # x\n", 1, 0).as_deref(),
+            Some("    else:  # x")
+        );
+        assert_eq!(fixed(r, "Print(x)\n", 1, 0), None);
         assert_eq!(
             fixed("sozdizimi/def-parantez", "def menu:\n", 1, 0).as_deref(),
             Some("def menu():")

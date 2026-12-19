@@ -35,6 +35,8 @@ pub const DETECTORS: &[(&str, &[&str])] = &[
     ("else_if", &[]),
     ("kosul_satiri", &[]),
     ("rakamla_ad", &["ad"]),
+    ("buyuk_anahtar", &["ad", "dogru"]),
+    ("else_yalniz", &["ad"]),
 ];
 
 pub fn run(name: &str, s: &Situation<'_>) -> Option<HashMap<String, String>> {
@@ -60,6 +62,8 @@ pub fn run(name: &str, s: &Situation<'_>) -> Option<HashMap<String, String>> {
         "else_if" => else_if(s),
         "kosul_satiri" => kosul_satiri(s),
         "rakamla_ad" => rakamla_ad(s),
+        "buyuk_anahtar" => buyuk_anahtar(s),
+        "else_yalniz" => else_yalniz(s),
         _ => None,
     }?;
     Some(
@@ -419,6 +423,36 @@ fn turkce_anahtar(s: &Situation<'_>) -> Found {
         ("ad", wrong.to_string()),
         ("dogru", (*right).to_string()),
     ])
+}
+
+/// Python's words that start a line, which a beginner may write with a
+/// capital letter: `If`, `For`, `Else`.
+pub(crate) const LINE_KEYWORDS: &[&str] = &[
+    "if", "elif", "else", "for", "while", "def", "return", "import", "from", "try", "except",
+    "finally", "break", "continue", "pass", "class", "with",
+];
+
+/// `If x > 0:`: a line that starts with one of Python's words written with
+/// capital letters.
+fn buyuk_anahtar(s: &Situation<'_>) -> Found {
+    let wrong = first_word(s)?;
+    let right = wrong.to_lowercase();
+    (wrong != right && LINE_KEYWORDS.contains(&right.as_str()))
+        .then(|| vec![("ad", wrong.to_string()), ("dogru", right)])
+}
+
+/// `else:` or `elif x:` with no `if` block right above it.
+fn else_yalniz(s: &Situation<'_>) -> Found {
+    let word = first_word(s)?;
+    if !matches!(word, "else" | "elif") {
+        return None;
+    }
+    let rest = error_line(s)?.trim_start()[word.len()..].trim_start();
+    // `else if x:` has a rule of its own.
+    if rest.starts_with("if ") {
+        return None;
+    }
+    Some(vec![("ad", word.to_string())])
 }
 
 /// Python's own words that a beginner tries as a variable name.

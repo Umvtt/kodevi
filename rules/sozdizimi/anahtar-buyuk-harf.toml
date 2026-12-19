@@ -1,0 +1,17 @@
+id = "sozdizimi/anahtar-buyuk-harf"
+kind = "runtime"
+severity = "hata"
+exception = "SyntaxError"
+priority = 30
+message_regex = "invalid syntax"
+detector = "buyuk_anahtar"
+title = "'{ad}' değil, '{dogru}'"
+defter = "Python'un kelimesi büyük harfle yazıldı"
+defter_ipucu = "Python'un kelimelerini küçük harfle yaz: `If` değil `if`."
+ne_oldu = "{satir}. satır '{ad}' ile başlıyor. Python bu kelimeyi yalnızca küçük harfle tanır: '{dogru}'."
+neden = "Python büyük ve küçük harfi ayırır. `if`, `for`, `while`, `else` ve `def` gibi kelimeler hep küçük harfle yazılır."
+defter_neden = "Python büyük ve küçük harfi ayırır; kendi kelimelerini yalnızca küçük harfle tanır."
+ne_yapmali = ["{satir}. satırda '{ad}' yerine '{dogru}' yaz."]
+yanlis = "If yas > 18:"
+dogru = "if yas > 18:"
+ornek = "yas = 20\nIf yas > 18:\n    print('Büyük')\n"

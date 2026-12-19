@@ -2772,3 +2772,19 @@ later starts read the fonts from Windows' memory in about 10 ms.
 - **Now:** the first unsolved exercise in the list's order (easiest
   first) shows "Sıradaki" in the accent colour; the list's count reads
   "{toplam} alıştırmadan {tamam} tanesini çözdün." like the start page.
+
+## D-152 Own cards for a capital keyword and a lone else (2026-12-19)
+
+- **Found while running common slips as a student:** `If x > 3:` and an
+  `else:` or `elif` with no `if` block right above it both got only the
+  general "Python bu satırı okuyamadı" card. Python itself only says
+  "invalid syntax".
+- **Now:** `sozdizimi/anahtar-buyuk-harf` names the word and its small
+  form ("'If' değil, 'if'") and has a Düzelt fix that only lowers the
+  first word, and only when the small form is one of Python's line
+  words. `sozdizimi/else-yalniz` explains that `else` and `elif` follow
+  an `if` block at the same indent. It has no Düzelt, because the right
+  change depends on what the student meant (as in D-050: a wrong fix
+  teaches the wrong thing).
+- Both match the message "invalid syntax" exactly, so Python's own
+  "Maybe you meant '=='" message still goes to its rule.

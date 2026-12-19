@@ -245,3 +245,4 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 - [ ] İnterneti kapat, Ayarlar'da "Güncellemeleri denetle"ye bas: not internet ya da okul ağını anmalı.
 - [ ] Bir programda hata çıkmadan önceki bir sürüm varken "Son çalışan sürüme dön"ü aç: düğmeler "O sürüme dön" ve "Vazgeç" olmalı.
 - [ ] İlk alıştırmayı çöz ve Alıştırmalar listesine dön: ikinci alıştırmada "Sıradaki" yazmalı, üstte "… tanesini çözdün." olmalı.
+- [ ] Bir programda `if` yerine `If` yaz ve çalıştır: kart "'If' değil, 'if'" demeli; Düzelt'e bas, satır `if` olmalı.

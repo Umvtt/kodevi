@@ -1,0 +1,17 @@
+id = "sozdizimi/else-yalniz"
+kind = "runtime"
+severity = "hata"
+exception = "SyntaxError"
+priority = 30
+message_regex = "invalid syntax"
+detector = "else_yalniz"
+title = "'{ad}' bir 'if'e bağlı değil"
+defter = "else ya da elif bir if'e bağlı değildi"
+defter_ipucu = "`else` ve `elif`, bir `if` bloğunun hemen ardından ve `if` ile aynı hizada gelir."
+ne_oldu = "{satir}. satırdaki `{ad}`, hemen üstünde ait olacağı bir `if` bulamadı."
+neden = "`{ad}` tek başına yazılamaz. Bir `if` bloğunun hemen ardından, o `if` ile aynı hizada gelir. Arada `if` ile aynı hizada başka bir satır varsa `if` orada biter."
+defter_neden = "`else` ve `elif` tek başına yazılamaz; bir `if` bloğunun hemen ardından gelir."
+ne_yapmali = ["`{ad}` satırını, ait olduğu `if` ile aynı hizaya getir.", "`if` ile `{ad}` arasında, `if` ile aynı hizada bir satır varsa onu içeri al ya da başka yere taşı.", "Üstte hiç `if` yoksa önce koşulu `if` ile yaz."]
+yanlis = "if not_ >= 50:\n    print(\"Geçti\")\nprint(\"Bitti\")\nelse:\n    print(\"Kaldı\")"
+dogru = "if not_ >= 50:\n    print(\"Geçti\")\nelse:\n    print(\"Kaldı\")\nprint(\"Bitti\")"
+ornek = "not_ = 40\nif not_ >= 50:\n    print('Geçti')\nprint('Bitti')\nelse:\n    print('Kaldı')\n"
