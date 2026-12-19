@@ -2,6 +2,9 @@
 
 ## Yayımlanmadı
 
+- **Hata kartı:** Ne olduğundan sonra önce ne yapman gerektiği geliyor,
+  sonra neden olduğu; küçük ekranda da kaydırmadan görünüyor. Adım adım
+  çalışırken hata çıkınca kart hatanın adını da yazıyor.
 - **Adım adım:** Kartın düğmeleri tek sırada; küçük ekranda da değişkenler
   kaydırmadan görünüyor. Kısa kod parçaları (`toplam = 0`) satır sonunda
   bölünmüyor.

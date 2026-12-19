@@ -117,7 +117,7 @@ fn card<'a>(
     .spacing(m.space(2))
     .align_y(Alignment::Start);
 
-    let mut body = column![header].spacing(m.space(3));
+    let mut body = column![header].spacing(m.space(2) + 2.0);
     if crash.first {
         body = body.push(
             row![
@@ -154,10 +154,9 @@ fn card<'a>(
         .spacing(m.space(2));
         return frame(app, body.push(fix_preview(app, fix)), buttons.into(), room);
     }
+    // What happened, then what to do, then why: on a short window the
+    // fix shows before the card has to scroll (D-159).
     body = body.push(section(app, t!("hata-karti.ne-oldu"), &c.ne_oldu));
-    if !c.neden.is_empty() {
-        body = body.push(section(app, t!("hata-karti.neden"), &c.neden));
-    }
     if !c.ne_yapmali.is_empty() {
         let mut steps = column![heading(app, t!("hata-karti.ne-yapmali"))].spacing(m.space(1));
         for step in &c.ne_yapmali {
@@ -172,6 +171,9 @@ fn card<'a>(
             );
         }
         body = body.push(steps);
+    }
+    if !c.neden.is_empty() {
+        body = body.push(section(app, t!("hata-karti.neden"), &c.neden));
     }
     if let (Some(wrong), Some(right)) = (&c.yanlis, &c.dogru) {
         body = body.push(

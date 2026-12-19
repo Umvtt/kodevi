@@ -256,7 +256,7 @@ silindi = "{ad} bulunamadı (silinmiş ya da taşınmış olabilir). Kaydedersen
 [hakkinda]
 baslik = "Kodevi hakkında"
 metin = "Sürüm {surum}. Öğrenciler için Türkçe, basit bir Python editörü. MIT lisansıyla açık kaynak: herkes kullanabilir, inceleyebilir ve geliştirebilir."
-kaynak-kodu = "Kaynak kodu"
+kaynak-kodu = "Kaynak kodu ve yeni sürümler"
 baglanti-kopyala = "Bağlantıyı kopyala"
 kopyalandi = "Bağlantı panoya kopyalandı."
 tesekkurler = "Açık kaynak teşekkürleri"

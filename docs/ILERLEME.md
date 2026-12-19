@@ -5351,3 +5351,48 @@ same hard rules and conventions.
      akis-adim-hata, akis-bos, akis-kontrol, akis-kalip, kurtar, menu,
      komutlar, son-calisan, rehber-kart, alistirma, alistirma-akis,
      hakkinda).
+
+## Round 103
+
+Started on the owner's standing word (2026-12-19). Built from the round
+102 next step 2 (finish line, section 1). No release, version stays
+0.1.7, same hard rules and conventions.
+
+- [x] Error card at 125 %: "Ne yapmalısın?" was below the fold. The card
+      now reads Ne oldu?, Ne yapmalısın?, then Neden oldu?, a little
+      tighter, so the fix shows without scrolling; when it opens, the
+      failing line moves up to the second row of the editor (D-159).
+- [x] Akış adım adım at 125 %: the last value was half under the fold.
+      The step card's lines sit a little closer; all values show (D-159).
+- [x] Looked at the 14 screens not checked yet, in four pictures each,
+      and read the four never read as a student (akis-bos, akis-adim-hata,
+      alistirma-akis, hakkinda).
+- [x] When a program stopped with an error while stepping, the card said
+      "Program hata ile durdu" and the line, but not which error. It now
+      shows the error's name too ("'doksan' sayıya çevrilemez") (D-159).
+- [x] Kodevi hakkında's link heading said "Kaynak kodu", while Ayarlar
+      sends the student there for new versions. It reads "Kaynak kodu ve
+      yeni sürümler" now (D-159).
+- [x] All 33 screens meet the finish line (section 1 done).
+
+### Not tested (round 103)
+
+- Pictures only, not a real window. The move of the failing line to the
+  editor's second row was not seen in a picture (the snapshot opens the
+  card before the editor has a size).
+
+### Round 103 summary
+
+- **What changed:** the error card's order; tighter step card; the error
+  name on the step card; one heading in Kodevi hakkında.
+- **Simplicity check:** nothing added to the screen but the error's name.
+- **What was removed:** nothing.
+- **Not tested:** see above.
+- **Questions:** none.
+- **Finish line:** 64 of 85 items met (75 %), up from 48.
+- **Next steps:**
+  1. Owner: hand-test on Windows from docs/TEST-LISTESI.md: make an error
+     at 125 % and read the card without scrolling.
+  2. Next round: section 2 and 3 of the finish line: `input()` inside a
+     function with real Python, and every message a student sees is
+     Turkish.

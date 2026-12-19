@@ -222,6 +222,17 @@ impl Document {
         }
     }
 
+    /// Scrolls `line` (from 0) up to just below the top, one line under
+    /// it, so a card opening below the line has the most room (D-159).
+    pub fn show_line_at_top(&mut self, line: usize, metrics: CodeMetrics) {
+        if self.viewport.height <= 0.0 {
+            return;
+        }
+        self.scroll.y = (line.saturating_sub(1) as f32 * metrics.line_height).max(0.0);
+        self.scroll.x = 0.0;
+        self.clamp_scroll(metrics);
+    }
+
     /// Scrolls just enough to show the primary cursor.
     pub fn reveal_cursor(&mut self, metrics: CodeMetrics) {
         if self.viewport.height <= 0.0 {

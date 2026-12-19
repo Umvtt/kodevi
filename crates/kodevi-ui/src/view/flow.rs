@@ -444,7 +444,9 @@ pub(crate) fn step_card<'a>(
         .spacing(m.space(2))
         .align_y(Alignment::Center),
     ]
-    .spacing(m.space(2));
+    // A little tighter than other cards, so at 125 % the values fit
+    // under the buttons (D-159).
+    .spacing(m.space(1) + 2.0);
     let button_with = |glyph: Icon, label: &'a str, kind: ButtonKind, message: Option<Message>| {
         // The card's main button is outlined with an accent icon, so
         // Çalıştır stays the one filled button on the screen (D-084).
@@ -514,6 +516,17 @@ pub(crate) fn step_card<'a>(
     if step.crashed {
         // Stopped with an error: the values just before the failing line,
         // which the error cards send the student to look at (D-100).
+        // The error's own name first, so the card says what went wrong
+        // without a press on Hatayı açıkla (D-159).
+        if let Some(crash) = &app.crash {
+            c = c.push(
+                text(crash.card.title.as_str())
+                    .size(m.ui_font_size + 1.0)
+                    .font(fonts::UI_MEDIUM)
+                    .wrapping(text::Wrapping::WordOrGlyph)
+                    .width(Fill),
+            );
+        }
         c = c.push(muted(app, t!("adim.hata-aciklama", satir = step.line + 1)).width(Fill));
         c = variables(c);
         if app.mode == Mode::Akis && app.crash.is_some() {

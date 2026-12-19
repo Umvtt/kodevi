@@ -2856,3 +2856,18 @@ later starts read the fonts from Windows' memory in about 10 ms.
   buttons: "Sonraki adım" keeps its words (the main act, also F10);
   "Sonuna kadar" and "Durdur" are 40 px icon buttons with their names
   on hover, as the card's × already is (D-088).
+
+## D-159 The error card says what to do before why (2026-12-19)
+
+- **Found in the round 103 picture pass:** at 1366×768 and 125 % the error
+  card showed Ne oldu? and Neden oldu?, and "Ne yapmalısın?" (the fix)
+  was below the fold. In Akış adım adım the last value was half hidden.
+  The stopped-with-an-error step card did not name the error.
+- **Now:** the card reads Ne oldu?, Ne yapmalısın?, Neden oldu?, then the
+  Yanlış/Doğru examples; its sections sit 2 px closer. When the card
+  opens, the failing line moves to the editor's second row, so the card
+  below it has the most room. The Hata Defteri keeps "Neden oldu?" first:
+  it is read later, to learn, not to fix. The step card's lines sit 2 px
+  closer, and its error view shows the error's name. Kodevi hakkında's
+  link heading says "Kaynak kodu ve yeni sürümler", since Ayarlar sends
+  the student there for new versions.

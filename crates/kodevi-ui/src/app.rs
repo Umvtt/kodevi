@@ -3648,7 +3648,8 @@ impl Kodevi {
             _ if cursor => doc.editor.go_to_line(line.saturating_sub(1)),
             _ => {}
         }
-        doc.show_line(line.saturating_sub(1), CodeMetrics::new(size));
+        // The card opens below the line: give it the room under the line.
+        doc.show_line_at_top(line.saturating_sub(1), CodeMetrics::new(size));
         if cursor {
             crate::code_view::focus_editor()
         } else {
