@@ -929,3 +929,77 @@ fn a_kdv_program_runs_steps_and_is_checked_like_a_py_one() {
     assert_eq!(checked.output.replace("\r\n", "\n"), "Merhaba Ece\n");
     let _ = std::fs::remove_dir_all(dir);
 }
+
+/// `input()` inside a function: the run waits on the function's own line,
+/// the answer comes back through `return`, and stepping goes into the
+/// function and stops at the line that asks (finish line, section 2).
+#[test]
+fn input_inside_a_function_waits_on_its_own_line() {
+    let code = "def sor(soru):\n    cevap = input(soru)\n    return cevap\n\nad = sor('Adın ne? ')\nprint('Merhaba ' + ad)\n";
+    let dir = folder("girdi-fonksiyon");
+    let (mut run, mut events) = start_in(&dir, "sor.py", code);
+    let first = wait_for(&mut events, |e| {
+        *e == Event::WaitingForInput { line: Some(2) }
+    });
+    run.send_line("Ayşe").unwrap();
+    let rest = collect(&mut events);
+    let all = [first, rest.clone()].concat();
+    assert!(output(&all).contains("Adın ne? "), "{all:?}");
+    assert!(output(&all).contains("Merhaba Ayşe"), "{all:?}");
+    assert_eq!(exit(&rest).code, Some(0));
+    let _ = std::fs::remove_dir_all(dir);
+
+    let (mut run, mut events) = start_stepping("girdi-fonksiyon-adim", code);
+    let mut lines = Vec::new();
+    let mut asked_on = None;
+    loop {
+        match next(&mut events) {
+            Event::Step(step) => {
+                lines.push((step.line, step.function.clone()));
+                run.step().unwrap();
+            }
+            Event::WaitingForInput { line } => {
+                asked_on = line;
+                run.send_line("Ayşe").unwrap();
+            }
+            Event::Output(_) => {}
+            Event::Exited(exit) => {
+                assert_eq!(exit.code, Some(0));
+                break;
+            }
+            other => panic!("unexpected {other:?}"),
+        }
+    }
+    assert_eq!(asked_on, Some(2), "{lines:?}");
+    assert!(
+        lines.contains(&(2, "sor".to_string())),
+        "stepping goes into sor and stops at its input line: {lines:?}"
+    );
+    assert_eq!(lines.last().map(|(l, _)| *l), Some(6), "{lines:?}");
+}
+
+/// Durdur closes a tkinter window that is still open: the run ends as
+/// stopped and leaves nothing behind (finish line, section 2).
+#[test]
+fn durdur_closes_an_open_tkinter_window() {
+    if !has_tk(&python()) {
+        eprintln!("skipped: this Python has no working tkinter");
+        return;
+    }
+    let dir = folder("pencere-durdur");
+    let examples = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples");
+    let code = std::fs::read_to_string(examples.join("tiklama-sayaci.py")).unwrap();
+    let (run, mut events) = start_in(&dir, "tiklama-sayaci.py", &code);
+    // The window is up and the program waits in its main loop.
+    std::thread::sleep(Duration::from_secs(3));
+    let started = std::time::Instant::now();
+    run.stop();
+    let rest = collect(&mut events);
+    assert!(exit(&rest).stopped, "{rest:?}");
+    assert!(
+        started.elapsed() < Duration::from_secs(5),
+        "Durdur took {:?}",
+        started.elapsed()
+    );
+    let _ = std::fs::remove_dir_all(dir);
+}

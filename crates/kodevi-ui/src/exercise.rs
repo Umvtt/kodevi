@@ -290,7 +290,7 @@ pub fn check(
     };
     for (passed, (case_ref, case)) in exercise.cases().enumerate() {
         let finished = kodevi_runner::run_to_end(&spec, &case.girdi, TIME_LIMIT, MAX_OUTPUT)
-            .map_err(|e| e.to_string())?;
+            .map_err(|e| crate::reason::io(&e))?;
         if let Some(kind) = judge(case_ref, case, &finished) {
             return Ok(Report {
                 passed,

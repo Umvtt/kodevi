@@ -108,7 +108,7 @@ fn escape(code: &str) -> String {
 /// Runs `code` in the limited runner. Blocking.
 pub fn run(code: &str, python: &Path, wrapper: &Path, file: &Path) -> Outcome {
     if let Err(e) = std::fs::write(file, script(code)) {
-        return Outcome::Failed(e.to_string());
+        return Outcome::Failed(crate::reason::io(&e));
     }
     let spec = Spec {
         python: python.to_path_buf(),
@@ -122,7 +122,7 @@ pub fn run(code: &str, python: &Path, wrapper: &Path, file: &Path) -> Outcome {
     };
     match kodevi_runner::run_to_end(&spec, &[], TIME_LIMIT, MAX_OUTPUT) {
         Ok(finished) => judge(code, &finished),
-        Err(e) => Outcome::Failed(e.to_string()),
+        Err(e) => Outcome::Failed(crate::reason::io(&e)),
     }
 }
 

@@ -56,7 +56,7 @@ fn read(path: PathBuf, allow_large: bool) -> Result<Loaded, OpenError> {
             megabytes: megabytes(size),
         }),
         Err(LoadError::Decode(_)) => Err(OpenError::NotText),
-        Err(LoadError::Io(e)) => Err(OpenError::Io(e.to_string())),
+        Err(LoadError::Io(e)) => Err(OpenError::Io(crate::reason::io(&e))),
     }
 }
 
@@ -157,12 +157,13 @@ pub async fn save(
     let (bytes, encoding, switched) = match encoding::encode(&text, encoding, line_ending) {
         Ok(bytes) => (bytes, encoding, false),
         Err(_) => (
-            encoding::encode(&text, Encoding::Utf8, line_ending).map_err(|e| e.to_string())?,
+            encoding::encode(&text, Encoding::Utf8, line_ending)
+                .map_err(|_| crate::internal_problem())?,
             Encoding::Utf8,
             true,
         ),
     };
-    let stamp = file::save(&path, &bytes).map_err(|e| e.to_string())?;
+    let stamp = file::save(&path, &bytes).map_err(|e| crate::reason::io(&e))?;
     Ok(Saved {
         path,
         stamp,

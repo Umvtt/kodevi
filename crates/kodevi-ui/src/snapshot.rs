@@ -180,10 +180,12 @@ impl Picture {
         let mut writer;
         if alpha {
             encoder.set_color(png::ColorType::Rgba);
-            writer = encoder.write_header().map_err(|e| e.to_string())?;
+            writer = encoder
+                .write_header()
+                .map_err(|_| crate::internal_problem())?;
             writer
                 .write_image_data(&straight_alpha(&self.rgba))
-                .map_err(|e| e.to_string())?;
+                .map_err(|_| crate::internal_problem())?;
         } else {
             encoder.set_color(png::ColorType::Rgb);
             let rgb: Vec<u8> = self
@@ -193,10 +195,14 @@ impl Picture {
                 .iter()
                 .flat_map(|&[r, g, b, _]| [r, g, b])
                 .collect();
-            writer = encoder.write_header().map_err(|e| e.to_string())?;
-            writer.write_image_data(&rgb).map_err(|e| e.to_string())?;
+            writer = encoder
+                .write_header()
+                .map_err(|_| crate::internal_problem())?;
+            writer
+                .write_image_data(&rgb)
+                .map_err(|_| crate::internal_problem())?;
         }
-        writer.finish().map_err(|e| e.to_string())?;
+        writer.finish().map_err(|_| crate::internal_problem())?;
         Ok(bytes)
     }
 }

@@ -26,6 +26,7 @@ mod olcum;
 mod palette;
 mod programs;
 mod quick;
+mod reason;
 mod recovery;
 mod run;
 pub mod snapshot;

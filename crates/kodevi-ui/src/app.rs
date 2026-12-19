@@ -1932,7 +1932,7 @@ impl Kodevi {
         {
             self.notice = Some(Notice::error(t!(
                 "ust.ad-degismedi",
-                hata = error.to_string()
+                hata = crate::reason::io(&error)
             )));
             return None;
         }
@@ -1997,7 +1997,7 @@ impl Kodevi {
                 self.notice = Some(Notice::error(t!(
                     "baslangic.silinemedi",
                     ad = name,
-                    hata = error.to_string()
+                    hata = crate::reason::io(&error)
                 )));
             }
         }
@@ -2016,7 +2016,7 @@ impl Kodevi {
             Err(error) => Notice::error(t!(
                 "baslangic.geri-alinamadi",
                 ad = name,
-                hata = error.to_string()
+                hata = crate::reason::io(&error)
             )),
         });
         self.refresh_home()
@@ -2586,7 +2586,7 @@ impl Kodevi {
                 if let Err(error) = crate::about::reveal(&path) {
                     self.notice = Some(Notice::error(t!(
                         "bildirim.gosterilemedi",
-                        hata = error.to_string()
+                        hata = crate::reason::io(&error)
                     )));
                 }
             }
@@ -2910,7 +2910,7 @@ impl Kodevi {
                 {
                     self.notice = Some(Notice::error(t!(
                         "hakkinda.acilamadi",
-                        hata = error.to_string()
+                        hata = crate::reason::io(&error)
                     )));
                 }
             }
@@ -2953,7 +2953,7 @@ impl Kodevi {
                             crate::code_image::png(&snippet)
                                 .and_then(|bytes| {
                                     kodevi_editor::file::save(&path, &bytes)
-                                        .map_err(|e| e.to_string())
+                                        .map_err(|e| crate::reason::io(&e))
                                 })
                                 .map(|_| path)
                         },
@@ -3399,7 +3399,7 @@ impl Kodevi {
         match std::fs::create_dir_all(&folder).and_then(|()| std::fs::write(&path, text)) {
             Ok(()) => self.start_run(id, path),
             Err(e) => {
-                self.cannot_run(t!("calistir.baslamadi", hata = e).to_string());
+                self.cannot_run(t!("calistir.baslamadi", hata = crate::reason::io(&e)).to_string());
                 Task::none()
             }
         }
@@ -3717,7 +3717,7 @@ impl Kodevi {
         let wrapper = match kodevi_runner::write_wrapper(&self.run_folder()) {
             Ok(wrapper) => wrapper,
             Err(e) => {
-                self.cannot_run(t!("calistir.baslamadi", hata = e).to_string());
+                self.cannot_run(t!("calistir.baslamadi", hata = crate::reason::io(&e)).to_string());
                 return Task::none();
             }
         };
@@ -3745,7 +3745,7 @@ impl Kodevi {
                 })
             }
             Err(e) => {
-                self.cannot_run(t!("calistir.baslamadi", hata = e).to_string());
+                self.cannot_run(t!("calistir.baslamadi", hata = crate::reason::io(&e)).to_string());
                 Task::none()
             }
         }
@@ -4305,13 +4305,13 @@ impl Kodevi {
             let python = kodevi_runner::find_python(app_folder.as_deref())
                 .ok_or_else(|| t!("calistir.python-yok").to_string())?;
             let wrapper = kodevi_runner::write_wrapper(&folder)
-                .map_err(|e| t!("calistir.baslamadi", hata = e))?;
+                .map_err(|e| t!("calistir.baslamadi", hata = crate::reason::io(&e)))?;
             let file = folder
                 .join("alistirma")
                 .join(format!("{}.kdv", exercise.id));
             std::fs::create_dir_all(folder.join("alistirma"))
                 .and_then(|()| std::fs::write(&file, &source))
-                .map_err(|e| t!("calistir.baslamadi", hata = e))?;
+                .map_err(|e| t!("calistir.baslamadi", hata = crate::reason::io(&e)))?;
             Ok::<_, String>((python.path, wrapper, file))
         })();
         self.exercise_generation += 1;
@@ -4366,9 +4366,10 @@ impl Kodevi {
         let prepared = (|| {
             let python = kodevi_runner::find_python(app_folder.as_deref())
                 .ok_or_else(|| t!("calistir.python-yok").to_string())?;
-            std::fs::create_dir_all(&folder).map_err(|e| t!("calistir.baslamadi", hata = e))?;
+            std::fs::create_dir_all(&folder)
+                .map_err(|e| t!("calistir.baslamadi", hata = crate::reason::io(&e)))?;
             let wrapper = kodevi_runner::write_wrapper(&folder)
-                .map_err(|e| t!("calistir.baslamadi", hata = e))?;
+                .map_err(|e| t!("calistir.baslamadi", hata = crate::reason::io(&e)))?;
             Ok::<_, String>((python.path, wrapper, folder.join("satir.py")))
         })();
         let (python, wrapper, file) = match prepared {
@@ -5658,14 +5659,14 @@ fn export_in_background(
             let header = form.with_header.then_some(&form.header);
             let result = crate::export::export(form.format, &diagram, &layout, header, form.png)
                 .and_then(|bytes| {
-                    kodevi_editor::file::save(&path, &bytes).map_err(|e| e.to_string())
+                    kodevi_editor::file::save(&path, &bytes).map_err(|e| crate::reason::io(&e))
                 })
                 .map(|_| path);
             let _ = sender.send(result);
         });
     if spawned.is_err() {
         return Task::done(Message::Flow(FlowMessage::Exported(Err(
-            "no worker thread".to_string(),
+            crate::internal_problem(),
         ))));
     }
     Task::perform(receiver, |result| {
@@ -5698,7 +5699,7 @@ fn copy_in_background(
         });
     if spawned.is_err() {
         return Task::done(Message::Flow(FlowMessage::Copied(Err(
-            "no worker thread".to_string()
+            crate::internal_problem(),
         ))));
     }
     Task::perform(receiver, |result| {
@@ -5804,6 +5805,48 @@ mod tests {
         assert!(app.notice.as_ref().is_some_and(|n| n.error));
         assert!(app.documents.is_empty());
         std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// A save that fails says why in Turkish words, never the system's
+    /// English ones, and the work stays in the editor, not saved (D-160).
+    #[test]
+    fn a_failed_save_says_why_in_turkish_and_keeps_the_work() {
+        let dir = std::env::temp_dir().join(format!("kodevi-ui-kayit-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("ödev.py");
+        std::fs::write(&path, "x = 1\n").unwrap();
+        let mut app = Kodevi::new(ThemeKind::Gece);
+        let loaded = iced::futures::executor::block_on(files::load(path.clone()));
+        let _ = app.update(Message::FileLoaded(path.clone(), loaded));
+        let id = app.active_document().unwrap().id;
+        let _ = app.update(Message::Editor(id, Action::Type("y = 2\n".into())));
+        // The folder is gone by the time the save runs.
+        std::fs::remove_dir_all(&dir).unwrap();
+        let (text, mark) = app.document_mut(id).unwrap().editor.begin_save();
+        let saved = iced::futures::executor::block_on(files::save(
+            path.clone(),
+            text,
+            kodevi_editor::encoding::Encoding::Utf8,
+            kodevi_editor::encoding::LineEnding::Lf,
+        ));
+        let _ = app.update(Message::Saved(id, mark, saved));
+        let notice = app.notice.as_ref().expect("a notice");
+        assert!(notice.error);
+        assert!(notice.text.contains("kaydedilemedi"), "{}", notice.text);
+        assert!(
+            !notice.text.contains("os error") && !notice.text.contains("No such"),
+            "{}",
+            notice.text
+        );
+        assert!(app.document(id).unwrap().is_modified());
+        assert!(
+            app.document(id)
+                .unwrap()
+                .editor
+                .rope()
+                .to_string()
+                .contains("y = 2")
+        );
     }
 
     #[test]

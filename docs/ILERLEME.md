@@ -5396,3 +5396,53 @@ Started on the owner's standing word (2026-12-19). Built from the round
   2. Next round: section 2 and 3 of the finish line: `input()` inside a
      function with real Python, and every message a student sees is
      Turkish.
+
+## Round 104
+
+Started on the owner's standing word (2026-12-19). Built from the round
+103 next step 2 (finish line, sections 2 and 3). No release, version
+stays 0.1.7, same hard rules and conventions.
+
+- [x] `input()` inside a function, with real Python: the run waits on
+      the function's own line, the answer comes back through `return`,
+      Adım adım goes into the function and stops at the asking line, and
+      a wrong answer ("on beş" to `int(input(...))`) gets the right card.
+      New runner test and corpus program.
+- [x] Durdur on an open tkinter window: a new runner test starts the
+      tkinter example, waits, presses Durdur and checks the run ends.
+      It runs with the bundled Python on GitHub's Windows runner (skipped
+      on a Python without Tk, as here).
+- [x] Looked for English text that can reach the screen. Windows' and
+      the libraries' own error words went into the notes for saving,
+      renaming, deleting, running and copying ("… kaydedilemedi:
+      Access is denied. (os error 5)"). A new `reason` module turns them
+      into Turkish reasons ("diskte yer kalmadı", "dosya başka bir
+      programda açık; o programı kapatıp yeniden dene"); an unknown one
+      reads "beklenmedik bir sorun oldu (Windows hata kodu N)". The
+      uninstaller's failure now points to Windows' Uygulamalar list
+      instead of quoting the installer's English words (D-160).
+- [x] A failed save keeps the work in the editor and says why in Turkish
+      (new test).
+
+### Not tested (round 104)
+
+- The Tk tests did not run here (no Tk); they run on the Windows runner.
+- The Windows-only reasons (a file open in another program) were not
+  seen; the mapping is tested by kind, not on Windows.
+
+### Round 104 summary
+
+- **What changed:** Turkish reasons for file, folder and clipboard
+  problems; new tests for `input()` in a function, Durdur on a Tk window
+  and a failed save.
+- **Simplicity check:** no new screen or button.
+- **What was removed:** Windows' and the libraries' English words from
+  notes.
+- **Not tested:** see above.
+- **Questions:** none.
+- **Finish line:** 69 of 85 items met (81 %), up from 64.
+- **Next steps:**
+  1. Owner: hand-test on Windows from docs/TEST-LISTESI.md: save a
+     program into a folder you then delete, and read the note.
+  2. Next round: section 3's last item (a Turkish note when Kodevi
+     itself fails) and section 5 (the largest code size, keyboard only).

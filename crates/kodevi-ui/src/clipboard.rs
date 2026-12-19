@@ -58,11 +58,11 @@ fn copy_now(picture: &Picture, png: &[u8]) -> Result<(), String> {
     let dib = dib(picture);
     let once = || -> Result<(), String> {
         // Another program may hold the clipboard for a moment.
-        let _open = Clipboard::new_attempts(10).map_err(|e| e.to_string())?;
-        empty().map_err(|e| e.to_string())?;
-        raw::set_without_clear(CF_DIB, &dib).map_err(|e| e.to_string())?;
+        let _open = Clipboard::new_attempts(10).map_err(|_| crate::reason::clipboard())?;
+        empty().map_err(|_| crate::reason::clipboard())?;
+        raw::set_without_clear(CF_DIB, &dib).map_err(|_| crate::reason::clipboard())?;
         if let Some(format) = register_format("PNG") {
-            raw::set_without_clear(format.get(), png).map_err(|e| e.to_string())?;
+            raw::set_without_clear(format.get(), png).map_err(|_| crate::reason::clipboard())?;
         }
         Ok(())
     };

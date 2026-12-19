@@ -345,7 +345,7 @@ soru-kaydedilmemis = "Kodevi kapanacak ve bu bilgisayardan kaldırılacak. Şu d
 evet = "Kaldır"
 kurulu-degil = "Kodevi bu bilgisayara kurulum dosyasıyla kurulmamış, bu yüzden buradan kaldırılamaz."
 tasinabilir = "Bu, Kodevi'nin taşınabilir sürümü. Kaldırmak için Kodevi klasörünü silmen yeterli."
-baslamadi = "Kaldırma başlatılamadı: {hata}"
+baslamadi = "Kaldırma başlatılamadı. Kodevi'yi Windows'un Uygulamalar listesinden de kaldırabilirsin."
 
 [bildirim]
 kapat = "Kapat"
@@ -800,3 +800,21 @@ set = "küme"
 none = "boş"
 range = "sayı aralığı"
 function = "fonksiyon"
+
+# Why a file, folder or clipboard step failed: used after "… kaydedilemedi: "
+# and the like, so they start with a small letter (D-160).
+[sebep]
+bulunamadi = "dosya ya da klasör bulunamadı"
+izin = "buna izin yok; dosya salt okunur olabilir ya da bir program onu kullanıyor olabilir"
+var = "aynı adda bir dosya zaten var"
+yer = "diskte yer kalmadı"
+salt-okunur = "bu disk yalnızca okunabiliyor"
+acik = "dosya başka bir programda açık; o programı kapatıp yeniden dene"
+ad = "dosyanın adında kullanılamayan bir işaret var"
+bozuk = "dosyanın içi okunamadı"
+bellek = "bilgisayarın belleği yetmedi"
+zaman = "işlem çok uzun sürdü"
+bilinmeyen = "beklenmedik bir sorun oldu"
+kodlu = "beklenmedik bir sorun oldu (Windows hata kodu {kod})"
+pano = "pano şu an kullanılamıyor; bir program onu tutuyor olabilir, biraz sonra yeniden dene"
+

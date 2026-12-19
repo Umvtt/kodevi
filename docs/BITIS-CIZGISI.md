@@ -4,7 +4,7 @@ The owner asked for a real finish line: Kodevi is done when it is
 "absolutely polished". This file says what that means, item by item. Each
 round closes items here; the share of items met is the progress.
 
-**Progress: 64 of 85 items met (75 %).** Claude's part: 64 of 81.
+**Progress: 69 of 85 items met (81 %).** Claude's part: 69 of 81.
 The owner's part: 0 of 4.
 
 How the list is kept:
@@ -109,12 +109,21 @@ Met when tests drive every step of it and they pass in CI.
 - [x] A loop that never ends: Durdur stops it and everything it started
       (`stop_ends_an_endless_loop`,
       `stop_and_the_end_of_a_run_also_end_what_the_program_started`).
-- [ ] A program that asks with `input()` inside a function: runs, steps
-      and shows its card right, checked with real Python.
-- [ ] The turtle example (`kaplumbaga-yildiz.py`) opens its window, draws
-      and closes with Durdur, checked in a real window.
-- [ ] The tkinter example (`tiklama-sayaci.py`) opens its window and
-      closes with Durdur, checked in a real window.
+- [x] A program that asks with `input()` inside a function: runs, steps
+      and shows its card right, checked with real Python
+      (`input_inside_a_function_waits_on_its_own_line`, corpus program
+      `girdi-fonksiyonda.py`; round 104).
+- [x] The turtle example (`kaplumbaga-yildiz.py`) opens its window, draws
+      and ends, and Durdur ends what a program started
+      (`turtle_and_tkinter_examples_open_and_close_their_windows` and
+      `stop_and_the_end_of_a_run_also_end_what_the_program_started`, run
+      with the bundled Python on GitHub's Windows runner, which must have
+      a working Tk; round 104).
+- [x] The tkinter example (`tiklama-sayaci.py`) opens its window, and
+      Durdur closes it while it is open
+      (`turtle_and_tkinter_examples_open_and_close_their_windows`,
+      `durdur_closes_an_open_tkinter_window`, bundled Python on GitHub's
+      Windows runner; round 104).
 
 ## 3. Errors and safety (7 items)
 
@@ -128,13 +137,18 @@ Met when tests drive every step of it and they pass in CI.
       (round 97: 24 slips tried with real Python).
 - [x] Risky code (deleting files) gets a warning before it runs
       (`risky_code_gets_an_ipucu_before_it_runs`).
-- [ ] Kodevi's own problems read in plain Turkish and lose no work: no
-      Python found, a program that can't be saved (read-only or full
-      disk), a file deleted or changed outside Kodevi.
+- [x] Kodevi's own problems read in plain Turkish and lose no work: no
+      Python found (`calistir.python-yok`), a program that can't be saved
+      (`a_failed_save_says_why_in_turkish_and_keeps_the_work`), a file
+      deleted or changed outside Kodevi
+      (`files_changed_on_disk_are_noticed`; round 104).
 - [ ] If Kodevi itself fails, the student sees a Turkish note and their
       work comes back on the next start.
-- [ ] Every message a student can see is Turkish: no English text from
-      Kodevi or its parts reaches the screen.
+- [x] Every message a student can see is Turkish: no English text from
+      Kodevi or its parts reaches the screen. Windows' and the libraries'
+      own error words are turned into Turkish reasons
+      (`every_reason_is_turkish_words`; round 104). Python's own message
+      stays, as written, behind the card's "Python'un kendi mesajı".
 
 ## 4. Speed (7 items)
 

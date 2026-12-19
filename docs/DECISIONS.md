@@ -2871,3 +2871,19 @@ later starts read the fonts from Windows' memory in about 10 ms.
   closer, and its error view shows the error's name. Kodevi hakkında's
   link heading says "Kaynak kodu ve yeni sürümler", since Ayarlar sends
   the student there for new versions.
+
+## D-160 Problems with files and the clipboard say why in Turkish (2026-12-19)
+
+- **Found while looking for English on screen:** notes like "… kaydedilemedi:
+  {hata}" were filled with the system's or a library's own words, which
+  are English (or an "os error" number) whatever Windows' language.
+- **Now:** `reason::io` turns an input/output error into a few Turkish
+  words by its kind: not found, no permission, already there, disk full,
+  read-only disk, open in another program (Windows codes 32 and 33),
+  bad name, unreadable, out of memory, too slow. Anything else reads
+  "beklenmedik bir sorun oldu (Windows hata kodu N)", which a teacher can
+  still look up. Clipboard failures say the clipboard is busy. Picture
+  and worker-thread failures use the existing "Kodevi'nin içinde
+  beklenmedik bir sorun oldu" text. The uninstaller's failure points to
+  Windows' Uygulamalar list. Python's own error message is not changed:
+  it stays behind the card's "Python'un kendi mesajı".

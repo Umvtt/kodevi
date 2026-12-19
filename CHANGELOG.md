@@ -2,6 +2,9 @@
 
 ## Yayımlanmadı
 
+- **Bildirimler:** Bir dosya kaydedilemediğinde, silinemediğinde ya da
+  program başlatılamadığında neden, Windows'un İngilizce sözleri yerine
+  Türkçe yazıyor ("diskte yer kalmadı", "dosya başka bir programda açık").
 - **Hata kartı:** Ne olduğundan sonra önce ne yapman gerektiği geliyor,
   sonra neden olduğu; küçük ekranda da kaydırmadan görünüyor. Adım adım
   çalışırken hata çıkınca kart hatanın adını da yazıyor.

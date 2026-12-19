@@ -46,6 +46,7 @@ pub fn problem(error: &UninstallError) -> String {
     match error {
         UninstallError::NotInstalled => t!("kaldir.kurulu-degil").to_string(),
         UninstallError::Portable => t!("kaldir.tasinabilir").to_string(),
-        UninstallError::Failed(reason) => t!("kaldir.baslamadi", hata = reason),
+        // Velopack's own words are English: the student gets the other way.
+        UninstallError::Failed(_) => t!("kaldir.baslamadi").to_string(),
     }
 }
