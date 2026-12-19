@@ -2,6 +2,8 @@
 
 ## Yayımlanmadı
 
+- **Düzelt:** `Print` gibi yalnızca büyük/küçük harfi yanlış yazılmış bir
+  ad, Düzelt ile tek tıkla doğru yazılıyor.
 - **Hata Yardımcısı:** `If` gibi büyük harfle yazılmış Python kelimeleri
   ve üstünde `if` olmayan `else`/`elif` için genel kart yerine kendi
   kartları var; `If` hatasında Düzelt de çalışıyor.

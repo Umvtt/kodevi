@@ -58,6 +58,9 @@ pub struct Card {
     pub end_column: u32,
     /// For an error inside a function: how the program got there, in words.
     pub path: Option<String>,
+    /// The name the card suggests in place of a wrong one (`print` for
+    /// `Print`), when the rule found one.
+    pub suggestion: Option<String>,
 }
 
 /// The rule id used when nothing else matched.
@@ -177,6 +180,7 @@ fn try_rule(compiled: &rule::Compiled, s: &mut Situation<'_>) -> Option<Card> {
         column: 0,
         end_column: 0,
         path: None,
+        suggestion: values.get("oneri").cloned(),
     })
 }
 
@@ -244,6 +248,7 @@ fn last_resort(error: &PythonError) -> Card {
         column: 0,
         end_column: 0,
         path: None,
+        suggestion: None,
     }
 }
 

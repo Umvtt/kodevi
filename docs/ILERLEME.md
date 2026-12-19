@@ -5150,3 +5150,43 @@ same hard rules and conventions.
   2. Next round: try the misspelt-name cards (`Print`, `isimm`) and see
      whether a Düzelt fix is safe there too, since the card already
      names the one right word.
+
+## Round 98
+
+Started on the owner's standing word (2026-12-19). Built from the round
+97 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [x] Read the two wrong-name cards as a student. "'Print' değil,
+      'print'" names the one right word, so pressing Düzelt is safe.
+      "'isimm' diye bir şey bulamadım" asks "Bunu mu demek istedin:
+      'isim'?": it is a guess, so it stays without Düzelt.
+- [x] Added Düzelt for the case-only card (D-153). It changes just the
+      name Python points at, at Python's own columns, and only when that
+      name differs from the defined one in upper and lower case alone.
+- [x] Checked with real Python: `Print(...)`, `Toplam` inside a print
+      and a call to `Selam()` for `def selam()` each get the right line,
+      and the whole corpus still says every fix takes its error away.
+- [x] Looked at a preview picture of the "Print" card with its Düzelt
+      preview (not kept as a screen; the Düzelt screen stays the missing
+      `:` one).
+
+### Not tested (round 98)
+
+- Checked with real Python in the tests and a preview picture, not in a
+  real window.
+
+### Round 98 summary
+
+- **What changed:** Düzelt for a name written with the wrong capital
+  letters.
+- **Simplicity check:** no new button or setting; the card already had
+  the place for Düzelt.
+- **What was removed:** nothing.
+- **Not tested:** see above.
+- **Questions:** none.
+- **Next steps:**
+  1. Owner: hand-test on Windows from docs/TEST-LISTESI.md: write
+     `Print("Merhaba")`, run, and press Düzelt.
+  2. Next round: read the Hata defteri (the error notebook) as a student
+     after a week of mistakes, and fix what is unclear.

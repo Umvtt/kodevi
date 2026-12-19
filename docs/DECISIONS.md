@@ -2788,3 +2788,15 @@ later starts read the fonts from Windows' memory in about 10 ms.
   teaches the wrong thing).
 - Both match the message "invalid syntax" exactly, so Python's own
   "Maybe you meant '=='" message still goes to its rule.
+
+## D-153 Düzelt for a name that differs only in upper and lower case (2026-12-19)
+
+- **Found while reading the wrong-name cards:** `calisma-zamani/isim-buyuk-harf`
+  ("'Print' değil, 'print'") names the one right word, yet had no Düzelt.
+  `calisma-zamani/isim-yazim` ("Bunu mu demek istedin?") is a guess.
+- **Now:** the card keeps the rule's suggested name (`Card.suggestion`).
+  For the case-only rule, Düzelt replaces exactly the part of the line
+  that Python's columns mark, and only if that part is a whole name that
+  differs from the suggestion in upper and lower case alone.
+- `isim-yazim` keeps no Düzelt: as in D-050, a wrong fix teaches the
+  wrong thing.

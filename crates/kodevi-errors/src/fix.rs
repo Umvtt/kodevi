@@ -1,7 +1,8 @@
-//! "Düzelt": one-line fixes for the syntax errors whose fix is certain.
+//! "Düzelt": one-line fixes for the errors whose fix is certain.
 //!
 //! A fix is offered only when exactly one change makes sense: a missing
-//! `:`, `=` in a condition, an indent, a bracket or a quote. Anything less
+//! `:`, `=` in a condition, an indent, a bracket, a quote or a name that
+//! differs from a defined one only in upper and lower case. Anything less
 //! sure gets no fix, only the card's advice; a wrong fix teaches the wrong
 //! thing.
 
@@ -39,6 +40,7 @@ pub fn fix(card: &Card, source: &str) -> Option<Fix> {
         "sozdizimi/turkce-anahtar" => python_keyword(line),
         "sozdizimi/def-parantez" => def_parens(line),
         "sozdizimi/anahtar-buyuk-harf" => lower_keyword(line),
+        "calisma-zamani/isim-buyuk-harf" => name_case(line, card),
         _ => None,
     }?;
     (after != line).then(|| Fix {
@@ -502,6 +504,27 @@ fn lower_keyword(line: &str) -> Option<String> {
     Some(format!("{}{right}{rest}", indent(line)))
 }
 
+/// `Print("a")` → `print("a")`: the failing name, and only it, written
+/// like the defined name that differs from it only in upper and lower case.
+fn name_case(line: &str, card: &Card) -> Option<String> {
+    let right = card.suggestion.as_deref()?;
+    let start = usize::try_from(card.column).ok()?.checked_sub(1)?;
+    let end = usize::try_from(card.end_column).ok()?.checked_sub(1)?;
+    let chars: Vec<char> = line.chars().collect();
+    let wrong: String = chars.get(start..end)?.iter().collect();
+    // Python's columns must point at exactly that name.
+    let alone = |i: Option<&char>| i.is_none_or(|c| !(c.is_alphanumeric() || *c == '_'));
+    let sure = wrong != right
+        && wrong.to_lowercase() == right.to_lowercase()
+        && alone(start.checked_sub(1).and_then(|i| chars.get(i)))
+        && alone(chars.get(end));
+    sure.then(|| {
+        let before: String = chars[..start].iter().collect();
+        let after: String = chars[end..].iter().collect();
+        format!("{before}{right}{after}")
+    })
+}
+
 /// `def selam:` → `def selam():`
 fn def_parens(line: &str) -> Option<String> {
     let (code, rest) = code_and_comment(line)?;
@@ -537,6 +560,7 @@ mod tests {
             column,
             end_column: column,
             path: None,
+            suggestion: None,
         }
     }
 
@@ -673,6 +697,23 @@ mod tests {
             Some("    else:  # x")
         );
         assert_eq!(fixed(r, "Print(x)\n", 1, 0), None);
+        let named = |source: &str, column: u32, end: u32, right: &str| {
+            let mut c = card("calisma-zamani/isim-buyuk-harf", 1, column);
+            c.end_column = end;
+            c.suggestion = Some(right.into());
+            fix(&c, source).map(|f| f.after)
+        };
+        assert_eq!(
+            named("x = Toplam + Toplam\n", 5, 11, "toplam").as_deref(),
+            Some("x = toplam + Toplam")
+        );
+        assert_eq!(
+            named("Print(\"Print\")\n", 1, 6, "print").as_deref(),
+            Some("print(\"Print\")")
+        );
+        // The columns do not point at the whole name: no fix.
+        assert_eq!(named("Printer(1)\n", 1, 6, "print"), None);
+        assert_eq!(named("x = toplm\n", 5, 10, "toplam"), None);
         assert_eq!(
             fixed("sozdizimi/def-parantez", "def menu:\n", 1, 0).as_deref(),
             Some("def menu():")

@@ -212,3 +212,30 @@ fn whole_program_examples_show_their_error_and_its_fix() {
     }
     assert!(problems.is_empty(), "{}", problems.join("\n"));
 }
+
+/// A name that differs from a defined one only in upper and lower case
+/// gets a Düzelt fix that changes just that name, at the columns Python
+/// gives (D-153).
+#[test]
+fn a_wrong_case_name_is_fixed_where_python_points() {
+    let python = python();
+    let cases = [
+        ("Print(\"Merhaba\")\n", "print(\"Merhaba\")"),
+        (
+            "toplam = 3\nprint(\"Toplam:\", Toplam + 1)\n",
+            "print(\"Toplam:\", toplam + 1)",
+        ),
+        ("def selam():\n    print(\"Selam\")\nSelam()\n", "selam()"),
+    ];
+    for (i, (code, after)) in cases.iter().enumerate() {
+        let folder = work(&format!("buyuk-harf-duzelt-{i}"));
+        let error = check::run_program(&python, &folder, code, &BTreeMap::new(), &[])
+            .expect("python runs")
+            .expect("an error");
+        let card = kodevi_errors::explain(&error, Some(&folder), Some(code));
+        assert_eq!(card.rule, "calisma-zamani/isim-buyuk-harf", "{code}");
+        let fix = kodevi_errors::fix(&card, code).expect("a fix");
+        assert_eq!(fix.after, *after, "{code}");
+        let _ = std::fs::remove_dir_all(&folder);
+    }
+}
