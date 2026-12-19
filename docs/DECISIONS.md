@@ -2800,3 +2800,15 @@ later starts read the fonts from Windows' memory in about 10 ms.
   differs from the suggestion in upper and lower case alone.
 - `isim-yazim` keeps no Düzelt: as in D-050, a wrong fix teaches the
   wrong thing.
+
+## D-154 "Yazım hatası" means a misspelling only (2026-12-19)
+
+- **Found while reading the Hata Defteri:** its first group was "Yazım
+  hataları" (meant: syntax errors), while cards for a misspelt name say
+  "Büyük olasılıkla yazım hatası" and sit in the other group. To a
+  student "yazım hatası" is a spelling mistake.
+- **Now:** the groups are "Python'un okuyamadığı satırlar" and "Program
+  çalışırken çıkan hatalar". The flowchart's and the preview's note for
+  code that can't be read say "Python kodun bir satırını okuyamıyor",
+  like the general card "Python bu satırı okuyamadı". "Yazım hatası" is
+  left only where it means a misspelt name (and the Bul box's pattern).

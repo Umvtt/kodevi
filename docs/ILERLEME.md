@@ -5190,3 +5190,41 @@ same hard rules and conventions.
      `Print("Merhaba")`, run, and press Düzelt.
   2. Next round: read the Hata defteri (the error notebook) as a student
      after a week of mistakes, and fix what is unclear.
+
+## Round 99
+
+Started on the owner's standing word (2026-12-19). Built from the round
+98 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [x] Read the Hata Defteri as a student after a week with a missing
+      `:`, an indent mistake and an undefined name. Counts, days and
+      the weekly line read clearly.
+- [x] The first group was called "Yazım hataları". To a student that
+      means spelling mistakes, but a misspelt name ("Büyük olasılıkla
+      yazım hatası", says its card) sits in the other group. The groups
+      now read "Python'un okuyamadığı satırlar" and "Program çalışırken
+      çıkan hatalar", like the card "Python bu satırı okuyamadı" (D-154).
+- [x] The flowchart's note for code it can't read and the small preview
+      note also said "Kodda bir yazım hatası var". Both now say "Python
+      kodun bir satırını okuyamıyor" (D-154). "halini" is "hâlini" there,
+      as in the preview note.
+
+### Not tested (round 99)
+
+- Checked with the snapshot pictures (the notebook at 100% and 125%,
+  and a preview of the flowchart note), not in a real window.
+
+### Round 99 summary
+
+- **What changed:** clearer names for the notebook's two groups and for
+  the "code can't be read" notes.
+- **Simplicity check:** words only; nothing added.
+- **What was removed:** the double meaning of "yazım hatası".
+- **Not tested:** see above.
+- **Questions:** none.
+- **Next steps:**
+  1. Owner: hand-test on Windows from docs/TEST-LISTESI.md: open
+     Hatalarım after a few mistakes and read the group names.
+  2. Next round: read the Rehber (the guide) as a student looking up
+     `while` and `range`, and fix what is unclear.

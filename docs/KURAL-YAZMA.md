@@ -10,7 +10,7 @@ kural ekleyebilirsin.
 ```text
 rules/
   calisma-zamani/   program çalışırken çıkan hatalar için özel kurallar
-  sozdizimi/        Python'un programı hiç okuyamadığı yazım hataları
+  sozdizimi/        Python'un programı hiç okuyamadığı satırlar (sözdizimi hataları)
   genel/            her Python hata türü için genel bir kart
 ```
 

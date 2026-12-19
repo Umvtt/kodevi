@@ -247,3 +247,4 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 - [ ] İlk alıştırmayı çöz ve Alıştırmalar listesine dön: ikinci alıştırmada "Sıradaki" yazmalı, üstte "… tanesini çözdün." olmalı.
 - [ ] Bir programda `if` yerine `If` yaz ve çalıştır: kart "'If' değil, 'if'" demeli; Düzelt'e bas, satır `if` olmalı.
 - [ ] `Print("Merhaba")` yaz ve çalıştır: kart "'Print' değil, 'print'" demeli; Düzelt'e bas, satır `print("Merhaba")` olmalı.
+- [ ] Birkaç hata yaptıktan sonra Hatalarım'ı aç: gruplar "Python'un okuyamadığı satırlar" ve "Program çalışırken çıkan hatalar" olmalı.

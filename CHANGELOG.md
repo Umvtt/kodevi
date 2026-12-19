@@ -2,6 +2,9 @@
 
 ## Yayımlanmadı
 
+- **Hata Defteri:** Gruplar "Python'un okuyamadığı satırlar" ve "Program
+  çalışırken çıkan hatalar" diye adlandırıldı; "yazım hatası" artık
+  yalnızca yanlış yazılmış bir ad için kullanılıyor.
 - **Düzelt:** `Print` gibi yalnızca büyük/küçük harfi yanlış yazılmış bir
   ad, Düzelt ile tek tıkla doğru yazılıyor.
 - **Hata Yardımcısı:** `If` gibi büyük harfle yazılmış Python kelimeleri
