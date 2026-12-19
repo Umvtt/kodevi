@@ -2,6 +2,9 @@
 
 ## Yayımlanmadı
 
+- **Tanıtım:** Programların Programlarım'da durduğunu ve tanıtımın F1 ile
+  yeniden açılabileceğini söylüyor; son adımda yalnızca Geri ve Başla
+  var.
 - **Bul:** Aa ya da ab açıkken hiçbir şey bulunmazsa ama onlar kapalıyken
   bulunacaksa bu söyleniyor; Satıra git'te son satırdan büyük bir sayı
   için kısa bir not çıkıyor.

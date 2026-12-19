@@ -4938,3 +4938,38 @@ same hard rules and conventions.
      Aa on for a word written in lower case, and go to line 999.
   2. Next round: read the first-start tour (Tanıtım) as a brand-new
      student, and fix what is unclear.
+
+## Round 92
+
+Started on the owner's standing word (2026-12-19). Built from the round
+91 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [x] Read the three-step tour at the first start as a brand-new student.
+      Each step is short and points at a real button.
+- [x] Step 2 said programs save themselves, but not where to find them.
+      It now adds "ve Başlangıç'taki Programlarım'da durur." (D-147).
+- [x] Once closed, the tour could only come back from Tüm komutlar, and
+      nothing said so. Step 3 now ends "F1 ile her komutu arayabilirsin;
+      bu tanıtım da orada." (D-147).
+- [x] On the last step Geç sat beside Başla, and both just close the
+      tour. Geç is gone from the last step (D-147).
+
+### Not tested (round 92)
+
+- Checked with 125% pictures of steps 2 and 3 made from a temporary
+  scene, not at a real first start.
+
+### Round 92 summary
+
+- **What changed:** two sentences in the tour, and no Geç on its last
+  step.
+- **Simplicity check:** no new step or button.
+- **What was removed:** Geç on the last step.
+- **Not tested:** see above.
+- **Questions:** none.
+- **Next steps:**
+  1. Owner: hand-test on Windows from docs/TEST-LISTESI.md: open the
+     tour with F1 and go through it.
+  2. Next round: read Sunum modu (F11) as a teacher showing a program to
+     the class, and fix what is unclear.

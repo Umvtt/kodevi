@@ -289,10 +289,16 @@ pub fn confirm(app: &Kodevi) -> Option<Element<'_, Message>> {
                 _ => (t!("tanitim.uc-baslik"), t!("tanitim.uc-metin")),
             };
             let last = step + 1 >= TOUR_STEPS;
-            let mut buttons = row![
-                action(t!("tanitim.gec"), ButtonKind::Ghost, Message::ConfirmCancel),
-                Space::new().width(Fill),
-            ];
+            // On the last step Başla closes the tour, so Geç would only
+            // say the same (D-147).
+            let mut buttons = if last {
+                row![Space::new().width(Fill)]
+            } else {
+                row![
+                    action(t!("tanitim.gec"), ButtonKind::Ghost, Message::ConfirmCancel),
+                    Space::new().width(Fill),
+                ]
+            };
             if step > 0 {
                 buttons = buttons.push(action(
                     t!("tanitim.geri"),

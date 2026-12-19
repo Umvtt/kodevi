@@ -240,3 +240,4 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 - [ ] Başlangıç'ta Programlarım'dan bir programı sil: çıkan notta "Geri al" olmalı; basınca program listeye geri gelmeli ve içi aynı olmalı.
 - [ ] Akış diyagramını Resim olarak kaydet: çıkan notta "Klasörde göster" olmalı; basınca Dosya Gezgini o klasörde, dosya seçili açılmalı. Adında boşluk olan bir klasörde de dene.
 - [ ] Bir programda Ctrl+F'ye bas, Aa'yı aç ve programda küçük harfle yazılmış bir kelimeyi büyük harfle ara: "Sonuç yok; Aa ve ab kapalıyken var" demeli. Ctrl+G'ye bas ve 999 yaz: "Programda N satır var; son satıra gidilir." çıkmalı.
+- [ ] F1'e bas, "Kısa tanıtımı göster"i seç ve üç adımı da oku: ikinci adım Programlarım'ı, üçüncü adım F1'i anmalı; son adımda Geç olmamalı, Esc yine kapatmalı.

@@ -2721,3 +2721,13 @@ later starts read the fonts from Windows' memory in about 10 ms.
   number past the end shows "Programda N satır var; son satıra
   gidilir." beside the box.
 - **How kept:** a unit test for the second search.
+
+## D-147 The tour says where programs are and how to see it again (2026-12-19)
+
+- **Found while reading the first-start tour as a new student:** step 2
+  said programs save themselves, but not where they show up; the tour
+  could be opened again only from Tüm komutlar (F1), which it did not
+  mention; and on the last step Geç and Başla did the same thing.
+- **Now:** step 2 adds that programs stay in Programlarım on Başlangıç;
+  step 3 adds that F1 finds every command, this tour too; the last step
+  shows Geri and Başla only. Esc still closes the tour on any step.
