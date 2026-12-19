@@ -2930,6 +2930,11 @@ later starts read the fonts from Windows' memory in about 10 ms.
   that gathers a run's output (`run::gathered`) holds it, and hands it
   over at most once a second. When typing stops, the panel catches up
   within 0.3 s. Nothing is dropped; the program itself is not slowed.
+- **Also:** the gathering thread joins printed pieces that follow each
+  other into one, and when such a piece has more lines than the panel
+  keeps (1,000), the lines that would be dropped at once are counted, not
+  made (`Output::skip_unseen`, only for text with no carriage return or
+  colour code). A held second of output is then taken in as one step.
 - **Cost:** while the student types during a fast-printing run, Çıktı
   moves once a second instead of 20 times. A question before `input()`
   can come up to a second late if the student is typing in the code at

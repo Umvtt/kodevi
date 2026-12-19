@@ -148,7 +148,7 @@ impl Output {
     /// line again (progress counters); `\r\n` is a newline.
     pub fn push(&mut self, kind: Kind, text: &str) {
         self.long_running = false;
-        let text = strip_ansi(text);
+        let text = strip_ansi(self.skip_unseen(text));
         let mut rest = text.as_str();
         while let Some(at) = rest.find(['\n', '\r']) {
             self.current.push(kind, &rest[..at]);
@@ -162,6 +162,32 @@ impl Output {
             }
         }
         self.current.push(kind, rest);
+    }
+
+    /// A big piece of plain text (a fast-printing program's output, taken
+    /// in at once, D-163) with more lines than the panel keeps: the lines
+    /// that would be dropped as soon as they were made are only counted,
+    /// not made. Returns the part to add as usual.
+    fn skip_unseen<'t>(&mut self, text: &'t str) -> &'t str {
+        // A carriage return or a colour code changes lines already made.
+        if text.contains(['\r', '\u{1b}']) {
+            return text;
+        }
+        let newlines = text.bytes().filter(|&b| b == b'\n').count();
+        let Some(skip) = newlines.checked_sub(MAX_LINES).filter(|&n| n > 0) else {
+            return text;
+        };
+        let Some((at, _)) = text.match_indices('\n').nth(skip - 1) else {
+            return text;
+        };
+        // Every line kept so far goes, the unfinished one ends with the
+        // first skipped piece, and `skip` lines are made and dropped.
+        self.gone += self.lines.len() as u64 + skip as u64;
+        self.lines.clear();
+        self.chars = 0;
+        self.current = Line::default();
+        self.dropped = true;
+        &text[at + 1..]
     }
 
     /// Python's error text at the end of a run, on a line of its own.
@@ -258,6 +284,30 @@ pub const TYPING: Duration = Duration::from_millis(300);
 /// At most this many events go at once after a hold.
 const HOLD_MAX: usize = 65_536;
 
+/// A group of output stops growing at this many bytes.
+const GATHER_BYTES: usize = 8 << 20;
+
+/// Adds `event` to `group`, joining printed text to the text just before
+/// it, so a program that prints line by line becomes a few big pieces
+/// (D-163). Returns the bytes of text added.
+fn add(group: &mut Vec<Event>, event: Event) -> usize {
+    match (group.last_mut(), event) {
+        (Some(Event::Output(text)), Event::Output(more))
+        | (Some(Event::Stderr(text)), Event::Stderr(more)) => {
+            text.push_str(&more);
+            more.len()
+        }
+        (_, event) => {
+            let bytes = match &event {
+                Event::Output(text) | Event::Stderr(text) => text.len(),
+                _ => 0,
+            };
+            group.push(event);
+            bytes
+        }
+    }
+}
+
 /// When the student last typed into the code, shared with the thread
 /// that gathers a run's output.
 #[derive(Debug, Clone)]
@@ -303,15 +353,16 @@ pub fn gathered(
         // Long enough ago that the first group goes at once.
         let mut sent: Option<Instant> = None;
         while let Some(first) = iced::futures::executor::block_on(events.next()) {
-            let mut group = vec![first];
+            let mut group = Vec::new();
+            let mut bytes = add(&mut group, first);
             let mut ended = false;
             loop {
                 let since = sent.map(|at| at.elapsed());
                 let hold = since.is_some_and(|since| since < HOLD) && typing.now();
                 let max = if hold { HOLD_MAX } else { GATHER_MAX };
-                while group.len() < max {
+                while group.len() < max && bytes < GATHER_BYTES {
                     match events.try_recv() {
-                        Ok(event) => group.push(event),
+                        Ok(event) => bytes += add(&mut group, event),
                         Err(TryRecvError::Closed) => {
                             ended = true;
                             break;
@@ -320,7 +371,8 @@ pub fn gathered(
                     }
                 }
                 let wait = since.map_or(Duration::ZERO, |since| GATHER.saturating_sub(since));
-                if ended || group.len() >= max || (wait.is_zero() && !hold) {
+                if ended || group.len() >= max || bytes >= GATHER_BYTES || (wait.is_zero() && !hold)
+                {
                     break;
                 }
                 std::thread::sleep(Duration::from_millis(5));
@@ -437,7 +489,7 @@ mod tests {
         group
             .iter()
             .map(|event| match event {
-                Event::Output(text) => text.as_str(),
+                Event::Output(text) | Event::Stderr(text) => text.as_str(),
                 _ => "?",
             })
             .collect()
@@ -449,11 +501,17 @@ mod tests {
         for i in 0..1000 {
             sender.unbounded_send(Event::Output(i.to_string())).unwrap();
         }
+        sender
+            .unbounded_send(Event::Stderr("uyarı".into()))
+            .unwrap();
+        sender.unbounded_send(Event::Output("a".into())).unwrap();
         let mut groups = gathered(events, Typing::default());
-        // Everything that was already there comes as one group.
+        // Everything that was already there comes as one group, the
+        // printed pieces joined, in order.
         let first = next_group(&mut groups).unwrap();
-        assert_eq!(first.len(), 1000);
-        assert_eq!(texts(&first)[999], "999");
+        let joined: String = (0..1000).map(|i| i.to_string()).collect();
+        assert_eq!(texts(&first), [joined.as_str(), "uyarı", "a"]);
+        assert!(matches!(first[1], Event::Stderr(_)));
         // A line soon after waits for the rest of the 50 ms, but comes.
         let at = Instant::now();
         sender.unbounded_send(Event::Output("son".into())).unwrap();
@@ -462,6 +520,33 @@ mod tests {
         assert!(at.elapsed() >= GATHER / 2, "{:?}", at.elapsed());
         drop(sender);
         assert!(next_group(&mut groups).is_none());
+    }
+
+    #[test]
+    fn a_big_piece_of_output_ends_as_if_taken_line_by_line() {
+        let text: String = (0..MAX_LINES * 3 + 7)
+            .map(|i| format!("satır {i}\n"))
+            .collect();
+        let mut by_line = Output::default();
+        by_line.start();
+        by_line.push(Kind::Out, "önce\nyarım ");
+        for line in text.split_inclusive('\n') {
+            by_line.push(Kind::Out, line);
+        }
+        by_line.push(Kind::Out, "son");
+        let mut at_once = Output::default();
+        at_once.start();
+        at_once.push(Kind::Out, "önce\nyarım ");
+        at_once.push(Kind::Out, &format!("{text}son"));
+        let numbered = |o: &Output| -> Vec<(u64, String)> {
+            o.numbered_lines()
+                .map(|(n, line)| (n, line.pieces.iter().map(|(_, t)| t.as_str()).collect()))
+                .collect()
+        };
+        assert_eq!(numbered(&at_once), numbered(&by_line));
+        assert_eq!(at_once.dropped, by_line.dropped);
+        assert_eq!(at_once.chars, by_line.chars);
+        assert!(at_once.dropped);
     }
 
     #[test]
