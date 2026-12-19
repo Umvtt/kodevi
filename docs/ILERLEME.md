@@ -4360,3 +4360,35 @@ same hard rules and conventions.
   2. Next round: read the Hata Defteri (Hatalarım) page as a student: do
      its groups and lines help, and can a student find the error they
      just had?
+
+## Round 76
+
+Started on the owner's standing word (2026-12-19). Built from the round
+75 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [x] Read Hatalarım (Hata Defteri) as a student: the week line, the two
+      groups, the counts and "son: bugün" are clear.
+- [x] "Ne yapabilirsin?" often showed a side note, or nothing, because
+      the main fix of 34 rules names the student's own line. Each of
+      those rules now has a plain `defter_ipucu`, and the rule check
+      requires one (D-131).
+
+### Not tested (round 76)
+
+- Seen in the `hata-defteri` picture for one rule; the other 33 tips
+  were read in their files, not on screen.
+
+### Round 76 summary
+
+- **What changed:** 34 notebook tips and one new rule field.
+- **Simplicity check:** the page looks the same; only its words changed.
+- **What was removed:** nothing.
+- **Not tested:** see above.
+- **Questions:** none.
+- **Next steps:**
+  1. Owner: hand-test on Windows from docs/TEST-LISTESI.md: open a
+     NameError in Hatalarım.
+  2. Next round: give "Neden oldu?" in Hata Defteri the same treatment:
+     find the rules whose `neden` shows "…" there and say it in plain
+     words.

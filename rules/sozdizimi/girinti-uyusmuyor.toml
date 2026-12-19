@@ -5,6 +5,7 @@ exception = "IndentationError"
 priority = 10
 message_regex = "unindent does not match any outer indentation level"
 title = "{satir}. satırın girintisi hiçbir bloğa uymuyor"
+defter_ipucu = "Aynı bloktaki satırları aynı hizada tut; girintiyi 4 boşluğun katları olarak yaz."
 ne_oldu = "{satir}. satır dışarı çıkıyor ama üstteki hiçbir satırla aynı hizada değil."
 neden = "Bir bloktan çıkan satır, üstteki satırlardan biriyle tam aynı sayıda boşlukla başlamalı. Bir iki boşluk fark bile Python'u şaşırtır."
 ne_yapmali = ["{satir}. satırı, ait olduğu bloğun diğer satırlarıyla aynı hizaya getir (genellikle 4'ün katı kadar boşluk)."]

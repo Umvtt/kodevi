@@ -6,6 +6,7 @@ message_regex = "(?P<f>[^\\s(]+)\\(\\) missing (?P<sayi>\\d+) required positiona
 detector = "ad_listesi"
 title = "'{f}' fonksiyonuna eksik değer verdin"
 defter = "Bir fonksiyona eksik değer verildi"
+defter_ipucu = "Fonksiyonu çağırırken `def` satırındaki her parametreye, aynı sırayla bir değer ver."
 ne_oldu = "{satir}. satırda `{f}()` fonksiyonunu çağırdın ama şu parametrelere değer vermedin: {eksikler}."
 neden = "`def` satırındaki her parametre için çağırırken bir değer vermen gerekir."
 ne_yapmali = [

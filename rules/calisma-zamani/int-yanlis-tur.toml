@@ -5,6 +5,7 @@ exception = "TypeError"
 message_regex = "(?P<f>int|float)\\(\\) argument must be a string(?:, a bytes-like object)? or a(?: real)? number, not '(?P<tur>[^']+)'"
 title = "{tur} türü sayıya çevrilemez"
 defter = "Bu türden bir değer sayıya çevrilemez"
+defter_ipucu = "`int(...)` yalnızca bir sayıyı ya da rakamlardan oluşan bir metni çevirir; bir listenin elemanlarını tek tek çevir."
 ne_oldu = "{satir}. satırda `{f}(...)` fonksiyonuna `{tur}` türünde bir değer verdin."
 neden = "`{f}()` metni ya da sayıyı çevirebilir. `None` genellikle `return` yazılmamış bir fonksiyondan gelir; bir listeyi ise eleman eleman çevirmek gerekir."
 ne_yapmali = [

@@ -72,6 +72,10 @@ pub struct Rule {
     /// has a placeholder, so the notebook never shows "'…'" (D-109).
     #[serde(default)]
     pub defter: Option<String>,
+    /// The step Hata Defteri shows, when the first step has a
+    /// placeholder: plain words that fit any error of this kind (D-131).
+    #[serde(default)]
+    pub defter_ipucu: Option<String>,
     pub ne_oldu: String,
     pub neden: String,
     pub ne_yapmali: Vec<String>,

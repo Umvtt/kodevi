@@ -5,6 +5,7 @@ exception = "NameError"
 message_regex = "name '(?P<ad>[^']+)' is not defined.*"
 title = "'{ad}' henüz tanımlanmadı"
 defter = "Bir ad henüz tanımlanmadı"
+defter_ipucu = "Değişkeni kullandığın satırdan önce ona bir değer ver, örneğin `toplam = 0`."
 ne_oldu = "{satir}. satırda '{ad}' adını kullandın ama bu ada daha önce bir değer verilmedi."
 neden = "Bir değişkeni kullanmadan önce ona bir değer vermelisin. Bir metin yazmak istediysen tırnak unutulmuş olabilir."
 ne_yapmali = [

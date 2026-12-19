@@ -2458,3 +2458,18 @@ later starts read the fonts from Windows' memory in about 10 ms.
 - **How kept:** the Programlarım autosave app test now presses the button
   and reads the file back. The update itself is still covered by the
   Windows installer job.
+
+## D-131 Hata Defteri gets a plain tip for every kind of error (2026-12-19)
+
+- **What:** the notebook keeps no code, so under "Ne yapabilirsin?" it
+  showed the first step of the rule with no `{placeholder}`. For 34 rules
+  the main fix names the student's own line or name, so the notebook
+  showed a side note ("Değişikliği yaptıktan sonra programı yeniden
+  çalıştır.", "Klasörde `__pycache__` varsa onu da silebilirsin.") or
+  nothing at all (24 rules).
+- **Now:** a rule may have `defter_ipucu`, one plain step that fits any
+  error of its kind, and the notebook shows it. The rule check requires
+  it whenever the first step has a placeholder, so new rules cannot
+  miss it (docs/KURAL-YAZMA.md). The error card itself is unchanged.
+- **Not changed yet:** "Neden oldu?" still shows the rule's `neden` with
+  "…" where a name was; a later round may give it the same treatment.

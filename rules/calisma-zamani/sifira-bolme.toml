@@ -6,6 +6,7 @@ priority = 10
 message_regex = ".*"
 detector = "sifir_bolen"
 title = "Sıfıra bölünemez"
+defter_ipucu = "Bölmeden önce bölenin 0 olmadığını kontrol et: `if bolen != 0:`."
 ne_oldu = "{satir}. satırda bir sayıyı `{bolen}` ile böldün ama `{bolen}` değeri 0."
 neden = "Matematikte olduğu gibi Python'da da bir sayı 0'a bölünemez."
 ne_yapmali = [

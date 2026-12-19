@@ -6,6 +6,7 @@ priority = 10
 message_regex = "unmatched '(?P<kapali>[)\\]}])'"
 title = "Fazladan bir '{kapali}' var"
 defter = "Fazladan bir kapanan parantez var"
+defter_ipucu = "Bir satırdaki parantezleri say; kapananlar açılanlardan fazla olmamalı."
 ne_oldu = "{satir}. satırda bir `{kapali}` kapattın ama onunla eşleşen bir açılış yok."
 neden = "Kapanan her parantezin önce açılmış olması gerekir. Burada bir tane fazla kapanmış."
 ne_yapmali = ["Parantezleri say ve fazla olan `{kapali}` işaretini sil."]

@@ -224,3 +224,4 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 - [ ] 1'den n'ye toplam örneğinde ☰ → Resim ya da PDF olarak kaydet: Başlık kutusunda "toplam-1-n" yazmalı, sonunda ".py" olmamalı.
 - [ ] Bir programda kaydetmeden bir şey yaz ve Kodevi'yi Görev Yöneticisi'nden kapat; yeniden aç: pencerede "Son hâlleri sil" düğmesi ve "dosyaların kaydedilmiş hâli kalır" cümlesi olmalı. "Sonra karar ver"e basıp Kodevi'yi yeniden açınca aynı soru gelmeli.
 - [ ] Yeni bir sürüm çıktığında bir programa bir şey yaz ve hemen "Yeniden başlat ve güncelle"ye bas: Kodevi yeni sürümle açılmalı, "düzgün kapanmadı" penceresi çıkmamalı ve yazdığın programda durmalı.
+- [ ] `print(toplam)` yazıp çalıştır, sonra Hatalarım'ı aç ve "Bir ad henüz tanımlanmadı"ya bas: "Ne yapabilirsin?" altında "Değişkeni kullandığın satırdan önce ona bir değer ver" yazmalı.

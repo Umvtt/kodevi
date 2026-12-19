@@ -7,6 +7,7 @@ message_regex = "name '(?P<ad>[^']+)' is not defined.*"
 detector = "buyuk_harf"
 title = "'{ad}' değil, '{oneri}'"
 defter = "Büyük ve küçük harf karıştı"
+defter_ipucu = "Python büyük ve küçük harfi ayırır: `print` ile `Print` farklıdır. Adı her yerde aynı yaz."
 ne_oldu = "{satir}. satırda '{ad}' yazdın. Tanımlı olan ad '{oneri}': aradaki tek fark büyük ve küçük harfler."
 neden = "Python büyük ve küçük harfi ayırır: `Print` ile `print`, `Toplam` ile `toplam` ayrı adlardır."
 ne_yapmali = ["{satir}. satırda '{ad}' yerine '{oneri}' yaz."]

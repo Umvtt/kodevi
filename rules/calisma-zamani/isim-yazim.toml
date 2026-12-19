@@ -7,6 +7,7 @@ message_regex = "name '(?P<ad>[^']+)' is not defined.*"
 detector = "benzer_isim"
 title = "'{ad}' diye bir şey bulamadım"
 defter = "Bir ad yanlış yazılmış"
+defter_ipucu = "Adı, ona ilk değer verdiğin satırdaki gibi harfi harfine aynı yaz."
 ne_oldu = "{satir}. satırda '{ad}' adını kullandın ama bu ad tanımlı değil."
 neden = "Büyük olasılıkla yazım hatası: buna çok benzeyen '{oneri}' adı var."
 ne_yapmali = ["Bunu mu demek istedin: '{oneri}'? {satir}. satırda yazımı düzelt."]

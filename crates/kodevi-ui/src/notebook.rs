@@ -255,9 +255,9 @@ pub fn lesson(rule: &str) -> Option<Lesson> {
         title: rule.defter.clone().unwrap_or_else(|| title(&rule.title)),
         neden: without_placeholders(&rule.neden),
         tip: rule
-            .ne_yapmali
-            .iter()
-            .find(|step| !has_placeholders(step))
+            .defter_ipucu
+            .as_ref()
+            .or_else(|| rule.ne_yapmali.iter().find(|step| !has_placeholders(step)))
             .cloned(),
         example,
     })

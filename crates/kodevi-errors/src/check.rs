@@ -93,6 +93,21 @@ fn check_rule(compiled: &Compiled) -> Vec<String> {
         }
         _ => {}
     }
+    // The notebook's "Ne yapabilirsin?" is the first step; when that one
+    // needs the real error, `defter_ipucu` says it in plain words (D-131).
+    let first_needs_error = rule
+        .ne_yapmali
+        .first()
+        .is_some_and(|step| !rule::placeholders(step).is_empty());
+    match &rule.defter_ipucu {
+        Some(tip) if tip.trim().is_empty() || !rule::placeholders(tip).is_empty() => {
+            problems.push("defter_ipucu must be plain words, with no {placeholder}".into());
+        }
+        None if first_needs_error => {
+            problems.push("a first step with a {placeholder} needs a defter_ipucu".into());
+        }
+        _ => {}
+    }
     if rule.ne_yapmali.is_empty() || rule.ne_yapmali.iter().any(|s| s.trim().is_empty()) {
         problems.push("ne_yapmali needs at least one step, none empty".into());
     }

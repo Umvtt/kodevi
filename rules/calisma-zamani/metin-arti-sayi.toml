@@ -5,6 +5,7 @@ exception = "TypeError"
 priority = 5
 message_regex = "can only concatenate str \\(not \"(?P<tur>int|float)\"\\) to str"
 title = "Metin ile sayı birleştirilemez"
+defter_ipucu = "Sayıyı bir yazıyla birleştirmeden önce `str(...)` ile metne çevir ya da `print` içinde virgülle ayır."
 ne_oldu = "{satir}. satırda bir metne `+` ile bir sayı (`{tur}`) eklemeye çalıştın."
 neden = "Python metin (`str`) ile sayıyı kendiliğinden birleştirmez; önce sayıyı metne çevirmen gerekir."
 ne_yapmali = [

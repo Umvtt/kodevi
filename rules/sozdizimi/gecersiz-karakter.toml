@@ -6,6 +6,7 @@ priority = 10
 message_regex = "invalid character '(?P<karakter>.)' \\(U\\+[0-9A-Fa-f]+\\)"
 title = "{karakter} işareti kodda kullanılamaz"
 defter = "Kodda kullanılamayan bir işaret var"
+defter_ipucu = "Kodda klavyedeki işaretleri kullan, örneğin `×` yerine `*`."
 ne_oldu = "{satir}. satırda `{karakter}` işareti var. Python bu işareti kodun parçası olarak tanımıyor."
 neden = "Kodda yalnızca harfler, rakamlar ve klavyedeki işaretler (`+ - * / = ( ) : , ' \"`) kullanılır. Özel işaretler yalnızca tırnak içindeki metinde olabilir."
 ne_yapmali = ["`{karakter}` işaretini sil ya da yerine klavyedeki karşılığını yaz (ör. `×` yerine `*`)."]

@@ -2,6 +2,9 @@
 
 ## Yayımlanmadı
 
+- **Hata Defteri:** "Ne yapabilirsin?" artık her hata türü için asıl
+  çözümü söylüyor; önceden bazılarında yan bir not ya da hiçbir şey
+  yoktu.
 - **Güncelleme:** "Yeniden başlat ve güncelle" önce programları kaydediyor,
   böylece yeni sürüm "düzgün kapanmadı" penceresiyle açılmıyor. Ayarlar
   hazır olan sürümün numarasını söylüyor.

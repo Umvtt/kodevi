@@ -6,6 +6,7 @@ priority = 10
 message_regex = "'(?P<acik>[(\\[{])' was never closed"
 title = "Açılan '{acik}' kapanmamış"
 defter = "Açılan bir parantez kapanmamış"
+defter_ipucu = "Açtığın her parantezi kapat: `(` için `)`, `[` için `]`."
 ne_oldu = "{satir}. satırda bir `{acik}` açtın ama kapatmadın."
 neden = "Açılan her parantez kapanmalı. İç içe parantezlerde biri kolayca unutulur."
 ne_yapmali = [

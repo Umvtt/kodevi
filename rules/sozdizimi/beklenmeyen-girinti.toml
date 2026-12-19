@@ -5,6 +5,7 @@ exception = "IndentationError"
 priority = 10
 message_regex = "unexpected indent"
 title = "{satir}. satır gereksiz yere içeride"
+defter_ipucu = "Bir bloğun içinde olmayan satırı, üstündeki satırla aynı hizaya getir."
 ne_oldu = "{satir}. satır boşlukla başlıyor ama üstünde onu içine alan bir blok yok."
 neden = "Bir satır yalnızca `:` ile biten bir satırın altındaysa içeriden başlar. Diğer satırlar en solda olmalı."
 ne_yapmali = ["{satir}. satırın başındaki boşlukları sil, üstündeki satırla aynı hizaya getir."]

@@ -6,6 +6,7 @@ priority = 20
 message_regex = "(?:could not convert string to float|invalid literal for int\\(\\) with base 10): (?P<deger>.+)"
 detector = "virgullu_sayi"
 title = "Ondalık sayıda virgül yerine nokta kullan"
+defter_ipucu = "Python'da ondalık sayılar noktayla yazılır: `3,5` değil `3.5`."
 ne_oldu = "{satir}. satırda {deger} değerini sayıya çevirmeye çalıştın."
 neden = "Türkçede ondalık sayılar virgülle yazılır ama Python nokta bekler: {duzgun}"
 ne_yapmali = [

@@ -5,6 +5,7 @@ exception = "AttributeError"
 priority = 20
 message_regex = "'(?P<tur>list|str|dict|tuple|set)' object has no attribute '(?P<ad>len|length|lenght|lengh|lenth|size|uzunluk)'"
 title = "Uzunluk için len(...) kullan"
+defter_ipucu = "Bir metnin ya da listenin uzunluğu için `len(x)` yaz."
 ne_oldu = "{satir}. satırda `{tur}` türündeki bir değerin uzunluğunu `.{ad}` ile almaya çalıştın."
 neden = "Python'da uzunluk bir metot değildir. Liste, metin ya da sözlüğün uzunluğunu `len(...)` fonksiyonu verir."
 ne_yapmali = ["`x.{ad}()` yerine `len(x)` yaz."]

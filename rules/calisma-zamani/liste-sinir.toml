@@ -7,6 +7,7 @@ message_regex = "(?:list|tuple|string|range object) index out of range"
 detector = "liste_sinir"
 title = "'{liste}' içinde {istenen} numaralı eleman yok"
 defter = "Listede olmayan bir numara istendi"
+defter_ipucu = "Bir listenin numaraları 0'dan başlar ve eleman sayısının bir eksiğinde biter."
 ne_oldu = "{satir}. satırda `{liste}` içinden {istenen} numaralı elemanı istedin ama `{liste}` içinde {uzunluk} eleman var."
 neden = "Sayma 0'dan başlar: {uzunluk} elemanlı bir listede numaralar 0 ile {son} arasındadır. Son eleman `{liste}[{son}]` ya da `{liste}[-1]`."
 ne_yapmali = [

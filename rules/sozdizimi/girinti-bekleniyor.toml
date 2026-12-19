@@ -5,6 +5,7 @@ exception = "IndentationError"
 priority = 10
 message_regex = "expected an indented block after .+ on line (?P<ust>\\d+)"
 title = "{ust}. satırın altı içeride olmalı"
+defter_ipucu = "`:` ile biten bir satırın altındaki satırları 4 boşluk içeriden başlat."
 ne_oldu = "{ust}. satır `:` ile bitiyor, yani bir blok başlatıyor. Ama {satir}. satır içeride değil."
 neden = "`:` ile biten satırın altındaki satırlar içeriden (genellikle 4 boşluk) başlar. Python bloğun hangi satırlardan oluştuğunu girintiden anlar."
 ne_yapmali = [
