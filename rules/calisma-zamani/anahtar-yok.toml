@@ -15,4 +15,6 @@ ne_yapmali = [
     "Anahtar olmayabilirse `{sozluk}.get(anahtar)` kullan; anahtar yoksa `None` döner.",
     "Ya da önce kontrol et: `if anahtar in {sozluk}:`.",
 ]
+yanlis = "notlar = {\"ali\": 90}\nprint(notlar[\"Ali\"])"
+dogru = "notlar = {\"ali\": 90}\nprint(notlar[\"ali\"])"
 ornek = "notlar = {'ali': 90}\nprint(notlar['ayse'])\n"

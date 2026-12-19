@@ -2,6 +2,9 @@
 
 ## Yayımlanmadı
 
+- **Hata Defteri:** En sık görülen sekiz hata türü (tanımlanmamış ad,
+  sayıya çevrilemeyen metin, boş liste, sözlükte olmayan anahtar gibi)
+  artık kısa bir "Yanlış" ve "Doğru" örneği gösteriyor; hata kartında da.
 - **Adım adım:** Bir metnin uzunluğu artık "karakter" olarak yazıyor,
   range "sayı aralığı" olarak görünüyor; uzun bir listeye eleman
   eklenince liste "yeni değer" olarak işaretleniyor.

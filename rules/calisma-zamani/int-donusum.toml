@@ -12,4 +12,6 @@ ne_yapmali = [
     "Ondalık bir sayıysa `float(...)` kullan.",
     "Girdiyi kontrol etmek için: `if metin.isdigit():`.",
 ]
+yanlis = "yas = int(\"on iki\")"
+dogru = "yas = int(\"12\")"
 ornek = "int('on beş')\n"

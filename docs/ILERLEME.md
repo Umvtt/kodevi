@@ -4571,3 +4571,41 @@ same hard rules and conventions.
      through a program with a text and a long list.
   2. Next round: read the Hatalarım notebook as a student after a few
      different errors, and fix what is unclear.
+
+## Round 82
+
+Started on the owner's standing word (2026-12-19). Built from the round
+81 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [x] Read the Hata Defteri after a few different errors, as a student.
+      The list, the weekly line, the "Neden oldu?" and "Ne
+      yapabilirsin?" parts read clearly.
+- [x] The most common errors (a name not yet given a value, a text that
+      is not a number, an empty input, an empty list, a missing key, a
+      value not in a list) had no "Yanlış" and "Doğru" example, so the
+      notebook had nothing concrete to look back at. Eight rules now
+      have a short pair; the error card shows it too (D-137).
+- [x] A new corpus test runs each of those eight pairs with real Python:
+      "Yanlış" must give that very card, and "Doğru" must run.
+
+### Not tested (round 82)
+
+- Checked with the real Python 3.13 here, not with the bundled Python
+  on Windows.
+- The other rules' examples show only the key lines, so they are not
+  run by the new test.
+
+### Round 82 summary
+
+- **What changed:** eight rules have a wrong-and-right example.
+- **Simplicity check:** no new button or setting; the error card grows
+  by the two example boxes, below the steps, as on other cards.
+- **What was removed:** nothing.
+- **Not tested:** see above.
+- **Questions:** none.
+- **Next steps:**
+  1. Owner: hand-test on Windows from docs/TEST-LISTESI.md: write
+     `print(sonuc)` and run it, then open the entry in Hatalarım.
+  2. Next round: read the flowchart editor's add (+) menu as a student
+     who has never seen a flowchart, and fix what is unclear.

@@ -13,4 +13,6 @@ ne_yapmali = [
     "Bir metin yazmak istediysen tırnak içine al: `\"{ad}\"`.",
     "Değişkeni bir fonksiyonun içinde oluşturduysan, dışarıdan görünmez: sonucu `return` ile döndür.",
 ]
+yanlis = "print(toplam)\ntoplam = 10"
+dogru = "toplam = 10\nprint(toplam)"
 ornek = "print(sonuc)\n"

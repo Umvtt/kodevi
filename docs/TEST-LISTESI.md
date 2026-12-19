@@ -230,3 +230,4 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 - [ ] Not hesaplama örneğini çalıştır ve ilk soruda hiçbir şey yazmadan Enter'a bas: "Boş bir metin sayıya çevrilemez" kartı çıkmalı. Faktöriyel örneğinde -3 yaz: "Negatif sayıların faktöriyeli yoktur." yazmalı.
 - [ ] "Selam ver" alıştırmasında çıktıyı küçük harfle yaz ve Kontrol et: mesaj "yalnızca büyük ve küçük harfler farklı" demeli. Sonra print("Merhaba,", ad, "!") yaz: altında print'in boşluğunu anlatan gri bir satır çıkmalı.
 - [ ] `ad = "Deniz"` ve `sayilar = list(range(12))` yazıp ardından `sayilar.append(99)` ekle, Adım adım ile ilerle: ad "metin, 5 karakter" demeli; append satırından sonra sayilar "yeni değer" olarak işaretlenmeli.
+- [ ] `print(sonuc)` yazıp çalıştır: kartın altında "Yanlış" ve "Doğru" örnekleri olmalı. Sonra Hatalarım'ı aç ve "Bir ad henüz tanımlanmadı"ya bas: aynı örnekler orada da görünmeli.

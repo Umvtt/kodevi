@@ -162,3 +162,53 @@ fn every_fix_removes_its_error() {
     assert!(fixed >= 40, "only {fixed} programs got a fix");
     assert!(problems.is_empty(), "{problems:#?}");
 }
+
+/// These rules' "Yanlış" and "Doğru" examples are whole programs: the
+/// first shows that very error and the second runs (D-137). Most other
+/// examples show only the key lines, so they are not run.
+#[test]
+fn whole_program_examples_show_their_error_and_its_fix() {
+    const WHOLE: [&str; 8] = [
+        "calisma-zamani/isim-tanimsiz",
+        "calisma-zamani/int-donusum",
+        "calisma-zamani/int-donusum-bos",
+        "calisma-zamani/float-donusum",
+        "calisma-zamani/float-donusum-bos",
+        "calisma-zamani/liste-bos",
+        "calisma-zamani/anahtar-yok",
+        "calisma-zamani/listede-yok-bul",
+    ];
+    let python = python();
+    let (rules, _) = kodevi_errors::rule::all();
+    let mut problems = Vec::new();
+    for id in WHOLE {
+        let rule = &rules.iter().find(|r| r.rule.id == id).unwrap().rule;
+        let (Some(wrong), Some(right)) = (&rule.yanlis, &rule.dogru) else {
+            problems.push(format!("{id}: no yanlis and dogru"));
+            continue;
+        };
+        let folder = work(&format!("ornek-{}", id.replace('/', "-")));
+        let wrong = format!("{wrong}\n");
+        match check::run_program(&python, &folder, &wrong, &BTreeMap::new(), &[]) {
+            Ok(Some(error)) => {
+                let card = kodevi_errors::explain(&error, Some(&folder), Some(&wrong));
+                if card.rule != id {
+                    problems.push(format!("{id}: yanlis gets {}", card.rule));
+                }
+            }
+            Ok(None) => problems.push(format!("{id}: yanlis runs without an error")),
+            Err(e) => problems.push(format!("{id}: could not run: {e}")),
+        }
+        let right = format!("{right}\n");
+        match check::run_program(&python, &folder, &right, &BTreeMap::new(), &[]) {
+            Ok(None) => {}
+            Ok(Some(error)) => problems.push(format!(
+                "{id}: dogru stops with {}: {}",
+                error.kind, error.message
+            )),
+            Err(e) => problems.push(format!("{id}: could not run: {e}")),
+        }
+        let _ = std::fs::remove_dir_all(&folder);
+    }
+    assert!(problems.is_empty(), "{}", problems.join("\n"));
+}

@@ -11,4 +11,6 @@ ne_yapmali = [
     "Programı yeniden çalıştır ve sorulduğunda bir sayı yaz.",
     "Girdiyi çevirmeden önce boş olup olmadığını kontrol edebilirsin: `if metin != \"\":`.",
 ]
+yanlis = "yas = int(\"\")"
+dogru = "metin = \"12\"\nif metin != \"\":\n    yas = int(metin)"
 ornek = "int('')\n"

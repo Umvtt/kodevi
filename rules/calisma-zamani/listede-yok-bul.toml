@@ -11,4 +11,6 @@ ne_yapmali = [
     "Önce kontrol et: `if deger in liste:`.",
     "Büyük-küçük harfe ve boşluklara dikkat et: `\"Ali\"` ile `\"ali \"` farklıdır.",
 ]
+yanlis = "meyveler = [\"elma\", \"armut\"]\nprint(meyveler.index(\"muz\"))"
+dogru = "meyveler = [\"elma\", \"armut\"]\nif \"muz\" in meyveler:\n    print(meyveler.index(\"muz\"))"
 ornek = "meyveler = ['elma', 'armut']\nprint(meyveler.index('muz'))\n"

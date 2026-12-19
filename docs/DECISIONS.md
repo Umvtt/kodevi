@@ -2563,3 +2563,17 @@ later starts read the fonts from Windows' memory in about 10 ms.
   "· yeni değer" wraps as one piece. The same line is used on the error
   card's variable list.
 - **How kept:** unit tests for the type words and the changed names.
+
+## D-137 Wrong-and-right examples for the most common errors (2026-12-19)
+
+- **Found while reading Hata Defteri as a student:** an entry shows why
+  the error happens and one thing to do, and a wrong-and-right pair when
+  the rule has one. The errors a beginner meets most often had none:
+  `isim-tanimsiz`, `int-donusum`, `int-donusum-bos`, `float-donusum`,
+  `float-donusum-bos`, `liste-bos`, `anahtar-yok` and `listede-yok-bul`.
+- **Now:** each of the eight has a short `yanlis` and `dogru`, written
+  as whole programs that need no input. They show in the notebook entry
+  and on the error card, like the other rules' examples.
+- **How kept:** a corpus test runs each pair with real Python: "Yanlış"
+  must get that same rule's card and "Doğru" must run without an error.
+  Other rules' examples show only the key lines and are not run.

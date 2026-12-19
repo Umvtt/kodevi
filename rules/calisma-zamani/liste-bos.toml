@@ -15,4 +15,6 @@ ne_yapmali = [
     "Elemanları gerçekten eklediğinden emin ol (`{liste}.append(...)`).",
     "Eleman almadan önce boş olup olmadığını kontrol et: `if {liste}:`.",
 ]
+yanlis = "notlar = []\nprint(notlar[0])"
+dogru = "notlar = []\nif len(notlar) > 0:\n    print(notlar[0])"
 ornek = "notlar = []\nprint(notlar[0])\n"

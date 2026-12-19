@@ -8,4 +8,6 @@ defter = "Bir metin ondalıklı sayıya çevrilemedi"
 ne_oldu = "{satir}. satırda {deger} metnini `float(...)` ile sayıya çevirmeye çalıştın."
 neden = "Metinde sayı olmayan karakterler var (harf ya da boşluk gibi)."
 ne_yapmali = ["Girilen değer bir sayı olmalı: programı yeniden çalıştır ve rakamla yaz, örneğin `90` ya da `3.5`."]
+yanlis = "boy = float(\"bir buçuk\")"
+dogru = "boy = float(\"1.5\")"
 ornek = "float('üç')\n"
