@@ -660,7 +660,7 @@ print("Bravo!")'''
 [iz]
 adim = "Adım"
 satir = "Satır"
-ozet = "{adim} adım. Yeni değerler renkli."
+ozet = "{adim} adım. Tablodaki her sıra, o satır çalışmadan hemen önceki değerleri gösterir; yeni olanlar renkli."
 eski-gizli = "İlk {sayi} adım yer kalmadığı için gösterilmiyor."
 kopyala = "Kopyala"
 kopyalandi = "İz tablosu kopyalandı. Bir tabloya ya da belgeye yapıştırabilirsin."

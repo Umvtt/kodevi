@@ -217,3 +217,4 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 - [ ] Bir program açıkken ☰ menüsünü aç: Python Rehberi'nin altında Alıştırmalar olmalı ve basınca alıştırma kartı açılmalı. Kodevi hakkında'nın yanında "i" simgesi olmalı.
 - [ ] Hızlı dene'de `x = 5` yaz ve Enter'a bas: altında "'x' yalnızca bu satırda vardı" notu ve `x = 5; x` satırı çıkmalı. O satıra basıp Enter'a basınca 5 yazmalı.
 - [ ] Faktöriyel örneğini Kod görünümünde Adım adım ile başlat: sağdaki kartta "Şimdi çalışacak:" ve renkli satırın kodu yazmalı; Sonraki adım'a basınca ikisi birlikte değişmeli.
+- [ ] 1'den n'ye toplam örneğini Adım adım ile başlat, birkaç adım ilerle ve Tabloyu göster'e bas: tablonun üstünde "o satır çalışmadan hemen önceki değerleri gösterir" yazmalı.

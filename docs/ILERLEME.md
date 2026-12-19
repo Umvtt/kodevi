@@ -4137,3 +4137,33 @@ same hard rules and conventions.
      factorial example in Kod mode.
   2. Next round: read the iz tablosu (Tabloyu göster) as a student: do
      its columns and rows say what changed at each step?
+
+## Round 69
+
+Started on the owner's standing word (2026-12-19). Built from the round
+68 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [x] Read the iz tablosu as a student. The columns (Adım, Satır, the
+      variables) and the coloured new values are clear.
+- [x] Nothing said that a row's values are from before its line runs,
+      so `toplam = toplam + i` with toplam 0 looked wrong. The line above
+      the table now says it (D-124).
+
+### Not tested (round 69)
+
+- Seen in the `iz-tablosu` picture only.
+
+### Round 69 summary
+
+- **What changed:** one sentence above the iz tablosu.
+- **Simplicity check:** nothing added to the table.
+- **What was removed:** nothing.
+- **Not tested:** see above.
+- **Questions:** none.
+- **Next steps:**
+  1. Owner: hand-test on Windows from docs/TEST-LISTESI.md: open the iz
+     tablosu while stepping.
+  2. Next round: read the "Son çalışan sürüme dön" (go back to the last
+     version that ran) dialog as a student: is it clear what it restores
+     and that nothing is lost?

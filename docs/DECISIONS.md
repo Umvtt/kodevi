@@ -2360,3 +2360,15 @@ later starts read the fonts from Windows' memory in about 10 ms.
   and `sonuc = 6` could not tell whether that line had run already.
 - **Now:** when no symbol is known, the card shows the line itself,
   without its indentation. Akış mode is unchanged.
+
+## D-124 The iz tablosu says its values are from before the line runs (2026-12-19)
+
+- **What:** each row of the iz tablosu holds the values at the moment the
+  program stops before that row's line. In the 1'den n'ye toplam example,
+  step 4 at line 7 (`toplam = toplam + i`) shows toplam 0, and the new 1
+  appears only on step 5. Nothing said this, so a student could read the
+  row as "line 7 left toplam at 0".
+- **Now:** the line above the table says "Tablodaki her sıra, o satır
+  çalışmadan hemen önceki değerleri gösterir; yeni olanlar renkli." The
+  table itself is unchanged, so it still matches the step card, which
+  shows the same moment.

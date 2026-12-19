@@ -2,6 +2,8 @@
 
 ## Yayımlanmadı
 
+- **İz tablosu:** Tablonun üstünde, her sıranın o satır çalışmadan
+  önceki değerleri gösterdiği yazıyor.
 - **Adım adım:** Kod görünümünde de kart "Şimdi çalışacak:" ile sıradaki
   satırı gösteriyor; renkli satırın henüz çalışmadığı anlaşılıyor.
 - **Hızlı dene:** `x = 5` gibi tek bir atamanın altında, değişkenin sonraki
