@@ -315,6 +315,22 @@ pub fn delete(path: &Path, bin: &Path) -> std::io::Result<PathBuf> {
     Ok(target)
 }
 
+/// Moves a deleted program back from the bin, unless a file with its
+/// name was made meanwhile (D-144).
+pub fn restore(from: &Path, to: &Path) -> std::io::Result<()> {
+    if to.exists() {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::AlreadyExists,
+            kodevi_i18n::t!("baslangic.ayni-ad").to_string(),
+        ));
+    }
+    if std::fs::rename(from, to).is_err() {
+        std::fs::copy(from, to)?;
+        std::fs::remove_file(from)?;
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

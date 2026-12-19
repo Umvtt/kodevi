@@ -2,6 +2,8 @@
 
 ## Yayımlanmadı
 
+- **Programlarım:** Bir program silindikten sonra çıkan notta "Geri al"
+  düğmesi var; program eski yerine geri gelir.
 - **Ayarlar:** Yazı boyutu düğmeleri en küçük ve en büyük boyutta
   kapanıyor; boyut değiştiyse "İlk boyutuna dön (Ctrl+0)" bağlantısı
   çıkıyor.

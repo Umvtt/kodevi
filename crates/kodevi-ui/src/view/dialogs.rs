@@ -407,34 +407,40 @@ pub fn notice(app: &Kodevi) -> Option<Element<'_, Message>> {
     } else {
         (Icon::CircleCheck, color(p.info))
     };
-    let card = container(
-        row![
-            icon(glyph, m.icon_small + 2.0, tint),
-            text(notice.text.as_str())
-                .size(m.ui_font_size)
-                .line_height(m.ui_line_height)
-                .width(Fill),
-            tooltip(
-                button(
-                    container(icon(Icon::Close, m.icon_small, color(p.muted_text))).center(Fill),
-                )
-                .width(Length::Fixed(super::chrome::TARGET))
-                .height(Length::Fixed(super::chrome::TARGET))
-                .padding(0)
-                .style(style::icon_button(app.theme))
-                .on_press(Message::DismissNotice),
-                container(text(t!("bildirim.kapat")).size(m.ui_font_size))
-                    .padding([m.space(1), m.space(2)])
-                    .style(style::floating(app.theme)),
-                tooltip::Position::Top,
-            ),
-        ]
-        .spacing(m.space(3))
-        .align_y(Alignment::Start),
+    let mut line: iced::widget::Row<'_, Message> = row![
+        icon(glyph, m.icon_small + 2.0, tint),
+        text(notice.text.as_str())
+            .size(m.ui_font_size)
+            .line_height(m.ui_line_height)
+            .width(Fill),
+    ]
+    .spacing(m.space(3))
+    .align_y(Alignment::Start);
+    // A deleted program can come back from here (D-144).
+    if notice.undo {
+        line = line.push(
+            super::chrome::text_button(app, t!("baslangic.geri-al"), ButtonKind::Secondary)
+                .on_press(Message::UndoDelete),
+        );
+    }
+    let close: Element<'_, Message> = tooltip(
+        button(container(icon(Icon::Close, m.icon_small, color(p.muted_text))).center(Fill))
+            .width(Length::Fixed(super::chrome::TARGET))
+            .height(Length::Fixed(super::chrome::TARGET))
+            .padding(0)
+            .style(style::icon_button(app.theme))
+            .on_press(Message::DismissNotice),
+        container(text(t!("bildirim.kapat")).size(m.ui_font_size))
+            .padding([m.space(1), m.space(2)])
+            .style(style::floating(app.theme)),
+        tooltip::Position::Top,
     )
-    .padding(m.space(4))
-    .width(Length::Fixed(NOTICE_WIDTH))
-    .style(style::floating(app.theme));
+    .into();
+    line = line.push(close);
+    let card = container(line)
+        .padding(m.space(4))
+        .width(Length::Fixed(NOTICE_WIDTH))
+        .style(style::floating(app.theme));
     Some(
         container(card)
             .width(Fill)

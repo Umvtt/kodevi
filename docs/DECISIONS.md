@@ -2679,3 +2679,16 @@ later starts read the fonts from Windows' memory in about 10 ms.
   (Ctrl+0)" link under the size row sets it back.
 - **Cost:** with the link shown, the page is one line taller at 125%
   and scrolls to "Kodevi'yi kaldır" (it fits without the link, D-083).
+
+## D-144 A deleted program can be brought back with "Geri al" (2026-12-19)
+
+- **Found while deleting a program as a student:** a deleted program
+  moves to `silinen-programlar` in Kodevi's data folder (D-078), so it is
+  not lost, but a student cannot find that folder and the note only said
+  "… silindi.".
+- **Now:** the note after a delete has a "Geri al" button. It moves the
+  file back to where it was, unless a file with that name was made
+  meanwhile, and the list refreshes. The delete question says the note
+  will offer this.
+- **How kept:** the Programlarım simulator test deletes a program, then
+  presses Geri al and checks the file and the list.

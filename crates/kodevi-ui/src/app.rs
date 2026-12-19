@@ -150,6 +150,8 @@ pub enum UpdateState {
 pub struct Notice {
     pub text: String,
     pub error: bool,
+    /// Shows "Geri al" for the program just deleted (D-144).
+    pub undo: bool,
 }
 
 /// A question that must be answered before Kodevi goes on.
@@ -454,6 +456,9 @@ pub struct Kodevi {
     pub(crate) home_rename: Option<(PathBuf, String)>,
     /// The program [`Confirm::DeleteProgram`] asks about.
     pub(crate) home_delete: Option<PathBuf>,
+    /// The program deleted last: where it went in the bin and where it
+    /// came from, for "Geri al" (D-144).
+    pub(crate) deleted: Option<(PathBuf, PathBuf)>,
     /// Bumped by every run, so events from an older run are ignored.
     run_generation: u64,
     /// Run this document once its save succeeds (Çalıştır saves first).
@@ -768,6 +773,8 @@ pub enum Message {
     RecoverRestore,
     RecoverDiscard,
     DismissNotice,
+    /// "Geri al" on the notice of a deleted program.
+    UndoDelete,
     /// Esc: closes the question box, or else the find bar.
     Escape,
     /// Ctrl+F (false) or Ctrl+H (true).
@@ -1139,6 +1146,7 @@ impl Kodevi {
             home: Vec::new(),
             home_rename: None,
             home_delete: None,
+            deleted: None,
             risk_ok: HashSet::new(),
             risk_tips: true,
             can_uninstall: false,
@@ -1952,9 +1960,13 @@ impl Kodevi {
         };
         let name = crate::programs::stem(&files::display_name(&path));
         match crate::programs::delete(&path, &bin) {
-            Ok(_) => {
+            Ok(target) => {
                 self.recent.retain(|p| *p != path);
-                self.notice = Some(Notice::info(t!("baslangic.silindi", ad = name)));
+                self.deleted = Some((target, path));
+                self.notice = Some(Notice {
+                    undo: true,
+                    ..Notice::info(t!("baslangic.silindi", ad = name))
+                });
             }
             Err(error) => {
                 self.notice = Some(Notice::error(t!(
@@ -1964,6 +1976,24 @@ impl Kodevi {
                 )));
             }
         }
+        self.refresh_home()
+    }
+
+    /// Puts the program deleted last back where it was (D-144).
+    fn undo_delete(&mut self) -> Task<Message> {
+        self.notice = None;
+        let Some((from, to)) = self.deleted.take() else {
+            return Task::none();
+        };
+        let name = crate::programs::stem(&files::display_name(&to));
+        self.notice = Some(match crate::programs::restore(&from, &to) {
+            Ok(()) => Notice::info(t!("baslangic.geri-geldi", ad = name)),
+            Err(error) => Notice::error(t!(
+                "baslangic.geri-alinamadi",
+                ad = name,
+                hata = error.to_string()
+            )),
+        });
         self.refresh_home()
     }
 
@@ -2525,6 +2555,7 @@ impl Kodevi {
                 self.confirm = None;
             }
             Message::DismissNotice => self.notice = None,
+            Message::UndoDelete => return self.undo_delete(),
             Message::Escape if self.menu => self.menu = false,
             Message::Escape if self.rename.is_some() => self.rename = None,
             Message::Escape if self.home_rename.is_some() => self.home_rename = None,
@@ -4704,6 +4735,7 @@ impl Notice {
         Self {
             text: text.into(),
             error: true,
+            undo: false,
         }
     }
 
@@ -4711,6 +4743,7 @@ impl Notice {
         Self {
             text: text.into(),
             error: false,
+            undo: false,
         }
     }
 }
@@ -6643,6 +6676,21 @@ mod tests {
         assert!(sim.app.document(id).is_none());
         let names: Vec<&str> = sim.app.home.iter().map(|p| p.name.as_str()).collect();
         assert_eq!(names, ["Programım 1"]);
+
+        // "Geri al" on the note puts it back (D-144).
+        assert!(sim.app.notice.as_ref().is_some_and(|n| n.undo));
+        sim.apply(Message::UndoDelete);
+        assert!(folder.join("Tahmin oyunu.kdv").exists());
+        assert!(
+            !root
+                .join(crate::programs::BIN)
+                .join("Tahmin oyunu.kdv")
+                .exists()
+        );
+        assert!(sim.app.notice.as_ref().is_some_and(|n| !n.error && !n.undo));
+        let mut names: Vec<&str> = sim.app.home.iter().map(|p| p.name.as_str()).collect();
+        names.sort_unstable();
+        assert_eq!(names, ["Programım 1", "Tahmin oyunu"]);
         let _ = std::fs::remove_dir_all(root);
     }
 

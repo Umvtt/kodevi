@@ -4831,3 +4831,37 @@ same hard rules and conventions.
      in Ayarlar until it turns off, then press "İlk boyutuna dön".
   2. Next round: read the welcome page's Programlarım cards as a student
      with many programs (names, delete, rename), and fix what is unclear.
+
+## Round 89
+
+Started on the owner's standing word (2026-12-19). Built from the round
+88 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [x] Read Programlarım as a student with several programs, renamed one
+      and deleted one. The cards, the rename box and the taken-name note
+      read clearly.
+- [x] A deleted program moved to a bin inside Kodevi's data folder
+      (D-078), which a student cannot find, so a wrong press had no way
+      back. The "… silindi." note now has a "Geri al" button that puts
+      the program back where it was, and the delete question says so
+      (D-144).
+
+### Not tested (round 89)
+
+- Checked with the Programlarım simulator test (delete, then Geri al)
+  and a 125% picture made from a temporary scene, not in a real window.
+
+### Round 89 summary
+
+- **What changed:** "Geri al" on the note after a delete.
+- **Simplicity check:** no new screen or setting; the button lives on
+  the note that already shows.
+- **What was removed:** nothing.
+- **Not tested:** see above.
+- **Questions:** none.
+- **Next steps:**
+  1. Owner: hand-test on Windows from docs/TEST-LISTESI.md: delete a
+     program from Programlarım, then press Geri al.
+  2. Next round: read the export (Kaydet: PNG, PDF, SVG) dialog as a
+     student who hands in a flowchart, and fix what is unclear.

@@ -773,8 +773,12 @@ hatalarim-bos = "Henüz bir hatan yok. Bir hata çıkınca ne anlama geldiği bu
 yeniden-adlandir = "Adını değiştir"
 sil = "Sil"
 sil-baslik = "Program silinsin mi?"
-sil-soru = "{ad} silinecek ve Programlarım'dan kalkacak."
+sil-soru = "{ad} silinecek ve Programlarım'dan kalkacak. Hemen ardından çıkan notta Geri al ile geri getirebilirsin."
 silindi = "{ad} silindi."
+geri-al = "Geri al"
+geri-geldi = "{ad} geri geldi."
+geri-alinamadi = "{ad} geri alınamadı: {hata}"
+ayni-ad = "aynı adla başka bir program var"
 silinemedi = "{ad} silinemedi: {hata}"
 
 # Değişkenlerin türleri, Python adı yerine.
