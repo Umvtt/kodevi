@@ -2652,3 +2652,17 @@ later starts read the fonts from Windows' memory in about 10 ms.
   en eski satırlar burada gösterilmiyor."
 - **Cost:** a correct program that prints more than a thousand lines
   shows the note until it ends; it is only a note.
+
+## D-142 Adım adım: a condition or a loop's head is "looked at", not "run" (2026-12-19)
+
+- **Found while stepping a loop and an if as a student:** the step card
+  always said "Şimdi çalışacak:". At a Karar, a `while` or a `for` line
+  that reads as if something will be done there, and the student cannot
+  tell what the next press decides.
+- **Now:** at a Karar or a `while` the card says "Şimdi bakılacak koşul:"
+  with "Doğruysa Evet yolundan, değilse Hayır yolundan gidilecek." (in
+  Kod: the indented lines run or are skipped). At a `for` head it says
+  "Şimdi döngünün başı:" with "Değer kaldıysa döngüye girilecek,
+  kalmadıysa döngü bitecek." Other steps keep "Şimdi çalışacak:".
+- **How decided:** in Akış by the symbol's shape, in Kod by the line's
+  first word (`if`, `elif`, `while`, `for`).

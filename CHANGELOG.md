@@ -2,6 +2,9 @@
 
 ## Yayımlanmadı
 
+- **Adım adım:** Bir koşulda ve bir döngünün başında kart artık "Şimdi
+  bakılacak koşul" ya da "Şimdi döngünün başı" diyor ve sonra hangi
+  yoldan gidileceğini bir satırla anlatıyor.
 - **Çıktı:** Durmadan yazan bir program bin satırı geçince, bir döngünün
   bitmiyor olabileceğini söyleyen bir not ve Durdur düğmesi çıkıyor;
   silinen eski satırlar için yazı daha açık.

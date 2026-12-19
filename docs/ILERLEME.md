@@ -4760,3 +4760,37 @@ same hard rules and conventions.
      `while True: print(1)` and look at the bottom of Çıktı.
   2. Next round: read the step-by-step flowchart view (Adım adım in
      Akış) as a student with a loop and an if, and fix what is unclear.
+
+## Round 87
+
+Started on the owner's standing word (2026-12-19). Built from the round
+86 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [x] Stepped through the Faktöriyel loop and an if in the Akış view as
+      a student. The lit shape, the step count and the variables read
+      clearly.
+- [x] At a Karar, a while or a for's head the card said "Şimdi
+      çalışacak:", though nothing runs there: Python only looks at the
+      condition or takes the next value. The card now says "Şimdi
+      bakılacak koşul:" (with which way it goes) or "Şimdi döngünün
+      başı:" (with when the loop ends), in both Akış and Kod (D-142).
+
+### Not tested (round 87)
+
+- Checked with pictures made from a temporary scene at 100% and 125%,
+  not by stepping a real program in a real window.
+
+### Round 87 summary
+
+- **What changed:** the step card's label and one line for conditions
+  and loop heads.
+- **Simplicity check:** no new button or setting.
+- **What was removed:** nothing.
+- **Not tested:** see above.
+- **Questions:** none.
+- **Next steps:**
+  1. Owner: hand-test on Windows from docs/TEST-LISTESI.md: step
+     through Faktöriyel to the for line and to an if.
+  2. Next round: read the Ayarlar page's font size and theme choices as
+     a student on a small screen, and fix what is unclear.

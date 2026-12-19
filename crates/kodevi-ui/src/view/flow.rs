@@ -575,31 +575,45 @@ pub(crate) fn step_card<'a>(
         c = c.push(muted(app, t!("adim.fonksiyonda", ad = step.function.as_str())).width(Fill));
     }
     // What runs next, in the words of the symbols.
-    let next = doc
+    let node = doc
         .flow
         .chart
         .as_ref()
         .and_then(|chart| chart.node_at_line(step.line))
-        .and_then(|(d, n)| doc.flow.chart.as_ref()?.diagrams.get(d)?.nodes.get(n))
+        .and_then(|(d, n)| doc.flow.chart.as_ref()?.diagrams.get(d)?.nodes.get(n));
+    let line = (step.line < doc.editor.len_lines())
+        .then(|| String::from(doc.editor.line(step.line)).trim().to_string())
+        .filter(|line| !line.is_empty());
+    let next = node
         .map(|node| match app.words {
             Words::Turkish => node.turkish.clone(),
             Words::Python => node.python.clone(),
         })
         // Kod mode keeps no chart; the line itself says the same, so the
         // student need not guess whether the lit line ran already (D-123).
-        .or_else(|| {
-            (step.line < doc.editor.len_lines())
-                .then(|| String::from(doc.editor.line(step.line)).trim().to_string())
-                .filter(|line| !line.is_empty())
-        });
+        .or_else(|| line.clone());
     if step.waiting {
         if let Some(next) = next {
-            c = c.push(
-                text(t!("adim.siradaki"))
-                    .size(m.ui_font_size)
-                    .font(fonts::UI_MEDIUM),
-            );
+            // A condition or a loop's head is looked at, not run: say what
+            // happens after it (D-142).
+            let first = line.as_deref().and_then(|l| l.split_whitespace().next());
+            let (label, note) = match (node.map(|n| n.shape), first) {
+                (Some(Shape::Decision), _) => {
+                    (t!("adim.siradaki-kosul"), Some(t!("adim.kosul-akis")))
+                }
+                (None, Some("if" | "elif" | "while")) => {
+                    (t!("adim.siradaki-kosul"), Some(t!("adim.kosul-kod")))
+                }
+                (Some(Shape::Loop), _) | (None, Some("for")) => {
+                    (t!("adim.siradaki-dongu"), Some(t!("adim.dongu-basi")))
+                }
+                _ => (t!("adim.siradaki"), None),
+            };
+            c = c.push(text(label).size(m.ui_font_size).font(fonts::UI_MEDIUM));
             c = c.push(code_box(app, &next));
+            if let Some(note) = note {
+                c = c.push(muted(app, note).width(Fill));
+            }
         }
     } else if app.output.waiting {
         c = c.push(muted(app, t!("adim.girdi-bekliyor")).width(Fill));
