@@ -222,3 +222,4 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 - [ ] F1'e bas ve "çık" yaz: "Kodevi'yi kapat" çıkmalı. Kaydedilmemiş bir değişiklik varken seçince Kodevi sormalı; yoksa kapanmalı.
 - [ ] Asal sayı mı? örneğinde Ctrl+H'ye bas, "sayi" ara: değiştirme satırının altında "3 sonuç farklı yazılmış (örneğin “sayı”)" yazmalı. Aa'ya basınca bu satır kaybolmalı ve sayı 8'e inmeli.
 - [ ] 1'den n'ye toplam örneğinde ☰ → Resim ya da PDF olarak kaydet: Başlık kutusunda "toplam-1-n" yazmalı, sonunda ".py" olmamalı.
+- [ ] Bir programda kaydetmeden bir şey yaz ve Kodevi'yi Görev Yöneticisi'nden kapat; yeniden aç: pencerede "Son hâlleri sil" düğmesi ve "dosyaların kaydedilmiş hâli kalır" cümlesi olmalı. "Sonra karar ver"e basıp Kodevi'yi yeniden açınca aynı soru gelmeli.

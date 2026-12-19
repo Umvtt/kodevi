@@ -2,6 +2,9 @@
 
 ## Yayımlanmadı
 
+- **Kurtarılan çalışma:** Pencere, silmenin yalnızca kurtarılan son
+  hâlleri sildiğini ve "Sonra karar ver"in bir dahaki açılışta yeniden
+  soracağını söylüyor; düğmenin adı "Son hâlleri sil".
 - **Diyagramı kaydet:** Başlık artık programın adıyla, ".py" olmadan
   başlıyor.
 - **Bul ve değiştir:** Bulunanlardan bazıları farklı yazılmışsa (örneğin

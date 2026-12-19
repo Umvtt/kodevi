@@ -314,9 +314,9 @@ gun-once = "{sayi} gün önce"
 
 [kurtarma]
 baslik = "Kaydedilmemiş çalışman kurtarıldı"
-metin = "Kodevi geçen sefer düzgün kapanmadı (elektrik kesilmiş ya da bilgisayar kapanmış olabilir). Kaydedilmemiş {sayi} dosyanın son hâli duruyor: {adlar}."
+metin = "Kodevi geçen sefer düzgün kapanmadı (elektrik kesilmiş ya da bilgisayar kapanmış olabilir). Kaydedilmemiş {sayi} dosyanın son hâli duruyor: {adlar}. Silersen yalnızca bu son hâller gider, dosyaların kaydedilmiş hâli kalır. Sonra karar verirsen bir dahaki açılışta yeniden sorulur."
 geri-getir = "Geri getir"
-sil = "Kopyaları sil"
+sil = "Son hâlleri sil"
 sonra = "Sonra karar ver"
 geri-geldi = "{sayi} program geri geldi."
 

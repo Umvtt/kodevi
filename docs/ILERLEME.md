@@ -4296,3 +4296,34 @@ same hard rules and conventions.
   2. Next round: read the Kurtar (recovered work) window and the
      "Değişiklikler kaydedilsin mi?" question as a student: is it clear
      what each button keeps or drops?
+
+## Round 74
+
+Started on the owner's standing word (2026-12-19). Built from the round
+73 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [x] Read the recovered-work window and the "kaydedilsin mi?" questions
+      as a student. The save questions say what is lost.
+- [x] In the recovered-work window, "Kopyaları sil" could read as
+      deleting the programs, and "Sonra karar ver" did not say what
+      happens. The text now says both; the button is "Son hâlleri sil"
+      (D-129).
+
+### Not tested (round 74)
+
+- Seen in the `kurtar` picture; a real crash and restart on Windows was
+  not tried (it is on TEST-LISTESI).
+
+### Round 74 summary
+
+- **What changed:** two sentences and one button name.
+- **Simplicity check:** same three buttons.
+- **What was removed:** nothing.
+- **Not tested:** see above.
+- **Questions:** none.
+- **Next steps:**
+  1. Owner: hand-test on Windows from docs/TEST-LISTESI.md: close Kodevi
+     from Task Manager with unsaved work and open it again.
+  2. Next round: read the update messages (the corner note and the
+     Ayarlar lines) as a student: is it clear what happens and when?

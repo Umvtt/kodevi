@@ -2428,3 +2428,16 @@ later starts read the fonts from Windows' memory in about 10 ms.
   header boxes and the privacy line, Kaydet…, Kopyala; the code-picture
   messages. Nothing else changed.
 - **How kept:** an app test opens the export form on an example.
+
+## D-129 The recovered-work window says what each button keeps (2026-12-19)
+
+- **What:** after a crash the window offered "Geri getir", "Kopyaları
+  sil" and "Sonra karar ver". A student could fear that "Kopyaları sil"
+  deletes the programs themselves, and nothing said what "Sonra karar
+  ver" does (D-029: the copies stay and are offered again).
+- **Now:** the text adds "Silersen yalnızca bu son hâller gider,
+  dosyaların kaydedilmiş hâli kalır. Sonra karar verirsen bir dahaki
+  açılışta yeniden sorulur.", and the button is "Son hâlleri sil", the
+  words the text already uses. What the buttons do is unchanged.
+- **Also read:** "Değişiklikler kaydedilsin mi?" and "Bazı programlar
+  kaydedilemedi" already say what is lost; unchanged.
