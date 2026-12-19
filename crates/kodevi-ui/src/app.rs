@@ -4988,9 +4988,14 @@ impl Kodevi {
             FlowMessage::ExportOpen => {
                 let title = self.active_document().and_then(|doc| {
                     let (diagram, _) = doc.flow.current()?;
+                    // A homework title reads better without ".py" (D-128).
+                    let name = std::path::Path::new(&doc.name)
+                        .file_stem()
+                        .and_then(|s| s.to_str())
+                        .unwrap_or(&doc.name);
                     Some(match diagram.function {
-                        None => doc.name.clone(),
-                        Some(_) => format!("{} · {}", doc.name, diagram.title),
+                        None => name.to_string(),
+                        Some(_) => format!("{name} · {}", diagram.title),
                     })
                 });
                 let Some(title) = title else {
@@ -7059,6 +7064,18 @@ mod tests {
         assert!(app.confirm.is_none());
     }
 
+    /// The flowchart's homework title is the program's name without ".py"
+    /// (D-128).
+    #[test]
+    fn the_export_title_leaves_out_the_extension() {
+        let mut app = Kodevi::new(ThemeKind::Gece);
+        let _ = app.update(Message::OpenExample(0));
+        let _ = app.update(Message::Flow(FlowMessage::ExportOpen));
+        let title = &app.flow.export.as_ref().expect("export form").header.title;
+        assert!(!title.ends_with(".py"), "{title}");
+        assert_eq!(format!("{title}.py"), app.active_document().unwrap().name);
+    }
+
     /// Replace warns when some matches are written differently (D-127).
     #[test]
     fn replace_names_matches_written_another_way() {
@@ -8134,7 +8151,11 @@ mod tests {
         sim.apply(Message::OpenExample(0));
         sim.apply(Message::Flow(F::ExportOpen));
         let form = sim.app.flow.export.clone().expect("the card opens");
-        assert_eq!(form.header.title, sim.app.documents[0].name);
+        // The program's name without ".py" (D-128).
+        assert_eq!(
+            format!("{}.py", form.header.title),
+            sim.app.documents[0].name
+        );
         assert_eq!(form.header.date.len(), "14.12.2026".len());
         sim.apply(Message::Flow(F::ExportFormat(Format::Pdf)));
         sim.apply(Message::Flow(F::ExportEdit(

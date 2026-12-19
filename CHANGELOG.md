@@ -2,6 +2,8 @@
 
 ## Yayımlanmadı
 
+- **Diyagramı kaydet:** Başlık artık programın adıyla, ".py" olmadan
+  başlıyor.
 - **Bul ve değiştir:** Bulunanlardan bazıları farklı yazılmışsa (örneğin
   "sayi" ararken "sayı"), değiştirme satırının altında kaç tane olduğu ve
   Aa ile yalnızca tam aynısının seçilebileceği yazıyor.

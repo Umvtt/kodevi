@@ -2416,3 +2416,15 @@ later starts read the fonts from Windows' memory in about 10 ms.
 - **Limits:** counted only on fresh matches and up to 1,000 of them, so
   big files do not slow typing.
 - **How kept:** an app test checks the count and that Aa removes it.
+
+## D-128 The flowchart's homework title leaves out ".py" (2026-12-19)
+
+- **What:** "Diyagramı kaydet" filled Başlık with the file name,
+  "toplam-1-n.py", which then sat on top of the printed homework.
+- **Now:** it starts as the name without the extension, "toplam-1-n"
+  (with " · function" for a function's diagram, as before). The student
+  can still change it.
+- **Also read:** the format choice with a line for each, Boyut, the
+  header boxes and the privacy line, Kaydet…, Kopyala; the code-picture
+  messages. Nothing else changed.
+- **How kept:** an app test opens the export form on an example.

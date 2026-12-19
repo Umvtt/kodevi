@@ -4265,3 +4265,34 @@ same hard rules and conventions.
   2. Next round: read the "Kodu resim olarak kaydet" and "Resim ya da
      PDF olarak kaydet" windows as a student: is it clear what is saved
      and where?
+
+## Round 73
+
+Started on the owner's standing word (2026-12-19). Built from the round
+72 next step 2; step 1 is the owner's. No release, version stays 0.1.7,
+same hard rules and conventions.
+
+- [x] Read "Diyagramı kaydet" (Resim, PDF, SVG) and the code-picture
+      messages as a student. Each format says what it is for, and the
+      privacy line says the name is not kept.
+- [x] The homework title started as "toplam-1-n.py". It now starts
+      without ".py" (D-128).
+
+### Not tested (round 73)
+
+- Checked by an app test and the `akis-kaydet` picture; a printed PDF
+  was not looked at.
+
+### Round 73 summary
+
+- **What changed:** the export title's starting text.
+- **Simplicity check:** nothing added.
+- **What was removed:** ".py" from the starting title.
+- **Not tested:** see above.
+- **Questions:** none.
+- **Next steps:**
+  1. Owner: hand-test on Windows from docs/TEST-LISTESI.md: open the
+     flowchart save window on an example.
+  2. Next round: read the Kurtar (recovered work) window and the
+     "Değişiklikler kaydedilsin mi?" question as a student: is it clear
+     what each button keeps or drops?
