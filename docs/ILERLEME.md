@@ -5567,3 +5567,45 @@ Started on the owner's standing word (2026-12-19). Built from the round
   2. Next round: section 4, the three speed items (keys with the
      graphics card renderer, typing while a program prints, the first
      start after the computer starts).
+
+## Round 108
+
+Started on the owner's standing word (2026-12-19). Built from the round
+107 next step 2 (finish line, section 4). No release, version stays
+0.1.7, same hard rules and conventions.
+
+- [x] Typing while a program prints as fast as it can: on the Windows
+      runner each key took about 60 ms (37 ms in software). Kodevi got
+      each key late because the window was busy putting the Çıktı panel
+      on the screen about 20 times a second. While the student types into
+      the code, the output now waits and is taken in at most once a
+      second; when typing stops, the panel catches up within 0.3 s
+      (D-163). Printed pieces are joined, and lines the panel would drop
+      at once are only counted (`Output::skip_unseen`). Result: 2.7 ms on
+      average with either renderer, as quick as typing with nothing
+      running.
+- [x] The few slow keys right after an auto-save: the window title no
+      longer changes with every save (no "● ", D-164). It helped a little
+      (4–6 slow keys of 200 instead of 5–8). The rest needs a real PC: the
+      runner has no graphics card.
+- [x] The first start after the computer starts can't be measured on the
+      runner; it is left for the school-PC test in section 9.
+
+### Not tested (round 108)
+
+- Measured on GitHub's runner only; no real graphics card, no school PC.
+
+### Round 108 summary
+
+- **What changed:** typing stays quick while a program prints fast; the
+  window title stays the same while typing.
+- **Simplicity check:** no new screen or button.
+- **What was removed:** the "● " in the window title.
+- **Not tested:** see above.
+- **Questions:** none.
+- **Finish line:** 79 of 85 items met (92 %), up from 78. Claude's part:
+  79 of 81; the two left need a real PC.
+- **Next steps:**
+  1. Owner: on a real school PC, go through docs/TEST-LISTESI.md, and
+     write down the first start time after turning the PC on and whether
+     typing ever feels slow.

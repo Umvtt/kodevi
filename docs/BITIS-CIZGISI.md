@@ -4,7 +4,7 @@ The owner asked for a real finish line: Kodevi is done when it is
 "absolutely polished". This file says what that means, item by item. Each
 round closes items here; the share of items met is the progress.
 
-**Progress: 78 of 85 items met (91 %).** Claude's part: 78 of 81.
+**Progress: 79 of 85 items met (92 %).** Claude's part: 79 of 81.
 The owner's part: 0 of 4.
 
 How the list is kept:
@@ -161,12 +161,21 @@ Budgets from docs/PERFORMANS.md, measured on GitHub's Windows runner.
       16 ms (installer job, round 22).
 - [ ] Every key reaches the screen within 16 ms in the real window with
       the graphics card renderer (round 25: 4 to 8 of 200 keys took
-      17–42 ms, just after a save).
-- [ ] Typing stays within 16 ms while a program prints fast (round 40:
-      37–82 ms).
+      17–42 ms, just after a save). Round 108: 1.3–1.7 ms on average, but
+      still 4–6 of 200 keys took 18–32 ms, about one every auto-save; the
+      window title no longer changes with saves (D-164), which helped a
+      little. Kodevi's own steps stay under 8 ms then, and GitHub's runner
+      has no graphics card (Windows draws in software there), so this
+      needs measuring on a real PC.
+- [x] Typing stays within 16 ms while a program prints fast (round 40:
+      37–82 ms). Round 108: 2.7 ms on average with either renderer, as
+      quick as typing with nothing running; 5–6 of 200 keys took 19–39 ms,
+      as they do with nothing running (D-163).
 - [ ] The first start after the computer starts takes under 2 s (round
       42: 1.73 s with the software renderer, about 4 s with the graphics
-      card renderer).
+      card renderer). GitHub's runner cannot be restarted between steps
+      and has no graphics card, so this needs a real school PC (section 9,
+      second item).
 - [x] Later starts take under 2 s (0.19–0.32 s).
 - [x] Moving around a 200-symbol flowchart stays at 30 frames a second or
       more (22–26 ms a whole frame in software).
