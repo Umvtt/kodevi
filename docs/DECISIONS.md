@@ -2939,3 +2939,14 @@ later starts read the fonts from Windows' memory in about 10 ms.
   moves once a second instead of 20 times. A question before `input()`
   can come up to a second late if the student is typing in the code at
   that moment.
+
+## D-164 The window title no longer changes with every save (2026-12-19)
+
+- **What:** the title is "program.kdv — Kodevi", without the "● " that
+  marked unsaved work.
+- **Why:** Kodevi saves by itself about every second and a half while the
+  student types, so the title changed twice each time. On the Windows
+  runner, with the graphics card renderer, the few keys over 16 ms all
+  came just after such a save (rounds 24, 25 and 108), and not with the
+  software renderer. The top bar already says "Kaydedildi". Whether this
+  is the whole cause is measured in the installer job.

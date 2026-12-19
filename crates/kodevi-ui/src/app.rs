@@ -4600,12 +4600,10 @@ impl Kodevi {
         match self.active() {
             Tab::Welcome => t!("uygulama.ad").to_string(),
             Tab::Document(_) => match self.active_document() {
-                Some(doc) => format!(
-                    "{}{} — {}",
-                    if doc.is_modified() { "● " } else { "" },
-                    doc.name,
-                    t!("uygulama.ad")
-                ),
+                // No "●" for unsaved work: Kodevi saves by itself, and a
+                // title that changes with every save made the window
+                // stop for keys on the Windows runner (D-164).
+                Some(doc) => format!("{} — {}", doc.name, t!("uygulama.ad")),
                 None => t!("uygulama.ad").to_string(),
             },
         }
@@ -7472,7 +7470,8 @@ mod tests {
         let doc = app.document(id).unwrap();
         assert_eq!(doc.editor.rope().to_string(), "if x:\n    ş");
         assert!(doc.is_modified());
-        assert!(app.title().starts_with("● adsız-2.kdv"));
+        // The title stays the same while typing and saving (D-164).
+        assert_eq!(app.title(), format!("adsız-2.kdv — {}", t!("uygulama.ad")));
     }
 
     #[test]

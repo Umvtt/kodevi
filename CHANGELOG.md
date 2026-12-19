@@ -2,6 +2,8 @@
 
 ## Yayımlanmadı
 
+- **Pencere başlığı:** Başlıktaki "●" işareti kalktı; Kodevi kendiliğinden
+  kaydettiği için başlık artık her kayıtta değişmiyor.
 - **Hız:** Program çok hızlı yazı yazarken kodu düzenlemek daha akıcı:
   sen yazarken Çıktı en fazla saniyede bir yenileniyor, durunca hemen
   yetişiyor. Hiçbir satır kaybolmuyor.
