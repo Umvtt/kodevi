@@ -4,7 +4,7 @@ The owner asked for a real finish line: Kodevi is done when it is
 "absolutely polished". This file says what that means, item by item. Each
 round closes items here; the share of items met is the progress.
 
-**Progress: 79 of 85 items met (92 %).** Claude's part: 79 of 81.
+**Progress: 81 of 85 items met (95 %).** Claude's part: 79 of 81.
 The owner's part: 0 of 4.
 
 How the list is kept:
@@ -242,8 +242,12 @@ Budgets from docs/PERFORMANS.md, measured on GitHub's Windows runner.
 - [ ] Go through docs/TEST-LISTESI.md on a real Windows PC.
 - [ ] Try Kodevi on a real school computer and write down the start time
       and memory.
-- [ ] Decide on memory: about 100 MB with the graphics card renderer is
+- [x] Decide on memory: about 100 MB with the graphics card renderer is
       over the 80 MB budget (D-089 keeps it; with the software renderer
-      it is 31 MB).
-- [ ] Decide whether to sign the installer, so Windows does not warn
-      "Windows protected your PC" on school computers.
+      it is 31 MB). Decided by the owner on 2026-12-20: about 100 MB is
+      fine (D-165).
+- [x] Decide whether to sign the installer, so Windows does not warn
+      "Windows protected your PC" on school computers. Decided by the
+      owner on 2026-12-20: no signing; the README and
+      docs/OKUL-BILGISAYARLARI.md keep the "Ek bilgi → Yine de çalıştır"
+      steps (D-165).

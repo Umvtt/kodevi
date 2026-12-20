@@ -2950,3 +2950,12 @@ later starts read the fonts from Windows' memory in about 10 ms.
   came just after such a save (rounds 24, 25 and 108), and not with the
   software renderer. The top bar already says "Kaydedildi". Whether this
   is the whole cause is measured in the installer job.
+
+## D-165 About 100 MB is fine, and the installer stays unsigned (2026-12-20)
+
+- **Decided by the owner:** about 100 MB of memory with the graphics
+  card renderer is fine (it was over the 80 MB budget; D-089 kept it),
+  and the installer is not signed.
+- **So:** the README and docs/OKUL-BILGISAYARLARI.md keep telling
+  schools how to get past Windows' "bilgisayarınızı korudu" warning
+  (Ek bilgi → Yine de çalıştır). Finish line: 81 of 85.
