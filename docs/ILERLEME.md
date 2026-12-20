@@ -5609,3 +5609,20 @@ Started on the owner's standing word (2026-12-19). Built from the round
   1. Owner: on a real school PC, go through docs/TEST-LISTESI.md, and
      write down the first start time after turning the PC on and whether
      typing ever feels slow.
+
+## Release 0.1.8 (2026-12-20)
+
+On the owner's word ("Release", 2026-12-20). One release; no others
+after it without the owner's yes.
+
+- ed2afba "Release 0.1.8": version 0.1.8, CHANGELOG section "0.1.8
+  (2026-12-20)" with everything since 0.1.7 (rounds 10 to 108).
+- Checked: v0.1.8 is the latest release, with Kodevi-win-Setup.exe and
+  Kodevi-win-Portable.zip (the zip opens and holds kodevi.exe, Python
+  and the licences); the update feed offers 0.1.8 (full and delta); the
+  release text is the CHANGELOG section; all 7 CI jobs green on the
+  release commit.
+- Not hand-tested on a real Windows PC: that is the owner's test
+  (docs/TEST-LISTESI.md).
+- The owner decided on 2026-12-20: about 100 MB is fine, no signing
+  (D-165). Finish line: 81 of 85; left: the real-PC tests.
