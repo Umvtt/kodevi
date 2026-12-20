@@ -2,6 +2,8 @@
 
 ## Yayımlanmadı
 
+## 0.1.8 (2026-12-20)
+
 - **Pencere başlığı:** Başlıktaki "●" işareti kalktı; Kodevi kendiliğinden
   kaydettiği için başlık artık her kayıtta değişmiyor.
 - **Hız:** Program çok hızlı yazı yazarken kodu düzenlemek daha akıcı:

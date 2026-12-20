@@ -12,7 +12,7 @@ açıklar, kodunu akış diyagramına dönüştürür.
 
 ![Kodevi'nin ekranları: Başlangıç, boş bir akış programı, adım ekleme, adım adım çalıştırma, kod, programın soru sorması, hata kartı ve Düzelt](docs/ekran-goruntuleri/kodevi-tanitim.gif)
 
-> **Durum:** Kodevi yapım aşamasında (sürüm 0.1.7). Kodevi kendini
+> **Durum:** Kodevi yapım aşamasında (sürüm 0.1.8). Kodevi kendini
 > güncellediği için yeni özellikler kurulu sürüme kendiliğinden gelir.
 
 ## Neler yapabilir?
@@ -115,7 +115,7 @@ Kodevi ("code house") is a free, open-source, fully Turkish code editor for
 Windows, written in Rust, for students on very weak school PCs. It explains
 Python errors in friendly Turkish, and turns code into flowcharts and back.
 
-**Status:** in development (0.1.7). Features: a flowchart drawn from the
+**Status:** in development (0.1.8). Features: a flowchart drawn from the
 code (and code written from the flowchart), programs saved by themselves as
 `.kdv` files in Documents\Kodevi, a calm screen with a few big buttons,
 step-by-step running with the current step lit, an error helper that
