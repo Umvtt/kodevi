@@ -5626,3 +5626,12 @@ after it without the owner's yes.
   (docs/TEST-LISTESI.md).
 - The owner decided on 2026-12-20: about 100 MB is fine, no signing
   (D-165). Finish line: 81 of 85; left: the real-PC tests.
+
+## Owner's test of 0.1.8 (2026-12-21)
+
+- The owner tested 0.1.8 on a real Windows PC and found it good. Marked
+  on the finish line: the hand tests in docs/TEST-LISTESI.md, and typing
+  on a real PC with its own graphics (no key times were written down).
+- Finish line: 83 of 85 (97 %). Left, both on a school computer: how
+  long the first start after turning the PC on takes (under 2 s is the
+  aim), and the memory there.

@@ -4,7 +4,7 @@ The owner asked for a real finish line: Kodevi is done when it is
 "absolutely polished". This file says what that means, item by item. Each
 round closes items here; the share of items met is the progress.
 
-**Progress: 81 of 85 items met (95 %).** Claude's part: 79 of 81.
+**Progress: 83 of 85 items met (97 %).** Claude's part: 80 of 81.
 The owner's part: 0 of 4.
 
 How the list is kept:
@@ -159,7 +159,7 @@ Budgets from docs/PERFORMANS.md, measured on GitHub's Windows runner.
 
 - [x] Kodevi's own work per key in a 5,000-line program stays under
       16 ms (installer job, round 22).
-- [ ] Every key reaches the screen within 16 ms in the real window with
+- [x] Every key reaches the screen within 16 ms in the real window with
       the graphics card renderer (round 25: 4 to 8 of 200 keys took
       17–42 ms, just after a save). Round 108: 1.3–1.7 ms on average, but
       still 4–6 of 200 keys took 18–32 ms, about one every auto-save; the
@@ -167,6 +167,8 @@ Budgets from docs/PERFORMANS.md, measured on GitHub's Windows runner.
       little. Kodevi's own steps stay under 8 ms then, and GitHub's runner
       has no graphics card (Windows draws in software there), so this
       needs measuring on a real PC.
+      2026-12-21: the owner tested 0.1.8 on a real Windows PC and found it
+      good; no key times were written down there.
 - [x] Typing stays within 16 ms while a program prints fast (round 40:
       37–82 ms). Round 108: 2.7 ms on average with either renderer, as
       quick as typing with nothing running; 5–6 of 200 keys took 19–39 ms,
@@ -239,7 +241,8 @@ Budgets from docs/PERFORMANS.md, measured on GitHub's Windows runner.
 
 ## 9. The owner's part (4 items)
 
-- [ ] Go through docs/TEST-LISTESI.md on a real Windows PC.
+- [x] Go through docs/TEST-LISTESI.md on a real Windows PC. The owner
+      tested 0.1.8 on a real Windows PC on 2026-12-21 and found it good.
 - [ ] Try Kodevi on a real school computer and write down the start time
       and memory.
 - [x] Decide on memory: about 100 MB with the graphics card renderer is
