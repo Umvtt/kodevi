@@ -5663,3 +5663,16 @@ line under it said.
   list is open) and how it feels on a slow school PC. Lines for it are at
   the end of docs/TEST-LISTESI.md.
 - The time to draw the open list in the real window.
+
+## Release 0.1.9 (2026-12-22)
+
+On the owner's word ("Release 0.1.9"). One release; no others after it
+without the owner's yes.
+
+- bb83016 "Release 0.1.9": Kod önerileri (D-166).
+- Checked: v0.1.9 is the latest release, with Kodevi-win-Setup.exe and
+  Kodevi-win-Portable.zip (the zip opens and holds kodevi.exe, Python and
+  the licences); the update feed offers 0.1.9; the release text is the
+  CHANGELOG section; all CI and release jobs green on the release commit.
+- Not hand-tested on a real Windows PC (docs/TEST-LISTESI.md, the last
+  lines).
