@@ -32,6 +32,8 @@ mod run;
 pub mod snapshot;
 mod state;
 pub mod style;
+mod suggest;
+mod suggesting;
 mod templates;
 mod trace;
 pub mod uninstall;

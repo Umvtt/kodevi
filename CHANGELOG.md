@@ -2,6 +2,19 @@
 
 ## Yayımlanmadı
 
+- **Kod önerileri:** Kod yazarken iki harften sonra küçük bir liste açılır:
+  `in` yazınca `input` ve `int` gibi. Her önerinin altında ne işe yaradığı
+  Türkçe yazar. Tab ya da Enter ekler, ↑ ve ↓ seçer, Esc kapatır; Ctrl+Boşluk
+  listeyi istediğin an açar.
+- Kendi değişkenlerin ve fonksiyonların da önerilir. Noktadan sonra o şeyin
+  yapabildikleri çıkar: `adlar.` yazınca `append`, `math.` yazınca `sqrt`
+  gibi. Türkçe yazman da yeter: `yazdır` yazınca `print` çıkar.
+- `range(` gibi bir fonksiyonun parantezini açınca nasıl yazıldığı üstte
+  görünür: `range(başlangıç, bitiş, adım)`.
+- Akış diyagramında bir adımın alanına yazarken programındaki adlar alanın
+  altında çıkar; Tab ile eklenir.
+- **Ayarlar:** "Kod yazarken öneri göster" kutusu önerileri açıp kapatır.
+
 ## 0.1.8 (2026-12-20)
 
 - **Pencere başlığı:** Başlıktaki "●" işareti kalktı; Kodevi kendiliğinden

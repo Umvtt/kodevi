@@ -45,6 +45,8 @@ açıklar, kodunu akış diyagramına dönüştürür.
   istersen adın, sınıfın ve tarihle. Ya da panoya kopyalayıp Word'e
   yapıştır. Kodun kendisini de resim olarak kaydedebilir ya da
   kopyalayabilirsin.
+- **Kod önerileri:** Yazarken kelimeleri tamamlar ve ne işe yaradıklarını
+  Türkçe söyler. İnternet ya da yapay zekâ kullanmaz.
 - **Python Rehberi:** İnternetsiz, örnekli kısa bir Python başvuru
   kitapçığı.
 - **Güvenli çalıştırma:** Kodevi kendi Python'u ile gelir. Program ayrı ve

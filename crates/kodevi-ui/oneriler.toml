@@ -1,0 +1,93 @@
+# Kod önerileri: noktadan sonra gelen adlar (math.sqrt, metin.upper...) ve
+# Python Rehberi'nde kendi maddesi olmayan birkaç ad.
+# Her satır: [yazılışı, ne yaptığı]. Yazılışta parantez yoksa parantez
+# eklenmez; parantezin içi boşsa imleç parantezden sonraya gelir.
+# Bir test, her adın Python'da gerçekten olduğunu denetler.
+
+[modul]
+math = [
+    ["sqrt(sayı)", "Karekökünü verir."],
+    ["pi", "Pi sayısı: 3.14159..."],
+    ["floor(sayı)", "Aşağıdaki tam sayıya yuvarlar."],
+    ["ceil(sayı)", "Yukarıdaki tam sayıya yuvarlar."],
+    ["pow(taban, üs)", "Üssünü hesaplar."],
+    ["factorial(sayı)", "Faktöriyelini hesaplar."],
+    ["gcd(a, b)", "En büyük ortak böleni bulur."],
+    ["lcm(a, b)", "En küçük ortak katı bulur."],
+    ["sin(radyan)", "Sinüsünü verir. Açı radyan olmalı."],
+    ["cos(radyan)", "Kosinüsünü verir. Açı radyan olmalı."],
+    ["tan(radyan)", "Tanjantını verir. Açı radyan olmalı."],
+    ["radians(derece)", "Dereceyi radyana çevirir."],
+    ["degrees(radyan)", "Radyanı dereceye çevirir."],
+    ["log(sayı, taban)", "Logaritmasını verir."],
+    ["e", "e sayısı: 2.71828..."],
+]
+random = [
+    ["randint(a, b)", "a ile b arasında rastgele bir tam sayı; ikisi de dahil."],
+    ["choice(liste)", "Listeden rastgele bir eleman seçer."],
+    ["shuffle(liste)", "Listeyi karıştırır; yeni liste döndürmez."],
+    ["random()", "0 ile 1 arasında rastgele bir ondalık sayı."],
+    ["uniform(a, b)", "a ile b arasında rastgele bir ondalık sayı."],
+    ["sample(liste, kaç)", "Listeden birbirinden farklı elemanlar seçer."],
+    ["randrange(başlangıç, bitiş)", "range gibi: rastgele bir tam sayı; bitiş dahil değil."],
+]
+time = [
+    ["sleep(saniye)", "Programı bu kadar saniye bekletir."],
+    ["time()", "Şu anki zaman, saniye olarak."],
+    ["strftime(biçim)", "Tarihi ve saati yazıya çevirir."],
+]
+turtle = [
+    ["forward(adım)", "Kaplumbağayı ileri götürür."],
+    ["backward(adım)", "Kaplumbağayı geri götürür."],
+    ["right(derece)", "Sağa döndürür."],
+    ["left(derece)", "Sola döndürür."],
+    ["color(renk)", "Çizgi rengini seçer: \"red\", \"blue\"..."],
+    ["fillcolor(renk)", "Boyama rengini seçer."],
+    ["begin_fill()", "Boyanacak şekle başlar."],
+    ["end_fill()", "Şekli bitirir ve içini boyar."],
+    ["circle(yarıçap)", "Çember çizer."],
+    ["penup()", "Kalemi kaldırır; çizmeden gider."],
+    ["pendown()", "Kalemi indirir; giderken çizer."],
+    ["pensize(kalınlık)", "Çizginin kalınlığını seçer."],
+    ["goto(x, y)", "Bu noktaya gider."],
+    ["speed(hız)", "Çizme hızı: 1 yavaş, 10 hızlı, 0 en hızlı."],
+    ["shape(biçim)", "Kaplumbağanın şekli: \"turtle\", \"arrow\"..."],
+    ["home()", "Ortaya, başlangıç yerine döner."],
+    ["hideturtle()", "Kaplumbağayı gizler."],
+    ["write(yazı)", "Bulunduğu yere yazı yazar."],
+    ["Turtle()", "Yeni bir kaplumbağa oluşturur."],
+    ["Screen()", "Çizim penceresini verir."],
+    ["done()", "Pencereyi açık tutar; en sona yazılır."],
+]
+
+# Rehber'deki metin, liste, sözlük ve küme metotlarına eklenenler.
+[deger]
+metin = [
+    ["count(parça)", "Parçanın kaç kez geçtiğini sayar."],
+    ["index(parça)", "Parçanın yerini bulur; yoksa hata verir."],
+    ["isalpha()", "Hepsi harfse True verir."],
+    ["isupper()", "Hepsi büyük harfse True verir."],
+    ["islower()", "Hepsi küçük harfse True verir."],
+]
+liste = []
+sozluk = [
+    ["pop(anahtar)", "Anahtarı siler ve değerini verir."],
+    ["clear()", "Hepsini siler."],
+]
+kume = [
+    ["remove(eleman)", "Elemanı siler."],
+    ["union(diğer)", "İki kümeyi birleştirir."],
+    ["intersection(diğer)", "İki kümede de olanları verir."],
+]
+
+# `except` yazdıktan sonra gelenler.
+[hata]
+hatalar = [
+    ["ValueError", "Değer uygun değil: int(\"beş\") gibi."],
+    ["ZeroDivisionError", "Sıfıra bölme."],
+    ["TypeError", "Türler uymuyor: \"5\" + 3 gibi."],
+    ["IndexError", "Listede o sırada eleman yok."],
+    ["KeyError", "Sözlükte o anahtar yok."],
+    ["NameError", "Bu ad tanımlanmamış."],
+    ["FileNotFoundError", "Dosya bulunamadı."],
+]

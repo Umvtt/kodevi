@@ -90,6 +90,8 @@ pub enum Command {
     DeleteLines,
     ToggleComment,
     SelectNext,
+    /// Ctrl+Space: open Kod önerileri at the cursor.
+    Suggest,
     /// Esc with more than one cursor: keep only the main one.
     SingleCursor,
 }
@@ -1043,7 +1045,8 @@ fn key_action(
             N::Tab if shift => command(C::Dedent),
             N::Tab => command(C::Tab),
             N::Escape if many_cursors => command(C::SingleCursor),
-            N::Space if !ctrl => Some(KeyAction::Do(Action::Type(" ".into()))),
+            N::Space if ctrl => command(C::Suggest),
+            N::Space => Some(KeyAction::Do(Action::Type(" ".into()))),
             _ => None,
         };
     }

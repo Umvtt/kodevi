@@ -4,7 +4,7 @@ The owner asked for a real finish line: Kodevi is done when it is
 "absolutely polished". This file says what that means, item by item. Each
 round closes items here; the share of items met is the progress.
 
-**Progress: 83 of 85 items met (97 %).** Claude's part: 80 of 81.
+**Progress: 88 of 90 items met (98 %).** Claude's part: 85 of 86.
 The owner's part: 0 of 4.
 
 How the list is kept:
@@ -21,7 +21,7 @@ How the list is kept:
 - When every item in sections 1 to 8 is met, the rounds stop and the
   owner is told.
 
-## 1. Every screen (33 items)
+## 1. Every screen (37 items)
 
 Met when both hold: (a) the screen was read as a student in a round and
 nothing unclear was left; (b) after its last change it was looked at in
@@ -55,6 +55,10 @@ pictures at 1366×768 at 100 % in Gündüz, Gece and Yüksek kontrast, and at
 - [x] Son çalışan sürüme dön (`son-calisan`): read in rounds 70 and 95; pictures round 103.
 - [x] Rehber (`rehber`): read in rounds 43, 50, 62 and 100; pictures round 102.
 - [x] Rehber kartı (`rehber-kart`): read in rounds 50 and 62; pictures round 103.
+- [x] Kod önerileri (`kod-oneri`): read and pictures 2026-12-22 (D-166).
+- [x] Kod önerileri, noktadan sonra (`kod-oneri-nokta`): the same.
+- [x] Fonksiyonun yazılışı (`kod-ipucu`): the same.
+- [x] Akış: alanda öneri (`akis-oneri`): the same.
 - [x] Alıştırmalar (`alistirmalar`): read in round 96; pictures round 102.
 - [x] Alıştırma (`alistirma`): read in rounds 47 and 63; pictures round 103.
 - [x] Alıştırma, akış (`alistirma-akis`): read in round 103; pictures round 103.
@@ -62,7 +66,7 @@ pictures at 1366×768 at 100 % in Gündüz, Gece and Yüksek kontrast, and at
 - [x] Kodevi hakkında (`hakkinda`): read in round 103; pictures round 103.
 - [x] Tanıtım (`tanitim`): read in round 92; pictures round 102.
 
-## 2. What a student does, start to end (18 items)
+## 2. What a student does, start to end (19 items)
 
 Met when tests drive every step of it and they pass in CI.
 
@@ -72,6 +76,10 @@ Met when tests drive every step of it and they pass in CI.
       job `Test-Window`).
 - [x] Write a program in Kod, run it, answer `input()`, read the output
       (`typing_in_a_new_file`, installer job `Test-Running`).
+- [x] Finish words from Kod önerileri, in the code and in the flowchart's
+      fields (`suggestions_finish_a_word`,
+      `suggestions_open_over_the_line_near_the_bottom`,
+      `flowchart_fields_suggest_names`).
 - [x] Build a program from the flowchart, with shapes and a ready pattern
       (`a_flowchart_step_becomes_code_and_the_modes_stay_in_step`,
       `a_template_is_added_in_one_step_and_undone_in_one`).

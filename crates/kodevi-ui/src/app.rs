@@ -112,6 +112,14 @@ pub enum Screen {
     Rehber,
     /// The Rehber's card over `range` in the code.
     RehberKart,
+    /// Kod önerileri: `in` typed in the code, the list open.
+    KodOneri,
+    /// Kod önerileri after a dot: what a list can do.
+    KodOneriNokta,
+    /// The line that says how the call being typed is written.
+    KodIpucu,
+    /// Kod önerileri under a field of the flowchart's form.
+    AkisOneri,
     /// The Alıştırmalar panel: the list, three solved.
     Alistirmalar,
     /// One exercise beside its file, a sample that did not pass, a hint.
@@ -208,7 +216,7 @@ const STARTUP_CHECK_DELAY: Duration = Duration::from_secs(3);
 pub const AUTOSAVE_DELAY: Duration = Duration::from_millis(1_500);
 
 impl Screen {
-    pub const ALL: [Screen; 33] = [
+    pub const ALL: [Screen; 37] = [
         Screen::Baslangic,
         Screen::Kod,
         Screen::Ayarlar,
@@ -236,6 +244,10 @@ impl Screen {
         Screen::SonCalisan,
         Screen::Rehber,
         Screen::RehberKart,
+        Screen::KodOneri,
+        Screen::KodOneriNokta,
+        Screen::KodIpucu,
+        Screen::AkisOneri,
         Screen::Alistirmalar,
         Screen::Alistirma,
         Screen::AlistirmaAkis,
@@ -274,6 +286,10 @@ impl Screen {
             Screen::SonCalisan => "son-calisan",
             Screen::Rehber => "rehber",
             Screen::RehberKart => "rehber-kart",
+            Screen::KodOneri => "kod-oneri",
+            Screen::KodOneriNokta => "kod-oneri-nokta",
+            Screen::KodIpucu => "kod-ipucu",
+            Screen::AkisOneri => "akis-oneri",
             Screen::Alistirmalar => "alistirmalar",
             Screen::Alistirma => "alistirma",
             Screen::AlistirmaAkis => "alistirma-akis",
@@ -480,6 +496,8 @@ pub struct Kodevi {
     risk_ok: HashSet<u64>,
     /// Settings: show [`RiskTip`]s at all.
     pub(crate) risk_tips: bool,
+    /// Kod önerileri (D-166).
+    pub(crate) suggesting: crate::suggesting::Suggesting,
     /// Installed with the installer (not portable): Ayarlar offers
     /// Kodevi'yi kaldır.
     pub(crate) can_uninstall: bool,
@@ -762,6 +780,10 @@ pub enum Message {
     SetAutoClose(bool),
     /// Settings: show an İpucu before running risky code.
     SetRiskTips(bool),
+    /// Kod önerileri on or off.
+    SetSuggestions(bool),
+    /// A suggestion was clicked.
+    SuggestPick(usize),
     /// Settings: Kodevi'yi kaldır (asks first).
     UninstallAsk,
     /// Answers to the [`RiskTip`].
@@ -1031,6 +1053,9 @@ impl Kodevi {
         if let Some(on) = settings.riskli_kod_ipucu {
             self.risk_tips = on;
         }
+        if let Some(on) = settings.kod_onerileri {
+            self.suggesting.on = on;
+        }
         if let Some(mode) = settings.gorunum.as_deref().and_then(Mode::from_key) {
             self.mode = mode;
         }
@@ -1181,6 +1206,7 @@ impl Kodevi {
             deleted: None,
             risk_ok: HashSet::new(),
             risk_tips: true,
+            suggesting: crate::suggesting::Suggesting::default(),
             can_uninstall: false,
             instance: NEXT_INSTANCE.fetch_add(1, std::sync::atomic::Ordering::Relaxed),
         }
@@ -1202,6 +1228,7 @@ impl Kodevi {
                 | Screen::IzTablosu
                 | Screen::AkisKontrol
                 | Screen::AkisKalip
+                | Screen::AkisOneri
                 | Screen::Menu
         ) {
             app.mode = Mode::Kod;
@@ -1449,6 +1476,26 @@ impl Kodevi {
                         Action::Hover(Some((line + column + 2, iced::Point::new(570.0, 222.0)))),
                     ));
                 }
+            }
+            Screen::KodOneri => app.type_in_new("sayi = in"),
+            Screen::KodOneriNokta => app.type_in_new("adlar = [\"Ece\", \"Can\"]\nadlar."),
+            Screen::KodIpucu => {
+                app.type_in_new(
+                    "toplam = 0\nfor sayi in range(1, 11):\n    toplam = toplam + round(",
+                );
+            }
+            Screen::AkisOneri => {
+                app.panel = None;
+                let _ = app.update(Message::OpenExample(0));
+                let _ = app.update(Message::Flow(FlowMessage::Resized(iced::Size::new(
+                    962.0, 488.0,
+                ))));
+                let _ = app.update(Message::Flow(FlowMessage::Click(None, Some(1))));
+                let _ = app.update(Message::Flow(FlowMessage::Choose(FormKind::Karar)));
+                let _ = app.update(Message::Flow(FlowMessage::Edit(
+                    kodevi_akis::edit::Field::Cond,
+                    "to".into(),
+                )));
             }
             Screen::Hakkinda => {
                 app.panel = Some(Panel::Ayarlar);
@@ -2229,6 +2276,10 @@ impl Kodevi {
                     })
                 });
             }
+            Message::Editor(id, action) if self.suggestion_key(id, &action) => {
+                self.hover = None;
+                self.typing.typed();
+            }
             Message::Editor(id, action) => {
                 self.hover = None;
                 if action.is_edit() {
@@ -2238,8 +2289,15 @@ impl Kodevi {
                     crate::acilis::key_typed();
                 }
                 let size = self.code_size;
-                if let Some(doc) = self.document_mut(id) {
+                if let Some(doc) = self.documents.iter_mut().find(|d| d.id == id) {
+                    let follow = follow(&action);
                     apply_action(doc, action, CodeMetrics::new(size));
+                    match follow {
+                        Follow::Typed(text) => self.suggesting.typed(doc, &text),
+                        Follow::Deleted => self.suggesting.deleted(doc),
+                        Follow::Asked => self.suggesting.asked(doc),
+                        Follow::Nothing => self.suggesting.moved(),
+                    }
                 }
             }
             Message::OpenFile => {
@@ -2520,6 +2578,14 @@ impl Kodevi {
                 self.apply_editor_config();
             }
             Message::SetRiskTips(on) => self.risk_tips = on,
+            Message::SetSuggestions(on) => {
+                self.suggesting.close();
+                self.suggesting.on = on;
+            }
+            Message::SuggestPick(index) => {
+                self.pick_suggestion(Some(index));
+                return crate::code_view::focus_editor();
+            }
             Message::UninstallAsk => {
                 if self.confirm.is_none() {
                     self.confirm = Some(Confirm::Uninstall);
@@ -2603,6 +2669,7 @@ impl Kodevi {
                     )));
                 }
             }
+            Message::Escape if self.suggestion_escape() => {}
             Message::Escape if self.menu => self.menu = false,
             Message::Escape if self.rename.is_some() => self.rename = None,
             Message::Escape if self.home_rename.is_some() => self.home_rename = None,
@@ -2798,6 +2865,9 @@ impl Kodevi {
                     doc.reveal_cursor(CodeMetrics::new(size));
                 }
                 return crate::code_view::focus_editor();
+            }
+            Message::FocusNext if self.suggesting.field.is_some() => {
+                return self.field_pick(None);
             }
             Message::FocusNext => return iced::widget::operation::focus_next(),
             Message::FocusPrevious => return iced::widget::operation::focus_previous(),
@@ -4078,6 +4148,7 @@ impl Kodevi {
             }),
             otomatik_kapat: (config.auto_close != default.auto_close).then_some(config.auto_close),
             riskli_kod_ipucu: (!self.risk_tips).then_some(false),
+            kod_onerileri: (!self.suggesting.on).then_some(false),
             gorunum: (self.mode != Mode::default()).then(|| self.mode.key().to_string()),
             akis_yazi: (self.words != Words::default())
                 .then(|| crate::flow::words_key(self.words).to_string()),
@@ -4806,6 +4877,126 @@ impl Notice {
 }
 
 /// Applies one code-view action to a document and keeps the cursor in view.
+/// What Kod önerileri does after an action in the code.
+enum Follow {
+    Typed(String),
+    Deleted,
+    Asked,
+    Nothing,
+}
+
+fn follow(action: &Action) -> Follow {
+    match action {
+        Action::Type(text) => Follow::Typed(text.clone()),
+        Action::Command(Command::Backspace) => Follow::Deleted,
+        Action::Command(Command::Suggest) => Follow::Asked,
+        _ => Follow::Nothing,
+    }
+}
+
+/// Kod önerileri (see [`crate::suggesting`]).
+impl Kodevi {
+    /// A new program with `code` typed into it, for the pictures.
+    fn type_in_new(&mut self, code: &str) {
+        let _ = self.update(Message::NewFile);
+        let Some(id) = self.active_document().map(|d| d.id) else {
+            return;
+        };
+        let lines = code.split_inclusive('\n');
+        for line in lines {
+            // Whole lines at once, as pasted; the last one key by key.
+            if line.ends_with('\n') {
+                let _ = self.update(Message::Editor(id, Action::Paste(line.to_string())));
+                continue;
+            }
+            for c in line.chars() {
+                let _ = self.update(Message::Editor(id, Action::Type(c.to_string())));
+            }
+        }
+    }
+
+    /// Whether suggestions may be on screen: the code is what the student
+    /// looks at, with nothing over it.
+    pub(crate) fn suggestions_shown(&self) -> bool {
+        self.mode == Mode::Kod
+            && self.bar.is_none()
+            && !self.menu
+            && self.rename.is_none()
+            && self.palette.is_none()
+            && self.confirm.is_none()
+    }
+
+    /// Uses a key for the open list: Tab and Enter pick, ↑ and ↓ move.
+    /// False when the key is for the code.
+    fn suggestion_key(&mut self, id: u64, action: &Action) -> bool {
+        let Action::Command(command) = action else {
+            return false;
+        };
+        let shown = self.suggestions_shown();
+        let Some(doc) = self.documents.iter().find(|d| d.id == id) else {
+            return false;
+        };
+        let Some(open) = self
+            .suggesting
+            .open
+            .as_ref()
+            .filter(|o| shown && o.fits(doc))
+        else {
+            return false;
+        };
+        match command {
+            Command::Tab => self.pick_suggestion(None),
+            Command::Newline if open.enter_picks() => self.pick_suggestion(None),
+            Command::Move(kodevi_editor::Motion::Down, false) => self.suggesting.step(true),
+            Command::Move(kodevi_editor::Motion::Up, false) => self.suggesting.step(false),
+            _ => return false,
+        }
+        true
+    }
+
+    fn pick_suggestion(&mut self, index: Option<usize>) {
+        let size = self.code_size;
+        let Some(id) = self.suggesting.open.as_ref().map(|o| o.doc) else {
+            return;
+        };
+        if let Some(doc) = self.documents.iter_mut().find(|d| d.id == id) {
+            self.suggesting.pick(doc, index);
+            doc.reveal_cursor(CodeMetrics::new(size));
+        }
+    }
+
+    /// Esc closes what is suggested first. False when nothing is.
+    fn suggestion_escape(&mut self) -> bool {
+        if self.mode == Mode::Akis {
+            return self.suggesting.escape(None);
+        }
+        let shown = self.suggestions_shown();
+        let doc = match self.active() {
+            Tab::Document(id) => self.documents.iter().find(|d| d.id == id),
+            Tab::Welcome => None,
+        };
+        self.suggesting.escape(doc.filter(|_| shown))
+    }
+
+    /// Writes a suggestion into the flowchart field it was made for.
+    fn field_pick(&mut self, index: Option<usize>) -> Task<Message> {
+        let form = &mut self.flow.form;
+        let picked = self.suggesting.field_pick(index, |field| {
+            form.as_mut().map(|form| form.field_mut(field).clone())
+        });
+        let (Some((field, text, cursor)), Some(form)) = (picked, form) else {
+            return Task::none();
+        };
+        *form.field_mut(field) = text;
+        form.error = None;
+        let id = crate::view::flow::field_id(field);
+        Task::batch([
+            iced::widget::operation::focus(id.clone()),
+            iced::widget::operation::move_cursor_to(id, cursor),
+        ])
+    }
+}
+
 fn apply_action(doc: &mut Document, action: Action, metrics: CodeMetrics) {
     let editor = &mut doc.editor;
     let mut reveal = true;
@@ -4865,6 +5056,8 @@ fn apply_action(doc: &mut Document, action: Action, metrics: CodeMetrics) {
             Command::DeleteLines => editor.delete_lines(),
             Command::ToggleComment => editor.toggle_comment(),
             Command::SelectNext => editor.select_next_occurrence(),
+            // Handled by the app after this.
+            Command::Suggest => {}
             Command::SingleCursor => {
                 editor.collapse_to_primary();
             }
@@ -4881,6 +5074,16 @@ fn apply_action(doc: &mut Document, action: Action, metrics: CodeMetrics) {
 /// The flowchart mode (see [`crate::flow`]).
 impl Kodevi {
     fn flow_update(&mut self, message: FlowMessage) -> Task<Message> {
+        // A field's suggestions last only while the field is typed in.
+        if !matches!(
+            message,
+            FlowMessage::Edit(..)
+                | FlowMessage::FieldPick(_)
+                | FlowMessage::Move(_)
+                | FlowMessage::Resized(_)
+        ) {
+            self.suggesting.field = None;
+        }
         match message {
             FlowMessage::SetMode(mode) => return self.set_mode(mode),
             FlowMessage::ToggleMode => {
@@ -4992,9 +5195,15 @@ impl Kodevi {
                 }
             }
             FlowMessage::Edit(field, text) => {
+                let active = self.active();
                 if let Some(form) = &mut self.flow.form {
-                    *form.field_mut(field) = text;
+                    let old = std::mem::replace(form.field_mut(field), text.clone());
                     form.error = None;
+                    if let Tab::Document(id) = active
+                        && let Some(doc) = self.documents.iter().find(|d| d.id == id)
+                    {
+                        self.suggesting.field_edited(field, &old, &text, doc);
+                    }
                 }
             }
             FlowMessage::Apply => self.flow_apply(),
@@ -5045,6 +5254,9 @@ impl Kodevi {
                 self.mode = Mode::Kod;
                 return self.update_inner(Message::CrashShow);
             }
+            FlowMessage::FieldPick(index) => return self.field_pick(Some(index)),
+            // ↑ and ↓ choose among a field's suggestions first.
+            FlowMessage::Move(step) if self.suggesting.field_step(step > 0) => {}
             FlowMessage::Move(step) => {
                 if self.mode != Mode::Akis {
                     return Task::none();
@@ -7451,6 +7663,166 @@ mod tests {
         sim.key(Key::Named(key::Named::Escape), Modifiers::empty(), None);
         assert_eq!(sim.app.confirm, None);
         assert_eq!(text(&sim), before);
+    }
+
+    /// Kod önerileri with the real keyboard and mouse (D-166).
+    #[test]
+    fn suggestions_finish_a_word() {
+        use crate::snapshot::simulator::Simulator;
+        use iced::keyboard::{Key, Modifiers, key};
+
+        let mut sim = Simulator::new(Kodevi::new(ThemeKind::Gece));
+        sim.ctrl("n");
+        sim.kod_modu();
+        let id = sim.app.documents[0].id;
+        let text = |sim: &Simulator| sim.app.document(id).unwrap().editor.rope().to_string();
+        let press = |sim: &mut Simulator, named: key::Named| {
+            sim.key(Key::Named(named), Modifiers::empty(), None);
+        };
+        let open = |sim: &Simulator| {
+            let doc = sim.app.document(id).unwrap();
+            let open = sim.app.suggesting.open.as_ref()?;
+            open.fits(doc)
+                .then(|| open.found.items[open.selected].name.clone())
+        };
+
+        // Tab finishes the word, with the cursor between the brackets.
+        sim.type_text("sayi = in");
+        assert_eq!(open(&sim).as_deref(), Some("input"));
+        press(&mut sim, key::Named::ArrowDown);
+        assert_eq!(open(&sim).as_deref(), Some("int"));
+        press(&mut sim, key::Named::Tab);
+        assert_eq!(text(&sim), "sayi = int()");
+        assert_eq!(open(&sim), None);
+        assert!(sim.app.suggesting.hint.is_some(), "int(değer) is explained");
+        // One Ctrl+Z puts back what was typed.
+        sim.ctrl("z");
+        assert_eq!(text(&sim), "sayi = in");
+        sim.ctrl("y");
+        sim.type_text("inp");
+        press(&mut sim, key::Named::Enter);
+        assert_eq!(text(&sim), "sayi = int(input())");
+        press(&mut sim, key::Named::End);
+        press(&mut sim, key::Named::Enter);
+
+        // Enter after a word typed in full is a new line, not a pick.
+        sim.type_text("sayilar = sayi\nbreak\n");
+        assert_eq!(text(&sim), "sayi = int(input())\nsayilar = sayi\nbreak\n");
+
+        // Esc closes the list and nothing else; typing on opens it again.
+        sim.type_text("pr");
+        assert!(open(&sim).is_some());
+        press(&mut sim, key::Named::Escape);
+        assert_eq!(open(&sim), None);
+        press(&mut sim, key::Named::Tab);
+        assert!(text(&sim).ends_with("\npr  "), "Tab indents again");
+        for _ in 0..2 {
+            press(&mut sim, key::Named::Backspace);
+        }
+        sim.type_text("i");
+        assert_eq!(open(&sim).as_deref(), Some("print"));
+        // Moving away closes it.
+        press(&mut sim, key::Named::Home);
+        assert_eq!(open(&sim), None);
+        press(&mut sim, key::Named::End);
+
+        // Ctrl+Space asks for it; a click on a row picks that one and the
+        // keyboard stays in the code.
+        sim.key(Key::Named(key::Named::Space), Modifiers::CTRL, None);
+        assert_eq!(open(&sim).as_deref(), Some("print"));
+        let doc = sim.app.document(id).unwrap();
+        let m = CodeMetrics::new(sim.app.code_size);
+        let bottom = 58.0 + m.padding + 4.0 * m.line_height;
+        assert_eq!(doc.editor.len_lines(), 4);
+        sim.click(150.0, bottom + 20.0);
+        assert!(text(&sim).ends_with("\nprint()"), "{}", text(&sim));
+        sim.type_text("5");
+        assert!(text(&sim).ends_with("\nprint(5)"), "{}", text(&sim));
+
+        // Nothing opens in a text, with several cursors, or when it is off.
+        press(&mut sim, key::Named::End);
+        sim.type_text("\nx = 'in");
+        assert_eq!(open(&sim), None);
+        press(&mut sim, key::Named::End);
+        press(&mut sim, key::Named::Enter);
+        sim.apply(Message::SetSuggestions(false));
+        assert_eq!(sim.app.settings().kod_onerileri, Some(false));
+        sim.type_text("pri");
+        assert_eq!(open(&sim), None);
+        sim.apply(Message::SetSuggestions(true));
+        assert_eq!(sim.app.settings().kod_onerileri, None);
+        sim.type_text("n");
+        assert_eq!(open(&sim).as_deref(), Some("print"));
+        // An open find bar moves the code, so the list waits.
+        sim.ctrl("f");
+        assert!(!sim.app.suggestions_shown());
+    }
+
+    /// The list stays inside the code view: over the line near the bottom.
+    #[test]
+    fn suggestions_open_over_the_line_near_the_bottom() {
+        use crate::snapshot::simulator::Simulator;
+        use iced::keyboard::{Key, Modifiers, key};
+
+        let mut sim = Simulator::new(Kodevi::new(ThemeKind::Gece));
+        sim.ctrl("n");
+        sim.kod_modu();
+        let id = sim.app.documents[0].id;
+        sim.type_text(&"\n".repeat(60));
+        sim.type_text("pr");
+        sim.key(Key::Named(key::Named::Tab), Modifiers::empty(), None);
+        let text = sim.app.document(id).unwrap().editor.rope().to_string();
+        assert!(text.ends_with("print()"));
+        // Click where the list's first row is when it opens over the line.
+        sim.type_text("in");
+        let doc = sim.app.document(id).unwrap();
+        let m = CodeMetrics::new(sim.app.code_size);
+        let top = 58.0 + m.padding + 60.0 * m.line_height - doc.scroll.y;
+        assert!(top > 500.0, "the cursor is near the bottom: {top}");
+        sim.click(200.0, top - 120.0);
+        let text = sim.app.document(id).unwrap().editor.rope().to_string();
+        assert!(text.ends_with("print(input())"), "{:?}", &text[60..]);
+    }
+
+    /// The flowchart's fields suggest the program's own names.
+    #[test]
+    fn flowchart_fields_suggest_names() {
+        use crate::snapshot::simulator::Simulator;
+        use iced::keyboard::{Key, Modifiers, key};
+        use kodevi_akis::edit::Field;
+
+        let mut sim = Simulator::new(Kodevi::for_screen(ThemeKind::Gece, Screen::AkisOneri));
+        let names = |sim: &Simulator| -> Vec<String> {
+            sim.app
+                .suggesting
+                .field
+                .iter()
+                .flat_map(|f| f.items.iter().map(|i| i.name.clone()))
+                .collect()
+        };
+        let cond = |sim: &Simulator| sim.app.flow.form.as_ref().unwrap().cond.clone();
+        assert_eq!(names(&sim), ["toplam"]);
+        sim.key(Key::Named(key::Named::Tab), Modifiers::empty(), None);
+        assert_eq!(cond(&sim), "toplam");
+        assert!(names(&sim).is_empty());
+        // The field has the keyboard, with its cursor after the word.
+        sim.type_text(" > n and to");
+        assert_eq!(cond(&sim), "toplam > n and to");
+        assert_eq!(names(&sim), ["toplam"]);
+        sim.key(Key::Named(key::Named::Escape), Modifiers::empty(), None);
+        assert!(names(&sim).is_empty());
+        assert!(sim.app.flow.form.is_some(), "Esc closed only the names");
+        // A question is a sentence, not code.
+        let _ = sim.app.update(Message::Flow(FlowMessage::Edit(
+            Field::Question,
+            "top".into(),
+        )));
+        assert!(names(&sim).is_empty());
+        // The place for a name offers names only.
+        let _ = sim
+            .app
+            .update(Message::Flow(FlowMessage::Edit(Field::Var, "i".into())));
+        assert!(!names(&sim).contains(&"if".to_string()));
     }
 
     #[test]

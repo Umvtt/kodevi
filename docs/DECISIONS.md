@@ -2959,3 +2959,33 @@ later starts read the fonts from Windows' memory in about 10 ms.
 - **So:** the README and docs/OKUL-BILGISAYARLARI.md keep telling
   schools how to get past Windows' "bilgisayarınızı korudu" warning
   (Ek bilgi → Yine de çalıştır). Finish line: 81 of 85.
+
+## D-166 Kod önerileri: suggestions while typing code (2026-12-22)
+
+- **Asked by the owner:** typing `in` should offer `int`, `input` and the
+  like, as other editors do.
+- **What:** after two letters a small list opens under the word, at most six
+  rows, with one Turkish line on the selected one from Python Rehberi. Tab or
+  Enter picks, ↑ ↓ move, Esc closes, Ctrl+Space asks for it. After `(` the
+  way the function is written shows over the line. The code fields of the
+  flowchart forms offer the program's names under the field (Tab picks;
+  Enter still means Ekle there).
+- **From where:** the Rehber's keywords and functions, `oneriler.toml` for
+  what comes after a dot (math, random, time, turtle, methods, kinds of
+  error; a test asks real Python whether each name exists), and the
+  program's own names, read line by line without running anything
+  (`kodevi_python::names`). A function's names are offered only inside it.
+  No AI and no network. No new dependency.
+- **Turkish words:** `yazdır` finds `print` through the Rehber's search
+  words. At the start of a line only keywords and `print` are found this
+  way: a new name such as `toplam` is often typed there.
+- **Enter:** on a word typed in full (`break`, `sayi`) it makes a new line,
+  so the list never takes an Enter meant for the program. A word that can't
+  end a line, such as `in`, still picks.
+- **Quiet:** nothing in texts, comments and numbers, nor where a new name is
+  made up (`def`, `for`, `as`). A keyword gets a space, not a colon: the
+  student types the colon, or learns it from the error card. Only `else`,
+  `try` and `finally` come with it.
+- **Ayarlar:** one more box. So that the page still fits at 125 %, the line
+  under the small flowchart's box (D-120) went, and its label says "akış
+  diyagramı" instead of "akış resmi".

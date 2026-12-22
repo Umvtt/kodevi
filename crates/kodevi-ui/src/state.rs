@@ -29,6 +29,8 @@ pub struct Settings {
     /// Show an İpucu before running code that deletes files or runs
     /// commands.
     pub riskli_kod_ipucu: Option<bool>,
+    /// Suggest words while the student types code (the default: yes).
+    pub kod_onerileri: Option<bool>,
     /// How programs are shown: "akis" (the flowchart, the default) or "kod".
     pub gorunum: Option<String>,
     /// What flowchart symbols say: "turkce" (the default) or "python".
@@ -117,6 +119,7 @@ mod tests {
             girinti: Some("sekme".into()),
             otomatik_kapat: Some(false),
             riskli_kod_ipucu: Some(false),
+            kod_onerileri: Some(false),
             gorunum: Some("kod".into()),
             akis_yazi: Some("python".into()),
             disa_aktar: Some("pdf".into()),

@@ -90,6 +90,16 @@ pub fn commands(app: &Kodevi) -> Vec<Entry> {
                 Message::PreviewToggle,
             ),
             entry(
+                if app.suggesting.on {
+                    t!("komut.oneriler-kapat")
+                } else {
+                    t!("komut.oneriler-ac")
+                },
+                "",
+                "öneri tamamla otomatik tamamlama yazarken liste",
+                Message::SetSuggestions(!app.suggesting.on),
+            ),
+            entry(
                 t!("komut.adim-adim"),
                 "F10",
                 "satır satır hata ayıkla izle değişken",

@@ -122,7 +122,7 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 - [ ] `print("a" * 1000000)` çalıştır: Kodevi takılmadan satırın başını ve sonunda "…" göstermeli. `while True: print("x" * 500)` çalıştırıp birkaç saniye sonra Durdur'a bas: panel akıcı kalmalı, en üstte "En eski satırlar silindi." görünmeli.
 - [ ] `for i in range(20000): print("satır", i)` çalıştır: program bir saniye içinde bitmeli, panelin sonunda `satır 19999` görünmeli ve pencere bu sırada donmamalı.
 - [ ] `while True: print("x")` çalıştırırken kodun içine birkaç kelime yaz: harfler gecikmeden çıkmalı. Gecikme fark ediliyorsa not et (çevrimiçi Windows makinesinde tuş başına yaklaşık 65 ms ölçüldü).
-- [ ] Ayarlar tek sayfada kaydırmadan sığmalı (1366×768): Tema, Yazı boyutu, Akış diyagramındaki sözler, Kodun yanında akış resmi, Güncellemeler ve kurulu Kodevi'de Kodevi'yi kaldır. Ölçek %125'te Güncellemeleri denetle düğmesine kadar her şey kaydırmadan görünmeli; Kodevi'yi kaldır için biraz kaydırmak gerekebilir.
+- [ ] Ayarlar tek sayfada kaydırmadan sığmalı (1366×768): Tema, Yazı boyutu, Akış diyagramındaki sözler, Kod yazarken öneri göster, Kodun yanında akış diyagramı, Güncellemeler ve kurulu Kodevi'de Kodevi'yi kaldır. Ölçek %125'te Güncellemeleri denetle düğmesine kadar her şey kaydırmadan görünmeli; Kodevi'yi kaldır için biraz kaydırmak gerekebilir.
 - [ ] Yalnız klavyeyle bir kaydetme kartını doldur: Tab alanlar arasında gezmeli, Enter vurgulu düğmeye basmalı.
 
 ## Alıştırmalar
@@ -213,7 +213,7 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 - [ ] Kodda `range` yazan bir satırda farenin kelimenin üzerinde durmasını bekle: çıkan kart "bitiş sayısı diziye dahil değildir" demeli. `append` üzerinde de "bir şey döndürmez" yazmalı.
 - [ ] Alıştırmalar'dan "Selam ver"i aç: Örnekler'in altında "Girdi isterken yazdığın soru (örneğin “Adın ne?”) kontrolde sayılmaz." yazmalı. `ad = input("Adın ne? ")` ve `print("Merhaba, " + ad + "!")` yazıp Kontrol et'e bas: bütün kontroller geçmeli.
 - [ ] Kodevi'yi hiç kullanılmamış bir Windows hesabında aç: Başlangıç'ta Alıştırmalar kartı "10 kısa alıştırma, kolaydan zora." ve Hatalarım kartı "Henüz bir hatan yok." demeli. Bir alıştırma çözünce kart "10 alıştırmadan 1 tanesini çözdün." olmalı.
-- [ ] Ayarlar'ı aç: "Kodun yanında akış resmi" kutusunun altında "Kodun sağında programın şekli görünür." yazmalı. Windows ölçeği %125 iken Kodevi'yi kaldır'a kadar her şey kaydırmadan görünmeli.
+- [ ] Ayarlar'ı aç: "Kod yazarken öneri göster" (işaretli) ve "Kodun yanında akış diyagramı" kutuları alt alta olmalı. Windows ölçeği %125 iken Kodevi'yi kaldır'a kadar her şey kaydırmadan görünmeli.
 - [ ] Bir program açıkken ☰ menüsünü aç: Python Rehberi'nin altında Alıştırmalar olmalı ve basınca alıştırma kartı açılmalı. Kodevi hakkında'nın yanında "i" simgesi olmalı.
 - [ ] Hızlı dene'de `x = 5` yaz ve Enter'a bas: altında "'x' yalnızca bu satırda vardı" notu ve `x = 5; x` satırı çıkmalı. O satıra basıp Enter'a basınca 5 yazmalı.
 - [ ] Faktöriyel örneğini Kod görünümünde Adım adım ile başlat: sağdaki kartta "Şimdi çalışacak:" ve renkli satırın kodu yazmalı; Sonraki adım'a basınca ikisi birlikte değişmeli.
@@ -257,3 +257,8 @@ orada. Bir adım tutmazsa satırın yanına ne gördüğünü yaz.
 - [ ] Kodevi penceresini en küçük hâline getir (800×500), faktoriyel.py'yi aç: Çalıştır ve ☰ görünmeli; Adım adım simgesine bas, 5 yaz: diyagramda yanan şekil görünür olmalı; ☰ menüsünü aç, aşağı kaydırıp "Kodevi hakkında"ya ulaş.
 - [ ] Ayarlar'da Gece temasını ve büyük kod yazısını seç, bir program kaydet. Kodevi güncellendikten sonra tema, yazı boyutu ve program yerinde olmalı; Kodevi'yi kaldırınca program Belgeler\Kodevi'de kalmalı.
 - [ ] Program sürekli yazı yazarken (örneğin sonsuz bir print döngüsü) koda bir şey yaz: harfler hemen çıkmalı; yazmayı bırakınca Çıktı bir saniyeden kısa sürede yetişmeli.
+- [ ] Yeni bir programda Kod görünümüne geç ve `sayi = in` yaz: altta `input` ve `int` çıkmalı, seçili olanın ne yaptığı Türkçe yazmalı. ↓ ve Tab'a bas: `int()` olmalı, imleç parantezin içinde durmalı. Ctrl+Z tek seferde `in`e dönmeli.
+- [ ] `break` yazıp Enter'a bas: yeni satıra geçmeli, bir şey eklenmemeli. `yazdır` yaz: `print` çıkmalı. `adlar = []` altına `adlar.` yaz: `append` çıkmalı. Ctrl+Boşluk listeyi boş satırda da açmalı.
+- [ ] Türkçe Q klavyede öneri listesi açıkken ş, ğ, ı, İ yaz: harfler doğru çıkmalı, liste ona göre değişmeli.
+- [ ] Bir örneği Akış diyagramında aç, + ile Karar ekle ve Koşul'a programdaki bir değişkenin ilk iki harfini yaz: alanın altında adı çıkmalı, Tab onu tamamlamalı ve yazmaya devam edebilmelisin.
+- [ ] Ayarlar'da "Kod yazarken öneri göster"i kapat: liste artık çıkmamalı; Kodevi'yi kapatıp açınca da kapalı kalmalı.

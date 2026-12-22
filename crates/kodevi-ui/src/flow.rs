@@ -531,6 +531,8 @@ pub enum FlowMessage {
     SetLoop(LoopKind),
     SetNumber(Option<NumberKind>),
     Edit(Field, String),
+    /// A suggestion under the field was clicked.
+    FieldPick(usize),
     /// Ekle / Kaydet.
     Apply,
     /// Sil (asks first for a decision or loop).

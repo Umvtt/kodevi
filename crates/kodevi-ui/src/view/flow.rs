@@ -1315,6 +1315,11 @@ fn export_field<'a>(
     .into()
 }
 
+/// The text field of a form, to put its cursor after a picked suggestion.
+pub(crate) fn field_id(field: Field) -> iced::widget::Id {
+    iced::widget::Id::from(format!("akis-alan-{field:?}"))
+}
+
 /// A labelled text field.
 fn field<'a>(
     app: &'a Kodevi,
@@ -1326,6 +1331,7 @@ fn field<'a>(
 ) -> Element<'a, Message> {
     let m = metrics();
     let input = text_input("", value)
+        .id(field_id(which))
         .on_input(move |v| msg(FlowMessage::Edit(which, v)))
         .on_submit(msg(FlowMessage::Apply))
         .font(if code { fonts::CODE } else { fonts::UI })
@@ -1337,7 +1343,10 @@ fn field<'a>(
         input
     ]
     .spacing(m.space(1));
-    if let Some(hint) = hint {
+    // Suggestions take the hint's place while there are some.
+    if let Some(open) = app.suggesting.field.as_ref().filter(|o| o.field == which) {
+        c = c.push(super::suggest::field_row(app, open));
+    } else if let Some(hint) = hint {
         c = c.push(muted(app, hint).size(m.ui_font_size - 1.0));
     }
     c.into()

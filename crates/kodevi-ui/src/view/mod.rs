@@ -24,6 +24,7 @@ mod notebook;
 mod output;
 mod panels;
 mod quick;
+mod suggest;
 mod trace;
 mod update;
 mod welcome;

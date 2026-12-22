@@ -5635,3 +5635,31 @@ after it without the owner's yes.
 - Finish line: 83 of 85 (97 %). Left, both on a school computer: how
   long the first start after turning the PC on takes (under 2 s is the
   aim), and the memory there.
+
+## Kod önerileri (2026-12-22)
+
+The owner asked for suggestions while typing code (`in` → `int`, `input`).
+No release; version stays 0.1.8 until the owner says so (D-166).
+
+- [x] The list in the code: Python's words, the program's own names, what
+      comes after a dot, modules after `import`, kinds of error after
+      `except`, and Turkish words (`yazdır` → `print`), each with one
+      Turkish line on what it does. Tab, Enter, ↑ ↓, Esc, Ctrl+Space, mouse.
+- [x] How a function is written, over the line, while its brackets are typed.
+- [x] The program's names under the code fields of the flowchart forms.
+- [x] "Kod yazarken öneri göster" in Ayarlar and in F1, on by default.
+- [x] Four new screens (`kod-oneri`, `kod-oneri-nokta`, `kod-ipucu`,
+      `akis-oneri`), looked at in the three themes and at 125 %.
+- [x] Speed: the program's names are read once per line, not for every key
+      (docs/PERFORMANS.md).
+
+Found on the way: one more box in Ayarlar pushed "Kodevi'yi kaldır…" out of
+the page at 125 %; the small flowchart's box now says in its label what the
+line under it said.
+
+### Not tested
+
+- By hand on Windows: the keyboard (Ctrl+Space, Turkish letters while the
+  list is open) and how it feels on a slow school PC. Lines for it are at
+  the end of docs/TEST-LISTESI.md.
+- The time to draw the open list in the real window.

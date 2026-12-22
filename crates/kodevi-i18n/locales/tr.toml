@@ -88,8 +88,8 @@ yazi-boyutu = "Kodun yazı boyutu"
 yazi-boyutu-ilk = "İlk boyutuna dön (Ctrl+0)"
 akis = "Akış diyagramındaki sözler"
 akis-ornek = "Bir adım şöyle yazılır: {kutu}"
-kucuk-akis = "Kodun yanında akış resmi"
-kucuk-akis-aciklama = "Kodun sağında programın şekli görünür."
+kucuk-akis = "Kodun yanında akış diyagramı"
+kod-onerileri = "Kod yazarken öneri göster"
 guncelleme = "Güncellemeler"
 
 [ornek]
@@ -112,6 +112,15 @@ sayac-aciklama = "tkinter ile düğmeli bir pencere."
 
 [kod]
 bos = "Python kodunu buraya yaz, sonra Çalıştır'a bas."
+
+# Kod önerileri: yazarken açılan küçük liste (D-166).
+[oneri]
+senin-degiskenin = "Senin değişkenin."
+senin-fonksiyonun = "Senin fonksiyonun."
+senin-sinifin = "Senin sınıfın."
+modul = "Python ile gelen bir modül."
+tuslar = "Tab: ekle    Esc: kapat"
+tab = "Tab"
 
 [alt-panel]
 cikti = "Çıktı"
@@ -210,6 +219,8 @@ son-calisan = "Son çalışan sürüme dön"
 calistir = "Çalıştır"
 durdur = "Çalışan programı durdur"
 gorunum = "Akış diyagramı ile kod arasında geç"
+oneriler-kapat = "Kod önerilerini kapat"
+oneriler-ac = "Kod önerilerini aç"
 onizleme-gizle = "Kodun yanındaki küçük akış resmini gizle"
 onizleme-goster = "Kodun yanındaki küçük akış resmini göster"
 disa-aktar = "Akış diyagramını resim ya da PDF olarak kaydet"

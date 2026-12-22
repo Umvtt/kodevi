@@ -72,7 +72,7 @@ pub fn view(app: &Kodevi, panel: Panel) -> Element<'_, Message> {
         .into()
 }
 
-/// Ayarlar: one short page with six choices (D-081).
+/// Ayarlar: one short page with seven choices (D-081, D-166).
 fn settings(app: &Kodevi) -> Element<'_, Message> {
     let m = metrics();
     let p = style::palette(app.theme);
@@ -160,22 +160,22 @@ fn settings(app: &Kodevi) -> Element<'_, Message> {
         .style(style::checkbox(app.theme))
         .on_toggle(|_| Message::PreviewToggle);
 
+    let suggestions = checkbox(app.suggesting.on)
+        .label(t!("ayarlar.kod-onerileri"))
+        .size(m.ui_font_size + 4.0)
+        .text_size(m.ui_font_size)
+        .style(style::checkbox(app.theme))
+        .on_toggle(Message::SetSuggestions);
+
     // Short gaps, so the whole page fits at 1366×768 even at 125 % (D-083).
     scrollable(
         column![
             column![group_title(t!("ayarlar.tema")), themes].spacing(m.space(2)),
             size_group,
             column![group_title(t!("ayarlar.akis")), words_row, words_sample].spacing(m.space(2)),
-            // The box alone did not say what the picture is; one line under
-            // it in place of a group title, so the page still fits at 125 %
-            // (D-120).
-            column![
-                small_chart,
-                text(t!("ayarlar.kucuk-akis-aciklama"))
-                    .size(m.ui_font_size - 1.0)
-                    .style(style::text_color(color(p.muted_text))),
-            ]
-            .spacing(m.space(2)),
+            // The label says what the picture is, without a line under it, so
+            // the page still fits at 125 % (D-120, D-166).
+            column![suggestions, small_chart].spacing(m.space(2)),
             // On an installed Kodevi, "Kodevi'yi kaldır…" is a quiet button
             // under the update button; its question says the programs stay
             // (D-084).
@@ -201,7 +201,7 @@ fn settings(app: &Kodevi) -> Element<'_, Message> {
                     .on_press(Message::UninstallAsk)
                     .into()
                 }))
-                .spacing(m.space(2)),
+                .spacing(m.space(1)),
         ]
         .spacing(m.space(4))
         // A little room under the panel title and after the last group.

@@ -38,12 +38,18 @@ pub fn view<'a>(app: &'a Kodevi, doc: &'a Document) -> Element<'a, Message> {
         .width(Fill)
         .height(Fill)
         .style(style::surface(color(p.editor), None, 0.0));
+    // Kod önerileri, under the word being typed. Always a stack, so the code
+    // view keeps its state when the list opens in the middle of a word.
+    let code: Element<'a, Message> = iced::widget::Stack::with_children(
+        std::iter::once(Element::from(code)).chain(super::suggest::layers(app, doc)),
+    )
+    .into();
     // The error card floats over the code, next to its line. With the find
     // bar open the line positions shift; the card waits until it closes.
     let code: Element<'a, Message> =
         match super::error_card::floating(app, doc, 0.0).filter(|_| !has_bar) {
             Some(card) => stack![code, card].into(),
-            None => code.into(),
+            None => code,
         };
     // While stepping, the step card stands beside the code instead of the
     // small flowchart.
