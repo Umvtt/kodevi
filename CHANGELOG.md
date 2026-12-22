@@ -2,6 +2,8 @@
 
 ## Yayımlanmadı
 
+## 0.1.9 (2026-12-22)
+
 - **Kod önerileri:** Kod yazarken iki harften sonra küçük bir liste açılır:
   `in` yazınca `input` ve `int` gibi. Her önerinin altında ne işe yaradığı
   Türkçe yazar. Tab ya da Enter ekler, ↑ ve ↓ seçer, Esc kapatır; Ctrl+Boşluk
